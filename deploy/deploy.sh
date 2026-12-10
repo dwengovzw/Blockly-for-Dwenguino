@@ -30,6 +30,9 @@ cd /home/ubuntu/blockly-build
 sudo chown -R ubuntu:ubuntu /home/ubuntu/blockly-build/backend/compilation
 sudo chown -R ubuntu:ubuntu /home/ubuntu/blockly-build/compilation
 
+# Install the arduino-cli toolchains for Halberd and Dwenguino V3 (only downloads on the first run)
+bash /home/ubuntu/blockly-build/deploy/install_compilation_toolchains.sh /home/ubuntu/blockly-build
+
 # go to backend and stop the previous app version and restart the new nodeJS app in back
 pm2 restart blockly || pm2 -n "blockly" start 'npm run start'
 #forever restart backend/index.js -r dotenv/config || forever start backend/index.js -r dotenv/config
