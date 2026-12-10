@@ -35,7 +35,6 @@ class UserController {
     }
 
     async putInfo(req, res) {
-        console.log(req)
         let info = req.body
         let userId = req.userId
         let platform = req.platform
@@ -45,6 +44,9 @@ class UserController {
                         platform: platform,
                         userId: userId
                 })
+                if (!user) {
+                    return res.status(404).send({message: "User not found"})
+                }
                 user.email = info.email
                 user.firstname = info.firstname
                 user.lastname = info.lastname
@@ -69,6 +71,7 @@ class UserController {
                 return res.status(500).send({message: "Unable to complete request"})
             }
         }
+        return res.status(401).send({message: "You are not logged in"})
     }
 
     async publicInfo(req, res) {

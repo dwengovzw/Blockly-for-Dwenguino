@@ -4,7 +4,7 @@
 
 import { describe, expect, it, jest, beforeEach } from '@jest/globals';
 //import { mockDatabaseData } from "../../../../backend/utils/add_mock_database_data"
-import AbstractOAuthController from '../../../../backend/dist/controllers/abstract.oauth.controller';
+import AbstractOAuthController, { safeRedirectPath, redirectUrlAfterLogin } from '../../../../backend/dist/controllers/abstract.oauth.controller';
 import { User } from '../../../../backend/dist/models/user.model';
 import jwt from "jsonwebtoken"
 
@@ -61,6 +61,7 @@ describe('AbstractOAuthController', () => {
         status: jest.fn().mockReturnThis(),
         send: jest.fn(),
         redirect: jest.fn(),
+        cookie: jest.fn(),
       };
       
 
@@ -71,8 +72,11 @@ describe('AbstractOAuthController', () => {
       expect(mockRes.status).not.toHaveBeenCalled();
       expect(mockRes.send).not.toHaveBeenCalled();
       expect(mockRes.redirect).toHaveBeenCalledWith('mockAuthorizeUrl');
-      expect(mockReq.session.nonce).toBeDefined();
       expect(authState.nonce).toBeDefined();
+      // The nonce goes into a SameSite=Lax cookie: the Strict session cookie is not sent back
+      // when the OAuth provider redirects to us.
+      expect(mockRes.cookie).toHaveBeenCalledWith('oauth_nonce', authState.nonce,
+        expect.objectContaining({ httpOnly: true, sameSite: 'lax' }));
     });
 
     it('should return an error if the platform name does not match the controller', () => {
@@ -113,6 +117,52 @@ describe('AbstractOAuthController', () => {
       // Assertions
       expect(mockRes.status).toHaveBeenCalledWith(500);
       expect(mockRes.send).toHaveBeenCalledWith({ message: 'Internal server error: platform name does not match controller.' });
+    });
+  });
+
+  describe('verifyRedirect (nonce check against login CSRF)', () => {
+    const makeRes = () => ({
+      status: jest.fn().mockReturnThis(),
+      send: jest.fn(),
+      clearCookie: jest.fn(),
+    });
+
+    it('accepts the state when its nonce matches the cookie, and clears the cookie', () => {
+      const mockRes = makeRes();
+      const ok = new MockAbstractOAuthController().verifyRedirect(
+        { cookies: { oauth_nonce: 'abc123' } }, mockRes, { platform: mockPlatform, nonce: 'abc123' });
+      expect(ok).toBe(true);
+      expect(mockRes.status).not.toHaveBeenCalled();
+      expect(mockRes.clearCookie).toHaveBeenCalledWith('oauth_nonce');
+    });
+
+    it.each([
+      ['a different nonce', { oauth_nonce: 'abc123' }, 'other'],
+      ['no nonce in the state', { oauth_nonce: 'abc123' }, undefined],
+      ['no nonce cookie', {}, 'abc123'],
+      ['no cookies at all', undefined, 'abc123'],
+    ])('refuses the login with %s', (_name, cookies, nonce) => {
+      const mockRes = makeRes();
+      const ok = new MockAbstractOAuthController().verifyRedirect(
+        { cookies }, mockRes, { platform: mockPlatform, nonce });
+      expect(ok).toBe(false);
+      expect(mockRes.status).toHaveBeenCalledWith(401);
+    });
+  });
+
+  describe('safeRedirectPath (no open redirect after login)', () => {
+    it.each(['/', '/simulator', '/dashboard/saved?x=1'])('keeps the local path %s', (target) => {
+      expect(safeRedirectPath(target)).toBe(target);
+    });
+
+    it.each(['@evil.com', '//evil.com', '/\\evil.com', '.evil.com', 'https://evil.com', '/x\nSet-Cookie: a=b', '', undefined, 42])(
+      'replaces %p by /', (target) => {
+        expect(safeRedirectPath(target)).toBe('/');
+      });
+
+    it('builds the URL on SERVER_URL only', () => {
+      const url = redirectUrlAfterLogin({ originalTarget: '@evil.com', originalQuery: '' });
+      expect(url).toBe(`${process.env.SERVER_URL}/`);
     });
   });
 
@@ -187,7 +237,7 @@ describe('AbstractOAuthController', () => {
     };
     const mockAuthState: any = {
       platform: 'mockPlatform',
-      originalTarget: 'mockTarget',
+      originalTarget: '/mockTarget',
       originalQuery: 'mockQuery',
     };
     // Mock user save
@@ -295,15 +345,15 @@ describe('AbstractOAuthController', () => {
     it('should set the token in the session and redirect to the original target if user accepts terms', async () => {
       const authState: authStateInterface = {
         platform: mockPlatform,
-        originalTarget: 'mockTarget',
+        originalTarget: '/mockTarget',
         originalQuery: 'mockQuery',
       };
-      testAcceptRedirectTest(user, `${process.env.SERVER_URL}${authState.originalTarget}?${authState.originalQuery}`)
+      await testAcceptRedirectTest(user, `${process.env.SERVER_URL}${authState.originalTarget}?${authState.originalQuery}`)
     });
 
 
     it('should set the token in the session and redirect to the dashboard if user has not accepted terms', async () => {
-      testAcceptRedirectTest(userNoAccept, `${process.env.SERVER_URL}/dashboard`);
+      await testAcceptRedirectTest(userNoAccept, `${process.env.SERVER_URL}/dashboard`);
     });
 
     let testAcceptRedirectTest = async (mockedUser: any, redirect: string) => {

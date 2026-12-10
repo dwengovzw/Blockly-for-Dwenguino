@@ -33,8 +33,8 @@ esp32_version="$(basename "${esp32_versions[0]}")"
 
 "$arduino_cli" core update-index --additional-urls "$urls"
 
-echo "Installing the toolchain for Halberd (adafruit:nrf52)"
-"$arduino_cli" core install adafruit:nrf52 --additional-urls "$urls"
+echo "Installing the toolchain for Halberd (adafruit:nrf52@1.7.0)"
+"$arduino_cli" core install adafruit:nrf52@1.7.0 --additional-urls "$urls"
 
 echo "Installing the toolchain for Dwenguino V3 (dwengo:esp32@$esp32_version)"
 "$arduino_cli" core install "dwengo:esp32@$esp32_version" --additional-urls "$urls"

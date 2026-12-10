@@ -16,8 +16,8 @@ The application has the following features:
 To run the backend application:
 * Set the correct parameters in the backend/.env file. 
 * Be sure to set MONGODB_URI to a valid mongodb instance running on your system (or in the cloud).
-* Run `npm install`
-* Start the application using `node --experimental-modules index.js` 
+* Run `npm ci`
+* Build with `npm run build-dev` and start the application with `npm start`
 
 
 ### Dependencies
@@ -30,19 +30,27 @@ To run the backend application:
 To execute the compiled code on the Dwenguino µC, you need our custom usb bootloader. More information can be found on the [github page](https://github.com/dwengovzw/MassStorageBootloader) of the project.
 
 
-### Deploying the application
+### Running with Docker (recommended)
 
-On linux, run the deploy.sh script in the deploy folder.
+The `Dockerfile` builds everything (frontend, backend and the compilers for all boards) into one
+image. All configuration is passed as environment variables when the container starts; see
+[backend/.env.example](backend/.env.example) for every setting.
 
-### Building the application
+```bash
+docker build -t dwenguinoblockly .
+docker run --env-file backend/.env -p 12032:12032 dwenguinoblockly
+```
 
-#### In production
+The container needs a MongoDB (`MONGODB_URI`). `GET /healthz` answers 200 when the app and its
+database are up; Docker uses it as health check. `docker stop` shuts the app down gracefully.
 
-Run `npm install` and use `npm run build` to build the application. Start the backend application with `/backend/index.js`.
+### Building and running without Docker
 
-#### In development
+* Production: `npm ci`, `npm run build`, then `npm start` (reads `backend/.env`).
+* Development: `npm ci`, `npm run build-dev`, then `npm start`. Use
+  `npm run build-dev-frontend-watch` to rebuild the frontend on changes.
 
-Run `npm install` and use `npm run build-dev` to build the application. This makes debugging in the browser possible. Use the script `start.sh` to start the server locally.
+Copy `backend/.env.example` to `backend/.env` and fill it in first.
 
 ### Contributing
 
@@ -72,7 +80,7 @@ sudo apt install mongodb-org
 Install npm dependencies:
 ```bash
 cd Blockly-for-Dwenguino
-npm install --legacy-peer-deps
+npm ci
 ```
 
 

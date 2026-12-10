@@ -1,5 +1,6 @@
 import OAuthState from "../datatypes/oauthState.js";
 import db from "../config/db.config.js"
+import { safeRedirectPath } from "./abstract.oauth.controller.js";
 
 
 class OAuthController {
@@ -23,8 +24,14 @@ class OAuthController {
         }
         let state;
         if (originalRequestInfo){
-            let reqInfo = JSON.parse(originalRequestInfo);
-            state = new OAuthState(db.PLATFORMS[platform], reqInfo.originalTarget, reqInfo.originalQuery);
+            let reqInfo
+            try {
+                reqInfo = JSON.parse(originalRequestInfo);
+            } catch {
+                return res.status(400).send({ message: "Invalid login request" });
+            }
+            state = new OAuthState(db.PLATFORMS[platform], safeRedirectPath(reqInfo?.originalTarget),
+                typeof reqInfo?.originalQuery === "string" ? reqInfo.originalQuery : "");
         } else {
             state = new OAuthState(db.PLATFORMS[platform]);
         }
@@ -37,7 +44,12 @@ class OAuthController {
      * @param res 
      */
     redirect(req, res) {
-        let state = req.query?.state ? JSON.parse(req.query?.state) : {}
+        let state
+        try {
+            state = req.query?.state ? JSON.parse(req.query.state) : {}
+        } catch {
+            return res.status(400).send({ message: "Authentication failed! Invalid state" });
+        }
         if (state.platform && Object.values(db.PLATFORMS).includes(state.platform)){
             this.oauthControllers[state.platform].redirect(req, res, state);
         } else {
