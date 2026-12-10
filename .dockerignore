@@ -1,0 +1,26 @@
+# Keep the build context small and free of secrets.
+.git
+.github
+.vscode
+.venv
+node_modules
+**/node_modules
+environments
+
+# Secrets and local configuration
+**/.env
+**/*.env
+backend/security
+
+# Build output (rebuilt inside the image)
+backend/dist
+**/js/dist
+
+# Left-over compiles
+backend/compilation/sketch-*
+
+# Not needed to run the app
+docs
+documentation
+tests
+*.md

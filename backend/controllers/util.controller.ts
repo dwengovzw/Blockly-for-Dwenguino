@@ -7,6 +7,7 @@ const exec = childProcess.exec;
 import fs from 'fs';
 import path from 'path';
 import { mkdirp } from 'mkdirp'
+import { logger } from '../utils/logger.js';
 import { buildCompilerEnv, compilerUserOptions, validateSketchSource, hideServerPaths } from './compile_guard.js';
 
 class UtilController{
@@ -28,7 +29,7 @@ class UtilController{
      * plus extraEnv, never the server's secrets, and runs as COMPILE_UID/COMPILE_GID when set.
      */
     static handleExternalCommandWithEnv(command, extraEnv: Record<string, string>, errorHandler, successHandler){
-        console.log(command);
+        logger.debug("compile step:", command);
         exec(command, {
                 timeout: UtilController.externalCommandTimeoutMs,
                 maxBuffer: UtilController.externalCommandMaxBuffer,
@@ -128,7 +129,7 @@ class UtilController{
      */
     static saveFileAndRunNext(code, res, objid, filename, next){
         UtilController.saveFile(code, objid, filename, (error)=>{
-            console.log("Error writing file");
+            logger.error("Unable to write the program file", error);
             UtilController.sendErrorMessage(res, "error", "Unable to wirte file", error, "");
         }, ()=>{
             next(res, objid);
@@ -236,10 +237,9 @@ class UtilController{
         let sketchDir = path.resolve(UtilController.prefix + "/" + UtilController.compilationFolder + "/sketch-" + objid);
         try {
             fs.rmSync(sketchDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
-            console.log("Build directory successfully removed.");
+            logger.debug("Removed build folder", sketchDir);
         } catch (error) {
-            console.log("Was unable to remove the build directory");
-            console.log(error);
+            logger.warn("Unable to remove the build folder", sketchDir, error);
         }
     }
 

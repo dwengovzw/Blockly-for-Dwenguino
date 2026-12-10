@@ -66,6 +66,12 @@ Changing the JWT and cookie secrets after A1.1 is deployed is part of Window 2 (
 
 ## A2. Make the app deployable *(M)*
 
+> **Status:** done on branch `feat/a2-deployability`. Deviations from the list below:
+> - **Web server user:** it still runs as root, so it can start the compiler as the unprivileged user `compiler` (`COMPILE_UID`). Running the web server itself as non-root comes with the separate compile container (A5.4).
+> - **`COMPILE_TMP_DIR`:** dropped. The Dwenguino Makefile needs each compile's folder inside `backend/compilation`.
+> - **Logger:** a small leveled logger (`LOG_LEVEL`) replaces `pino`, so no new dependency.
+> - **`deploy/docker_deploy.sh`:** kept until Jenkins is retired (B5), because the current pipeline still uses it.
+
 Goal: one image, configured only through environment variables, that starts the same way everywhere.
 
 - **A2.1 Dockerfile in this repo (multi-stage).**

@@ -2,6 +2,7 @@ import path from 'path';
 let __dirname = path.resolve();
 
 import express from 'express';
+import mongoose from 'mongoose';
 import cookieParser from 'cookie-parser';
 
 //mongoose.set('debug', true);
@@ -41,16 +42,10 @@ let corsOptions = {
 let options = {}
 
 // Setup server port
-var port = 12032;
-console.log("Port: " + port);
+var port = parseInt(process.env.PORT || "12032", 10);
 
 
-let sslPort = process.env.SSLPORT || 443;;
-console.log("SSL port: " + sslPort);
-
-console.log("Starting backend index");
-
-console.log(__dirname);
+let sslPort = process.env.SSLPORT || 443;
 
 const defaultViewDirectories = [
     "backend/views",
@@ -164,6 +159,19 @@ if (process.env.NODE_ENV === 'production') {
     // Debug setup
     app.use('/dwenguinoblockly', express.static(path.join(__dirname, 'Blockly-for-Dwenguino')));
 }
+
+// Health check for Docker and uptime monitors: 200 when the database is reachable, else 503.
+app.get("/healthz", async (req, res) => {
+    try {
+        if (mongoose.connection.readyState === 1) {
+            await mongoose.connection.db?.admin().ping();
+            return res.status(200).json({ status: "ok" });
+        }
+    } catch {
+        // fall through to 503
+    }
+    res.status(503).json({ status: "database unavailable" });
+});
 
 // Set favicon
 app.get("/favicon.ico", (req, res) => {
