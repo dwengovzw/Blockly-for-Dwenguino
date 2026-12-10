@@ -1,4 +1,9 @@
 var MSG_FALLBACK = {
+  pinNotOnBoardWarning: "The %2 board has no pin %1. Choose another pin or another board.",
+  pinNoPwmWarning: "Pin %1 of the %2 board has no PWM, so it cannot output values between 0 and 255. Choose another pin.",
+  pinNoAnalogWarning: "Pin %1 of the %2 board cannot read analog values. Choose an A pin.",
+  pinNoServoWarning: "Pin %1 of the %2 board cannot drive a servo. Choose another pin.",
+  pinNoToneWarning: "Pin %1 of the %2 board cannot play a tone. Choose another pin.",
   ArduinoWarningTitle: "Warning",
   ArduinoWarning: "In arduino editing mode the features of the editor are limited to basic graphical programming. The simulation environments as well as the option to upload to physical hardware are not supported!",
   arduinoCodeCopied: "Arduino code copied to clipboard",

@@ -1,6 +1,11 @@
 /* dutch translation file */
 
 var MSG = {
+  pinNotOnBoardWarning: "Het %2-bord heeft geen pin %1. Kies een andere pin of een ander bord.",
+  pinNoPwmWarning: "Pin %1 van het %2-bord heeft geen PWM en kan dus geen waarden tussen 0 en 255 uitsturen. Kies een andere pin.",
+  pinNoAnalogWarning: "Pin %1 van het %2-bord kan geen analoge waarden lezen. Kies een A-pin.",
+  pinNoServoWarning: "Pin %1 van het %2-bord kan geen servo aansturen. Kies een andere pin.",
+  pinNoToneWarning: "Pin %1 van het %2-bord kan geen toon spelen. Kies een andere pin.",
   ArduinoWarningTitle: "Opgelet!",
   ArduinoWarning: "De Arduino editeermodus heeft een beperkte functionaliteit. Je kan enkel een kleine subset van programmeerblokken gebruiken. Ook de simulator gebruiken en je code uploaden naar de hardware kan niet in deze modus. Deze modus heeft enkel als doel om het mogelijk te maken eenvoudige grafische programma's te schrijven voor de Arduino.",
   arduinoCodeCopied: "Arduino-code werd gekopieerd naar het klembord",

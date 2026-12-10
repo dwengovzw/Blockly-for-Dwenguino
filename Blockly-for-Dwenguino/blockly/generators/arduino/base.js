@@ -44,13 +44,13 @@ Blockly.Arduino.base_map = function() {
 Blockly.Arduino.inout_buildin_led = function() {
   var value_state = Blockly.Arduino.valueToCode(this, "STATE", Blockly.Arduino.ORDER_ATOMIC);
   //Blockly.Arduino.setups_['setup_output_13'] = 'pinMode(13, OUTPUT);';
-  let code = 'pinMode(13, OUTPUT);\n'
-  code += 'digitalWrite(13, ' + value_state + ');\n'
+  let code = 'pinMode(LED13, OUTPUT);\n'
+  code += 'digitalWrite(LED13, ' + value_state + ');\n'
   return code;
 };
 
 Blockly.Arduino.inout_digital_write = function() {
-  var dropdown_pin = this.getFieldValue('PIN');
+  var dropdown_pin = DwenguinoPins.cppName(this.getFieldValue('PIN'));
   var dropdown_stat = this.getFieldValue('STAT');
   //Blockly.Arduino.setups_['setup_output_' + dropdown_pin] = 'pinMode(' + dropdown_pin + ', OUTPUT);';
   let code = 'pinMode(' + dropdown_pin + ', OUTPUT);\n'
@@ -69,7 +69,7 @@ Blockly.Arduino.inout_digital_write_pin = function() {
 };
 
 Blockly.Arduino.inout_digital_read = function() {
-  var dropdown_pin = this.getFieldValue('PIN');
+  var dropdown_pin = DwenguinoPins.cppName(this.getFieldValue('PIN'));
   //Blockly.Arduino.setups_['setup_input_' + dropdown_pin] = 'pinMode(' + dropdown_pin + ', INPUT);';
   let code = 'pinMode(' + dropdown_pin + ', INPUT);\n'
   code += 'digitalRead(' + dropdown_pin + ')';

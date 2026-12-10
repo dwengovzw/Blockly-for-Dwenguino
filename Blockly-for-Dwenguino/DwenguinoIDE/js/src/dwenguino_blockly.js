@@ -464,6 +464,10 @@ let DwenguinoBlockly = {
     }
     DwenguinoBlockly.currentBoard = boardKey;
     DwenguinoBlockly.compilationPath = settings.hostname + DwenguinoBlockly.compilationRoutes[boardKey];
+    // Pin dropdowns and pin warnings follow the selected board.
+    if (window.DwenguinoPins) {
+      window.DwenguinoPins.setBoard(boardKey);
+    }
 
     const boardSelect = document.getElementById("db_menu_item_board_selection");
     if (boardSelect) {
@@ -1130,6 +1134,9 @@ let DwenguinoBlockly = {
       zoom: { controls: true, wheel: true },
       undo: true,
     });
+    if (window.DwenguinoPins) {
+      window.DwenguinoPins.attach(workspace);
+    }
     window.addEventListener("resize", DwenguinoBlockly.onresize, false);
     DwenguinoBlockly.onresize();
     Blockly.svgResize(workspace);

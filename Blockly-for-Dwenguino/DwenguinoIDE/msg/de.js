@@ -1,4 +1,9 @@
 var MSG = {
+  pinNotOnBoardWarning: "Das Board %2 hat keinen Pin %1. Wähle einen anderen Pin oder ein anderes Board.",
+  pinNoPwmWarning: "Pin %1 des Boards %2 hat kein PWM und kann daher keine Werte zwischen 0 und 255 ausgeben. Wähle einen anderen Pin.",
+  pinNoAnalogWarning: "Pin %1 des Boards %2 kann keine analogen Werte lesen. Wähle einen A-Pin.",
+  pinNoServoWarning: "Pin %1 des Boards %2 kann keinen Servo ansteuern. Wähle einen anderen Pin.",
+  pinNoToneWarning: "Pin %1 des Boards %2 kann keinen Ton abspielen. Wähle einen anderen Pin.",
   arduinoCodeCopied: "Arduino code copied to clipboard",
   title: "DwenguinoBlockly",
   blocks: "Blöcke",

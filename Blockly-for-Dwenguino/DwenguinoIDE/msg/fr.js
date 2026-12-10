@@ -1,4 +1,9 @@
 var MSG = {
+  pinNotOnBoardWarning: "La carte %2 n'a pas de broche %1. Choisissez une autre broche ou une autre carte.",
+  pinNoPwmWarning: "La broche %1 de la carte %2 n'a pas de PWM : elle ne peut pas sortir de valeurs entre 0 et 255. Choisissez une autre broche.",
+  pinNoAnalogWarning: "La broche %1 de la carte %2 ne peut pas lire de valeurs analogiques. Choisissez une broche A.",
+  pinNoServoWarning: "La broche %1 de la carte %2 ne peut pas commander un servo. Choisissez une autre broche.",
+  pinNoToneWarning: "La broche %1 de la carte %2 ne peut pas jouer de son. Choisissez une autre broche.",
   arduinoCodeCopied: "Arduino code copied to clipboard",
   title: "DwenguinoBlockly",
   blocks: "Blocs",

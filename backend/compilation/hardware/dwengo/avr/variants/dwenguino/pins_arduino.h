@@ -81,6 +81,37 @@ static const uint8_t A5 = 29;
 static const uint8_t A6 = 30; 
 static const uint8_t A7 = 31;
 
+// Names of the expansion-connector pins as printed on the board (D0 to D23).
+// The Blockly environment uses these names so the same program also compiles
+// for the Dwenguino V3 and the Halberd, which use other pin numbers.
+static const uint8_t D0 = 0;
+static const uint8_t D1 = 1;
+static const uint8_t D2 = 2;
+static const uint8_t D3 = 3;
+static const uint8_t D4 = 4;
+static const uint8_t D5 = 5;
+static const uint8_t D6 = 6;
+static const uint8_t D7 = 7;
+static const uint8_t D8 = 8;
+static const uint8_t D9 = 9;
+static const uint8_t D10 = 10;
+static const uint8_t D11 = 11;
+static const uint8_t D12 = 12;
+static const uint8_t D13 = 13;
+static const uint8_t D14 = 14;
+static const uint8_t D15 = 15;
+static const uint8_t D16 = 16;
+static const uint8_t D17 = 17;
+static const uint8_t D18 = 18;
+static const uint8_t D19 = 19;
+static const uint8_t D20 = 20;
+static const uint8_t D21 = 21;
+static const uint8_t D22 = 22;
+static const uint8_t D23 = 23;
+
+// The LED on pin 13 next to the eight LEDs.
+static const uint8_t LED13 = 13;
+
 static const uint8_t BAND_GAP = 70; 
 static const uint8_t GROUND = 71; // = 31 - 8 + 48 (for more info see analog_pin_to_channel_PGM at the end of this file)
 

@@ -1,4 +1,9 @@
 var MSG = {
+  pinNotOnBoardWarning: "Papan %2 tiada pin %1. Pilih pin lain atau papan lain.",
+  pinNoPwmWarning: "Pin %1 pada papan %2 tiada PWM, jadi ia tidak boleh mengeluarkan nilai antara 0 dan 255. Pilih pin lain.",
+  pinNoAnalogWarning: "Pin %1 pada papan %2 tidak boleh membaca nilai analog. Pilih pin A.",
+  pinNoServoWarning: "Pin %1 pada papan %2 tidak boleh mengawal servo. Pilih pin lain.",
+  pinNoToneWarning: "Pin %1 pada papan %2 tidak boleh memainkan nada. Pilih pin lain.",
   title: "Kod",
   blocks: "Blok",
   linkTooltip: "Simpan dan pautkan kepada blok.",
