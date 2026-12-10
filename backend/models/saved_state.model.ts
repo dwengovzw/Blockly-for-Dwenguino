@@ -10,6 +10,8 @@ import {
   SCENARIO
 } from "../../shared/types/saved_state.types.js";
 
+import { BOARDS, DEFAULT_BOARD } from "../../shared/types/boards.js";
+
 import { IUser } from "./user.model.js";
 
 /* ---------- Mongoose document type ---------- */
@@ -90,6 +92,13 @@ const SavedStateSchema = new Schema<ISavedStateDoc>({
     type: String,
     required: true,
     default: SCENARIO.spyrograph
+  },
+  // Programs saved before boards could be chosen were made for the Dwenguino.
+  board: {
+    type: String,
+    enum: Object.keys(BOARDS),
+    required: true,
+    default: DEFAULT_BOARD
   }
 });
 

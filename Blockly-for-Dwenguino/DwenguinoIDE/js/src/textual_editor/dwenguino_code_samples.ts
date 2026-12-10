@@ -11,14 +11,14 @@ let DwenguinoCodeSamples = {
 void setup()
 {
   initDwenguino();     // Initialize all Dwenguino functionality.
-  pinMode(13, OUTPUT); // Set led 13 in the top left of the Dwenguino board as output.
+  pinMode(LED13, OUTPUT); // Set LED13 in the top left of the Dwenguino board as output.
 }
 // The loop function runs over and over again forever.
 void loop()
 {
-  digitalWrite(13, HIGH); // Turn the LED on pin 13 on (HIGH is the voltage level and equals 5V).
+  digitalWrite(LED13, HIGH); // Turn LED13 on (HIGH is the voltage level and equals 5V).
   delay(1000);            // Wait for 1000 milliseconds, which equals 1 second.
-  digitalWrite(13, LOW);  // Turn the LED on pin 13 off by making the voltage LOW (0V).
+  digitalWrite(LED13, LOW);  // Turn LED13 off by making the voltage LOW (0V).
   delay(1000);            // Wait for a second.
 }`,
   Bluetooth: `
@@ -92,23 +92,23 @@ void loop()
   // E.g. if the left ((W)est) button is pressed, show "West" on screen
   if (digitalRead(SW_W) == PRESSED)
   {
-    dwenguinoLCD.print("West ")
+    dwenguinoLCD.print("West ");
   }
   if (digitalRead(SW_S) == PRESSED)
   {
-    dwenguinoLCD.print("South ")
+    dwenguinoLCD.print("South ");
   }
   if (digitalRead(SW_E) == PRESSED)
   {
-    dwenguinoLCD.print("East ")
+    dwenguinoLCD.print("East ");
   }
   if (digitalRead(SW_N) == PRESSED)
   {
-    dwenguinoLCD.print("North ")
+    dwenguinoLCD.print("North ");
   }
   if (digitalRead(SW_C) == PRESSED)
   {
-    dwenguinoLCD.print("Center ")
+    dwenguinoLCD.print("Center ");
   }
   
   delay(500);
@@ -341,13 +341,13 @@ void loop() {
 */
 
 // Macro's
-#define TRIGGER_PIN 12   // Dwenguino pin tied to trigger pin on the ultrasonic sensor.
-#define ECHO_PIN 11      // Dwenguino pin tied to echo pin on the ultrasonic sensor.
+#define TRIGGER_PIN D12  // Dwenguino pin tied to trigger pin on the ultrasonic sensor.
+#define ECHO_PIN D11     // Dwenguino pin tied to echo pin on the ultrasonic sensor.
 #define MAX_DISTANCE 200 // Maximum distance we want to ping for (in centimeters). Maximum sensor distance is rated at 450cm.
 
-#define SOUND_PIN 10 // Dwenguino pin tied to sound impact sensor output.
+#define SOUND_PIN D10// Dwenguino pin tied to sound impact sensor output.
 
-#define DHT11PIN 3 // Dwenguino pin tied to the DHT11 signal pin.
+#define DHT11PIN D3// Dwenguino pin tied to the DHT11 signal pin.
 
 NewPing sonar(TRIGGER_PIN, ECHO_PIN, MAX_DISTANCE); // Make a sonar object.
 
@@ -480,7 +480,7 @@ void setup()
 {
   // The setup function runs once when you press reset or power the board.
   initDwenguino();     // Initialize all Dwenguino functionality.
-  pinMode(13, OUTPUT); // Set led 13 in the top left of the Dwenguino board as output.
+  pinMode(LED13, OUTPUT); // Set LED13 in the top left of the Dwenguino board as output.
 
   dwenguinoLCD.clear();             // Remove all text from the display.
   dwenguinoLCD.print("Welcome to"); // Show text on the display
@@ -490,10 +490,10 @@ void setup()
 void loop()
 {
   // The loop function runs over and over again forever.
-  digitalWrite(13, HIGH); // Turn the LED on pin 13 on (HIGH is the voltage level and equals 5V).
+  digitalWrite(LED13, HIGH); // Turn LED13 on (HIGH is the voltage level and equals 5V).
   LEDS = 0b10101010;      // The horizontal row of leds is mapped to the 'LEDS' variable.
   delay(1000);            // Wait for 1000 milliseconds, which equals 1 second.
-  digitalWrite(13, LOW);  // Turn the LED on pin 13 off by making the voltage LOW (0V).
+  digitalWrite(LED13, LOW);  // Turn LED13 off by making the voltage LOW (0V).
   LEDS = 0b01010101;      // Assign a new led pattern to the leds
   delay(1000);            // Wait for a second.
 }`

@@ -14,12 +14,14 @@ export const BOARDS = {
         label: "Dwenguino V3",
         compilationRoute: "/utilities/getDwenguinoV3Binary",
         fileExtension: ".uf2",
+        uf2Drive: "DWENGUINO3",
     },
     halberd: {
         key: "halberd",
         label: "Halberd",
         compilationRoute: "/utilities/getHalberdBinary",
         fileExtension: ".uf2",
+        uf2Drive: "HALBERD",
     },
 };
 export const DEFAULT_BOARD = "dwenguino";

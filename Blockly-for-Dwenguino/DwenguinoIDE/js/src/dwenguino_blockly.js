@@ -11,6 +11,7 @@ import 'jquery-ui/ui/widgets/resizable';
 import 'bootstrap';
 import TextualEditor from './textual_editor/textual_editor.ts'
 import { ScenarioNames } from './simulation/dwenguino_simulation.js'
+import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
 
 window.$ = window.jQuery = jQuery;
 
@@ -40,15 +41,7 @@ let DwenguinoBlockly = {
   cookiesInformation: null,
 
   compilationPath: "",
-  compilationRoutes: {
-    dwenguino: "/utilities/getDwenguinoBinary",
-    halberd: "/utilities/getHalberdBinary",
-  },
-  boards: {
-    "dwenguino": { value: "dwenguino", label: "Dwenguino" },
-    "halberd": { value: "halberd", label: "Halberd" },
-  },
-  currentBoard: "dwenguino",
+  currentBoard: DEFAULT_BOARD,
   textualEditor: new TextualEditor("db_code_pane"),
   currentProgrammingContext: "blocks", // The current coding context can be blocks or text.
   programSavedIntoAccount: true,
@@ -435,11 +428,9 @@ let DwenguinoBlockly = {
 
     boardSelect.innerHTML = "";
         
-    const boards = DwenguinoBlockly.boards;
-
-    Object.values(boards).forEach((board) => {
+    Object.values(BOARDS).forEach((board) => {
       const option = document.createElement("option");
-      option.value = board.value;
+      option.value = board.key;
       option.textContent = board.label;
       boardSelect.appendChild(option);
     });
@@ -459,11 +450,11 @@ let DwenguinoBlockly = {
     }
   },
   setCurrentBoard: function (boardKey, persist = true) {
-    if (!DwenguinoBlockly.compilationRoutes[boardKey]) {
-      boardKey = "dwenguino";
+    if (!isBoardKey(boardKey)) {
+      boardKey = DEFAULT_BOARD;
     }
     DwenguinoBlockly.currentBoard = boardKey;
-    DwenguinoBlockly.compilationPath = settings.hostname + DwenguinoBlockly.compilationRoutes[boardKey];
+    DwenguinoBlockly.compilationPath = settings.hostname + BOARDS[boardKey].compilationRoute;
     // Pin dropdowns and pin warnings follow the selected board.
     if (window.DwenguinoPins) {
       window.DwenguinoPins.setBoard(boardKey);
@@ -476,7 +467,7 @@ let DwenguinoBlockly = {
 
     const runButton = document.getElementById("db_menu_item_run");
     if (runButton) {
-      runButton.title = `Compile and download for ${boardKey}`;
+      runButton.title = `Compile and download for ${BOARDS[boardKey].label}`;
     }
 
     if (persist && window.localStorage) {
@@ -496,7 +487,9 @@ let DwenguinoBlockly = {
       var xmlCode = Blockly.Xml.domToText(xml);
       console.debug(xmlCode);
       localStorage.workspaceXml = xmlCode;
-      DwenguinoBlockly.download("blocks.xml", xmlCode);
+      // The file remembers its board; Blockly ignores the attribute.
+      xml.setAttribute("board", DwenguinoBlockly.currentBoard);
+      DwenguinoBlockly.download("blocks.xml", Blockly.Xml.domToText(xml));
 
       // Get javascript and python for current code
       let javascriptCode = "";
@@ -765,13 +758,8 @@ let DwenguinoBlockly = {
   },
 
   getFilenameForCurrentContext: function () {
-    // if halberd set extension to .uf2
-    let compiledFilenameExtension
-    if (DwenguinoBlockly.currentBoard === "halberd") {
-      compiledFilenameExtension = ".uf2";
-    } else {
-      compiledFilenameExtension = ".dw";
-    }
+    // .dw for the Dwenguino, .uf2 for the boards with a UF2 bootloader
+    let compiledFilenameExtension = BOARDS[DwenguinoBlockly.currentBoard].fileExtension;
     if (DwenguinoBlockly.currentProgrammingContext === "blocks") {
       return "program" + compiledFilenameExtension;
     } else if (DwenguinoBlockly.currentProgrammingContext === "text") {
@@ -904,6 +892,9 @@ let DwenguinoBlockly = {
               filename = localfilename;
             }
             DwenguinoBlockly.downloadBlobToFile(blob, filename);
+            if (filename.endsWith(".uf2")) {
+              DwenguinoBlockly.showUf2Instructions(filename);
+            }
           }
           // To here
 
@@ -951,6 +942,39 @@ let DwenguinoBlockly = {
     $("#notificationModal").modal("show");
   },
 
+  /**
+   * Explains how to copy a downloaded .uf2 file onto the selected board.
+   * Each board's steps can be switched off with "Don't show this again".
+   */
+  showUf2Instructions: function (filename) {
+    const board = BOARDS[DwenguinoBlockly.currentBoard];
+    if (!board.uf2Drive) {
+      return;
+    }
+    const storageKey = "dwenguino_hide_uf2_help_" + board.key;
+    if (window.localStorage && window.localStorage.getItem(storageKey)) {
+      return;
+    }
+    const translate = (key) => DwenguinoBlocklyLanguageSettings.translate([key]);
+    const escape = (text) => $("<div>").text(text).html();
+    const bootStepKey = board.key === BOARDS.halberd.key ? "uf2StepBootHalberd" : "uf2StepBootDwenguinoV3";
+    const steps = [
+      translate("uf2StepConnect").replace("%1", board.label),
+      translate(bootStepKey),
+      translate("uf2StepDrive").replace("%1", board.uf2Drive),
+      translate("uf2StepCopy").replace("%1", filename),
+    ];
+    const message =
+      "<ol>" + steps.map((step) => "<li>" + escape(step) + "</li>").join("") + "</ol>" +
+      '<label><input type="checkbox" id="uf2_help_hide"> ' + escape(translate("uf2HelpDontShowAgain")) + "</label>";
+    DwenguinoBlockly.showNotificationModal(escape(translate("uf2HelpTitle")), message);
+    $("#notificationModal").one("hidden.bs.modal", () => {
+      if ($("#uf2_help_hide").is(":checked") && window.localStorage) {
+        window.localStorage.setItem(storageKey, "1");
+      }
+    });
+  },
+
   showSaveToProfileModal: function () {
     $("#saveToProfileModal .modal-header").html(
       DwenguinoBlocklyLanguageSettings.translate(["saveToProfile"])
@@ -982,11 +1006,13 @@ let DwenguinoBlockly = {
     });
 
     $("#db_menu_item_clear").click(function () {
+      const dwenguinoEmptyProgram = '#include <Wire.h>\n#include <Dwenguino.h>\n#include <LiquidCrystal.h>\n\nvoid setup(){\ninitDwenguino();\ndwenguinoLCD.setCursor(2,0);\ndwenguinoLCD.print(String("Dwenguino ;)"));\n}\n\nvoid loop(){}\n';
       let emptyProgramCode = {
-        [DwenguinoBlockly.boards.dwenguino.value]: '#include <Wire.h>\n#include <Dwenguino.h>\n#include <LiquidCrystal.h>\n\nvoid setup(){\ninitDwenguino();\ndwenguinoLCD.setCursor(2,0);\ndwenguinoLCD.print(String("Dwenguino ;)"));\n}\n\nvoid loop(){}\n',
-        [DwenguinoBlockly.boards.halberd.value]: 'void setup(){\n\n};\n\nvoid loop() {\n\n}\n',
+        [BOARDS.dwenguino.key]: dwenguinoEmptyProgram,
+        [BOARDS.dwenguino_v3.key]: dwenguinoEmptyProgram,
+        [BOARDS.halberd.key]: 'void setup(){\n\n};\n\nvoid loop() {\n\n}\n',
       }
-      var code = emptyProgramCode[DwenguinoBlockly.currentBoard] || emptyProgramCode[DwenguinoBlockly.boards.halberd.value]
+      var code = emptyProgramCode[DwenguinoBlockly.currentBoard] || emptyProgramCode[BOARDS.halberd.key]
   '';
       DwenguinoBlockly.downloadDwenguinoBinaryHandlerAjax(code);
     });
@@ -1103,6 +1129,16 @@ let DwenguinoBlockly = {
   },
 
   loadFileXmlIntoWorkspace: function (xml_content) {
+    // Files saved with a board switch to that board (before loading, so the
+    // pin warnings are for the right board).
+    try {
+      const board = Blockly.Xml.textToDom(xml_content).getAttribute("board");
+      if (isBoardKey(board)) {
+        DwenguinoBlockly.setCurrentBoard(board, true);
+      }
+    } catch (e) {
+      // Not valid XML: setWorkspaceBlockFromXml reports it.
+    }
     DwenguinoBlockly.setWorkspaceBlockFromXml(xml_content);
   },
 

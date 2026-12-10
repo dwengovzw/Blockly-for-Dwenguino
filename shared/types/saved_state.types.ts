@@ -1,5 +1,7 @@
 // shared/models/saved_state.types.ts
 
+import type { BoardKey } from "./boards.js";
+
 /* ---------- enums / constants ---------- */
 
 export const SAVEDPROGRAM_TYPES = {
@@ -47,6 +49,8 @@ export const SAVEDPROGRAM_TYPES = {
     inSavedItemList: boolean;
     view: string;
     scenario: string;
+    /** Board the program is for; saves from before boards existed have none. */
+    board?: BoardKey;
   }
   
   /* ---------- shared defaults ---------- */

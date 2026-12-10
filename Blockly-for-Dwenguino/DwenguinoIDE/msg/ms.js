@@ -1,4 +1,11 @@
 var MSG = {
+  uf2HelpTitle: "Letakkan program pada papan anda",
+  uf2StepConnect: "Sambungkan %1 ke komputer anda dengan kabel USB.",
+  uf2StepBootDwenguinoV3: "Tekan RESET, kemudian tekan S dalam masa setengah saat.",
+  uf2StepBootHalberd: "Tekan butang reset dua kali dengan pantas.",
+  uf2StepDrive: "Pemacu USB bernama %1 akan muncul.",
+  uf2StepCopy: "Salin %1 ke pemacu itu. Papan akan dimulakan semula dan menjalankan program anda.",
+  uf2HelpDontShowAgain: "Jangan tunjukkan lagi",
   pinNotOnBoardWarning: "Papan %2 tiada pin %1. Pilih pin lain atau papan lain.",
   pinNoPwmWarning: "Pin %1 pada papan %2 tiada PWM, jadi ia tidak boleh mengeluarkan nilai antara 0 dan 255. Pilih pin lain.",
   pinNoAnalogWarning: "Pin %1 pada papan %2 tidak boleh membaca nilai analog. Pilih pin A.",

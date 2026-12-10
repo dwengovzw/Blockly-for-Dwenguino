@@ -12,6 +12,8 @@ export interface BoardInfo {
   compilationRoute: string;
   /** Extension of the compiled file the user downloads. */
   fileExtension: string;
+  /** For UF2 boards: name of the USB drive the bootloader shows. */
+  uf2Drive?: string;
 }
 
 export const BOARDS = {
@@ -26,12 +28,14 @@ export const BOARDS = {
     label: "Dwenguino V3",
     compilationRoute: "/utilities/getDwenguinoV3Binary",
     fileExtension: ".uf2",
+    uf2Drive: "DWENGUINO3",
   },
   halberd: {
     key: "halberd",
     label: "Halberd",
     compilationRoute: "/utilities/getHalberdBinary",
     fileExtension: ".uf2",
+    uf2Drive: "HALBERD",
   },
 } as const satisfies Record<string, BoardInfo>;
 

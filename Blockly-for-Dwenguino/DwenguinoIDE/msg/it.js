@@ -1,4 +1,11 @@
 var MSG = {
+  uf2HelpTitle: "Carica il programma sulla tua scheda",
+  uf2StepConnect: "Collega la scheda %1 al computer con un cavo USB.",
+  uf2StepBootDwenguinoV3: "Premi RESET, poi premi S entro mezzo secondo.",
+  uf2StepBootHalberd: "Premi due volte rapidamente il pulsante reset.",
+  uf2StepDrive: "Compare un'unità USB chiamata %1.",
+  uf2StepCopy: "Copia %1 su quell'unità. La scheda si riavvia ed esegue il tuo programma.",
+  uf2HelpDontShowAgain: "Non mostrare più",
   pinNotOnBoardWarning: "La scheda %2 non ha il pin %1. Scegli un altro pin o un'altra scheda.",
   pinNoPwmWarning: "Il pin %1 della scheda %2 non ha PWM, quindi non può emettere valori tra 0 e 255. Scegli un altro pin.",
   pinNoAnalogWarning: "Il pin %1 della scheda %2 non può leggere valori analogici. Scegli un pin A.",

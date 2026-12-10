@@ -1,6 +1,13 @@
 /* dutch translation file */
 
 var MSG = {
+  uf2HelpTitle: "Zet het programma op je bord",
+  uf2StepConnect: "Verbind de %1 met een USB-kabel met je computer.",
+  uf2StepBootDwenguinoV3: "Druk op RESET en druk binnen een halve seconde op S.",
+  uf2StepBootHalberd: "Druk twee keer snel na elkaar op de resetknop.",
+  uf2StepDrive: "Er verschijnt een USB-schijf met de naam %1.",
+  uf2StepCopy: "Kopieer %1 naar die schijf. Het bord herstart en voert je programma uit.",
+  uf2HelpDontShowAgain: "Niet meer tonen",
   pinNotOnBoardWarning: "Het %2-bord heeft geen pin %1. Kies een andere pin of een ander bord.",
   pinNoPwmWarning: "Pin %1 van het %2-bord heeft geen PWM en kan dus geen waarden tussen 0 en 255 uitsturen. Kies een andere pin.",
   pinNoAnalogWarning: "Pin %1 van het %2-bord kan geen analoge waarden lezen. Kies een A-pin.",

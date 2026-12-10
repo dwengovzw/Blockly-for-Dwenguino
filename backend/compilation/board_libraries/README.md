@@ -25,6 +25,7 @@ came from and which version it is, and whether it was changed for the board.
 | dht (DHTlib) | 0.1.26 | copy of the AVR `dht` | `src/dht.cpp`: reads the pin with `digitalRead()` instead of AVR port registers on ESP32; `architectures=avr,esp32` |
 | DS18B20 | 1.0.0 | copy of the AVR `DS18B20` | none |
 | DS3231_RTC | 1.0.0 | copy of the AVR `DS3231_RTC` | none |
+| DwenguinoIOBoard | 1.0.0 | copy of `DwenguinoIOBoard.{h,cpp}` from the AVR `Dwenguino` library | `src/DwenguinoIOBoard.h`: the `avr/` includes only on AVR; `library.properties` added |
 | ENS160 | 3.0.1 | copy of the AVR `ENS160` | none |
 | EspSoftwareSerial | 8.1.0 | Arduino library index (provides `SoftwareSerial.h`) | none |
 | LedController | 2.0.2 | Arduino library index (AVR has 2.0.0-rc1, which does not build for ESP32) | `src/LedController_config.hpp` line 275: `this->rows` → `rows` (a template parameter; GCC 14 rejects it) |

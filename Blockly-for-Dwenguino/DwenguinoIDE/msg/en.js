@@ -1,4 +1,11 @@
 var MSG = {
+  uf2HelpTitle: "Put the program on your board",
+  uf2StepConnect: "Connect the %1 to your computer with a USB cable.",
+  uf2StepBootDwenguinoV3: "Press RESET, then press S within half a second.",
+  uf2StepBootHalberd: "Press the reset button twice, quickly.",
+  uf2StepDrive: "A USB drive called %1 appears.",
+  uf2StepCopy: "Copy %1 onto that drive. The board restarts and runs your program.",
+  uf2HelpDontShowAgain: "Don't show this again",
   pinNotOnBoardWarning: "The %2 board has no pin %1. Choose another pin or another board.",
   pinNoPwmWarning: "Pin %1 of the %2 board has no PWM, so it cannot output values between 0 and 255. Choose another pin.",
   pinNoAnalogWarning: "Pin %1 of the %2 board cannot read analog values. Choose an A pin.",
