@@ -35,7 +35,6 @@ class UserController {
     }
 
     async putInfo(req, res) {
-        console.log(req)
         let info = req.body
         let userId = req.userId
         let platform = req.platform

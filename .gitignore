@@ -15,3 +15,6 @@ Blockly-for-Dwenguino/DwenguinoIDE/js/lib/nerdamer/.travis.yml
 *.env
 
 dist/
+
+# Local TLS test certificates: never commit keys
+backend/security/

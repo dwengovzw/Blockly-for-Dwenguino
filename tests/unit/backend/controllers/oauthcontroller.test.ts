@@ -16,7 +16,7 @@ let mockOAuthController = {
 let mockReq = {
     query: {
         platform: "test",
-        originalRequestInfo: '{"originalTarget": "target", "originalQuery": "query"}',
+        originalRequestInfo: '{"originalTarget": "/target", "originalQuery": "query"}',
         state: ""
     },
     platform: "",
@@ -49,8 +49,26 @@ describe('OAuthController', () => {
             .toHaveBeenCalledWith(
                 mockReq, 
                 mockRes, 
-                new OAuthState("github", "target", "query")
+                new OAuthState("github", "/target", "query")
             );
+        });
+
+        it('should replace a return target on another site by /', () => {
+            const req = { ...mockReq, query: { ...mockReq.query, platform: "github",
+                originalRequestInfo: '{"originalTarget": "@evil.com", "originalQuery": ""}' } };
+            const oauthController = new OAuthController({"github": mockOAuthController});
+            oauthController.login(req, mockRes);
+
+            expect(mockOAuthController.login).toHaveBeenCalledWith(req, mockRes, new OAuthState("github", "/", ""));
+        });
+
+        it('should answer 400 to login info that is not JSON', () => {
+            const req = { ...mockReq, query: { ...mockReq.query, platform: "github", originalRequestInfo: "{not json" } };
+            const oauthController = new OAuthController({"github": mockOAuthController});
+            oauthController.login(req, mockRes);
+
+            expect(mockOAuthController.login).not.toHaveBeenCalled();
+            expect(mockRes.status).toHaveBeenCalledWith(400);
         });
 
         it('should send 401 error: Selected platform not supported', () => {

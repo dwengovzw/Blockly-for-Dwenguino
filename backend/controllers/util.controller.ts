@@ -7,6 +7,7 @@ const exec = childProcess.exec;
 import fs from 'fs';
 import path from 'path';
 import { mkdirp } from 'mkdirp'
+import { buildCompilerEnv, compilerUserOptions, validateSketchSource, hideServerPaths } from './compile_guard.js';
 
 class UtilController{
     //prefix = "."; // This is only required for debugging default should be .
@@ -19,16 +20,24 @@ class UtilController{
 
   
     static handleExternalCommand(command, errorHandler, successHandler){
+        UtilController.handleExternalCommandWithEnv(command, {}, errorHandler, successHandler);
+    }
+
+    /**
+     * Runs a toolchain command. The command gets a minimal environment (see buildCompilerEnv)
+     * plus extraEnv, never the server's secrets, and runs as COMPILE_UID/COMPILE_GID when set.
+     */
+    static handleExternalCommandWithEnv(command, extraEnv: Record<string, string>, errorHandler, successHandler){
         console.log(command);
-        let cmd = exec(command, {
+        exec(command, {
                 timeout: UtilController.externalCommandTimeoutMs,
-                maxBuffer: UtilController.externalCommandMaxBuffer
-            }, 
+                maxBuffer: UtilController.externalCommandMaxBuffer,
+                env: buildCompilerEnv(extraEnv),
+                ...compilerUserOptions()
+            },
             (error, stdout, stderr) => {
-                console.log(stdout);
-                console.log(stderr);
                 if (error !== null) {
-                    errorHandler(error, stderr);                
+                    errorHandler(error, stderr);
                 }else{
                     successHandler(stdout);
                 }
@@ -36,40 +45,28 @@ class UtilController{
         );
     }
 
-    static handleExternalCommandWithEnv(command, env, errorHandler, successHandler){
-        console.log(command);
-        console.log("Environment:", env);
-        let cmd = exec(command, {
-                timeout: UtilController.externalCommandTimeoutMs,
-                maxBuffer: UtilController.externalCommandMaxBuffer,
-                env: env
-            }, 
-            (error, stdout, stderr) => {
-                console.log(stdout);
-                console.log(stderr);
-                if (error !== null) {
-                    errorHandler(error, stderr);                
-                }else{
-                    successHandler(stdout);
-                }
-            }
-        );
+    /**
+     * Checks the code in the request and, when it may be compiled, saves it and runs next.
+     * Otherwise the user gets an error message explaining why the code was refused.
+     */
+    static startCompile(req, res, filename: (objid: string) => string, next: (res, objid: string) => void) {
+        let code = req.data?.["code"];
+        let refusal = validateSketchSource(code);
+        if (refusal) {
+            return UtilController.sendErrorMessage(res, "error", "The program was not compiled", null, refusal);
+        }
+        let objid = UtilController.makeid(20);
+        UtilController.saveFileAndRunNext(code, res, objid, filename(objid), next);
     }
 
     // Handle the compilation and translation to file compatible with the usb bootloader.
     static getDwenguinoBinary(req, res) {
-        let code = req.data["code"];
-        console.log(code);
-        let objid = UtilController.makeid(20);
-        UtilController.saveFileAndRunNext(code, res, objid, "sketch.cpp", UtilController.generateBinaryDwenguino);
+        UtilController.startCompile(req, res, () => "sketch.cpp", UtilController.generateBinaryDwenguino);
     }
 
     // Handle the compilation for Halberd board and translation to file compatible with the UF2 bootloader.
     static getHalberdBinary(req, res) {
-        let code = req.data["code"];
-        console.log(code);
-        let objid = UtilController.makeid(20);
-        UtilController.saveFileAndRunNext(code, res, objid, "sketch-" + objid + ".ino", UtilController.generateBinaryHalberd);
+        UtilController.startCompile(req, res, (objid) => "sketch-" + objid + ".ino", UtilController.generateBinaryHalberd);
     }
 
     /**
@@ -92,19 +89,26 @@ class UtilController{
      * @param {Callback} successHandler 
      */
     static saveFile(code, objid, filename, errorHandler, successHandler){
-        //code = '#include <Arduino.h>\n' + code; // Append arduino include
-        console.log(code);
         let filename_absolute =  path.resolve(UtilController.prefix + '/' + UtilController.compilationFolder + '/sketch-' + objid + '/' + filename);
-        console.log(filename_absolute);
 
         mkdirp(path.dirname(filename_absolute)).then(() => {
             fs.writeFile(filename_absolute, code, (error) => {
                 if (error){ 
                     errorHandler(error);
-                }else{
-                    console.log("File written sucessfully");
-                    successHandler();
+                    return;
                 }
+                // The compiler may run as another user (COMPILE_UID), which must own the folder.
+                let { uid, gid } = compilerUserOptions();
+                if (uid !== undefined && gid !== undefined) {
+                    try {
+                        fs.chownSync(path.dirname(filename_absolute), uid, gid);
+                        fs.chownSync(filename_absolute, uid, gid);
+                    } catch (err) {
+                        errorHandler(err);
+                        return;
+                    }
+                }
+                successHandler();
             })
         }).catch((err)=>{
             if (err){
@@ -148,7 +152,7 @@ class UtilController{
             }, 
             (stdout)=>{
                 // First try to compile the code with ARDUINO_DIRECTORIES_USER pointing to our hardware folder
-                let env = Object.assign({}, process.env, { ARDUINO_DIRECTORIES_USER: command_location + "/sketch-" + objid });
+                let env = { ARDUINO_DIRECTORIES_USER: command_location + "/sketch-" + objid };
                 let compile_cmd = compile_command + ' compile --fqbn dwengo:nrf52:halberd ' + command_location +  "/sketch-" + objid + " --build-path " + command_location + "/sketch-" + objid + "/" + objdir;
                 UtilController.handleExternalCommandWithEnv(compile_cmd, env, 
                     (error, stderr) => {
@@ -186,7 +190,8 @@ class UtilController{
         let command_location = path.resolve(UtilController.prefix + "/compilation");
         let sign_command = path.resolve(UtilController.prefix + "/compilation/signature/package.sh");
         let file_to_sign = path.resolve(UtilController.prefix + "/compilation/sketch-" + objid + "/" + objdir + "/sketch-" + objid + ".elf");
-        let signature_file = path.resolve(UtilController.prefix + "/compilation/signature/sig.bin");
+        // Each compile writes its own signature: a shared file gets mixed up by compiles at the same time.
+        let signature_file = path.resolve(UtilController.prefix + "/compilation/sketch-" + objid + "/" + objdir + "/sig.bin");
         let binary_file = path.resolve(UtilController.prefix + "/compilation/sketch-" + objid + "/" + objdir + "/sketch-" + objid + ".bin");
         let tmp_file = path.resolve(UtilController.prefix + "/compilation/sketch-" + objid + "/" + objdir + "/output-" + objid + ".bin");
         // Copy hardware folder to sketch folder (create first) to enable compilation using makefile
@@ -239,29 +244,21 @@ class UtilController{
     }
 
     static sendErrorMessage(res, status, info, error, stderr){
+        let compilationFolder = path.resolve(UtilController.prefix + "/" + UtilController.compilationFolder);
         let response = JSON.stringify({
             status: status,
             info: info,
-            message: error,
-            trace: stderr,
+            // Only what the IDE uses; the full error also holds the command with server paths.
+            message: error ? { signal: error.signal, code: error.code, killed: error.killed } : {},
+            trace: hideServerPaths(String(stderr ?? ""), compilationFolder),
         });
         res.writeHead(200, {
-            'Content-Type': "text/plain",
+            'Content-Type': "text/plain; charset=utf-8",
             'Content-disposition': 'attachment;filename=' + "error.log",
-            'Content-Length': response.length
+            'Content-Length': Buffer.byteLength(response, 'utf8')
         });
-        res.end(Buffer.from(response, 'binary'));
+        res.end(response, 'utf8');
     }
-
-
-
-    static getEnvironment(req, res){
-        res.setHeader('Access-Control-Allow-Origin', '*');
-        res.setHeader('Access-Control-Allow-Methods', 'GET, PUT, POST, DELETE, HEAD');
-        let environment = process.env.NODE_ENV;
-        console.log(environment);
-        res.send(environment);
-    };
 
     /**
      * Sets the preferred language of the user as a language cookie, used for email communication.

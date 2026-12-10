@@ -3,11 +3,13 @@
 import express from 'express';
 import querystring from "querystring"
 import crypto from "crypto"
+import { jsonForInlineScript } from "../utils/safe_json.js"
 let router = express.Router();
 
 
 let processStartBlocks = ({startblock_xml, res, view="index.ejs", savedProgramUUID="", hidebutton=false, editorState=null, includeEmptyProgram=false, loggedIn=false}) => {
-    let blocks_xml = querystring.unescape(startblock_xml);
+    // The XML comes from the request (?xml= or the form body): only ever print it escaped.
+    let blocks_xml = typeof startblock_xml === "string" ? querystring.unescape(startblock_xml) : "";
     if (!blocks_xml && includeEmptyProgram){
         blocks_xml = '<xml xmlns="https://developers.google.com/blockly/xml"><block type="setup_loop_structure"></block></xml>'
     }
@@ -18,13 +20,14 @@ let processStartBlocks = ({startblock_xml, res, view="index.ejs", savedProgramUU
 
     blocks_xml = blocks_xml.trim()  // remove whitespace
     res.render(view, {
-        blocks_xml: blocks_xml, 
+        blocks_xml: blocks_xml, // print with <%= %> (escaped) only
+        blocks_xml_json: jsonForInlineScript(blocks_xml),
         base_url: process.env.SERVER_URL, 
         form_target: process.env.SERVER_URL + "/simulator",
         savedProgramUUID: savedProgramUUID,
         hidebutton: hidebutton,
         loggedIn: loggedIn,
-        editorState: editorState ? JSON.stringify(editorState) : "''",
+        editorState: editorState ? jsonForInlineScript(editorState) : "''",
         nonce: nonce
     });
 }

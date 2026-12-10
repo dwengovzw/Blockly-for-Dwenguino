@@ -1,7 +1,11 @@
 import express from 'express';
 import UtilController from '../controllers/util.controller.js';
+import { compileRateLimit } from '../middleware/rate_limits.js';
 
 let utilitiesRouter = express.Router();
+
+// Compiling is anonymous (it works without logging in) but rate-limited per IP address.
+utilitiesRouter.use(compileRateLimit);
 
 // utilitiesRouter.route('/clean')
 // .get(UtilController.clean);
@@ -43,7 +47,5 @@ utilitiesRouter.route('/getHalberdBinary')
     UtilController.getHalberdBinary(req, res)
 })
 
-utilitiesRouter.route('/getEnvironment')
-.get(UtilController.getEnvironment)
 
 export { utilitiesRouter }
