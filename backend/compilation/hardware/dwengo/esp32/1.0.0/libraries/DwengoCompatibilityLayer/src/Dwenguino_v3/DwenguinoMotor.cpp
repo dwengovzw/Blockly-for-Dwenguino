@@ -25,7 +25,17 @@ void DCMotor::init() {
   }
   pinMode(_motor_DIR, OUTPUT);
   digitalWrite(_motor_DIR, LOW);
-  ledcAttach(_motor_PWM, MOTOR_PWM_FREQUENCY, MOTOR_PWM_RESOLUTION);
+  if (!ledcAttach(_motor_PWM, MOTOR_PWM_FREQUENCY, MOTOR_PWM_RESOLUTION)) {
+    // Once: init() is retried on every setSpeed() while it fails.
+    static uint8_t reported = 0;
+    uint8_t bit = (_motor_PWM == MOTOR_2_0) ? 2 : 1;
+    if (!(reported & bit)) {
+      reported |= bit;
+      Serial.printf("DC motor on pin %u does not work: no free PWM channel. The board has 8 PWM channels "
+                    "for all servos, motors, analogWrite() and tone() together.\n", _motor_PWM);
+    }
+    return;
+  }
   writeDuty(0);
   initialized = true;
 }

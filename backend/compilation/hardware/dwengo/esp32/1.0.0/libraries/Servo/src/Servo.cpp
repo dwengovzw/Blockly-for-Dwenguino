@@ -8,6 +8,22 @@
 
 namespace {
 
+// Print why a servo does not move, once per pin: the ESP32-S3 has 8 PWM channels
+// (and 4 PWM timers), shared by Servo, analogWrite(), tone() and the DC motors.
+void reportAttachFailure(int pin) {
+  static uint64_t reported = 0;
+  if (pin < 0 || pin >= 64 || (reported & (1ULL << pin))) {
+    return;
+  }
+  reported |= 1ULL << pin;
+  Serial.printf("Servo on pin %d does not work: no free PWM channel. The board has 8 PWM channels "
+                "for all servos, motors, analogWrite() and tone() together.\n", pin);
+}
+
+}  // namespace
+
+namespace {
+
 const uint32_t SERVO_FREQUENCY = 1000000 / REFRESH_INTERVAL;  // 50 Hz
 const uint8_t SERVO_RESOLUTION = 14;
 
@@ -31,6 +47,7 @@ uint8_t Servo::attach(int pin, int min, int max) {
   }
   detach();
   if (pin < 0 || !ledcAttach(pin, SERVO_FREQUENCY, SERVO_RESOLUTION)) {
+    reportAttachFailure(pin);
     return INVALID_SERVO;
   }
   _pin = pin;
