@@ -933,7 +933,8 @@ let DwenguinoBlockly = {
     if (error.message.signal === "SIGTERM") {
       $("#errorModal .modal-body .console").html("Operation timed out");
     } else {
-      $("#errorModal .modal-body .console").html(error.trace);
+      // Compiler output contains the program's code: show it as text, never as HTML.
+      $("#errorModal .modal-body .console").text(error.trace);
     }
     $("#errorModal").modal("show");
   },
@@ -1521,7 +1522,7 @@ let DwenguinoBlockly = {
     DwenguinoBlockly.doTranslation();
 
     //DwenguinoBlockly.loadBlocks(document.getElementById('startBlocks').innerHTML);
-    let startBlocks = document.getElementById("startBlocks").innerHTML;
+    let startBlocks = document.getElementById("startBlocks").textContent.trim();
     if (startBlocks) {
       DwenguinoBlockly.setWorkspaceBlockFromXml(startBlocks);
     }

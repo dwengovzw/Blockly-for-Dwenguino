@@ -17,7 +17,7 @@ class LeerIdOAuthController extends AbstractOAuthController{
      * @param {*} res 
      */
     redirect(req, res, authState) {
-        super.redirect(req, res, authState)
+        if (!this.verifyRedirect(req, res, authState)) return // platform and nonce checks
         // Get access token
         axios({
             method: "POST",
@@ -37,9 +37,8 @@ class LeerIdOAuthController extends AbstractOAuthController{
                     'Authorization': `Bearer ${access_token}`
                 }
             }).then(async (id_response) => {
-                console.log(id_response)
-                if (id_response.data.ov_leerid_uuid.length < 1){
-                    res.status(401).send({message: "Authentication failed, no valid leerid"})
+                if (!Array.isArray(id_response.data?.ov_leerid_uuid) || id_response.data.ov_leerid_uuid.length < 1){
+                    return res.status(401).send({message: "Authentication failed, no valid leerid"})
                 }
                 try {
                     let minimalUserInfo = new MinimalUserInfo(
@@ -52,17 +51,14 @@ class LeerIdOAuthController extends AbstractOAuthController{
                     )
                     this.signin(req, res, minimalUserInfo, authState)
                 } catch (err) {
-                    console.log(err);
+                    console.log("Login failed:", err?.message);
                     res.status(401).send({ message: "Authentication failed!" });
                 }
                 
             }).catch(err => {
-                console.log(`${new Date().toLocaleString()}: .
-                Received response headers:
-                    ${JSON.stringify(err.response.headers)}
-                Received response data:
-                    ${JSON.stringify(err.response.data)}
-                .`)
+                // Log only the status: the response can hold personal data of the user.
+                console.log(`${new Date().toLocaleString()}: userinfo request failed with status ${err?.response?.status}`)
+                res.status(401).send({ message: "Authentication failed!" })
             })
 
         }).catch((err) => {

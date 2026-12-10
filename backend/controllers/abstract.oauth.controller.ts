@@ -4,6 +4,28 @@ import { User, IUser } from "../models/user.model.js"
 import { IRole, Role } from "../models/role.model.js"
 import crypto from "crypto"
 
+/** Cookie that holds the OAuth nonce between login() and redirect(). */
+const OAUTH_NONCE_COOKIE = "oauth_nonce"
+
+/**
+ * Returns a path on this site to go to after login, or "/" when the requested target could
+ * lead to another site. A target like "@evil.com" or "//evil.com" would otherwise turn
+ * "https://blockly.dwengo.org" + target into a link to evil.com.
+ */
+export function safeRedirectPath(target: unknown): string {
+    if (typeof target !== "string" || !target.startsWith("/") || target.startsWith("//")
+        || target.includes("\\") || /[\u0000-\u001f]/.test(target)) {
+        return "/"
+    }
+    return target
+}
+
+/** The URL to send the user back to after login, on this site only. */
+export function redirectUrlAfterLogin(authState): string {
+    const query = typeof authState?.originalQuery === "string" && authState.originalQuery !== "" ? "?" + authState.originalQuery : ""
+    return `${process.env.SERVER_URL}${safeRedirectPath(authState?.originalTarget)}${query}`
+}
+
 
 class AbstractOAuthController {
     platform: string
@@ -27,19 +49,44 @@ class AbstractOAuthController {
         if (authState.platform !== this.platform){
             return res.status(500).send({message: "Internal server error: platform name does not match controller."})
         }
-        // add nonce to both session cookie as well as request to mitigate csrf
+        // Put a random nonce in both a cookie and the OAuth state; redirect() checks they match.
+        // The session cookie is SameSite=Strict, so the browser leaves it out when the provider
+        // redirects back: the nonce gets its own short-lived SameSite=Lax cookie.
         let nonce = crypto.randomBytes(32).toString('hex')
-        req.session.nonce = nonce
+        res.cookie(OAUTH_NONCE_COOKIE, nonce, {
+            httpOnly: true,
+            sameSite: "lax",
+            secure: process.env.COOKIE_SECURE === "true",
+            maxAge: 15 * 60 * 1000,
+        })
         authState.nonce = nonce
         let authorizeUrl = 
         this.oauthConfig.authorizeUrlMap[this.platform](JSON.stringify(authState))
         res.redirect(authorizeUrl);
     }
 
-    redirect(req, res, authState){
+    /**
+     * Checks the state the OAuth provider sent back: the platform must match and the nonce must
+     * be the one stored in this browser's cookie at login (protects against login CSRF).
+     * Sends an error response and returns false when a check fails: the caller must stop then.
+     */
+    verifyRedirect(req, res, authState): boolean {
         if (authState.platform !== this.platform){
-            return res.status(500).send({message: "Internal server error: platform name does not match controller."})
+            res.status(500).send({message: "Internal server error: platform name does not match controller."})
+            return false
         }
+        const expectedNonce = req.cookies?.[OAUTH_NONCE_COOKIE]
+        res.clearCookie(OAUTH_NONCE_COOKIE) // a nonce can be used only once
+        if (!expectedNonce || typeof authState.nonce !== "string" || authState.nonce !== expectedNonce){
+            res.status(401).send({message: "Authentication failed! Please try logging in again."})
+            return false
+        }
+        return true
+    }
+
+    /** Handles the redirect back from the OAuth provider. Subclasses start with verifyRedirect(). */
+    redirect(req, res, authState): void {
+        this.verifyRedirect(req, res, authState)
     } 
 
 
@@ -70,7 +117,7 @@ class AbstractOAuthController {
             req.session.token = token;
             //res.send(`<h1>Test</h1><p><a href="http://${process.env.SERVER_URL}${authState.originalTarget}${authState.originalQuery !== '' ? "?" + authState.originalQuery : ""}">Return to original page</a></p>`)
             if (user.acceptedTerms) {
-                return res.redirect(`${process.env.SERVER_URL}${authState.originalTarget}${authState.originalQuery !== '' ? "?" + authState.originalQuery : ""}`)
+                return res.redirect(redirectUrlAfterLogin(authState))
             } else {
                 return res.redirect(`${process.env.SERVER_URL}/dashboard`)
             }

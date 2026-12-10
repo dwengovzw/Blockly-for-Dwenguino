@@ -118,11 +118,13 @@ class SavedStateController {
             if (!hasAccess){
                 return res.status(401).send({message: "You do not have access to this program"})
             }
+            // The populated owner (name, email, ...) is not needed in the page: leave it out.
+            const { user: _owner, ...editorState } = savedState.toObject()
             processStartBlocks({
                 startblock_xml: "", // No start code in editor, this is set using the savedState
                 res: res, 
                 savedProgramUUID: uuid,
-                editorState: savedState,
+                editorState: editorState,
                 includeEmptyProgram: false,
                 loggedIn: true,
             })

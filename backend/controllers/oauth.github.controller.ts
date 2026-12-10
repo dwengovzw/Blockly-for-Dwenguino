@@ -20,7 +20,7 @@ class GithubOAuthController extends AbstractOAuthController{
      * @param {*} res 
      */
     redirect(req, res, authState) {
-        super.redirect(req, res, authState) // Do general checks like nonce verification and platform check 
+        if (!this.verifyRedirect(req, res, authState)) return // platform and nonce checks
         // Get access token
         axios({
             method: "POST",
@@ -35,7 +35,6 @@ class GithubOAuthController extends AbstractOAuthController{
             })
             try {
                 let userInfo = await octo.request("GET /user", {});
-                console.log(userInfo);
                 let minUserInfo = new MinimalUserInfo(userInfo.data.id.toString(),
                     db.PLATFORMS.github, 
                     userInfo.data.name, 
@@ -44,7 +43,7 @@ class GithubOAuthController extends AbstractOAuthController{
                     [db.ROLES.student, db.ROLES.user])
                 this.signin(req, res, minUserInfo, authState); // Call super class method to sign in
             } catch (err) {
-                console.log(err);
+                console.log("GitHub login failed:", err?.message);
                 res.status(401).send({ message: "Authentication failed!" });
             }
         }).catch((err) => {
