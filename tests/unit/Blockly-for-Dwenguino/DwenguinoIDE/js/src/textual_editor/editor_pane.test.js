@@ -1,13 +1,12 @@
 /**
  * @jest-environment jsdom
  */
-// The code view's tabs (A9.1, A9.2, A9.3): one Monaco editor, a text model per tab, Monaco loaded only
-// when the code view is shown, and file names that are text, never HTML.
+// The code view's files (A9.1–A9.4): one Monaco editor, a text model per tab, Monaco loaded only when the
+// code view is shown, file names that are text, never HTML, and the events of <dwengo-code-view>.
 import { describe, expect, it, jest, beforeAll, beforeEach } from "@jest/globals";
-import $ from "jquery";
 
 // A fake Monaco: models hold text; the one editor shows one model and has a "view state" (here: a line).
-const fake = { editorsCreated: 0, models: [], editor: null };
+const fake = { editorsCreated: 0, models: [], editor: null, themes: {}, createOptions: null };
 function createModel(value) {
     const listeners = [];
     const model = {
@@ -20,60 +19,135 @@ function createModel(value) {
     fake.models.push(model);
     return model;
 }
-function createEditor() {
+function createEditor(host, options) {
     fake.editorsCreated++;
+    fake.createOptions = options;
     fake.editor = {
-        model: null, line: 1,
+        model: null, line: 1, options: { ...options },
         setModel(model) { this.model = model; this.line = 1; },
         getModel() { return this.model; },
         saveViewState() { return { line: this.line }; },
         restoreViewState(state) { this.line = state.line; },
+        updateOptions(options) { Object.assign(this.options, options); },
     };
     return fake.editor;
 }
+const defineTheme = (name, data) => { fake.themes[name] = data; };
 const SRC = "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/textual_editor";
-jest.unstable_mockModule(`${SRC}/monaco_setup`, () => ({ monaco: { editor: { create: createEditor, createModel } } }));
-// The IDE's god-object is not needed here.
-jest.unstable_mockModule("../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/dwenguino_blockly.js", () => ({
-    default: { basepath: "/" },
-}));
+jest.unstable_mockModule(`${SRC}/monaco_setup`, () => ({ monaco: { editor: { create: createEditor, createModel, defineTheme } } }));
 
-let EditorPane;
+let EditorPane, ErrorLog, TextualEditor, dwengoTheme;
 beforeAll(async () => {
-    globalThis.$ = $;
     globalThis.DwengoUI = { t: (id) => id };
     ({ default: EditorPane } = await import(`${SRC}/editor_pane`));
+    ({ default: ErrorLog } = await import(`${SRC}/error_log`));
+    ({ default: TextualEditor } = await import(`${SRC}/textual_editor`));
+    ({ dwengoTheme } = await import(`${SRC}/monaco_theme`));
 });
 
-let pane;
+/** Stands in for <dwengo-code-view>: a plain element whose properties the pane sets. */
+function makeView(settings = {}) {
+    const view = document.createElement("div");
+    Object.assign(view, settings);
+    return view;
+}
+let view, pane;
 beforeEach(() => {
-    document.body.innerHTML = '<div id="pane"></div>';
     fake.models.length = 0;
-    pane = new EditorPane("pane");
+    fake.editor = null;
+    view = makeView();
+    pane = new EditorPane(view, document.createElement("div"));
 });
-const titles = () => [...document.querySelectorAll(".tablinks > span:nth-child(2)")].map((e) => e.textContent);
+const titles = () => view.files.map((file) => file.title);
 const shownCode = () => fake.editor.getModel()?.getValue();
+const send = (type, detail) => view.dispatchEvent(new CustomEvent(type, { detail }));
 
-describe("tab titles", () => {
-    it("shows a file name with markup as text and runs nothing", () => {
+describe("what the code view shows", () => {
+    it("lists the open files, the selected one and the unsaved ones", () => {
+        const een = pane.openTab("// one", "een.cpp");
+        pane.openTab("// two", "twee.cpp");
+        pane.saveAllTabs();
+        pane.selectTab(een);
+        expect(view.files).toEqual([
+            { id: een.getTabId(), title: "een.cpp", unsaved: false },
+            { id: expect.any(String), title: "twee.cpp", unsaved: false },
+        ]);
+        expect(view.selected).toBe(een.getTabId());
+        een.setCode("// changed");
+        expect(view.files[0].unsaved).toBe(true);
+    });
+
+    it("cleans a file name with markup: the view gets text, never HTML", () => {
         window.__ran = false;
         pane.openTab("int x;", '<img src=x onerror="window.__ran=true">a.cpp');
-        const tab = document.querySelector(".tablinks");
-        expect(tab.querySelector("img[onerror]")).toBeNull();
-        expect(tab.textContent).toContain("img srcx onerrorwindow.__rantruea.cpp");
+        expect(titles()).toEqual(["img srcx onerrorwindow.__rantruea.cpp"]);
         expect(pane.getCurrentTabName()).toBe("img srcx onerrorwindow.__rantruea.cpp");
         expect(window.__ran).toBe(false);
     });
 
-    it("cleans a renamed tab's title the same way", () => {
-        pane.openTab("int y;", "blocks.cpp");
-        const title = document.querySelector(".tablinks > span:nth-child(2)");
-        title.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
-        const field = document.querySelector(".tablinks textarea");
-        field.value = "<b>new</b>.cpp";
-        field.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-        expect(title.innerHTML).toBe("bnewb.cpp");
+    it("renames a file when the view asks, with the same cleaning, and counts that as a change", () => {
+        const unsaved = jest.fn();
+        pane.addOnHasBecomeUnsavedEventListener(unsaved);
+        const tab = pane.openTab("int y;", "blocks.cpp");
+        unsaved.mockClear();
+        send("file-rename", { id: tab.getTabId(), title: "<b>new</b>.cpp" });
+        expect(titles()).toEqual(["bnewb.cpp"]);
         expect(pane.getCurrentTabName()).toBe("bnewb.cpp");
+        expect(unsaved).toHaveBeenCalled();
+    });
+
+    it("selects and closes the files the view asks for, and ignores unknown ids", async () => {
+        const een = pane.openTab("// one", "een.cpp");
+        const twee = pane.openTab("// two", "twee.cpp");
+        await pane.show();
+        send("file-select", { id: een.getTabId() });
+        expect(shownCode()).toBe("// one");
+        send("file-close", { id: "nonsense" });
+        send("file-close", { id: een.getTabId() });
+        expect(titles()).toEqual(["twee.cpp"]);
+        expect(view.selected).toBe(twee.getTabId());
+        expect(shownCode()).toBe("// two");
+    });
+
+    it("opens a new, empty file with a name that is not taken", () => {
+        send("file-new");
+        send("file-new");
+        expect(titles()).toEqual(["program.cpp", "program (2).cpp"]);
+        expect(pane.getCurrentCode()).toBe("");
+    });
+
+    it("downloads as program.cpp when no file is open", () => {
+        expect(pane.getCurrentTabName()).toBe("program.cpp");
+        expect(view.files).toEqual([]);
+        expect(view.selected).toBeNull();
+    });
+});
+
+describe("the editor's settings", () => {
+    it("creates the editor with the view's font size and minimap, in the Dwengo theme", async () => {
+        view = makeView({ fontSize: 16, compact: true });
+        pane = new EditorPane(view, document.createElement("div"));
+        await pane.show();
+        expect(fake.createOptions).toMatchObject({ fontSize: 16, minimap: { enabled: false }, theme: "dwengo-dark", automaticLayout: true, ariaLabel: "codeEditorLabel" });
+        expect(fake.themes["dwengo-dark"]).toBeDefined();
+    });
+
+    it("follows the view when its size or the student's font size changes", async () => {
+        await pane.show();
+        send("editor-settings-changed", { fontSize: 20, compact: false });
+        expect(fake.editor.options).toMatchObject({ fontSize: 20, minimap: { enabled: true } });
+        send("editor-settings-changed", { fontSize: 16, compact: true });
+        expect(fake.editor.options).toMatchObject({ fontSize: 16, minimap: { enabled: false } });
+    });
+
+    it("takes the theme's colours from the design tokens, and Monaco's defaults for what is not #rrggbb", () => {
+        const tokens = { "--dwengo-code-bg": "#101010", "--dwengo-code-text": "#eeeeee", "--dwengo-green": "rgb(1 2 3)", "--dwengo-text-disabled": "#999999" };
+        const theme = dwengoTheme((name) => tokens[name] ?? "");
+        expect(theme.base).toBe("vs-dark");
+        expect(theme.colors["editor.background"]).toBe("#101010");
+        expect(theme.colors["editor.foreground"]).toBe("#eeeeee");
+        expect(theme.colors["editorCursor.foreground"]).toBe("#87c544");
+        expect(theme.rules).toContainEqual({ token: "comment", foreground: "999999", fontStyle: "italic" });
     });
 });
 
@@ -84,9 +158,10 @@ describe("one editor, a model per tab", () => {
         expect(fake.models).toHaveLength(0); // block mode: no Monaco, no models
         expect(pane.getCurrentTabData()).toEqual([{ code: "// one", title: "een.cpp" }, { code: "// two", title: "twee.cpp" }]);
 
+        const before = fake.editorsCreated;
         await pane.show();
         await pane.show(); // showing again creates no second editor
-        expect(fake.editorsCreated).toBe(1);
+        expect(fake.editorsCreated - before).toBe(1);
         expect(fake.models.map((m) => m.value)).toEqual(["// two"]); // only the selected tab
         expect(shownCode()).toBe("// two");
 
@@ -127,6 +202,7 @@ describe("one editor, a model per tab", () => {
         await pane.show();
         fake.editor.getModel().setValue("int b;");
         expect(tab.getSaved()).toBe(false);
+        expect(view.files[0].unsaved).toBe(true);
         expect(unsaved).toHaveBeenCalled();
     });
 
@@ -144,24 +220,22 @@ describe("closing tabs", () => {
         const twee = pane.openTab("// two", "twee.cpp");
         await pane.show();
         const model = fake.editor.getModel();
-        expect(pane.closeTab(twee, false)).toBe(true);
+        pane.closeTab(twee);
         expect(model.disposed).toBe(true);
         expect(shownCode()).toBe("// one");
         expect(titles()).toEqual(["een.cpp"]);
-        pane.closeTab(een, false);
+        pane.closeTab(een);
         expect(fake.editor.getModel()).toBeNull();
         expect(pane.getCurrentTabData()).toEqual([]);
+        expect(view.selected).toBeNull();
     });
 
-    it("asks before closing an unsaved tab, and keeps it when the student says no", () => {
-        const tab = pane.openTab("// one", "een.cpp");
-        window.confirm = jest.fn(() => false);
-        expect(pane.closeTab(tab)).toBe(false);
-        expect(titles()).toEqual(["een.cpp"]);
-        pane.closeTabs(); // the same question; the tab stays and is not forgotten
-        expect(pane.getCurrentTabData()).toEqual([{ code: "// one", title: "een.cpp" }]);
-        pane.closeTabs(false);
+    it("closes all tabs without asking (before a saved program's tabs are opened)", () => {
+        pane.openTab("// one", "een.cpp");
+        pane.openTab("// two", "twee.cpp");
+        pane.closeTabs();
         expect(pane.getCurrentTabData()).toEqual([]);
+        expect(view.files).toEqual([]);
     });
 });
 
@@ -206,9 +280,62 @@ describe("saving and loading", () => {
         await pane.show();
         // What saveStateHandler stores, and how loadState opens it again (setOpenTextualEditorTabs).
         const saved = pane.getCurrentTabData().map((t) => ({ filename: t.title, cppCode: t.code }));
-        document.body.innerHTML = '<div id="pane2"></div>';
-        const loaded = new EditorPane("pane2");
+        const loaded = new EditorPane(makeView(), document.createElement("div"));
         saved.forEach((t) => loaded.openTab(t.cppCode, t.filename));
         expect(loaded.getCurrentTabData()).toEqual([{ code: "void setup(){}", title: "een.cpp" }, { code: "void loop(){}", title: "blocks.cpp" }]);
+    });
+});
+
+describe("the Output", () => {
+    it("shows the compiler's lines as text, errors and warnings marked, the explanation above them", () => {
+        const container = document.createElement("div");
+        const log = new ErrorLog(container);
+        expect(container.textContent).toBe("outputEmpty");
+        const explanation = document.createElement("p");
+        explanation.textContent = "explained";
+        log.setContent("compiling\nprogram.cpp:3: error: <b>x</b> was not declared\nwarning: unused", explanation);
+        expect(container.firstChild).toBe(explanation);
+        const lines = [...container.querySelectorAll(".textual-output__log > div")];
+        expect(lines.map((l) => [l.className, l.textContent])).toEqual([
+            ["", "compiling"],
+            ["textual-output__error", "program.cpp:3: error: <b>x</b> was not declared"],
+            ["textual-output__warning", "warning: unused"],
+        ]);
+        expect(container.querySelector("b")).toBeNull();
+        log.clearContent();
+        expect(container.textContent).toBe("outputEmpty");
+    });
+});
+
+describe("the code view's toolbar", () => {
+    let editor;
+    beforeEach(() => {
+        document.body.innerHTML = '<div id="code_view"></div>';
+        editor = new TextualEditor("code_view");
+        view = document.getElementById("code_view");
+    });
+
+    it("puts the editor, the Output and the serial monitor in the view's slots", () => {
+        expect([...view.children].map((el) => [el.localName, el.slot])).toEqual([["div", "editor"], ["div", "output"], ["serial-monitor", "serial"]]);
+        expect(view.examples).toContain("Blink");
+    });
+
+    it("opens an example in a tab of its own", () => {
+        send("example-open", { name: "Blink" });
+        send("example-open", { name: "constructor" }); // not an example
+        expect(view.files.map((f) => f.title)).toEqual(["Blink.cpp"]);
+        expect(editor.getEditorPane().getCurrentCode()).toContain("setup");
+    });
+
+    it("copies the selected file's code and says so", async () => {
+        view.showStatus = jest.fn();
+        const writeText = jest.fn(() => Promise.resolve());
+        Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+        editor.getEditorPane().openTab("int copied;", "a.cpp");
+        send("copy-code");
+        await Promise.resolve();
+        await Promise.resolve();
+        expect(writeText).toHaveBeenCalledWith("int copied;");
+        expect(view.showStatus).toHaveBeenCalledWith("arduinoCodeCopied");
     });
 });

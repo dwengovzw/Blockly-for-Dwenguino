@@ -91,10 +91,11 @@ class TabInfo{
     }
 
     setSaved(saved:boolean){
-        if (this._saved != saved){
-            this._onSaveStateChangedListeners.forEach((listener) => listener(saved)); // Notify listeners of save state change.
+        const changed = this._saved !== saved;
+        this._saved = saved; // first, so listeners read the new state
+        if (changed){
+            this._onSaveStateChangedListeners.forEach((listener) => listener(saved));
         }
-        this._saved = saved;
     }
 
     getSaved(){

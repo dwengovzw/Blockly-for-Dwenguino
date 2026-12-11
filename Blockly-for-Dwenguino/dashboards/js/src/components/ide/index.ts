@@ -9,6 +9,7 @@ import "@vaadin/select";
 import "@vaadin/text-field";
 import "@vaadin/tooltip";
 import "./ide_layout";
+import "./code_view";
 import { showDialog } from "../util/dialog";
 import { ideLanguage, DwengoLanguage } from "../../localization/ide_page";
 

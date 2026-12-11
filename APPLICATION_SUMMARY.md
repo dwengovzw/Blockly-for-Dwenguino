@@ -137,8 +137,9 @@ Blockly-for-Dwenguino/                 ← git root / workspace
 ### 5a. DwenguinoIDE — the main IDE (`DwenguinoIDE/js/src/`)
 The largest and oldest part. Written mostly in **plain JS with jQuery**. Its interface parts come from
 the dashboards bundle, which the IDE page loads first (`dashboards/js/src/components/ide/`):
-`dwengo-ide-layout` (editor and simulator side by side with a drag handle; tabs on narrow screens) and
-`window.DwengoUI.showDialog` (every dialog, from `components/util/dialog.ts`). The header in `index.ejs` uses Vaadin buttons and selects.
+`dwengo-ide-layout` (editor and simulator side by side with a drag handle; tabs on narrow screens),
+`dwengo-code-view` (the code view's toolbar, file tabs, editor and Output / serial monitor panel; both use
+`dwengo-split-handle`) and `window.DwengoUI.showDialog` (every dialog, from `components/util/dialog.ts`). The header in `index.ejs` uses Vaadin buttons and selects.
 Styles: `css/dwengo-theme.css` (tokens, shared with the dashboards), `css/ide.css` (the IDE's own
 interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
 
@@ -161,8 +162,11 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
     area** — see `documentation/gripper/` (`KINEMATICS_DESCRIPTOR_GUIDE.md`, `PER_ENTITY_WEIGHTS_*`,
     `ROTATION_GAIN_TUNING.md`) and the many markdown notes inside `gripper/`.
   - `ridingrobot/`, `spyrograph/`, `plotter/`, `conveyor/` — additional 2D scenarios.
-- **`textual_editor/`** — a Monaco wrapper with one editor and a text model per tab: `editor_pane.ts`, `tab_info.ts`, `error_log.ts`,
-  `layout_config.ts`, `dwenguino_code_samples.ts`, `cpp_completions.ts` (the completion list). Monaco is
+- **`textual_editor/`** — the code view's files and its one Monaco editor, with a text model per tab:
+  `textual_editor.ts` (puts the editor, Output and serial monitor into `<dwengo-code-view>` and handles its
+  toolbar), `editor_pane.ts` (tabs and editor; tells the view which files are open and acts on its events,
+  see `code_view_element.ts`), `tab_info.ts`, `error_log.ts` (the Output), `monaco_theme.ts` (colours from the
+  design tokens), `dwenguino_code_samples.ts`, `cpp_completions.ts` (the completion list). Monaco is
   loaded the first time the code view opens (`monaco_loader.ts` → `monaco_setup.ts`, which picks Monaco's
   features and the C++ language). Emits "has become unsaved" events back to the IDE.
 - **Supporting modules** — `logging/` (event logger + event names), `user/` (cookie consent/info),

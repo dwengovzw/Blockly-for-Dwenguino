@@ -1956,6 +1956,108 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="s2d88f525a859c676">
   <source>Welcome to Dwengo. Create an account or log in to make your own portfolio.</source>
 </trans-unit>
+<trans-unit id="saab5fe5ba810b46e">
+  <source>Close <x id="0" equiv-text="${file.title}"/>?</source>
+</trans-unit>
+<trans-unit id="sd9203ea6a925c55c">
+  <source>This file has changes that are not saved. If you close it, they are lost.</source>
+</trans-unit>
+<trans-unit id="s737e3dbdf9c08cdf">
+  <source>Close file</source>
+</trans-unit>
+<trans-unit id="s55cb5df23153f152">
+  <source>File name</source>
+</trans-unit>
+<trans-unit id="sd767f5d375caa949">
+  <source>Letters, digits, spaces and . _ - ( )</source>
+</trans-unit>
+<trans-unit id="s3a9afc986f4936cf">
+  <source>Rename file</source>
+</trans-unit>
+<trans-unit id="s60320a18282b2b33">
+  <source>Rename</source>
+</trans-unit>
+<trans-unit id="sf1d442f8442524b8">
+  <source>Switch the Tab key between indenting and moving to the next button. Use this to leave the editor with Tab.</source>
+</trans-unit>
+<trans-unit id="s14f7ed2f2e7c23b9">
+  <source>Show suggestions</source>
+</trans-unit>
+<trans-unit id="sd1fe2584eebc40fa">
+  <source>Find</source>
+</trans-unit>
+<trans-unit id="sba2a93b4be6a91d3">
+  <source>Find and replace</source>
+</trans-unit>
+<trans-unit id="sb5e3688956b2ca59">
+  <source>Turn the line into a comment, or back</source>
+</trans-unit>
+<trans-unit id="se63a190d2eb34c59">
+  <source>On a file's tab: rename the file</source>
+</trans-unit>
+<trans-unit id="s19a65da8698be97b">
+  <source>On a file's tab: close the file</source>
+</trans-unit>
+<trans-unit id="s1d9e67481d4e6ed3">
+  <source>The editor's help for screen readers</source>
+</trans-unit>
+<trans-unit id="se3b4c857f91f80d7">
+  <source>Keyboard shortcuts</source>
+</trans-unit>
+<trans-unit id="se462b59952ef9585">
+  <source>Text size <x id="0" equiv-text="${size}"/></source>
+</trans-unit>
+<trans-unit id="scef3eaa0606ae482">
+  <source>Open files</source>
+</trans-unit>
+<trans-unit id="s0d0a1b5a06cb89cd">
+  <source>Not saved</source>
+</trans-unit>
+<trans-unit id="s443fd063f31a77ae">
+  <source>(not saved)</source>
+</trans-unit>
+<trans-unit id="s98f72ba20cbeb6e5">
+  <source>Close <x id="0" equiv-text="${file.title}"/></source>
+</trans-unit>
+<trans-unit id="sef388fe07b1c1c6f">
+  <source>Code tools</source>
+</trans-unit>
+<trans-unit id="s014cee951b8294bd">
+  <source>New file</source>
+</trans-unit>
+<trans-unit id="sea715216c8087bac">
+  <source>Copy the code</source>
+</trans-unit>
+<trans-unit id="sc27e0098602d39d6">
+  <source>Examples</source>
+</trans-unit>
+<trans-unit id="sb0ca99f72a07bd52">
+  <source>Smaller text</source>
+</trans-unit>
+<trans-unit id="s8cc0d06745c9a525">
+  <source>Larger text</source>
+</trans-unit>
+<trans-unit id="s3643189d1abbb7f4">
+  <source>Code</source>
+</trans-unit>
+<trans-unit id="sfd77270c3f54f664">
+  <source>Output</source>
+</trans-unit>
+<trans-unit id="s7f0301d2e095281b">
+  <source>Serial monitor</source>
+</trans-unit>
+<trans-unit id="s8c409bdc38bc9be2">
+  <source>No file is open. Start a new file or open an example with the buttons above.</source>
+</trans-unit>
+<trans-unit id="sec130fa36b36a78a">
+  <source>Resize the editor and the output</source>
+</trans-unit>
+<trans-unit id="outputEmpty">
+  <source>What the compiler says about your program appears here.</source>
+</trans-unit>
+<trans-unit id="codeEditorLabel">
+  <source>Code editor. Ctrl+M (on a Mac: Ctrl+Shift+M) switches the Tab key between indenting and moving to the next button.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

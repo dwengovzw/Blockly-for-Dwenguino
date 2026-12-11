@@ -879,6 +879,7 @@ let DwenguinoBlockly = {
         DwenguinoBlockly.textualEditor
           .getErrorLog()
           .setContent(errorInfo.trace, DwenguinoBlockly.renderCompileErrors(errorInfo.trace));
+        DwenguinoBlockly.textualEditor.showOutput();
       } else {
         DwenguinoBlockly.showModalErrorDialog(errorInfo);
       }
@@ -1596,7 +1597,7 @@ let DwenguinoBlockly = {
     document.getElementById("blocklyDiv").style.visibility = "hidden";
     document.getElementById("db_code_pane").style.visibility = "visible";
     if (closeCurrentTabs) {
-      DwenguinoBlockly.textualEditor.getEditorPane().closeTabs(false);
+      DwenguinoBlockly.textualEditor.getEditorPane().closeTabs();
     }
     DwenguinoBlockly.setOpenTextualEditorTabs(openTabsCode);
     if (generatedCode !== null) {
