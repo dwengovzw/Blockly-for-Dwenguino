@@ -83,7 +83,8 @@ class EditorPane{
                 this._editor.restoreViewState(viewState);
             }
         }
-        this._editorHost.style.visibility = "visible";
+        // Not "visible": that would win over the hidden code view (#db_code_pane) in block mode.
+        this._editorHost.style.visibility = "";
     }
 
     /** Monaco's options for the view's size: a narrow view gets a larger font and no minimap. */

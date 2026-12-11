@@ -123,6 +123,20 @@ describe("what the code view shows", () => {
     });
 });
 
+describe("showing the editor", () => {
+    it("never sets visibility: visible on the editor, so it hides with the code view", async () => {
+        const container = document.createElement("div");
+        pane = new EditorPane(view, container);
+        const host = container.querySelector(".textual-editor-host");
+        expect(host.style.visibility).toBe("hidden"); // no file yet
+        const tab = pane.openTab("int a;", "a.cpp");
+        await pane.show();
+        expect(host.style.visibility).toBe(""); // inherits from the code view
+        pane.closeTab(tab);
+        expect(host.style.visibility).toBe("hidden");
+    });
+});
+
 describe("the editor's settings", () => {
     it("creates the editor with the view's font size and minimap, in the Dwengo theme", async () => {
         view = makeView({ fontSize: 16, compact: true });
