@@ -11,8 +11,8 @@ FROM node:24-bookworm AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-# --ignore-scripts: skip puppeteer's Chrome download; bcrypt is rebuilt below.
-RUN npm ci --ignore-scripts && npm rebuild bcrypt
+# --ignore-scripts: skip puppeteer's Chrome download and the other install scripts; none is needed.
+RUN npm ci --ignore-scripts
 
 COPY . .
 # The frontend build needs ~6 GB of memory.
