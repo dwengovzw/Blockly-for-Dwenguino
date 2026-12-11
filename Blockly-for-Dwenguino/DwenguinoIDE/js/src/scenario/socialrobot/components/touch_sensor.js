@@ -21,8 +21,8 @@ class SocialRobotTouchSensor extends BinaryInputRobotComponent{
         let activeImageUrl = `${settings.basepath}DwenguinoIDE/img/socialrobot/touch_sensor_on.svg`;
         let inactiveImageUrl = `${settings.basepath}DwenguinoIDE/img/socialrobot/touch_sensor.svg`;
         super.initComponent(TypesEnum.TOUCH, 
-            ['touchButtonLabel'], 
-            ['touchOptions'], 
+            'touchButtonLabel', 
+            'touchOptions', 
             "touch sensor", 
             activeImageUrl, 
             inactiveImageUrl, 
@@ -45,8 +45,8 @@ class SocialRobotTouchSensor extends BinaryInputRobotComponent{
         let inactiveImageUrl = `${settings.basepath}DwenguinoIDE/img/socialrobot/touch_sensor.svg`;
         super.initComponentFromXml(eventBus,
             TypesEnum.TOUCH,
-            ['touchButtonLabel'], 
-            ['touchOptions'],
+            'touchButtonLabel', 
+            'touchOptions',
             activeImageUrl, 
             inactiveImageUrl, 
             id,

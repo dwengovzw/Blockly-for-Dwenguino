@@ -26,7 +26,7 @@ can run independently.
 - **Server-side compilation & upload** to the Dwenguino/Halberd board.
 - **User accounts** with OAuth (LeerID, ACM, GitHub, plus a mock provider).
 - **Teacher dashboards**: class groups, assignment groups, student teams, portfolios, saved programs.
-- **i18n**: English, Dutch, French, German, Greek, Italian, Malay.
+- **i18n**: English, Dutch, French, German, Spanish, Italian, Greek, Polish, Arabic, Malay (`@lit/localize`).
 
 ---
 
@@ -61,7 +61,7 @@ flowchart LR
 ### Two coding paradigms coexist (the central architectural tension)
 | Area | Style | Notes |
 |------|-------|-------|
-| **DwenguinoIDE** (main IDE) | Legacy **ES5/ES6 + jQuery + Bootstrap**, a large global object | The oldest, largest, most feature-rich part. |
+| **DwenguinoIDE** (main IDE) | Legacy **ES5/ES6 + jQuery**, a large global object; header, layout and dialogs in Lit + Vaadin | The oldest, largest, most feature-rich part. |
 | **Dashboards** | Modern **Lit web components + Redux Toolkit**, TypeScript | Cleanly structured, slice-based state. |
 | **Editor** | **Lit** shell, TypeScript | Newest, minimal, appears to be an in-progress rewrite direction. |
 | **Backend** | **TypeScript, ESM, Express, Mongoose** | MVC-ish (routes → controllers → models). |
@@ -92,7 +92,7 @@ Blockly-for-Dwenguino/                 ← git root / workspace
 │   ├── blockly/                       ← Dwengo's blocks/generators (Blockly 13 from npm)
 │   └── *.ejs / *.html                 ← page templates
 ├── shared/                            ← types & constants shared FE↔BE
-├── msg/                               ← top-level i18n
+├── msg/                               ← unused e-mail texts (translations: dashboards/xliff/)
 ├── tests/                             ← unit (jest) + end_to_end (puppeteer)
 ├── deploy/                            ← deploy.sh, docker_deploy.sh
 ├── documentation/                    ← design notes (JSDoc: npm run docs → docs/)
@@ -135,7 +135,12 @@ Blockly-for-Dwenguino/                 ← git root / workspace
 ## 5. Frontend deep-dive
 
 ### 5a. DwenguinoIDE — the main IDE (`DwenguinoIDE/js/src/`)
-The largest and oldest part. Written mostly in **plain JS with jQuery/Bootstrap**.
+The largest and oldest part. Written mostly in **plain JS with jQuery**. Its interface parts come from
+the dashboards bundle, which the IDE page loads first (`dashboards/js/src/components/ide/`):
+`dwengo-ide-layout` (editor and simulator side by side with a drag handle; tabs on narrow screens) and
+`window.DwengoUI.showDialog` (every dialog, from `components/util/dialog.ts`). The header in `index.ejs` uses Vaadin buttons and selects.
+Styles: `css/dwengo-theme.css` (tokens, shared with the dashboards), `css/ide.css` (the IDE's own
+interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
 
 - **`dwenguino_blockly.js`** — the entry point and a large global object `DwenguinoBlockly` that acts
   as a *god object*: it holds editor state (`workspace`, `simulatorState`, current board, current
@@ -181,8 +186,8 @@ because its bundle was no longer built.
 **Google Blockly 13** comes from npm. `DwenguinoIDE/js/src/blockly/blockly_global.js` (webpack config
 `webpack.blockly.cjs`) bundles it with the colour and multiline-text field plugins into
 `DwenguinoIDE/js/dist/blockly/blockly.bundle.js` and sets `window.Blockly`; the same build copies
-Blockly's language files and media next to it. Dwengo's own message keys and category colours are in
-`DwenguinoIDE/msg/blockly_dwengo.js`. The pages then load Dwengo's block and generator files with
+Blockly's language files and media next to it. Dwengo's own Blockly texts and category colours are set
+by `dashboards/js/src/localization/ide_text.ts` (`applyBlocklyMessages`). The pages then load Dwengo's block and generator files with
 `<script>` tags (`goog_shim.js` still provides `goog.provide`). This folder holds only those files:
 - **`blocks/`** — custom block definitions: `dwenguino_new.js`, `drawingrobot.js`, `conveyor.js`,
   `arduino.js`, `output_actuators.js`, `input.js`, plus standard categories.
@@ -198,8 +203,13 @@ Blockly's language files and media next to it. Dwengo's own message keys and cat
   (`user.ts`, `portfolio.ts`, `saved_state.ts`, `saved_state.types.ts` with the `SCENARIO` enum,
   `log_item.ts`). Currently used by dashboards and the simulation scenario-name mapping; the legacy
   IDE largely does **not** consume these yet.
-- **Localization** — `msg/{en,nl}.json` at root, plus per-app `msg/` folders and `@lit/localize`
-  XLIFF for dashboards. Languages: en, nl, fr, de, el, it, ms.
+- **Localization** — `@lit/localize` for the IDE and the dashboards: `dashboards/lit-localize.json`,
+  translations in `dashboards/xliff/<lang>.xlf`, generated locale modules in `dashboards/generated/`.
+  The IDE's texts keep their old dotted keys as ids (`localization/ide_messages.ts`); the legacy IDE
+  code and the block files read them with `window.DwengoUI.t(id)`. The language list is
+  `shared/constants/languages.ts`; the server renders `?lang=` into the IDE page, which loads that
+  locale's chunk before the dashboards bundle so the block texts are translated when they load.
+  `msg/` and `backend/msg/` hold unused e-mail texts from an older login flow.
 
 ---
 
@@ -276,8 +286,9 @@ These are candidate areas for the later cleanup/DRY/readability and UI-revamp ph
 - Generated `docs/` (JSDoc) is no longer committed (`npm run docs`).
 
 **UI/UX (for the revamp phase)**
-- The IDE UI is jQuery/Bootstrap-era; the dashboards use Vaadin + Material web components. A UI
-  revamp could standardize on the modern component set for a consistent look and feel.
+- The UI framework is Lit + Vaadin (REFACTORING_PLAN.md A8); Bootstrap, jQuery UI and Material (`mwc-*`)
+  are gone. Every dialog goes through `dashboards/js/src/components/util/dialog.ts` (`showDialog`,
+  `confirmDialog`). Vaadin components get Dwengo's colours from `dashboards/js/src/styles/vaadin_theme.ts`.
 
 ---
 
@@ -296,5 +307,5 @@ These are candidate areas for the later cleanup/DRY/readability and UI-revamp ph
 | Auth / roles | `backend/middleware/`, `backend/controllers/oauth.*` |
 | Compilation / upload | `backend/compile/`, `backend/compilation/` (toolchain) |
 | Shared types | `shared/types/` |
-| Translations | `msg/`, per-app `msg/`, dashboards XLIFF |
+| Translations | `dashboards/js/src/localization/`, `dashboards/xliff/`, `shared/constants/languages.ts` |
 ```

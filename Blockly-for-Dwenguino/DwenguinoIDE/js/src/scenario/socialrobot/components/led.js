@@ -52,7 +52,7 @@ class SocialRobotLed extends RobotComponent{
 
 
     insertHtml() {
-        super.insertHtml("ledOptions");
+        super.insertHtml(DwengoUI.t("ledOptions"));
     }
 
     toXml() {
@@ -81,7 +81,7 @@ class SocialRobotLed extends RobotComponent{
 
     createColorOptionsDialog() {
         $('#componentOptionsModalBody').append('<div id="componentOptionsColor" class="ui-widget row mb-4">');
-        $('#componentOptionsColor').append('<div class="col-md-2">'+ DwenguinoBlocklyLanguageSettings.translate(["colorOptions"]) +'</div>');
+        $('#componentOptionsColor').append('<div class="col-md-2">'+ DwengoUI.t("colorOptions") +'</div>');
         $('#componentOptionsColor').append('<div id="color" class="col-md-10"></div>');
 
         for (const [type, t] of Object.entries(ColorsEnum)) {

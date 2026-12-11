@@ -9,8 +9,6 @@ import { localized, msg } from '@lit/localize';
 import { connect } from "pwa-helpers"
 import { getGoogleMateriaIconsLinkTag } from "../../util"
 
-import "@material/mwc-button"
-import "@material/mwc-dialog"
 import '@vaadin/button';
 import { putUserInfo } from "../../state/features/user_slice";
 import { borderStyle, buttonStyles } from "../../styles/shared";
@@ -73,7 +71,7 @@ class AcceptTerms extends connect(store)(LitElement) {
                             } 
                             type="checkbox" id="terms" name="terms" value="terms" required>
                     </span>
-                    <vaadin-button theme="primary" class="dwengo-button confirm_button" .disabled=${!this.accepted} slot="primaryAction" dialogAction="ok" @click=${this.handleAcceptTerms}>
+                    <vaadin-button theme="primary" class="dwengo-button confirm_button" .disabled=${!this.accepted} @click=${this.handleAcceptTerms}>
                         ${msg("Confirm")}
                     </vaadin-button>
                 </div>
@@ -99,9 +97,6 @@ class AcceptTerms extends connect(store)(LitElement) {
                 max-width: 720px;
                 margin: 10px auto;
                 padding: 10px;
-            }
-            mwc-button.confirm_button {
-                --mdc-theme-on-primary: white;
             }
         `, borderStyle, buttonStyles]
     }

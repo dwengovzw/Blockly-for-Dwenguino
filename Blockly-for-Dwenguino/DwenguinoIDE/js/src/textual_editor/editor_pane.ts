@@ -108,7 +108,7 @@ class EditorPane{
     closeTab(tabInfo:TabInfo, notify=true){
         if (!tabInfo.getSaved()){
             if (notify){
-                let confirmed = confirm(DwenguinoBlocklyLanguageSettings.translate(["confirm_close"]));
+                let confirmed = confirm(DwengoUI.t("confirm_close"));
                 if (!confirmed){
                     return;
                 }

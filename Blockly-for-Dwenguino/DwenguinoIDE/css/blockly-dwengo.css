@@ -1,0 +1,62 @@
+/*
+ * Blockly in Dwengo's look (REFACTORING_PLAN.md A8.2): the toolbox and the workspace controls.
+ * The colours inside the workspace come from the Blockly theme (blockly/blockly_global.js).
+ */
+.blocklyToolbox {
+    padding: var(--dwengo-space-s) 0;
+    border-right: 1px solid var(--dwengo-border);
+    font-family: var(--dwengo-font);
+}
+.blocklyToolboxCategoryContainer {
+    margin: 2px var(--dwengo-space-s) 2px 0;
+}
+.blocklyToolboxCategory {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    line-height: 40px;
+    margin-bottom: 0;
+    padding-right: var(--dwengo-space-l);
+    border-radius: 0 var(--dwengo-radius-m) var(--dwengo-radius-m) 0;
+    cursor: pointer;
+}
+.blocklyToolboxCategory:not(.blocklyToolboxSelected):hover {
+    background-color: var(--dwengo-surface-alt);
+}
+.blocklyToolboxCategoryLabel {
+    padding: 0 var(--dwengo-space-s);
+    color: var(--dwengo-text);
+    font: 500 15px var(--dwengo-font);
+    cursor: pointer;
+}
+.blocklyToolboxSelected .blocklyToolboxCategoryLabel {
+    color: #fff;
+}
+.blocklyTreeSeparator {
+    margin: var(--dwengo-space-s) var(--dwengo-space-l) var(--dwengo-space-s) 0;
+    border-bottom: 1px solid var(--dwengo-border);
+}
+.blocklyFlyoutBackground {
+    fill-opacity: 0.96;
+}
+/* Zoom, centre and trash controls in the same grey as the rest of the interface */
+.blocklyZoom > image,
+.blocklyTrash > image {
+    opacity: 0.55;
+}
+.blocklyZoom > image:hover,
+.blocklyTrash > image:hover {
+    opacity: 0.85;
+}
+/* Phones: a narrower toolbox leaves more room for the blocks. */
+@media (max-width: 599.98px) {
+    .blocklyToolboxCategory {
+        height: var(--dwengo-touch-target);
+        line-height: var(--dwengo-touch-target);
+        padding-right: var(--dwengo-space-s);
+    }
+    .blocklyToolboxCategoryLabel {
+        padding: 0 var(--dwengo-space-xs);
+        font-size: 13px;
+    }
+}

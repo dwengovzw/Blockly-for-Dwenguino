@@ -11,9 +11,9 @@ import '@vaadin/button';
 import '@vaadin/grid';
 import '@vaadin/text-field';
 import { columnBodyRenderer } from '@vaadin/grid/lit.js';
-import "@material/mwc-button"
 import '@vaadin/grid/vaadin-grid-sort-column.js';
-import "@material/mwc-dialog"
+import { confirmDialog } from "../util/dialog"
+import { iconButtonStyles } from "../../styles/shared"
 import { getLocale } from "../../localization/localization";
 
 @localized()
@@ -26,8 +26,6 @@ class SavedProgramsList extends connect(store)(LitElement){
     }
 
     @property({type: Object}) savedPrograms: SavedStateInfo[] = []
-    @state() showConfirmDialog: boolean = false
-    @state() itemSelectedToDelete: SavedStateInfo | null = null
 
     handleOpenSavedProgram(uuid: string){
         window.open(`${globalSettings.hostname}/savedstates/open?uuid=${uuid}&lang=${getLocale()}`, "_blank")
@@ -37,20 +35,15 @@ class SavedProgramsList extends connect(store)(LitElement){
         store.dispatch(deleteSavedState(uuid))
     }
 
-    renderConfirmDialog(name: string, uuid: string){
-        return html`
-        <mwc-dialog open="${this.showConfirmDialog}" @closed=${_ => this.showConfirmDialog = false}>
-            <div>
-                ${msg("Are you sure you want to delete the item ")}<em>${name}</em>?
-            </div>
-            <mwc-button @click="${() => {this.handleRemoveSavedProgram(uuid)}}" slot="primaryAction" dialogAction="close">
-                ${msg("Yes")}
-            </mwc-button>
-            <mwc-button @click="${() => {this.showConfirmDialog = false}}" slot="secondaryAction" dialogAction="close">
-                ${msg("Cancel")}
-            </mwc-button>
-        </mwc-dialog>
-        `
+    async confirmRemoveSavedProgram(savedProgram: SavedStateInfo){
+        const confirmed = await confirmDialog({
+            title: msg("Delete"),
+            body: html`${msg("Are you sure you want to delete the item ")}<em>${savedProgram.name}</em>?`,
+            danger: true,
+        })
+        if (confirmed) {
+            this.handleRemoveSavedProgram(savedProgram.uuid)
+        }
     }
 
     protected render() {
@@ -104,11 +97,10 @@ class SavedProgramsList extends connect(store)(LitElement){
             flex-grow="0"
             ${columnBodyRenderer(
                 (savedProgram: SavedStateInfo) => html`
-                    <mwc-button title=${msg("Open")} class="item" @click=${() => this.handleOpenSavedProgram(savedProgram.uuid)} raised>
-                    <span class="material-symbols-outlined">
-                        open_in_new
-                    </span>
-                    </mwc-button>`,
+                    <vaadin-button theme="icon tertiary" class="icon-button" title=${msg("Open")} aria-label=${msg("Open")}
+                        @click=${() => this.handleOpenSavedProgram(savedProgram.uuid)}>
+                        <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                    </vaadin-button>`,
                 []
             )}
             ></vaadin-grid-column>
@@ -118,27 +110,17 @@ class SavedProgramsList extends connect(store)(LitElement){
             flex-grow="0"
             ${columnBodyRenderer(
                 (savedProgram: SavedStateInfo) => html`
-                    <mwc-button title=${msg("Delete")} class="item" @click="${() => {this.itemSelectedToDelete = savedProgram; this.showConfirmDialog = true}}" raised>
-                    <span class="material-symbols-outlined">
-                        delete
-                    </span>
-                    </mwc-button>`,
+                    <vaadin-button theme="icon tertiary" class="icon-button danger" title=${msg("Delete")} aria-label=${msg("Delete")}
+                        @click=${() => this.confirmRemoveSavedProgram(savedProgram)}>
+                        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                    </vaadin-button>`,
                 []
             )}
-            >test</vaadin-grid-column>
-        </vaadin-grid>
-        ${this.showConfirmDialog && this.itemSelectedToDelete ? this.renderConfirmDialog(this.itemSelectedToDelete?.name, this.itemSelectedToDelete?.uuid) : ""}`
+            ></vaadin-grid-column>
+        </vaadin-grid>`
     }
 
-    static styles?: CSSResultGroup = css`
-        mwc-button {
-            --mdc-theme-primary: var(--theme-accentFillSelected);
-            min-width: 40px;
-            display: flex;
-            flex-direction: row;
-            justify-content: center;
-            margin: 0.5rem;
-        }
+    static styles?: CSSResultGroup = [iconButtonStyles, css`
         vaadin-grid::part(even-row) {
             background-color: var(--theme-neutralFillRest);
         }
@@ -156,7 +138,7 @@ class SavedProgramsList extends connect(store)(LitElement){
         vaadin-grid-cell-content {
             display: flex;
         }
-    `
+    `]
 
 }
 

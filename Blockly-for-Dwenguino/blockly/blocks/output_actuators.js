@@ -30,56 +30,56 @@
    ["4", "3"]
  ];
  let eyePatternDropdown = [
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['restPosition']),'0'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['blink1']),'1'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['blink2']),'2'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['blink3']),'3'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['blink4']),'4'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['blink5']),'5'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['right1']),'6'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['right2']),'7'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['left1']),'8'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['left2']),'9'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['up1']),'11'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['up2']),'12'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['up3']),'13'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['down1']),'14'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['down2']),'15'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['down3']),'16'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['angryLeft1']),'17'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['angryLeft2']),'18'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['angryLeft3']),'19'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['angryLeft4']),'20'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['angryRight1']),'22'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['angryRight2']),'23'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['angryRight3']),'24'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['angryRight4']),'25'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['sadLeft1']),'27'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['sadLeft2']),'28'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['sadLeft3']),'29'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['sadRight1']),'32'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['sadRight2']),'33'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['sadRight3']),'34'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['evilLeft1']),'37'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['evilLeft2']),'38'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['evilRight1']),'39'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['evilRight2']),'40'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['scanHorizontal1']),'41'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['scanHorizontal2']),'42'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['scanHorizontal3']),'43'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['scanHorizontal4']),'44'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['scanVertical1']),'46'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['scanVertical2']),'47'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['scanVertical3']),'48'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['scanVertical4']),'49'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['scanVertical5']),'50'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['scanVertical6']),'51'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['rip1']),'52'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['rip2']),'53'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['peering1']),'54'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['peering2']),'55'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['peering3']),'56'],
-   [DwenguinoBlocklyLanguageSettings.translateFrom('ledmatrix',['peering4']),'57']
+   [DwengoUI.t('ledmatrix.restPosition'),'0'],
+   [DwengoUI.t('ledmatrix.blink1'),'1'],
+   [DwengoUI.t('ledmatrix.blink2'),'2'],
+   [DwengoUI.t('ledmatrix.blink3'),'3'],
+   [DwengoUI.t('ledmatrix.blink4'),'4'],
+   [DwengoUI.t('ledmatrix.blink5'),'5'],
+   [DwengoUI.t('ledmatrix.right1'),'6'],
+   [DwengoUI.t('ledmatrix.right2'),'7'],
+   [DwengoUI.t('ledmatrix.left1'),'8'],
+   [DwengoUI.t('ledmatrix.left2'),'9'],
+   [DwengoUI.t('ledmatrix.up1'),'11'],
+   [DwengoUI.t('ledmatrix.up2'),'12'],
+   [DwengoUI.t('ledmatrix.up3'),'13'],
+   [DwengoUI.t('ledmatrix.down1'),'14'],
+   [DwengoUI.t('ledmatrix.down2'),'15'],
+   [DwengoUI.t('ledmatrix.down3'),'16'],
+   [DwengoUI.t('ledmatrix.angryLeft1'),'17'],
+   [DwengoUI.t('ledmatrix.angryLeft2'),'18'],
+   [DwengoUI.t('ledmatrix.angryLeft3'),'19'],
+   [DwengoUI.t('ledmatrix.angryLeft4'),'20'],
+   [DwengoUI.t('ledmatrix.angryRight1'),'22'],
+   [DwengoUI.t('ledmatrix.angryRight2'),'23'],
+   [DwengoUI.t('ledmatrix.angryRight3'),'24'],
+   [DwengoUI.t('ledmatrix.angryRight4'),'25'],
+   [DwengoUI.t('ledmatrix.sadLeft1'),'27'],
+   [DwengoUI.t('ledmatrix.sadLeft2'),'28'],
+   [DwengoUI.t('ledmatrix.sadLeft3'),'29'],
+   [DwengoUI.t('ledmatrix.sadRight1'),'32'],
+   [DwengoUI.t('ledmatrix.sadRight2'),'33'],
+   [DwengoUI.t('ledmatrix.sadRight3'),'34'],
+   [DwengoUI.t('ledmatrix.evilLeft1'),'37'],
+   [DwengoUI.t('ledmatrix.evilLeft2'),'38'],
+   [DwengoUI.t('ledmatrix.evilRight1'),'39'],
+   [DwengoUI.t('ledmatrix.evilRight2'),'40'],
+   [DwengoUI.t('ledmatrix.scanHorizontal1'),'41'],
+   [DwengoUI.t('ledmatrix.scanHorizontal2'),'42'],
+   [DwengoUI.t('ledmatrix.scanHorizontal3'),'43'],
+   [DwengoUI.t('ledmatrix.scanHorizontal4'),'44'],
+   [DwengoUI.t('ledmatrix.scanVertical1'),'46'],
+   [DwengoUI.t('ledmatrix.scanVertical2'),'47'],
+   [DwengoUI.t('ledmatrix.scanVertical3'),'48'],
+   [DwengoUI.t('ledmatrix.scanVertical4'),'49'],
+   [DwengoUI.t('ledmatrix.scanVertical5'),'50'],
+   [DwengoUI.t('ledmatrix.scanVertical6'),'51'],
+   [DwengoUI.t('ledmatrix.rip1'),'52'],
+   [DwengoUI.t('ledmatrix.rip2'),'53'],
+   [DwengoUI.t('ledmatrix.peering1'),'54'],
+   [DwengoUI.t('ledmatrix.peering2'),'55'],
+   [DwengoUI.t('ledmatrix.peering3'),'56'],
+   [DwengoUI.t('ledmatrix.peering4'),'57']
  ];
 
 Blockly.Blocks['output_show_ledmatrix_image'] = {
@@ -88,7 +88,7 @@ Blockly.Blocks['output_show_ledmatrix_image'] = {
       this.setPreviousStatement(true);
       this.setNextStatement(true);
       this.appendDummyInput()
-            .appendField(DwenguinoBlocklyLanguageSettings.translate(['socialRobotLedmatrixImageBlock']))
+            .appendField(DwengoUI.t('socialRobotLedmatrixImageBlock'))
             .appendField(new Blockly.FieldDropdown(ledmatrixDropdown), "NUMBERDISPLAY");
       this.appendDummyInput().appendField("    0     1     2     3     4     5     6     7");
       this.appendDummyInput().appendField("0").appendField(new Blockly.FieldCheckbox("FALSE"), "LED00").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED10").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED20").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED30").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED40").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED50").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED60").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED70");
@@ -99,7 +99,7 @@ Blockly.Blocks['output_show_ledmatrix_image'] = {
       this.appendDummyInput().appendField("5").appendField(new Blockly.FieldCheckbox("FALSE"), "LED05").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED15").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED25").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED35").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED45").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED55").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED65").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED75");
       this.appendDummyInput().appendField("6").appendField(new Blockly.FieldCheckbox("FALSE"), "LED06").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED16").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED26").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED36").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED46").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED56").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED66").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED76");
       this.appendDummyInput().appendField("7").appendField(new Blockly.FieldCheckbox("FALSE"), "LED07").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED17").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED27").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED37").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED47").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED57").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED67").appendField(" ").appendField(new Blockly.FieldCheckbox("FALSE"), "LED77");
-      this.setTooltip(DwenguinoBlocklyLanguageSettings.translate(['socialRobotLedmatrixImageBlockTooltip']));
+      this.setTooltip(DwengoUI.t('socialRobotLedmatrixImageBlockTooltip'));
   }
 };
 
@@ -109,12 +109,12 @@ Blockly.Blocks['output_show_ledmatrix_eye_pattern'] = {
     this.setPreviousStatement(true);
     this.setNextStatement(true);
     this.appendDummyInput()
-        .appendField(DwenguinoBlocklyLanguageSettings.translate(['socialRobotLedmatrixEyePatternBlock']))
+        .appendField(DwengoUI.t('socialRobotLedmatrixEyePatternBlock'))
         .appendField(new Blockly.FieldDropdown(eyePatternDropdown), "EYEPATTERN");
     this.appendDummyInput()
-          .appendField(DwenguinoBlocklyLanguageSettings.translate(['socialRobotLedmatrixEyePatternSegmentBlock']))
+          .appendField(DwengoUI.t('socialRobotLedmatrixEyePatternSegmentBlock'))
           .appendField(new Blockly.FieldDropdown(ledmatrixDropdown), "NUMBERDISPLAY");
-    this.setTooltip(DwenguinoBlocklyLanguageSettings.translate(['socialRobotLedmatrixEyePatternBlockTooltip']));
+    this.setTooltip(DwengoUI.t('socialRobotLedmatrixEyePatternBlockTooltip'));
   }
 };
 
@@ -124,9 +124,9 @@ Blockly.Blocks['output_clear_ledmatrix_segment'] = {
     this.setPreviousStatement(true);
     this.setNextStatement(true);
     this.appendDummyInput()
-          .appendField(DwenguinoBlocklyLanguageSettings.translate(['socialRobotLedmatrixClearSegmentBlock']))
+          .appendField(DwengoUI.t('socialRobotLedmatrixClearSegmentBlock'))
           .appendField(new Blockly.FieldDropdown(ledmatrixDropdown), "NUMBERDISPLAY");
-    this.setTooltip(DwenguinoBlocklyLanguageSettings.translate(['socialRobotLedmatrixClearSegmentBlockTooltip']));
+    this.setTooltip(DwengoUI.t('socialRobotLedmatrixClearSegmentBlockTooltip'));
   }
 };
 
@@ -136,8 +136,8 @@ Blockly.Blocks['output_clear_ledmatrix'] = {
     this.setPreviousStatement(true);
     this.setNextStatement(true);
     this.appendDummyInput()
-          .appendField(DwenguinoBlocklyLanguageSettings.translate(['socialRobotLedmatrixClearDisplayBlock']))
-    this.setTooltip(DwenguinoBlocklyLanguageSettings.translate(['socialRobotLedmatrixClearDisplayBlockTooltip']));
+          .appendField(DwengoUI.t('socialRobotLedmatrixClearDisplayBlock'))
+    this.setTooltip(DwengoUI.t('socialRobotLedmatrixClearDisplayBlockTooltip'));
   }
 };
 
@@ -160,12 +160,12 @@ Blockly.Blocks['output_clear_ledmatrix'] = {
 // };
 
 let rgbled_select_options = [
-  [ DwenguinoBlocklyLanguageSettings.translate(['outputRgbLedDropdownBlock']) + " 1", "RGBLED1"],
+  [ DwengoUI.t('outputRgbLedDropdownBlock') + " 1", "RGBLED1"],
 ];
 
 var output_rgbled_select_json = {
   "id": "output_rgbled_select",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['outputRgbLedSelectBlock']),
+  "message0": DwengoUI.t('outputRgbLedSelectBlock'),
   "args0": [
     {
       "type": "input_dummy"
@@ -194,7 +194,7 @@ var output_rgbled_select_json = {
   "previousStatement": null,
   "nextStatement": null,
   "colour": Blockly.Blocks.output.HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['outputRgbLedSelectBlockTooltip'])
+  "tooltip": DwengoUI.t('outputRgbLedSelectBlockTooltip')
   };
 
   Blockly.Blocks['output_rgbled_select'] = {
@@ -205,7 +205,7 @@ var output_rgbled_select_json = {
 
  var output_rgbled_json = {
    "id": "output_rgbled",
-   "message0": DwenguinoBlocklyLanguageSettings.translate(['socialRobotRgbLedBlock']) + " %1 %2 " + DwenguinoBlocklyLanguageSettings.translate(['socialRobotPinRed']) +  " %3 " + DwenguinoBlocklyLanguageSettings.translate(['socialRobotPinGreen']) + " %4 " + DwenguinoBlocklyLanguageSettings.translate(['socialRobotPinBlue']) + " %5 ",
+   "message0": DwengoUI.t('socialRobotRgbLedBlock') + " %1 %2 " + DwengoUI.t('socialRobotPinRed') +  " %3 " + DwengoUI.t('socialRobotPinGreen') + " %4 " + DwengoUI.t('socialRobotPinBlue') + " %5 ",
    "args0": [
      {
        "type": "field_image",
@@ -233,7 +233,7 @@ var output_rgbled_select_json = {
        "check": "Number"
      }
    ],
-   "message1": DwenguinoBlocklyLanguageSettings.translate(['socialRobotRgbColorBlock']),
+   "message1": DwengoUI.t('socialRobotRgbColorBlock'),
    "args1":[
      {
        "type": "input_value",
@@ -254,7 +254,7 @@ var output_rgbled_select_json = {
 
  var output_rgbled_select_off_json = {
   "id": "output_rgbled_select_off",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['outputRgbLedSelectOffBlock']),
+  "message0": DwengoUI.t('outputRgbLedSelectOffBlock'),
   "args0": [
     {
       "type": "input_dummy"
@@ -278,7 +278,7 @@ var output_rgbled_select_json = {
   "previousStatement": null,
   "nextStatement": null,
   "colour": Blockly.Blocks.output.HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['outputRgbLedSelectOffBlockTooltip'])
+  "tooltip": DwengoUI.t('outputRgbLedSelectOffBlockTooltip')
   };
 
   Blockly.Blocks['output_rgbled_select_off'] = {
@@ -288,7 +288,7 @@ var output_rgbled_select_json = {
   };
  var output_rgbled_off_json = {
    "id": "output_rgbled_off",
-   "message0": DwenguinoBlocklyLanguageSettings.translate(['socialRobotRgbLedOffBlock']) + " " + DwenguinoBlocklyLanguageSettings.translate(['socialRobotPinRed']) +  " %1 " + DwenguinoBlocklyLanguageSettings.translate(['socialRobotPinGreen']) + " %2 " + DwenguinoBlocklyLanguageSettings.translate(['socialRobotPinBlue']) + " %3 ",
+   "message0": DwengoUI.t('socialRobotRgbLedOffBlock') + " " + DwengoUI.t('socialRobotPinRed') +  " %1 " + DwengoUI.t('socialRobotPinGreen') + " %2 " + DwengoUI.t('socialRobotPinBlue') + " %3 ",
    "args0": [
      {
        "type": "input_value",
@@ -319,7 +319,7 @@ var output_rgbled_select_json = {
  };
  var output_rgb_color_json = {
    "id": "output_rgb_color",
-   "message0": DwenguinoBlocklyLanguageSettings.translate(['socialRobotRgbColor']),
+   "message0": DwengoUI.t('socialRobotRgbColor'),
    "type": "output_rgb_color",
    "args0": [
      {
@@ -358,7 +358,7 @@ var output_rgbled_select_json = {
  };
  var output_rgb_color_with_numbers_json = {
    "id": "output_rgb_color",
-   "message0": DwenguinoBlocklyLanguageSettings.translate(['socialRobotRgbColor']),
+   "message0": DwengoUI.t('socialRobotRgbColor'),
    "type": "output_rgb_color",
    "args0": [
      {
@@ -399,7 +399,7 @@ var output_rgbled_select_json = {
 
  var output_servo_with_dropdown_json = {
   "id": "output_servo_with_dropdown",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoServoBlock']),
+  "message0": DwengoUI.t('dwenguinoServoBlock'),
   "args0": [
     {
       "type": "input_dummy"
@@ -428,7 +428,7 @@ var output_rgbled_select_json = {
   "previousStatement": null,
   "nextStatement": null,
   "colour": Blockly.Blocks.output.HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoServoBlockTooltip'])
+  "tooltip": DwengoUI.t('dwenguinoServoBlockTooltip')
 };
 
 
@@ -440,7 +440,7 @@ Blockly.Blocks['output_servo_with_dropdown'] = {
 
 var output_servo_dropdown = {
   "id": "output_servo_dropdown",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoServoDropdownBlock']),
+  "message0": DwengoUI.t('dwenguinoServoDropdownBlock'),
   "args0": [
     {
       "type": "field_dropdown",
@@ -451,7 +451,7 @@ var output_servo_dropdown = {
   ],
   "output": "Number",
   "colour": Blockly.Blocks.output.HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoServoDropdownTooltip'])
+  "tooltip": DwengoUI.t('dwenguinoServoDropdownTooltip')
 };
 
 Blockly.Blocks['output_servo_dropdown'] = {
@@ -461,7 +461,7 @@ Blockly.Blocks['output_servo_dropdown'] = {
 };
  var output_servo_json = {
    "id": "output_servo",
-   "message0": DwenguinoBlocklyLanguageSettings.translate(['socialrobotServoBlock']),
+   "message0": DwengoUI.t('socialrobotServoBlock'),
    "args0": [
      { "type": "input_dummy"
      },
@@ -497,7 +497,7 @@ Blockly.Blocks['output_servo_dropdown'] = {
  };
  var output_arms_down_json = {
    "id": "output_arms_down",
-   "message0": DwenguinoBlocklyLanguageSettings.translate(['socialRobotArmsDownBlock']),
+   "message0": DwengoUI.t('socialRobotArmsDownBlock'),
    "args0": [
    {
        "type": "input_dummy"
@@ -547,7 +547,7 @@ Blockly.Blocks['output_servo_dropdown'] = {
  };
  var output_arms_up_json = {
    "id": "output_arms_up",
-   "message0": DwenguinoBlocklyLanguageSettings.translate(['socialRobotArmsUpBlock']),
+   "message0": DwengoUI.t('socialRobotArmsUpBlock'),
    "args0": [
    {
        "type": "input_dummy"
@@ -597,7 +597,7 @@ Blockly.Blocks['output_servo_dropdown'] = {
  };
  var output_wave_arms_json = {
      "id": "output_wave_arms",
-     "message0": DwenguinoBlocklyLanguageSettings.translate(['socialrobotWaveArmesBlock']),
+     "message0": DwengoUI.t('socialrobotWaveArmesBlock'),
      "args0": [
      {
          "type": "input_dummy"
@@ -640,7 +640,7 @@ Blockly.Blocks['output_servo_dropdown'] = {
    };
    var output_eyes_left_json = {
      "id": "output_eyes_left",
-     "message0": DwenguinoBlocklyLanguageSettings.translate(['socialRobotEyesLeftBlock']),
+     "message0": DwengoUI.t('socialRobotEyesLeftBlock'),
      "args0": [
      {
          "type": "input_dummy"
@@ -690,7 +690,7 @@ Blockly.Blocks['output_servo_dropdown'] = {
    };
    var output_eyes_right_json = {
      "id": "output_eyes_right",
-     "message0": DwenguinoBlocklyLanguageSettings.translate(['socialRobotEyesRightBlock']),
+     "message0": DwengoUI.t('socialRobotEyesRightBlock'),
      "args0": [
      {
          "type": "input_dummy"
@@ -742,7 +742,7 @@ Blockly.Blocks['output_servo_dropdown'] = {
 
    var output_set_pin = {
      "id": "output_set_pin",
-     "message0": DwenguinoBlocklyLanguageSettings.translate(['socialrobotSetPinState']),
+     "message0": DwengoUI.t('socialrobotSetPinState'),
      "args0": [
        {
          "type": "input_value",

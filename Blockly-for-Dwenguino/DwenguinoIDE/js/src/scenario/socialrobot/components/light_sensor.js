@@ -24,8 +24,8 @@ class SocialRobotLightSensor extends BinaryInputRobotComponent{
 
     initComponent(eventBus, id, pins, state, visible, width, height, offsetLeft, offsetTop, htmlClasses){
         super.initComponent(TypesEnum.LIGHT,
-            ['lightSensorButtonLabel'],
-            ['lightSensorOptionsLabel'],
+            'lightSensorButtonLabel',
+            'lightSensorOptionsLabel',
             "light_sensor",
             this._activeImageUrl,
             this._inactiveImageUrl,
@@ -43,11 +43,11 @@ class SocialRobotLightSensor extends BinaryInputRobotComponent{
     }
 
     initComponentFromXml(eventBus, id, xml){
-        let label = DwenguinoBlocklyLanguageSettings.translate(['lightSensorSliderLabel']) + " " + id;
+        let label = DwengoUI.t('lightSensorSliderLabel') + " " + id;
         super.initComponentFromXml(eventBus,
             TypesEnum.LIGHT,
-            ['lightSensorButtonLabel'],
-            ['lightSensorOptionsLabel'],
+            'lightSensorButtonLabel',
+            'lightSensorOptionsLabel',
             this._activeImageUrl,
             this._inactiveImageUrl,
             id, 

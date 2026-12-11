@@ -4,10 +4,11 @@ import express from 'express';
 import querystring from "querystring"
 import crypto from "crypto"
 import { jsonForInlineScript } from "../utils/safe_json.js"
+import { DEFAULT_LANGUAGE, languageOrDefault } from "../../shared/constants/languages.js"
 let router = express.Router();
 
 
-let processStartBlocks = ({startblock_xml, res, view="index.ejs", savedProgramUUID="", hidebutton=false, editorState=null, includeEmptyProgram=false, loggedIn=false}) => {
+let processStartBlocks = ({startblock_xml, res, view="index.ejs", savedProgramUUID="", hidebutton=false, editorState=null, includeEmptyProgram=false, loggedIn=false, lang=DEFAULT_LANGUAGE}) => {
     // The XML comes from the request (?xml= or the form body): only ever print it escaped.
     let blocks_xml = typeof startblock_xml === "string" ? querystring.unescape(startblock_xml) : "";
     if (!blocks_xml && includeEmptyProgram){
@@ -28,17 +29,19 @@ let processStartBlocks = ({startblock_xml, res, view="index.ejs", savedProgramUU
         hidebutton: hidebutton,
         loggedIn: loggedIn,
         editorState: editorState ? jsonForInlineScript(editorState) : "''",
-        nonce: nonce
+        nonce: nonce,
+        lang: lang, // a code from shared/constants/languages.ts: picks the page's translation files
     });
 }
 
-let handleSimulatorRequest = ({blocks_xml, res, view="index.ejs", hidebutton=false}) => {
+let handleSimulatorRequest = ({blocks_xml, req, res, view="index.ejs", hidebutton=false}) => {
     processStartBlocks({
         startblock_xml: blocks_xml || "", 
         res: res, 
         view: view,
         hidebutton: hidebutton,
-        loggedIn: res.loggedIn
+        loggedIn: res.loggedIn,
+        lang: languageOrDefault(req.query.lang)
     });
 }
 
@@ -47,13 +50,13 @@ let handleSimulatorRequest = ({blocks_xml, res, view="index.ejs", hidebutton=fal
 // load the application
 router.get("/simulator", [checkIfUserIsLoggedIn], function(req, res) {
     let blocks_xml = req.query.xml;
-    handleSimulatorRequest({blocks_xml: blocks_xml, res: res});
+    handleSimulatorRequest({blocks_xml: blocks_xml, req: req, res: res});
 })
 
 // load the application with a program from xml
 router.post("/simulator", [checkIfUserIsLoggedIn], function(req, res) {
     let blocks_xml = req.body.xml;
-    handleSimulatorRequest({blocks_xml: blocks_xml, res: res});
+    handleSimulatorRequest({blocks_xml: blocks_xml, req: req, res: res});
 })
 
 router.post("/openTextualProgram", [checkIfUserIsLoggedIn], function(req, res) {
@@ -71,6 +74,7 @@ router.post("/openTextualProgram", [checkIfUserIsLoggedIn], function(req, res) {
                 res: res, 
                 editorState: editorState,
                 loggedIn: res.loggedIn, 
+                lang: languageOrDefault(req.query.lang),
                 includeEmptyProgram: true
             });
         }
@@ -83,39 +87,39 @@ router.post("/openTextualProgram", [checkIfUserIsLoggedIn], function(req, res) {
 // load the application
 router.get("/", [checkIfUserIsLoggedIn], function(req, res) {
     let blocks_xml = req.query.xml;
-    handleSimulatorRequest({blocks_xml: blocks_xml, res: res});
+    handleSimulatorRequest({blocks_xml: blocks_xml, req: req, res: res});
 })
 
 // load the application with a program from xml
 router.post("/", [checkIfUserIsLoggedIn], function(req, res) {
     let blocks_xml = req.body.xml;
-    handleSimulatorRequest({blocks_xml: blocks_xml, res: res});
+    handleSimulatorRequest({blocks_xml: blocks_xml, req: req, res: res});
 })
 
 
 // load the application
 router.get("/readonly", function(req, res) {
     let blocks_xml = req.query.xml;
-    handleSimulatorRequest({blocks_xml: blocks_xml, res: res, view: "readonly.ejs"});
+    handleSimulatorRequest({blocks_xml: blocks_xml, req: req, res: res, view: "readonly.ejs"});
 })
 
 // load the application with a program from xml
 router.post("/readonly", function(req, res) {
     let blocks_xml = req.body.xml;
-    handleSimulatorRequest({blocks_xml: blocks_xml, res: res, view: "readonly.ejs"});
+    handleSimulatorRequest({blocks_xml: blocks_xml, req: req, res: res, view: "readonly.ejs"});
 })
 
 
 // load the application
 router.get("/portfolioitem", function(req, res) {
     let blocks_xml = req.query.xml;
-    handleSimulatorRequest({blocks_xml: blocks_xml, res: res, view: "readonly.ejs", hidebutton: true});
+    handleSimulatorRequest({blocks_xml: blocks_xml, req: req, res: res, view: "readonly.ejs", hidebutton: true});
 })
 
 // load the application with a program from xml
 router.post("/portfolioitem", function(req, res) {
     let blocks_xml = req.body.xml;
-    handleSimulatorRequest({blocks_xml: blocks_xml, res: res, view: "readonly.ejs", hidebutton: true});
+    handleSimulatorRequest({blocks_xml: blocks_xml, req: req, res: res, view: "readonly.ejs", hidebutton: true});
 })
 
 

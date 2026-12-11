@@ -8,6 +8,8 @@ import { localized, msg } from "@lit/localize";
 import "./items/item"
 import "./items/droptarget"
 import '@vaadin/button';
+import '@vaadin/select';
+import { showDialog } from "../util/dialog";
 
 
 @localized()
@@ -17,7 +19,6 @@ class EditDashboard extends connect(store)(LitElement){
     @property() uuid: string = ""
 
     @state() portfolio: PortfolioInfo | null
-    @state() showAddItem: boolean = false
     @state()
     itemTypes = [
         {value: "TextItem", label: msg("Text item")},
@@ -63,37 +64,34 @@ class EditDashboard extends connect(store)(LitElement){
     }
 
     handleAddItem(){
-        console.log(this.selectedItemType);
         let newItem: MinimalPortfolioItemInfo = {
             __t: this.selectedItemType,
             name: "New item",
             children: [],
         }
         store.dispatch(createPortfolioItem(this.uuid, newItem))
-        this.showAddItem = false
     }
 
-    renderAddItemDialog(){
-        return html`
-        <mwc-dialog 
-            open="${this.showAddItem}"
-            @closed=${_ => this.showAddItem = false }>
-            <select 
-                name="itemTypes" 
-                id="itemTypes"
-                @change="${(e: any) => {this.selectedItemType = e.target.value}}">
-                    ${this.itemTypes.map((itemType) => {
-                        return html`<option value="${itemType.value}">${itemType.label}</option>`
-                    })}
-            </select>
-            <vaadin-button theme="primary" @click="${() => {this.handleAddItem()}}" slot="primaryAction" dialogAction="close">
-                ${msg("Add")}
-            </vaadin-button>
-            <vaadin-button theme="primary" @click="${() => {this.showAddItem = false}}" slot="secondaryAction" dialogAction="close">
-                ${msg("Cancel")}
-            </vaadin-button>
-        </mwc-dialog>
-        `
+    async showAddItemDialog(){
+        this.selectedItemType = this.itemTypes[0].value
+        const { closed } = showDialog({
+            title: msg("Add item"),
+            width: "24rem",
+            body: html`<vaadin-select
+                style="width: 100%"
+                accessible-name=${msg("Add item")}
+                .items=${this.itemTypes}
+                .value=${this.selectedItemType}
+                @change=${(e: Event) => {this.selectedItemType = (e.target as HTMLInputElement).value}}
+            ></vaadin-select>`,
+            buttons: [
+                { label: msg("Cancel"), value: "cancel", theme: "tertiary" },
+                { label: msg("Add"), value: "add", theme: "primary" },
+            ],
+        })
+        if (await closed === "add") {
+            this.handleAddItem()
+        }
     }
 
     protected render() {
@@ -124,11 +122,10 @@ class EditDashboard extends connect(store)(LitElement){
                     ></dwengo-drop-target>
             </div>
             <div class="button_container">
-                <vaadin-button theme="primary" @click="${() => {this.showAddItem = true}}">
+                <vaadin-button theme="primary" @click="${() => {this.showAddItemDialog()}}">
                     ${msg("Add item")}
                 </vaadin-button>
             </div>
-            ${this.showAddItem ? this.renderAddItemDialog() : html``}
             `
     }
 

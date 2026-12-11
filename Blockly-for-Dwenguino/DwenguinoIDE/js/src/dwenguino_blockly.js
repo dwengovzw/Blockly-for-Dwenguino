@@ -5,17 +5,14 @@ import FileIOController from './utils/file_io_controller.js'
 import { EVENT_NAMES } from './logging/event_names.js'
 import jQuery from "jquery";
 
-//import 'jquery-ui-bundle';
-//import 'jquery-ui/ui';
-import 'jquery-ui/ui/widgets/resizable';
-import 'bootstrap';
 import TextualEditor from './textual_editor/textual_editor.ts'
+import { renderCompileErrors } from './compile_errors/render_compile_errors.ts'
 import { ScenarioNames } from './simulation/dwenguino_simulation.js'
 import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
 
 window.$ = window.jQuery = jQuery;
 
-/* global Blockly, JsDiff, DwenguinoBlocklyLanguageSettings, MSG, BlocklyStorage */
+/* global Blockly, JsDiff, DwengoUI, BlocklyStorage */
 
 //export { DwenguinoBlockly as default }
 
@@ -86,9 +83,9 @@ let DwenguinoBlockly = {
           return confirmationMessage;
         }
         (e || window.event).returnValue =
-          DwenguinoBlocklyLanguageSettings.translate(["confirm_close"]);
+          DwengoUI.t("confirm_close");
       }
-      return DwenguinoBlocklyLanguageSettings.translate(["confirm_close"]);
+      return DwengoUI.t("confirm_close");
     };
     /*window.addEventListener('onbeforeunload', (e) => {
             return leavePageCheck(e);   
@@ -115,42 +112,26 @@ let DwenguinoBlockly = {
     DwenguinoBlockly.recording = window.sessionStorage.loadOnceRecording || "";
     delete window.sessionStorage.loadOnceRecording;
 
-    //init resizable panels
+    // The editor and the simulator share the work area (dwengo-ide-layout, from the dashboards
+    // bundle). The simulation pauses while the divider is dragged.
+    const layout = DwenguinoBlockly.getLayout();
     let simWasRunning = false;
-    $("#db_blockly").resizable({
-      handles: "e",
-      start: function () {
-        const runner = DwenguinoBlockly.simulationEnvironment.simControlsController.simulationRunner;
-        simWasRunning = !!runner.isSimulationRunning;
-        if (simWasRunning) {
-          $("#sim_pause").trigger('click');
-        }
-      },
-      resize: function (event, ui) {
-        const totalWidth = $("#db_body").width();
-        const minSimulatorWidth = totalWidth * DwenguinoBlockly.simulatorMinWidthFraction;
-        const maxBlocklyWidth = totalWidth - minSimulatorWidth;
-
-        $("#db_robot_pane").css("min-width", `${minSimulatorWidth}px`);
-        $("#db_robot_pane").css("flex-shrink", "0");
-        $("#db_blockly").css("max-width", `${maxBlocklyWidth}px`);
-        DwenguinoBlockly.simButtonStateClicked = true;
-
-        if (ui.size.width > maxBlocklyWidth) {
-          ui.size.width = maxBlocklyWidth;
-        }
-      },
-      stop: function () {
-        if (simWasRunning) {
-          $("#sim_start").trigger('click');
-        }
-      },
+    layout.addEventListener("split-drag-start", () => {
+      const runner = DwenguinoBlockly.simulationEnvironment.simControlsController.simulationRunner;
+      simWasRunning = !!runner.isSimulationRunning;
+      if (simWasRunning) {
+        $("#sim_pause").trigger('click');
+      }
     });
-
-    $("#db_blockly").resize(function () {
-      DwenguinoBlockly.onresize();
-      Blockly.svgResize(DwenguinoBlockly.workspace);
+    layout.addEventListener("split-drag-end", () => {
+      if (simWasRunning) {
+        $("#sim_start").trigger('click');
+      }
     });
+    // Blockly redraws whenever its pane changes size: dragging, tabs, the window, the simulator.
+    new ResizeObserver(() => DwenguinoBlockly.onresize()).observe(document.getElementById("db_blockly"));
+
+    DwenguinoBlockly.initHeaderMenu();
 
     //show/hide simulator
     $("#db_menu_item_simulator").click(function () {
@@ -194,7 +175,8 @@ let DwenguinoBlockly = {
           }
         },
         (err) => {
-          console.error(err);
+          // Closing the dialog without a file is a normal choice.
+          console.debug(err);
         }
       );
     });
@@ -221,12 +203,6 @@ let DwenguinoBlockly = {
     // The cookie information stays reachable, so a choice about analytics can be changed later.
     $("#db_menu_item_cookies").on("click", () => {
       DwenguinoBlockly.cookiesInformation.initCookiesInformation();
-    });
-
-    $("#submit_save_modal_dialog_button").on("click", (e) => {
-      setTimeout(() => {
-        DwenguinoBlockly.saveStateHandler(true, true);
-      });
     });
 
     document.addEventListener("keydown", (e) => {
@@ -373,7 +349,7 @@ let DwenguinoBlockly = {
           data
         );
         DwenguinoBlockly.logger.recordEvent(eventToRecord);
-      } else if (event.type == Blockly.Events.UNDO) {
+      } else if (event.type == "undo") { // Blockly 3's Events.UNDO; Blockly 13 has no such event
         var data = {};
         eventToRecord = DwenguinoBlockly.logger.createEvent(
           EVENT_NAMES.undo,
@@ -408,25 +384,81 @@ let DwenguinoBlockly = {
   setSavedInCloud: function (saved) {
     console.info(`Saved in cloud: ${saved}}`);
     DwenguinoBlockly.programSavedIntoAccount = saved;
-    if (saved) {
-      $("#db_menu_saved_notification").html(`<span 
-          title="${DwenguinoBlocklyLanguageSettings.translate([
-            "allChangesSavedInCloud",
-          ])}" 
-          class="material-symbols-outlined"
-          style="color: gray; font-size: 1em; margin-left: 0.5rem">
-            cloud_done
-          </span>`);
-    } else {
-      $("#db_menu_saved_notification").html(`<span 
-          title="${DwenguinoBlocklyLanguageSettings.translate([
-            "unsavedChangesInCloud",
-          ])}" 
-          class="material-symbols-outlined"
-          style="color: gray; font-size: 1em; margin-left: 0.5rem">
-            cloud_off
-          </span>`);
+    const status = document.getElementById("db_menu_saved_notification");
+    if (!status) {
+      return;
     }
+    const text = DwengoUI.t(saved ? "allChangesSavedInCloud" : "unsavedChangesInCloud");
+    const icon = document.createElement("span");
+    icon.className = "material-symbols-outlined";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = saved ? "cloud_done" : "cloud_off";
+    status.replaceChildren(icon);
+    status.title = text;
+    status.setAttribute("aria-label", text);
+    status.classList.toggle("unsaved", !saved);
+  },
+  /** The work area with the editor and the simulator (dwengo-ide-layout). */
+  getLayout: function () {
+    return document.getElementById("db_main_content");
+  },
+  /**
+   * Gives a header button its name: as tooltip, as accessible name and, in the menu of more
+   * actions, as visible label.
+   */
+  setActionLabel: function (id, text) {
+    const button = document.getElementById(id);
+    if (!button) {
+      return;
+    }
+    button.setAttribute("aria-label", text);
+    const label = button.querySelector(".ide-action-label");
+    if (label) {
+      label.textContent = text;
+    }
+    let tooltip = document.querySelector(`vaadin-tooltip[for="${id}"]`);
+    if (!tooltip) {
+      tooltip = document.createElement("vaadin-tooltip");
+      tooltip.setAttribute("for", id);
+      button.after(tooltip);
+    }
+    tooltip.text = text;
+  },
+  /**
+   * The menu of more actions: on narrow screens the less used buttons go into a panel that
+   * the "more" button opens.
+   */
+  initHeaderMenu: function () {
+    const more = document.getElementById("db_menu_item_more");
+    const panel = document.getElementById("db_menu_secondary");
+    if (!more || !panel) {
+      return;
+    }
+    const setOpen = (open) => {
+      panel.classList.toggle("open", open);
+      more.setAttribute("aria-expanded", String(open));
+    };
+    more.addEventListener("click", () => setOpen(!panel.classList.contains("open")));
+    // A chosen action closes the panel; a select keeps it open until a value is chosen.
+    panel.addEventListener("click", (event) => {
+      if (event.target.closest("vaadin-button")) {
+        setOpen(false);
+      }
+    });
+    panel.addEventListener("change", () => setOpen(false));
+    document.addEventListener("click", (event) => {
+      const path = event.composedPath();
+      const inOverlay = path.some((el) => el.localName === "vaadin-select-overlay");
+      if (!inOverlay && !path.includes(panel) && !path.includes(more)) {
+        setOpen(false);
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && panel.classList.contains("open")) {
+        setOpen(false);
+        more.focus();
+      }
+    });
   },
   initBoardSelector: function () {
     const boardSelect = document.getElementById("db_menu_item_board_selection");
@@ -434,14 +466,10 @@ let DwenguinoBlockly = {
       return;
     }
 
-    boardSelect.innerHTML = "";
-        
-    Object.values(BOARDS).forEach((board) => {
-      const option = document.createElement("option");
-      option.value = board.key;
-      option.textContent = board.label;
-      boardSelect.appendChild(option);
-    });
+    boardSelect.items = Object.values(BOARDS).map((board) => ({
+      label: board.label,
+      value: board.key,
+    }));
 
     boardSelect.addEventListener("change", () => {
       DwenguinoBlockly.setCurrentBoard(boardSelect.value, true);
@@ -473,10 +501,10 @@ let DwenguinoBlockly = {
       boardSelect.value = boardKey;
     }
 
-    const runButton = document.getElementById("db_menu_item_run");
-    if (runButton) {
-      runButton.title = `Compile and download for ${BOARDS[boardKey].label}`;
-    }
+    DwenguinoBlockly.setActionLabel(
+      "db_menu_item_run",
+      `${DwengoUI.t("compileAndDownload")} (${BOARDS[boardKey].label})`
+    );
 
     if (persist && window.localStorage) {
       window.localStorage.setItem("dwenguino_board_selection", boardKey);
@@ -541,9 +569,8 @@ let DwenguinoBlockly = {
     );
     DwenguinoBlockly.logger.recordEvent(event);
   },
-  saveStateHandler: async function (notify = true, inCloud=false) {
-    let name =
-      $("#saveToProfileModal .modal-body #filename").val() || "no name";
+  saveStateHandler: async function (notify = true, inCloud = false, name = "") {
+    name = name.trim() || "no name";
     let view = DwenguinoBlockly.currentProgrammingContext;
     let scenario =
       DwenguinoBlockly.simulationEnvironment.getCurrentScenario().name;
@@ -575,7 +602,7 @@ let DwenguinoBlockly = {
       board: DwenguinoBlockly.currentBoard,
       socialRobotXml: socialRobotXml,
       cppCode: cppCode,
-      lang: DwenguinoBlocklyLanguageSettings.getLang(),
+      lang: DwengoUI.getLanguage(),
     });
     // If the user is logged in, save the program in the cloud.
     if (DwenguinoBlockly.isUserLoggedIn()) {
@@ -602,7 +629,7 @@ let DwenguinoBlockly = {
           return
         } 
         DwenguinoBlockly.resaveInProgress = true;
-        let result = confirm(DwenguinoBlocklyLanguageSettings.translate(["saveProjectNoLongerExists"]))
+        let result = confirm(DwengoUI.t("saveProjectNoLongerExists"))
         if (result){
           let state = JSON.parse(serializedState);
           state.uuid = "";
@@ -620,10 +647,8 @@ let DwenguinoBlockly = {
         DwenguinoBlockly.textualEditor.getEditorPane().saveAllTabs();
         if (notify) {
           DwenguinoBlockly.showNotificationModal(
-            DwenguinoBlocklyLanguageSettings.translate([
-              "confirmProjectSavedTitle",
-            ]),
-            DwenguinoBlocklyLanguageSettings.translate(["confirmProjectSaved"])
+            DwengoUI.t("confirmProjectSavedTitle"),
+            DwengoUI.t("confirmProjectSaved")
           );
         }
       // Saved state did not exist yet, redirect to project url
@@ -635,27 +660,17 @@ let DwenguinoBlockly = {
       } else {
         if (notify) {
           DwenguinoBlockly.showNotificationModal(
-            DwenguinoBlocklyLanguageSettings.translate([
-              "saveProjectToProfileFailedTitle",
-            ]),
-            DwenguinoBlocklyLanguageSettings.translate([
-              "saveProjectToProfileFailed",
-            ])
+            DwengoUI.t("saveProjectToProfileFailedTitle"),
+            DwengoUI.t("saveProjectToProfileFailed")
           );
         }
       }
     } catch (e) {
       DwenguinoBlockly.showNotificationModal(
-        DwenguinoBlocklyLanguageSettings.translate([
-          "saveProjectToProfileFailedTitle",
-        ]),
-        DwenguinoBlocklyLanguageSettings.translate([
-          "saveProjectToProfileFailed",
-        ])
+        DwengoUI.t("saveProjectToProfileFailedTitle"),
+        DwengoUI.t("saveProjectToProfileFailed")
       );
       console.log(e);
-    } finally {
-      $("#saveToProfileModal .modal-body #filename").val("");
     }
   },
   saveStateIntoLocalstorage: function (serializedState) {
@@ -789,20 +804,18 @@ let DwenguinoBlockly = {
   },
 
   toggleSimulator: function () {
-    var newStateArray = [];
-    if (this.simButtonStateClicked) {
-      newStateArray = ["100%", "off", false];
-      DwenguinoBlockly.simulationEnvironment ? DwenguinoBlockly.simulationEnvironment.stop() : null;
-      $("#db_robot_pane").hide();
-      $("#db_blockly").css("max-width", "");
-    } else {
-      newStateArray = ["50%", "on", true];
-      $("#db_robot_pane").show();
-      //DwenguinoBlockly.simulationEnvironment.open();
+    const open = !DwenguinoBlockly.simButtonStateClicked;
+    if (!open && DwenguinoBlockly.simulationEnvironment) {
+      DwenguinoBlockly.simulationEnvironment.stop();
     }
-    $("#db_blockly").width(newStateArray[0]);
-    this.simButtonStateClicked = newStateArray[2];
-    DwenguinoBlockly.simulatorState = newStateArray[1];
+    const layout = DwenguinoBlockly.getLayout();
+    layout.simulatorOpen = open;
+    if (!open) {
+      layout.showPane("blocks");
+    }
+    document.getElementById("db_menu_item_simulator").setAttribute("aria-pressed", String(open));
+    DwenguinoBlockly.simButtonStateClicked = open;
+    DwenguinoBlockly.simulatorState = open ? "on" : "off";
     var data = {
       simulatorState: DwenguinoBlockly.simulatorState,
     };
@@ -811,9 +824,6 @@ let DwenguinoBlockly = {
       data
     );
     DwenguinoBlockly.logger.recordEvent(eventToRecord);
-
-    DwenguinoBlockly.onresize();
-    Blockly.svgResize(DwenguinoBlockly.workspace);
   },
 
   downloadDwenguinoBinaryHandler: function (code, localfilename = "") {
@@ -864,7 +874,7 @@ let DwenguinoBlockly = {
       if (DwenguinoBlockly.currentProgrammingContext == "text") {
         DwenguinoBlockly.textualEditor
           .getErrorLog()
-          .setContent(errorInfo.trace);
+          .setContent(errorInfo.trace, DwenguinoBlockly.renderCompileErrors(errorInfo.trace));
       } else {
         DwenguinoBlockly.showModalErrorDialog(errorInfo);
       }
@@ -918,37 +928,67 @@ let DwenguinoBlockly = {
   },
 
   showModalErrorDialog: function (error) {
-    // Set modal dialog error messages.
-    $("#errorModal .modal-header").html(
-      DwenguinoBlocklyLanguageSettings.translate(["downloadError"])
-    );
-    $("#errorModal .modal-body .message").html(
-      DwenguinoBlocklyLanguageSettings.translate(["compileError"])
-    );
-
-    // Create additional info button
-    $("#errorModal .modal-body .console").hide();
-    $("#errorModal .modal-body .error_details").off("click");
-    $("#errorModal .modal-body .error_details").click(function () {
-      $("#errorModal .modal-body .console").toggle();
-    });
-
-    if (error.message.signal === "SIGTERM") {
-      $("#errorModal .modal-body .console").html("Operation timed out");
+    const translate = DwengoUI.t;
+    const timedOut = error.message && error.message.signal === "SIGTERM";
+    // What the compiler complains about, in words a student understands.
+    const explained = timedOut ? null : DwenguinoBlockly.renderCompileErrors(error.trace);
+    const body = document.createElement("div");
+    body.className = "compile-error-dialog";
+    if (explained) {
+      body.append(explained);
     } else {
-      // Compiler output contains the program's code: show it as text, never as HTML.
-      $("#errorModal .modal-body .console").text(error.trace);
+      const message = document.createElement("p");
+      message.className = "compile-error-dialog__message";
+      message.textContent = translate("compileError");
+      body.append(message);
     }
-    $("#errorModal").modal("show");
+    // The compiler's own output, one click away. It contains the program's code: text, never HTML.
+    const details = document.createElement("details");
+    details.className = "compile-error-dialog__output";
+    const summary = document.createElement("summary");
+    summary.textContent = translate("compileErrors.showOutput");
+    const output = document.createElement("pre");
+    output.textContent = timedOut ? "Operation timed out" : error.trace;
+    details.append(summary, output);
+    body.append(details);
+    window.DwengoUI.showDialog({
+      id: "errorModal",
+      title: explained ? translate("compileErrors.title") : DwenguinoBlockly.plainText(translate("downloadError")),
+      body,
+      width: "44rem",
+    });
   },
-  showNotificationModal: function (title, message) {
-    // Set modal dialog error messages.
-    $("#notificationModal .modal-header").html(title);
-    $("#notificationModal .modal-header").append(
-      '<button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal"><span aria-hidden="true">&times;</span></button></div>'
+  /** Text of a message that may contain HTML (some translations do), for places that show text. */
+  plainText: function (html) {
+    const element = document.createElement("div");
+    element.innerHTML = html;
+    return element.textContent.trim();
+  },
+  /** The compiler output explained, or null when there is no error to explain. */
+  renderCompileErrors: function (trace) {
+    return renderCompileErrors(trace, (key) =>
+      DwengoUI.t("compileErrors." + key)
     );
-    $("#notificationModal .modal-body .message").html(message);
-    $("#notificationModal").modal("show");
+  },
+
+  /**
+   * Shows a message in a dialog.
+   * @param {string} title Text, or a translation that contains HTML (only its text is shown)
+   * @param {string|Node} message HTML from the translations, or a node
+   * @return the dialog (see dashboards/js/src/components/util/dialog.ts)
+   */
+  showNotificationModal: function (title, message) {
+    let body = message;
+    if (typeof message === "string") {
+      body = document.createElement("div");
+      body.innerHTML = message; // translations only, never user input
+    }
+    return window.DwengoUI.showDialog({
+      id: "notificationModal",
+      title: DwenguinoBlockly.plainText(title),
+      body,
+      width: "36rem",
+    });
   },
 
   /**
@@ -964,7 +1004,7 @@ let DwenguinoBlockly = {
     if (window.localStorage && window.localStorage.getItem(storageKey)) {
       return;
     }
-    const translate = (key) => DwenguinoBlocklyLanguageSettings.translate([key]);
+    const translate = DwengoUI.t;
     const escape = (text) => $("<div>").text(text).html();
     const bootStepKey = board.key === BOARDS.halberd.key ? "uf2StepBootHalberd" : "uf2StepBootDwenguinoV3";
     const steps = [
@@ -975,35 +1015,54 @@ let DwenguinoBlockly = {
     ];
     const message =
       "<ol>" + steps.map((step) => "<li>" + escape(step) + "</li>").join("") + "</ol>" +
-      '<label><input type="checkbox" id="uf2_help_hide"> ' + escape(translate("uf2HelpDontShowAgain")) + "</label>";
-    DwenguinoBlockly.showNotificationModal(escape(translate("uf2HelpTitle")), message);
-    $("#notificationModal").one("hidden.bs.modal", () => {
-      if ($("#uf2_help_hide").is(":checked") && window.localStorage) {
+      '<label class="dialog-checkbox"><input type="checkbox" id="uf2_help_hide"> ' + escape(translate("uf2HelpDontShowAgain")) + "</label>";
+    const body = document.createElement("div");
+    body.innerHTML = message;
+    DwenguinoBlockly.showNotificationModal(translate("uf2HelpTitle"), body).closed.then(() => {
+      if (body.querySelector("#uf2_help_hide").checked && window.localStorage) {
         window.localStorage.setItem(storageKey, "1");
       }
     });
   },
 
+  /** Asks for a name, then saves the program in the user's account. */
   showSaveToProfileModal: function () {
-    $("#saveToProfileModal .modal-header").html(
-      DwenguinoBlocklyLanguageSettings.translate(["saveToProfile"])
-    );
-    $("#saveToProfileModal .modal-header").append(
-      '<button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>'
-    );
-    $("#saveToProfileModal .modal-body .message").html(
-      DwenguinoBlocklyLanguageSettings.translate(["nameProjectToSave"])
-    );
-    $("#saveToProfileModal").modal("show");
+    const translate = DwengoUI.t;
+    const body = document.createElement("div");
+    const field = document.createElement("vaadin-text-field");
+    field.id = "filename";
+    field.label = translate("nameProjectToSave");
+    field.style.width = "100%";
+    body.append(field);
+    const dialog = window.DwengoUI.showDialog({
+      id: "saveToProfileModal",
+      title: translate("saveToProfile"),
+      body,
+      width: "28rem",
+      buttons: [
+        { label: translate("cancel"), value: "cancel", theme: "tertiary" },
+        { label: translate("save"), value: "save", theme: "primary" },
+      ],
+    });
+    field.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        dialog.close("save");
+      }
+    });
+    setTimeout(() => field.focus(), 100);
+    dialog.closed.then((value) => {
+      if (value === "save") {
+        DwenguinoBlockly.saveStateHandler(true, true, field.value);
+      }
+    });
   },
 
   disableRunButton: function () {
     $("#db_menu_item_run").off("click");
     $("#db_menu_item_clear").off("click");
-    $("#db_menu_item_loading_gear").show();
+    $("#db_menu_item_run, #db_menu_item_clear").prop("disabled", true);
+    $("#db_menu_item_loading_gear").css("display", "");
     $("#db_menu_item_run").hide();
-    $("#db_menu_item_run").css({ color: "gray" });
-    $("#db_menu_item_clear").css({ color: "gray" });
   },
 
   resetRunButton: function () {
@@ -1026,22 +1085,7 @@ let DwenguinoBlockly = {
       DwenguinoBlockly.downloadDwenguinoBinaryHandlerAjax(code);
     });
 
-    $("#db_menu_item_run").css({ color: "black" });
-    $("#db_menu_item_run").hover(function () {
-      $(this).css({ color: "#8bab42" });
-    });
-    $("#db_menu_item_run").mouseleave(function () {
-      $(this).css({ color: "black" });
-    });
-
-    $("#db_menu_item_clear").css({ color: "black" });
-    $("#db_menu_item_clear").hover(function () {
-      $(this).css({ color: "#8bab42" });
-    });
-    $("#db_menu_item_clear").mouseleave(function () {
-      $(this).css({ color: "black" });
-    });
-
+    $("#db_menu_item_run, #db_menu_item_clear").prop("disabled", false);
     $("#db_menu_item_loading_gear").hide();
     $("#db_menu_item_run").show();
 
@@ -1151,39 +1195,26 @@ let DwenguinoBlockly = {
     DwenguinoBlockly.setWorkspaceBlockFromXml(xml_content);
   },
 
+  /** Lets Blockly fit its pane again; blocklyDiv itself fills #db_blockly through CSS. */
   onresize: function () {
-    var blocklyArea = document.getElementById("db_blockly");
-    var blocklyDiv = document.getElementById("blocklyDiv");
-    // Compute the absolute coordinates and dimensions of blocklyArea.
-    var element = blocklyArea;
-    var x = 0;
-    var y = 0;
-    do {
-      x += element.offsetLeft;
-      y += element.offsetTop;
-      element = element.offsetParent;
-    } while (element);
-    // Position blocklyDiv over blocklyArea.
-    blocklyDiv.style.left = x + "px";
-    blocklyDiv.style.top = y + "px";
-    blocklyDiv.style.width = blocklyArea.offsetWidth + "px";
-    blocklyDiv.style.height = blocklyArea.offsetHeight + "px";
+    if (DwenguinoBlockly.workspace) {
+      Blockly.svgResize(DwenguinoBlockly.workspace);
+    }
   },
 
   injectBlockly: function () {
-    var blocklyArea = document.getElementById("db_blockly");
     var blocklyDiv = document.getElementById("blocklyDiv");
     let workspace = Blockly.inject(blocklyDiv, {
+      ...Blockly.dwengoInjectOptions,
       toolbox: document.getElementById("toolbox"),
       media: DwenguinoBlockly.basepath + "DwenguinoIDE/js/dist/blockly/media/",
-      zoom: { controls: true, wheel: true },
+      // A little smaller on phones, so more of the program fits.
+      zoom: { controls: true, wheel: true, startScale: window.innerWidth < 600 ? 0.8 : 1 },
       undo: true,
     });
     if (window.DwenguinoPins) {
       window.DwenguinoPins.attach(workspace);
     }
-    window.addEventListener("resize", DwenguinoBlockly.onresize, false);
-    DwenguinoBlockly.onresize();
     Blockly.svgResize(workspace);
     workspace.addChangeListener(DwenguinoBlockly.renderCode);
 
@@ -1296,9 +1327,7 @@ let DwenguinoBlockly = {
     var languageMenu = document.getElementById(
       "db_menu_item_language_selection"
     );
-    let newLang = encodeURIComponent(
-      languageMenu.options[languageMenu.selectedIndex].value
-    );
+    let newLang = encodeURIComponent(languageMenu.value);
     var search = window.location.search;
     if (search.length <= 1) {
       search = "?lang=" + newLang;
@@ -1332,7 +1361,7 @@ let DwenguinoBlockly = {
    * User's language (e.g. "en").
    * @type {string}
    */
-  LANG: DwenguinoBlocklyLanguageSettings.getLang(),
+  LANG: DwengoUI.getLanguage(),
 
   isRtl: function () {
     return false;
@@ -1364,40 +1393,16 @@ let DwenguinoBlockly = {
         console.error(status, response);
       });
 
-    // Sort languages alphabetically.
-    var languages = [];
-    for (var lang in DwenguinoBlocklyLanguageSettings.LANGUAGE_NAME) {
-      languages.push([
-        DwenguinoBlocklyLanguageSettings.LANGUAGE_NAME[lang],
-        lang,
-      ]);
-    }
-    var comp = function (a, b) {
-      // Sort based on first argument ('English', 'Русский', '简体字', etc).
-      if (a[0] > b[0]) return 1;
-      if (a[0] < b[0]) return -1;
-      return 0;
-    };
-    languages.sort(comp);
+    // Sort languages alphabetically, by their own names ('Deutsch', 'English', 'Ελληνικά', ...).
+    var languages = Object.entries(DwengoUI.languages).map(([lang, name]) => [name, lang]);
+    languages.sort((a, b) => a[0].localeCompare(b[0]));
     // Populate the language selection menu.
     var languageMenu = document.getElementById(
       "db_menu_item_language_selection"
     );
-    languageMenu.options.length = 0;
-    for (var i = 0; i < languages.length; i++) {
-      var tuple = languages[i];
-      var lang = tuple[tuple.length - 1];
-      var option = new Option(tuple[0], lang);
-      if (lang === DwenguinoBlockly.LANG) {
-        option.selected = true;
-      }
-      languageMenu.options.add(option);
-    }
-    languageMenu.addEventListener(
-      "change",
-      DwenguinoBlockly.changeLanguage,
-      true
-    );
+    languageMenu.items = languages.map(([label, value]) => ({ label, value }));
+    languageMenu.value = DwenguinoBlockly.LANG;
+    languageMenu.addEventListener("change", DwenguinoBlockly.changeLanguage);
   },
 
   /**
@@ -1451,27 +1456,27 @@ let DwenguinoBlockly = {
   doTranslation: function () {
     // Inject language strings.
     document.title +=
-      " " + DwenguinoBlocklyLanguageSettings.translate(["title"]);
+      " " + DwengoUI.t("title");
 
-    document.getElementById("db_menu_item_upload").title =
-      DwenguinoBlocklyLanguageSettings.translate(["loadBlocksFileTooltip"]);
-    document.getElementById("db_menu_item_download").title =
-      DwenguinoBlocklyLanguageSettings.translate(["saveBlocksFileTooltip"]);
-    document.getElementById("db_menu_item_save").title =
-      DwenguinoBlocklyLanguageSettings.translate([
-        "saveProjectToProfileTooltip",
-      ]);
-    document.getElementById("db_menu_item_simulator").title =
-      DwenguinoBlocklyLanguageSettings.translate(["toggleSimulator"]);
-    document.getElementById("db_menu_item_run").title =
-      DwenguinoBlocklyLanguageSettings.translate(["compileAndDownload"]);
-    document.getElementById("db_menu_item_clear").title =
-      DwenguinoBlocklyLanguageSettings.translate(["compileEmptyProgram"]);
-    const cookieMenuItem = document.getElementById("db_menu_item_cookies");
-    if (cookieMenuItem) {
-      cookieMenuItem.title = DwenguinoBlocklyLanguageSettings.translateFrom(
-        "cookieConsent", ["whatAreCookiesTitle"]);
-    }
+    const t = DwengoUI.t;
+    DwenguinoBlockly.setActionLabel("db_menu_item_upload", t("loadBlocksFileTooltip"));
+    DwenguinoBlockly.setActionLabel("db_menu_item_download", t("saveBlocksFileTooltip"));
+    DwenguinoBlockly.setActionLabel("db_menu_item_save", t("saveProjectToProfileTooltip"));
+    DwenguinoBlockly.setActionLabel("db_menu_item_simulator", t("toggleSimulator"));
+    DwenguinoBlockly.setActionLabel("db_menu_item_clear", t("compileEmptyProgram"));
+    DwenguinoBlockly.setActionLabel("db_menu_item_more", t("moreActions"));
+    DwenguinoBlockly.setActionLabel("db_menu_item_cookies",
+      DwengoUI.t("cookieConsent.whatAreCookiesTitle"));
+    // The run button keeps its visible label; its tooltip names the board (setCurrentBoard).
+    document.querySelector("#db_menu_item_run .ide-run-label").textContent = t("compileButton");
+    DwenguinoBlockly.setCurrentBoard(DwenguinoBlockly.currentBoard, false);
+    document.getElementById("db_menu_item_board_selection").accessibleName = t("boardSelection");
+    document.getElementById("db_menu_item_language_selection").accessibleName = t("languageSelection");
+    document.getElementById("code_checkbox").setAttribute("aria-label", t("editorMode"));
+    const layout = DwenguinoBlockly.getLayout();
+    layout.blocksLabel = t("blocks");
+    layout.simulatorLabel = t("simulatorTab");
+    layout.handleLabel = t("resizePanes");
 
     var categories = [
       "catLogic",
@@ -1496,17 +1501,17 @@ let DwenguinoBlockly = {
       if (element) {
         element.setAttribute(
           "name",
-          DwenguinoBlocklyLanguageSettings.translate([cat])
+          DwengoUI.t(cat)
         );
       }
     }
     var textVars = document.getElementsByClassName("textVar");
     for (var i = 0, textVar; (textVar = textVars[i]); i++) {
-      textVar.textContent = MSG["textVariable"];
+      textVar.textContent = DwengoUI.t("textVariable");
     }
     var listVars = document.getElementsByClassName("listVar");
     for (var i = 0, listVar; (listVar = listVars[i]); i++) {
-      listVar.textContent = MSG["listVariable"];
+      listVar.textContent = DwengoUI.t("listVariable");
     }
   },
 
@@ -1581,7 +1586,7 @@ let DwenguinoBlockly = {
     if (DwenguinoBlockly.simulatorState !== "off") {
       DwenguinoBlockly.toggleSimulator();
     }
-    $("#db_menu_item_simulator").css("pointer-events", "none");
+    $("#db_menu_item_simulator").prop("disabled", true);
     DwenguinoBlockly.currentProgrammingContext = "text";
     document.getElementById("blocklyDiv").style.visibility = "hidden";
     document.getElementById("db_code_pane").style.visibility = "visible";
@@ -1607,7 +1612,7 @@ let DwenguinoBlockly = {
     if (DwenguinoBlockly.simulatorState === "off") {
       DwenguinoBlockly.toggleSimulator();
     }
-    $("#db_menu_item_simulator").css("pointer-events", "auto");
+    $("#db_menu_item_simulator").prop("disabled", false);
     if (saveState){
       DwenguinoBlockly.saveState();
     }
@@ -1639,10 +1644,6 @@ let DwenguinoBlockly = {
     }
 
     DwenguinoBlockly.takeSnapshotOfWorkspace();
-    $(window).resize(function () {
-      DwenguinoBlockly.onresize();
-      Blockly.svgResize(DwenguinoBlockly.workspace);
-    });
 
     let codeViewCheckbox = document.querySelector('input[id="code_checkbox"]');
 
@@ -1679,13 +1680,14 @@ let DwenguinoBlockly = {
       $("#cookie-consent").remove();
       return;
     }
-    const t = (key) => DwenguinoBlocklyLanguageSettings.translateFrom("cookieConsent", [key]);
+    const t = (key) => DwengoUI.t("cookieConsent." + key);
     $("#cookie-consent").html(
-      $("<span>").text(t("cookieConsent")).prop("outerHTML") +
-      '<a id="cookie-info" href="#" class="ml-1">' + $("<span>").text(t("cookieInfo")).html() + "</a>" +
-      '<div class="ml-2 d-flex align-items-center justify-content-center g-2">' +
-      '<button id="allow-cookies" class="allow-button mr-1"></button>' +
-      '<button id="refuse-cookies" class="allow-button mr-1"></button></div>');
+      '<p class="cookie-consent-text"><span></span> <a id="cookie-info" href="#"></a></p>' +
+      '<div class="cookie-consent-buttons">' +
+      '<vaadin-button id="allow-cookies" theme="primary"></vaadin-button>' +
+      '<vaadin-button id="refuse-cookies"></vaadin-button></div>');
+    $("#cookie-consent .cookie-consent-text span").text(t("cookieConsent"));
+    $("#cookie-info").text(t("cookieInfo"));
     $("#allow-cookies").text(t("accept"));
     $("#refuse-cookies").text(t("refuse"));
 

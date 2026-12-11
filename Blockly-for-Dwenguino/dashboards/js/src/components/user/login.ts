@@ -12,6 +12,7 @@ import { fetchUserInfo } from "../../state/features/user_slice";
 import { getGoogleMateriaIconsLinkTag, escapeRegExp } from "../../util"
 
 import '@vaadin/avatar';
+import '@vaadin/button';
 import { getLocale, setLocaleFromUrl } from "../../localization/localization";
 import { buttonStyles } from "../../styles/shared";
 
@@ -136,13 +137,16 @@ class LoginMenu extends connect(store)(LitElement) {
     protected render() {
         return html`
         ${getGoogleMateriaIconsLinkTag()}
-        <span class="dwengo-login-menu-icon-container">
-        ${this.loggedIn ? html`<span class="dwengo-login-menu-icon" @click=${() => this.menuIsOpen = !this.menuIsOpen }>
-            <vaadin-avatar .name="${this.name}"></vaadin-avatar>
-        </span>` : html`
-        <span @click=${() => this.menuIsOpen = !this.menuIsOpen } class="dwengo-login-menu-icon material-symbols-outlined">
-            account_circle
-        </span>`}
+        <span class="dwengo-login-menu-icon-container"
+            @keydown=${(e: KeyboardEvent) => { if (e.key === "Escape") this.menuIsOpen = false }}>
+            <vaadin-button class="dwengo-login-menu-icon" theme="tertiary icon"
+                aria-haspopup="true" aria-expanded=${this.menuIsOpen ? "true" : "false"}
+                aria-label=${this.loggedIn ? `${msg("Welcome")} ${this.name}` : msg("Login with")}
+                @click=${() => this.menuIsOpen = !this.menuIsOpen}>
+                ${this.loggedIn
+                    ? html`<vaadin-avatar .name="${this.name}" aria-hidden="true"></vaadin-avatar>`
+                    : html`<span class="material-symbols-outlined" aria-hidden="true">account_circle</span>`}
+            </vaadin-button>
         </span>
         ${this.menuIsOpen ? html`<div class='dwengo-login-menu-dropdown'>${this.renderLoginMenu()}</div>` : ""}
         `
@@ -199,9 +203,11 @@ class LoginMenu extends connect(store)(LitElement) {
     }
 
     .dwengo-login-menu-icon {
-        color: --theme-accentFillSelected;
-        font-size: 1.5rem;
-        line-height: 1;
+        color: var(--dwengo-text, #1e2b11);
+        border-radius: 50%;
+    }
+    .dwengo-login-menu-icon .material-symbols-outlined {
+        font-size: 1.75rem;
     }
     .dwengo-login-menu-icon:hover {
         cursor: pointer;
@@ -212,55 +218,68 @@ class LoginMenu extends connect(store)(LitElement) {
         align-items: center;
         margin: auto 0;
     }
+    .dwengo-login-menu-icon-container {
+        position: relative;
+    }
     .dwengo-login-menu-dropdown{
         position: absolute;
-        right: 10px;
-        top: 75px;
-        padding: 20px;
-        border-radius: 4px;
-        border: 2px solid var(--theme-accentFillRest);
-        box-shadow: 5px 5px -5px var(--theme-accentFillSelected);
-        background-color: var(--theme-neutralFocusInnerAccent);
-        color: var(--theme-white);
+        right: var(--dwengo-space-s, 8px);
+        top: calc(var(--dwengo-header-height, 56px) + 4px);
+        min-width: 16rem;
+        padding: var(--dwengo-space-l, 1rem);
+        border: 1px solid var(--dwengo-border, #d7ddd1);
+        border-radius: var(--dwengo-radius-l, 12px);
+        box-shadow: var(--dwengo-shadow-l, 0 12px 32px rgb(30 43 17 / 0.22));
+        background-color: var(--dwengo-surface, #fff);
+        color: var(--dwengo-text, #1e2b11);
         z-index: 10000;
     }
     .dwengo-login-menu-dropdown div {
         display: flex;
         flex-direction: column;
-        align-items: center;
+        align-items: stretch;
+        gap: var(--dwengo-space-s, 8px);
     }
-
     .dwengo-login-menu-dropdown div .loggedin-item {
-        margin: 0.75rem 1rem;
+        margin: 0;
     }
-
     .dwengo-login-menu-dropdown ul {
         display: flex;
         flex-direction: column;
-        align-items: center;
+        gap: var(--dwengo-space-s, 8px);
         padding: 0;
-        margin: 5px;
+        margin: 0;
     }
     .dwengo-login-menu-dropdown li {
         list-style: none;
         box-sizing: border-box;
-        margin-top: 20px;
         width: 100%;
+        margin: 0;
+        border-radius: var(--dwengo-radius-m, 8px);
     }
-    .dwengo-login-menu-dropdown a {
-        display: inline-block;
+    .dwengo-login-menu-dropdown a,
+    .dwengo-login-menu-dropdown a:visited {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         box-sizing: border-box;
-        text-decoration: none;
-        padding: 5px 5px;
+        min-height: var(--dwengo-touch-target, 44px);
+        padding: 0 var(--dwengo-space-m, 12px);
         width: 100%;
-        text-align: center;
-        border: 1px solid transparent;
-        border-radius: 0.25rem;
-        line-height: 1.5;
+        border-radius: var(--dwengo-radius-m, 8px);
+        color: inherit;
+        font-weight: 500;
+        text-decoration: none;
+    }
+    .dwengo-login-menu-dropdown a:focus-visible {
+        outline: 3px solid var(--dwengo-green, #87c544);
+        outline-offset: 2px;
     }
     .dwengo-login-menu-dropdown .login-title{
-        font-size: 2rem;
-        color: var(--theme-black);
+        margin-bottom: var(--dwengo-space-xs, 4px);
+        font-size: var(--dwengo-font-size-l, 1.25rem);
+        font-weight: 500;
+        color: var(--dwengo-text, #1e2b11);
     }
     `, buttonStyles]
 }

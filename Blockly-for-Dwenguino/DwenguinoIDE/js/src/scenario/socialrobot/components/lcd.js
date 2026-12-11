@@ -27,7 +27,7 @@ class SocialRobotLcd extends AbstractRobotComponent{
 
     insertHtml(){
         const component_container = $("<div>").attr("id", "sim_lcd" + this.getId()).addClass("sim_element sim_element_lcd draggable").css('top', this.getOffset()['top'] + '%').css('left', this.getOffset()['left'] + '%');
-        component_container.append("<div>"+ DwenguinoBlocklyLanguageSettings.translateFrom('simulator',[this.getType()]) + " " + this.getId() +"</div>");
+        component_container.append("<div>"+ DwengoUI.t('simulator.' + this.getType()) + " " + this.getId() +"</div>");
         const lcd_container = $("<div>").attr("id", "sim_element_lcd_img");
         component_container.append(lcd_container);
         lcd_container.append('<div class="lcd" id="sim_lcd_row0"></div>');
@@ -35,7 +35,7 @@ class SocialRobotLcd extends AbstractRobotComponent{
         this.simulation_container.append(component_container);
 
         /*component_container.append("<div id='sim_element_lcd_img'></div>");
-        this.simulation_container.append("<div id='sim_lcd" + this.getId() + "' class='sim_element sim_element_lcd draggable'><div><span class='grippy'></span>"+ DwenguinoBlocklyLanguageSettings.translateFrom('simulator',[this.getType()]) + " " + this.getId() +"</div></div>");
+        this.simulation_container.append("<div id='sim_lcd" + this.getId() + "' class='sim_element sim_element_lcd draggable'><div><span class='grippy'></span>"+ DwengoUI.t('simulator.' + this.getType()) + " " + this.getId() +"</div></div>");
         $('#sim_lcd' + this.getId()).css('top', this.getOffset()['top'] + 'px');
         $('#sim_lcd' + this.getId()).css('left', this.getOffset()['left'] + 'px');
         $('#sim_lcd' + this.getId()).append("<div id='sim_element_lcd_img'></div>");

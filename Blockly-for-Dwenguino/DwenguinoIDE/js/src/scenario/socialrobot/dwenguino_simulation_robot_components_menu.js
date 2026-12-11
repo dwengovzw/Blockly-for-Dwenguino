@@ -222,7 +222,7 @@ class DwenguinoSimulationRobotComponentsMenu {
   translateRobotComponents() {
     for (const [type, t] of Object.entries(TypesEnum)) {
       if(document.getElementById('rc_' + t + '_tag') != null){
-        document.getElementById('rc_' + t + '_tag').textContent = DwenguinoBlocklyLanguageSettings.translateFrom('simulator',[t]);
+        document.getElementById('rc_' + t + '_tag').textContent = DwengoUI.t('simulator.' + t);
       } else {
         console.debug('Translation error --- No component of type ', t);
       }

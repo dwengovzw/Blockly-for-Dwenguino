@@ -56,7 +56,7 @@ class DwenguinoScenarioUtils{
             dom.firstChild.nodeName.toLowerCase() != 'xml' ||
             dom.firstChild !== dom.lastChild) {
         // Whatever we got back from the parser is not XML.
-        goog.asserts.fail('Blockly.Xml.textToDom did not obtain a valid XML tree.');
+        throw new Error('textToDom did not obtain a valid XML tree.');
         }
         return dom.firstChild;
     }

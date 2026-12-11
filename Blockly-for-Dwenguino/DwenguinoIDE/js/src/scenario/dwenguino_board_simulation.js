@@ -114,7 +114,7 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         $('#sim_components').css({"margin-top": this.componentsTopOffset, "right": this.rightSimComponentsPosition});
 
         if (this.useSonarSlider) {
-            this.sonarSlider = new Slider('board_sonar', 'sim_sonar_input', 0, 200, 0, 'Sonar ' + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',['distance']) + ':', '', ' cm', 'board_sonar_slider', true);
+            this.sonarSlider = new Slider('board_sonar', 'sim_sonar_input', 0, 200, 0, 'Sonar ' + DwengoUI.t('simulator.distance') + ':', '', ' cm', 'board_sonar_slider', true);
 
             this.sonarSlider.oncommit = (value) => {
                 this.sonarDistance = value;

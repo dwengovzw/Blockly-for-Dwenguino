@@ -12,6 +12,7 @@ import {ClassGroupInfo, getClassGroup} from "../../state/features/class_group_sl
 
 
 import '@vaadin/dialog';
+import { confirmDialog } from "../util/dialog";
 import '@vaadin/text-field';
 import '@vaadin/text-area';
 import '@vaadin/button';
@@ -48,8 +49,6 @@ class AssignmentList extends connect(store)(LitElement){
     @state()
     assignmentGroups: AssignmentGroupInfo[] = []
 
-    @state() itemSelectedToDelete: AssignmentGroupInfo | null = null
-    @state() showConfirmDialog: boolean = false
     @state() draggedItem?: UserInfo
     @state() studentTeams: StudentTeamInfo[] = []
 
@@ -100,7 +99,6 @@ class AssignmentList extends connect(store)(LitElement){
         if (this.classGroup?.uuid && uuid){
             store.dispatch(deleteAssignmentGroup(this.classGroup?.uuid, uuid))
         }
-        this.showConfirmDialog = false
     }
 
     private handleShowEditDialog(assignmentGroup: AssignmentGroupInfo | null){
@@ -139,20 +137,15 @@ class AssignmentList extends connect(store)(LitElement){
         `
     }
 
-    renderConfirmDialog(name: string | undefined, uuid: string | undefined){
-        return html`
-        <mwc-dialog open="${this.showConfirmDialog}" @closed=${_ => this.showConfirmDialog = false}>
-            <div>
-                ${msg("Are you sure you want to remove this classgroup: ")}<em>${name}</em>?
-            </div>
-            <mwc-button @click="${() => {this.handleDeleteAssignment(uuid)}}" slot="primaryAction" dialogAction="close">
-                ${msg("Yes")}
-            </mwc-button>
-            <mwc-button @click="${() => {this.showConfirmDialog = false}}" slot="secondaryAction" dialogAction="close">
-                ${msg("Cancel")}
-            </mwc-button>
-        </mwc-dialog>
-        `
+    async confirmDeleteAssignment(assignmentGroup: AssignmentGroupInfo){
+        const confirmed = await confirmDialog({
+            title: msg("Delete"),
+            body: html`${msg("Are you sure you want to remove this classgroup: ")}<em>${assignmentGroup.name}</em>?`,
+            danger: true,
+        })
+        if (confirmed) {
+            this.handleDeleteAssignment(assignmentGroup.uuid)
+        }
     }
 
     renderEditMenu() {
@@ -209,7 +202,7 @@ class AssignmentList extends connect(store)(LitElement){
                         <vaadin-button 
                             theme="primary" 
                             class="item" 
-                            @click="${() => {this.itemSelectedToDelete = assignmentGroup; this.showConfirmDialog = true}}">
+                            @click="${() => {this.confirmDeleteAssignment(assignmentGroup)}}">
                             <span class="material-symbols-outlined">
                                 delete
                             </span>
@@ -417,7 +410,6 @@ class AssignmentList extends connect(store)(LitElement){
                 ${this.renderHeader()}
                 ${this.renderAssignmentsOverview()}
                 ${this.renderEditDialog()}
-                ${this.showConfirmDialog ? this.renderConfirmDialog(this.itemSelectedToDelete?.name, this.itemSelectedToDelete?.uuid) : ""}
             `
     }
 

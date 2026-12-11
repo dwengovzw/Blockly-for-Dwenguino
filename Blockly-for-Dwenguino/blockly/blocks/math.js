@@ -61,7 +61,7 @@ Blockly.defineBlocksWithJsonArray([  // BEGIN JSON EXTRACT
   // Block for random numeric value.
  /* {
     "type": "math_random_int",
-    "message0": DwenguinoBlocklyLanguageSettings.translate(['randomNumberBetween']),
+    "message0": DwengoUI.t('randomNumberBetween'),
     "args0": [{
       "type": "field_number",
       "name": "NUM",
@@ -74,7 +74,7 @@ Blockly.defineBlocksWithJsonArray([  // BEGIN JSON EXTRACT
     }],
     "output": "Number",
     "colour": Blockly.Msg.MATH_HUE,
-    "tooltip": DwenguinoBlocklyLanguageSettings.translate(['randomNumberBetweenTooltip']),
+    "tooltip": DwengoUI.t('randomNumberBetweenTooltip'),
   },*/
 
   // Block for basic arithmetic operator.

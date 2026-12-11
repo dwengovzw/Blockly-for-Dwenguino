@@ -1,0 +1,641 @@
+/*
+ * The IDE's own interface (REFACTORING_PLAN.md A8.3); tokens in dwengo-theme.css.
+ */
+
+/* Page basics (the IDE used Bootstrap's reboot for these) */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+html,
+body {
+    height: 100%;
+    margin: 0;
+}
+body {
+    overflow: hidden;
+    font-family: var(--dwengo-font);
+    font-size: var(--dwengo-font-size-m);
+    line-height: 1.5;
+    color: var(--dwengo-text);
+    background: var(--dwengo-surface);
+    -webkit-text-size-adjust: 100%;
+}
+h1, h2, h3, h4, h5, h6, p {
+    margin-top: 0;
+}
+button, input, select, textarea {
+    font: inherit;
+}
+img, svg {
+    vertical-align: middle;
+}
+[hidden] {
+    display: none !important;
+}
+
+/* Header */
+.ide-header {
+    position: relative;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: var(--dwengo-space-s);
+    height: var(--dwengo-header-height);
+    padding: 0 var(--dwengo-space-s) 0 var(--dwengo-space-l);
+    background: var(--dwengo-surface);
+    border-bottom: 3px solid var(--dwengo-green);
+}
+.ide-header .db_logo {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    height: 100%;
+    padding-right: var(--dwengo-space-s);
+}
+.ide-header .db_logo img {
+    /* The picture has a wide transparent margin. */
+    height: 52px;
+    width: auto;
+    margin: 0 -8px;
+}
+.ide-header-spacer {
+    flex: 1 1 auto;
+}
+
+/* Blocks / code: a switch shown as two segments */
+.ide-mode-switch {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--dwengo-surface-sunken);
+    cursor: pointer;
+    user-select: none;
+}
+.ide-mode-switch input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.ide-mode-option {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 0 var(--dwengo-space-m);
+    border-radius: 999px;
+    font-size: var(--dwengo-font-size-s);
+    font-weight: 500;
+    color: var(--dwengo-text-secondary);
+    transition: background-color 0.15s, color 0.15s;
+}
+.ide-mode-switch input:not(:checked) ~ #switch_to_blockly,
+.ide-mode-switch input:checked ~ #switch_to_code {
+    background: var(--dwengo-surface);
+    color: var(--dwengo-primary);
+    box-shadow: var(--dwengo-shadow-s);
+}
+.ide-mode-switch:has(input:focus-visible) {
+    outline: none;
+    box-shadow: var(--dwengo-focus-ring);
+}
+
+.ide-saved-status {
+    display: inline-flex;
+    align-items: center;
+    color: var(--dwengo-text-secondary);
+}
+.ide-saved-status .material-symbols-outlined {
+    font-size: 20px;
+}
+.ide-saved-status.unsaved {
+    color: var(--dwengo-warning-text);
+}
+
+/* Actions */
+.ide-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--dwengo-space-xs);
+    height: 100%;
+}
+.ide-actions-secondary {
+    display: flex;
+    align-items: center;
+    gap: var(--dwengo-space-xs);
+}
+.ide-actions vaadin-button[theme~="icon"] {
+    min-width: var(--dwengo-touch-target);
+    width: var(--dwengo-touch-target);
+    height: var(--dwengo-touch-target);
+    padding: 0;
+    color: var(--dwengo-text);
+    border-radius: var(--dwengo-radius-m);
+}
+.ide-actions vaadin-button[theme~="icon"]:hover:not([disabled]) {
+    background: var(--dwengo-green-light);
+    color: var(--dwengo-primary);
+}
+.ide-actions vaadin-button[aria-pressed="true"] {
+    background: var(--dwengo-green-light);
+    color: var(--dwengo-primary);
+}
+.ide-actions vaadin-button[disabled] {
+    color: var(--dwengo-text-disabled);
+}
+.ide-actions vaadin-button .material-symbols-outlined {
+    font-size: 24px;
+}
+.ide-action-label {
+    display: none;
+}
+.ide-run {
+    height: 40px;
+    margin: 0 var(--dwengo-space-xs);
+    padding: 0 var(--dwengo-space-l) 0 var(--dwengo-space-m);
+    border-radius: 999px;
+    font-weight: 500;
+}
+.ide-more-button {
+    display: none;
+}
+.ide-select {
+    width: 9.5rem;
+    --vaadin-input-field-background: var(--dwengo-surface);
+    --vaadin-input-field-border-color: var(--dwengo-border-strong);
+}
+.ide-login {
+    display: inline-flex;
+    align-items: center;
+    margin-left: var(--dwengo-space-xs);
+}
+.ide-busy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 112px;
+    height: var(--dwengo-touch-target);
+}
+.ide-spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--dwengo-green-light);
+    border-top-color: var(--dwengo-primary);
+    border-radius: 50%;
+    animation: ide-spin 0.8s linear infinite;
+}
+@keyframes ide-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* On narrow screens the less used actions go into a panel under the "more" button. */
+@media (max-width: 1100px) {
+    .ide-more-button {
+        display: inline-flex;
+    }
+    .ide-actions-secondary {
+        position: absolute;
+        top: calc(100% + 3px);
+        right: var(--dwengo-space-s);
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        width: min(20rem, calc(100vw - 2 * var(--dwengo-space-s)));
+        max-height: calc(100dvh - var(--dwengo-header-height) - 2 * var(--dwengo-space-s));
+        overflow-y: auto;
+        padding: var(--dwengo-space-s);
+        border-radius: var(--dwengo-radius-l);
+        background: var(--dwengo-surface);
+        box-shadow: var(--dwengo-shadow-l);
+        visibility: hidden;
+        opacity: 0;
+        transform: translateY(-4px);
+        transition: opacity 0.12s, transform 0.12s, visibility 0s 0.12s;
+    }
+    .ide-actions-secondary.open {
+        visibility: visible;
+        opacity: 1;
+        transform: none;
+        transition: opacity 0.12s, transform 0.12s;
+    }
+    .ide-actions-secondary vaadin-button[theme~="icon"] {
+        justify-content: flex-start;
+        width: 100%;
+        padding: 0 var(--dwengo-space-m);
+        gap: var(--dwengo-space-m);
+        text-align: left;
+    }
+    .ide-actions-secondary vaadin-button .material-symbols-outlined {
+        margin-right: var(--dwengo-space-m);
+    }
+    .ide-actions-secondary .ide-action-label {
+        display: inline;
+        white-space: normal;
+        line-height: 1.25;
+        font-weight: 400;
+    }
+    .ide-actions-secondary .ide-select {
+        width: 100%;
+        padding: var(--dwengo-space-xs) var(--dwengo-space-m);
+    }
+}
+@media (max-width: 899.98px) {
+    /* The simulator has its own tab here. */
+    #db_menu_item_simulator {
+        display: none;
+    }
+}
+@media (max-width: 599.98px) {
+    .ide-header {
+        gap: var(--dwengo-space-xs);
+        padding-left: var(--dwengo-space-s);
+    }
+    .ide-header .db_logo img {
+        height: 40px;
+        margin: 0 -10px;
+    }
+    .ide-mode-option {
+        padding: 0 var(--dwengo-space-s);
+    }
+    .ide-run-label,
+    .ide-saved-status {
+        display: none;
+    }
+    .ide-run {
+        width: var(--dwengo-touch-target);
+        min-width: var(--dwengo-touch-target);
+        padding: 0;
+    }
+    .ide-run .material-symbols-outlined[slot="prefix"] {
+        margin: 0;
+    }
+}
+
+/* Work area: editor and simulator (dwengo-ide-layout) */
+.db_content {
+    position: absolute;
+    /* Its own stacking context: Blockly's z-indexes stay under the header and its menu. */
+    z-index: 0;
+    top: var(--dwengo-header-height);
+    right: 0;
+    bottom: 0;
+    left: 0;
+}
+#db_blockly {
+    position: relative;
+    height: 100%;
+}
+#blocklyDiv,
+#db_code_pane {
+    position: absolute;
+    inset: 0;
+}
+#db_infopane {
+    height: 100%;
+    margin: 0;
+}
+
+/* Simulator controls (built by simulation_controls_controller.js) */
+#db_simulator_menu {
+    border-bottom: 1px solid var(--dwengo-border);
+    background: var(--dwengo-surface);
+}
+#sim_menu {
+    align-items: center;
+    gap: var(--dwengo-space-xs) var(--dwengo-space-s);
+    padding: var(--dwengo-space-xs) var(--dwengo-space-s);
+}
+#sim_menu > * {
+    margin: 0;
+}
+#sim_menu_buttons {
+    flex: 0 0 auto;
+    gap: 2px;
+}
+#sim_start,
+#sim_pause,
+#sim_stop,
+#sim_step {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: var(--dwengo-touch-target);
+    height: var(--dwengo-touch-target);
+    margin: 0;
+    border-radius: var(--dwengo-radius-m);
+}
+#sim_menu_buttons .sim_item:hover {
+    background: var(--dwengo-green-light);
+    color: var(--dwengo-primary);
+    text-decoration: none;
+}
+#sim_scenarios {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--dwengo-space-xs);
+    width: auto;
+}
+#sim_scenarioTag {
+    flex: 0 1 auto;
+    margin: 0 var(--dwengo-space-s);
+    font-size: var(--dwengo-font-size-s);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    color: var(--dwengo-text-secondary);
+}
+.sim_scenario_btn {
+    position: relative;
+    display: inline-flex;
+    margin: 0;
+    padding: 3px;
+    border: 2px solid transparent;
+    border-radius: var(--dwengo-radius-m);
+    cursor: pointer;
+}
+.sim_scenario_btn:hover {
+    background: var(--dwengo-green-lighter);
+}
+.sim_scenario_btn.active {
+    border-color: var(--dwengo-green);
+    background: var(--dwengo-green-light);
+}
+.sim_scenario_btn:has(.sim_scenario_radio:focus-visible) {
+    box-shadow: var(--dwengo-focus-ring);
+}
+/* Hidden, but still reachable with the keyboard. */
+.sim_scenario_radio {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+#sim_scenarios .scenario_image {
+    width: 40px;
+    height: 40px;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* Question about analytics, until the user chooses */
+#cookie-consent {
+    position: fixed;
+    right: var(--dwengo-space-l);
+    bottom: var(--dwengo-space-l);
+    left: var(--dwengo-space-l);
+    z-index: 120;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--dwengo-space-s) var(--dwengo-space-l);
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: var(--dwengo-space-m) var(--dwengo-space-l);
+    border-radius: var(--dwengo-radius-l);
+    background: var(--dwengo-surface);
+    color: var(--dwengo-text);
+    box-shadow: var(--dwengo-shadow-l);
+    border: 1px solid var(--dwengo-border);
+}
+#cookie-consent:empty {
+    display: none;
+}
+.cookie-consent-text {
+    margin: 0;
+    flex: 1 1 18rem;
+}
+#cookie-consent a {
+    color: var(--dwengo-primary);
+}
+.cookie-consent-buttons {
+    display: flex;
+    gap: var(--dwengo-space-s);
+}
+
+/* Contents of the IDE's dialogs */
+.compile-error-dialog__message {
+    margin: 0 0 var(--dwengo-space-l);
+    white-space: pre-line;
+}
+.compile-error-dialog__output summary {
+    color: var(--dwengo-text-secondary);
+    cursor: pointer;
+}
+.compile-error-dialog__output pre {
+    max-height: 40vh;
+    overflow: auto;
+    margin: var(--dwengo-space-s) 0 0;
+    padding: var(--dwengo-space-m);
+    border-radius: var(--dwengo-radius-m);
+    background: var(--dwengo-code-bg);
+    color: var(--dwengo-code-text);
+    font: 0.85rem/1.4 var(--dwengo-font-mono);
+    white-space: pre-wrap;
+}
+.dialog-checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--dwengo-space-s);
+    min-height: var(--dwengo-touch-target);
+}
+
+.file-drop__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+.file-drop__zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--dwengo-space-xs);
+    padding: var(--dwengo-space-xl);
+    border: 2px dashed var(--dwengo-border-strong);
+    border-radius: var(--dwengo-radius-l);
+    color: var(--dwengo-text-secondary);
+    text-align: center;
+    cursor: pointer;
+}
+.file-drop__zone .material-symbols-outlined {
+    font-size: 40px;
+    color: var(--dwengo-primary);
+}
+.file-drop__input:focus-visible + .file-drop__zone,
+.file-drop__zone:hover,
+.file-drop__zone--hover {
+    border-color: var(--dwengo-primary);
+    background: var(--dwengo-green-lighter);
+}
+.file-drop__choose {
+    color: var(--dwengo-primary);
+    font-weight: 600;
+}
+.file-drop__status {
+    min-height: 1.5em;
+    margin: var(--dwengo-space-s) 0 0;
+    font-weight: 500;
+}
+.file-drop__status--error {
+    color: var(--dwengo-error);
+}
+
+.cookie-information h3 {
+    margin: var(--dwengo-space-xl) 0 var(--dwengo-space-s);
+    font-size: var(--dwengo-font-size-l);
+}
+.cookie-information h4 {
+    margin: var(--dwengo-space-l) 0 var(--dwengo-space-xs);
+    font-size: var(--dwengo-font-size-m);
+}
+.cookie-information h5 {
+    margin: var(--dwengo-space-s) 0 var(--dwengo-space-xs);
+    font-size: var(--dwengo-font-size-m);
+    font-style: italic;
+    font-weight: 500;
+}
+.cookie-information__choice {
+    font-style: italic;
+}
+.cookie-information__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dwengo-space-s);
+}
+
+/* Social robot component options: rows of label + control (the markup still uses grid class names). */
+.component-options .row {
+    display: grid;
+    grid-template-columns: minmax(6rem, auto) 1fr;
+    align-items: center;
+    gap: var(--dwengo-space-s) var(--dwengo-space-l);
+    margin: 0 0 var(--dwengo-space-l);
+}
+.component-options .row > [class*="col"] {
+    min-width: 0;
+}
+/* A row inside a row is a list of choices, e.g. the servo's costumes. */
+.component-options .row .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dwengo-space-s);
+    margin: 0;
+}
+.component-options .costumeButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin: 0;
+    padding: var(--dwengo-space-xs);
+}
+.component-options #color {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dwengo-space-s);
+}
+.component-options .colorButton {
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    border: 2px solid var(--dwengo-border-strong);
+    border-radius: 50%;
+    cursor: pointer;
+}
+.component-options .colorButton.colorButton_selected {
+    outline: 3px solid var(--dwengo-primary);
+    outline-offset: 2px;
+}
+.component-options .img-fluid {
+    max-width: 100%;
+    max-height: 100%;
+    height: auto;
+}
+.component-options select,
+.component-options input[type="text"],
+.component-options input[type="number"] {
+    min-height: 36px;
+    padding: 0 var(--dwengo-space-s);
+    border: 1px solid var(--dwengo-border-strong);
+    border-radius: var(--dwengo-radius-s);
+    background: var(--dwengo-surface);
+    font: inherit;
+}
+.component-options input[type="range"] {
+    width: 100%;
+    accent-color: var(--dwengo-primary);
+}
+.component-options .pinButton {
+    min-width: 3rem;
+    min-height: 36px;
+    margin: 0 var(--dwengo-space-xs) var(--dwengo-space-xs) 0;
+    padding: 0 var(--dwengo-space-s);
+    border: 1px solid var(--dwengo-border-strong);
+    border-radius: var(--dwengo-radius-s);
+    background: var(--dwengo-surface);
+    color: var(--dwengo-text);
+    font: 500 var(--dwengo-font-size-s) var(--dwengo-font);
+    cursor: pointer;
+}
+.component-options .pinButton:hover {
+    border-color: var(--dwengo-primary);
+}
+.component-options .pinButton.option_button_selected {
+    border-color: var(--dwengo-primary);
+    background: var(--dwengo-primary);
+    color: var(--dwengo-on-primary);
+}
+.component-options .pinButton.option_button_disabled {
+    opacity: 0.4;
+}
+.component-options .slider {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--dwengo-surface-sunken);
+    opacity: 1;
+}
+.component-options .slider::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--dwengo-primary);
+}
+.component-options .slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 50%;
+    background: var(--dwengo-primary);
+}
+
+/* Read-only view of a program (readonly.ejs) */
+#simulator_link {
+    padding: var(--dwengo-space-s);
+    border-top: 1px solid var(--dwengo-border);
+}
+.readonly-simulator-button {
+    min-height: var(--dwengo-touch-target);
+    padding: 0 var(--dwengo-space-xl);
+    border: none;
+    border-radius: 999px;
+    background: var(--dwengo-primary);
+    color: var(--dwengo-on-primary);
+    font-weight: 500;
+    cursor: pointer;
+}
+.readonly-simulator-button:hover {
+    background: var(--dwengo-primary-hover);
+}

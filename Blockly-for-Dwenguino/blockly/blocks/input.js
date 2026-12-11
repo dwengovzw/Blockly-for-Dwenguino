@@ -27,13 +27,13 @@
   // Sonar sensor
 
   let sonar_select_options = [
-        [DwenguinoBlocklyLanguageSettings.translate(['inputSonarDropdownBlock']) + " 1", "SONAR1"],
-        [DwenguinoBlocklyLanguageSettings.translate(['inputSonarDropdownBlock']) + " 2", "SONAR2"]
+        [DwengoUI.t('inputSonarDropdownBlock') + " 1", "SONAR1"],
+        [DwengoUI.t('inputSonarDropdownBlock') + " 2", "SONAR2"]
   ];
 
   var input_sonar_sensor_select_json = {
     "id": "input_sonar_sensor_select",
-    "message0": DwenguinoBlocklyLanguageSettings.translate(['inputSonarSensorSelectBlock']),
+    "message0": DwengoUI.t('inputSonarSensorSelectBlock'),
     "args0": [
       {
         "type": "input_dummy"
@@ -56,7 +56,7 @@
     ],
     "output": "Number",
     "colour": Blockly.Blocks.input.HUE,
-    "tooltip": DwenguinoBlocklyLanguageSettings.translate(['sonarTooltip'])
+    "tooltip": DwengoUI.t('sonarTooltip')
   };
   Blockly.Blocks['input_sonar_sensor_select'] = {
     init: function() {
@@ -65,12 +65,12 @@
   };
   // Sound sensor
   let sound_select_options = [
-    [DwenguinoBlocklyLanguageSettings.translate(['inputSoundDropdownBlock']) + " 1", "SOUND1"]
+    [DwengoUI.t('inputSoundDropdownBlock') + " 1", "SOUND1"]
   ];
 
   var input_sound_sensor_select_json = {
   "id": "input_sound_sensor_select",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['inputSoundSensorSelectBlock']),
+  "message0": DwengoUI.t('inputSoundSensorSelectBlock'),
   "args0": [
     {
       "type": "input_dummy"
@@ -93,7 +93,7 @@
   ],
   "output": "Number",
   "colour": Blockly.Blocks.input.HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['inputSoundSensorBlockTooltip'])
+  "tooltip": DwengoUI.t('inputSoundSensorBlockTooltip')
   };
 
   Blockly.Blocks['input_sound_sensor_select'] = {
@@ -105,7 +105,7 @@
 
  var input_sound_sensor_json = {
     "id": "input_sound_sensor",
-    "message0": DwenguinoBlocklyLanguageSettings.translate(['inputSoundSensorBlock']),
+    "message0": DwengoUI.t('inputSoundSensorBlock'),
     "args0": [
       {
         "type": "input_dummy"
@@ -128,7 +128,7 @@
     ],
     "output": "Number",
     "colour": Blockly.Blocks.input.HUE,
-    "tooltip": DwenguinoBlocklyLanguageSettings.translate(['inputSoundSensorBlockTooltip'])
+    "tooltip": DwengoUI.t('inputSoundSensorBlockTooltip')
   };
   Blockly.Blocks['input_sound_sensor'] = {
     init: function() {
@@ -138,7 +138,7 @@
 
  var input_pir_sensor_json = {
    "id": "input_pir_sensor",
-   "message0": DwenguinoBlocklyLanguageSettings.translate(['inputPirBlock']),
+   "message0": DwengoUI.t('inputPirBlock'),
    "args0": [
      {
        "type": "input_dummy"
@@ -161,7 +161,7 @@
    ],
    "output": "Number",
    "colour": Blockly.Blocks.input.HUE,
-   "tooltip": DwenguinoBlocklyLanguageSettings.translate(['inputPirBlockTooltip'])
+   "tooltip": DwengoUI.t('inputPirBlockTooltip')
  };
  Blockly.Blocks['input_pir_sensor'] = {
    init: function() {
@@ -170,7 +170,7 @@
  };
  var input_touch_sensor_json = {
    "id": "input_touch_sensor",
-   "message0": DwenguinoBlocklyLanguageSettings.translate(['inputTouchSensorBlock']),
+   "message0": DwengoUI.t('inputTouchSensorBlock'),
    "args0": [
      {
        "type": "input_dummy"
@@ -193,7 +193,7 @@
    ],
    "output": "Number",
    "colour": Blockly.Blocks.input.HUE,
-   "tooltip": DwenguinoBlocklyLanguageSettings.translate(['inputTouchSensorBlockTooltip'])
+   "tooltip": DwengoUI.t('inputTouchSensorBlockTooltip')
  };
  Blockly.Blocks['input_touch_sensor'] = {
    init: function() {
@@ -202,7 +202,7 @@
  };
  var input_button_json = {
    "id": "input_button",
-   "message0": DwenguinoBlocklyLanguageSettings.translate(['inputButtonBlock']),
+   "message0": DwengoUI.t('inputButtonBlock'),
    "args0": [
      {
        "type": "input_dummy"
@@ -225,7 +225,7 @@
    ],
    "output": "Number",
    "colour": Blockly.Blocks.input.HUE,
-   "tooltip": DwenguinoBlocklyLanguageSettings.translate(['inputButtonBlockTooltip'])
+   "tooltip": DwengoUI.t('inputButtonBlockTooltip')
  };
  Blockly.Blocks['input_button'] = {
    init: function() {
@@ -234,7 +234,7 @@
  };
    var input_read_pin_json = {
      "id": "input_read_pin",
-     "message0": DwenguinoBlocklyLanguageSettings.translate(['inputReadPinBlock']),
+     "message0": DwengoUI.t('inputReadPinBlock'),
      "args0": [
          {
          "type": "input_dummy"
@@ -258,7 +258,7 @@
 
  var input_light_sensor_json = {
   "id": "input_light_sensor",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['inputLightSensorBlock']),
+  "message0": DwengoUI.t('inputLightSensorBlock'),
   "args0": [
     {
       "type": "input_dummy"
@@ -281,7 +281,7 @@
   ],
   "output": "Number",
   "colour": Blockly.Blocks.input.HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['inputLightSensorBlockTooltip'])
+  "tooltip": DwengoUI.t('inputLightSensorBlockTooltip')
 };
 
 Blockly.Blocks['input_light_sensor'] = {

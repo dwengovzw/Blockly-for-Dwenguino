@@ -5,9 +5,7 @@
 import {afterEach, afterAll, beforeEach, expect, jest, test, describe, beforeAll} from '@jest/globals'
 import { EventBus } from "../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/socialrobot/event_bus.js"
 import { RobotComponentsFactory, TypesEnum } from "../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/socialrobot/robot_components_factory.js"
-import { MSG } from "./mocks/msg.mock.js"
-import { MSG_FALLBACK } from "./mocks/fallback_msg.mock.js"
-import DwenguinoBlocklyLanguageSettings from "./mocks/language_select.mock.js"
+import { DwengoUI } from "./mocks/dwengo_ui.mock.js"
 
 
 const timeout = 5000;
@@ -22,9 +20,7 @@ describe(
         let eventBus = new EventBus();
         let robotComponentsFactory = null;
         beforeAll(()=>{
-            global.DwenguinoBlocklyLanguageSettings = DwenguinoBlocklyLanguageSettings;
-            global.MSG = MSG;
-            global.MSG_FALLBACK = MSG_FALLBACK; 
+            global.DwengoUI = DwengoUI;
             global.settings = {
                 basepath: "localhost:12032/simulator"
             }

@@ -8,15 +8,14 @@ import { Request, Response, NextFunction } from "express";
 /** Folders the browser loads from (matched against the start of the path). */
 const ALLOWED_FOLDERS = [
     "/DwenguinoIDE/js/dist/",       // simulator bundle and its chunks, Blockly with its texts and media
-    "/DwenguinoIDE/js/lib/",        // jQuery, jQuery UI, JsDiff, debugjs, ResizeSensor, ElementQueries
+    "/DwenguinoIDE/js/lib/",        // jQuery, JsDiff, debugjs, ResizeSensor, ElementQueries
     "/DwenguinoIDE/css/",
     "/DwenguinoIDE/img/",
     "/DwenguinoIDE/fonts/",
     "/DwenguinoIDE/webfonts/",
-    "/DwenguinoIDE/msg/",           // IDE translations
     "/DwenguinoIDE/levels/",        // toolbox per scenario
     "/DwenguinoIDE/exercise_templates/",
-    "/dashboards/js/dist/",
+    "/dashboards/js/dist/",         // dashboards bundle (Lit, Vaadin, the IDE's texts) and its locale chunks
     // Dwengo's block and generator scripts; Blockly itself is in /DwenguinoIDE/js/dist/blockly/
     "/blockly/blocks/",
     "/blockly/generators/",
@@ -26,7 +25,6 @@ const ALLOWED_FOLDERS = [
 const ALLOWED_FILES = [
     "/", "/index.html",             // redirects old /dwenguinoblockly/ links to the IDE
     "/DwenguinoIDE/js/src/settings.js",
-    "/DwenguinoIDE/js/src/language_select.js",
     "/DwenguinoIDE/js/src/goog_shim.js",
 ];
 

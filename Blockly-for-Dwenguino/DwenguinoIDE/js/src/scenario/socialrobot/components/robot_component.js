@@ -1,3 +1,4 @@
+import { createOptionsDialog, showOptionsDialog, removeOptionsDialog } from './options_dialog.js';
 import { AbstractRobotComponent } from "./abstract_robot_component.js";
 import { EventsEnum } from "../scenario_event.js";
 import BindMethods from "../../../utils/bindmethods.js"
@@ -84,11 +85,11 @@ class RobotComponent extends AbstractRobotComponent {
     }
 
     /*
-                + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',[this.getType()]) 
+                + DwengoUI.t('simulator.' + this.getType()) 
             + " " 
-            + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',["on"])
+            + DwengoUI.t("simulator.on")
             + " " 
-            + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',[pinsTranslationKey])
+            + DwengoUI.t('simulator.' + pinsTranslationKey)
             + " " 
             + connectedPinNames
     */
@@ -220,28 +221,15 @@ class RobotComponent extends AbstractRobotComponent {
     }
 
     showDialog() {
-        $("#componentOptionsModal").modal('show');
+        showOptionsDialog();
     }
 
     removeDialog() {
-        $('div').remove('#componentOptionsModal');
-        $('.modal-backdrop').remove();
+        removeOptionsDialog();
     }
 
     createComponentOptionsModalDialog(headerTitle){
-        this.removeDialog();
-    
-        $('#db_body').append('<div id="componentOptionsModal" class="modal fade" role="dialog"></div>');
-        $('#componentOptionsModal').append('<div id="componentOptionsModalDialog" class="modal-dialog"></div>');
-    
-        $('#componentOptionsModalDialog').append('<div id="componentOptionsModalContent" class="modal-content"></div>');
-    
-        $('#componentOptionsModalContent').append('<div id="componentOptionsModalHeader" class="modal-header"></div>');
-        $('#componentOptionsModalContent').append('<div id="componentOptionsModalBody" class="modal-body container"></div>');
-        $('#componentOptionsModalContent').append('<div id="componentOptionsModalFooter" class="modal-footer"></div>');
-    
-        $('#componentOptionsModalHeader').append('<h4 class="modal-title">'+ headerTitle +'</h4>');
-        $('#componentOptionsModalHeader').append('<button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal">&times;</button>');
+        createOptionsDialog(headerTitle);
 
         for (let key in this.getPins()){
             this.createPinOptionsInModalDialog(key);
@@ -256,7 +244,7 @@ class RobotComponent extends AbstractRobotComponent {
 
     createRotationOptionsInModalDialog(){
         $('#componentOptionsModalBody').append('<div id="componentOptionsRotation" class="ui-widget row mb-4">');
-        $('#componentOptionsRotation').append('<div class="col-md-2">' + DwenguinoBlocklyLanguageSettings.translate(["rotation"])+'</div>');
+        $('#componentOptionsRotation').append('<div class="col-md-2">' + DwengoUI.t("rotation")+'</div>');
         $('#componentOptionsRotation').append('<div id="rotation" class="col-md-10"></div>');
 
         // Add a slider to the modal dialog to change the rotation of the component
@@ -275,7 +263,7 @@ class RobotComponent extends AbstractRobotComponent {
 
     createScaleOptionsInModalDialog(){
         $('#componentOptionsModalBody').append('<div id="componentOptionsScale" class="ui-widget row mb-4">');
-        $('#componentOptionsScale').append('<div class="col-md-2">' + DwenguinoBlocklyLanguageSettings.translate(["scale"])+'</div>');
+        $('#componentOptionsScale').append('<div class="col-md-2">' + DwengoUI.t("scale")+'</div>');
         $('#componentOptionsScale').append('<div id="scale" class="col-md-10"></div>');
 
         // Add a slider to the modal dialog to change the scale of the component
@@ -296,7 +284,7 @@ class RobotComponent extends AbstractRobotComponent {
 
     createPinOptionsInModalDialog(pinName){
         $('#componentOptionsModalBody').append('<div id="componentOptionsPin' + pinName + '" class="ui-widget row mb-4">');
-        $('#componentOptionsPin' + pinName).append('<div class="col-md-2">' + DwenguinoBlocklyLanguageSettings.translate([ "pinNames", pinName])+'</div>');
+        $('#componentOptionsPin' + pinName).append('<div class="col-md-2">' + DwengoUI.t("pinNames." + pinName)+'</div>');
         $('#componentOptionsPin' + pinName).append('<div id="pins_' + pinName +'" class="col-md-10"></div>');
 
         let possiblePins = this.getAllPossiblePins();

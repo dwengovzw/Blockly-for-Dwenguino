@@ -12,12 +12,6 @@ import { Router, Routes } from "@lit-labs/router"
 import { leaveClassGroup, getAllStudentClassGroups, joinClassGroup, StudentClassGroupInfo } from "../../state/features/student_class_group_slice"
 
 import "../menu"
-import "@material/mwc-textfield"
-import "@material/mwc-button"
-import "@material/mwc-checkbox"
-import "@material/mwc-formfield"
-import "@material/mwc-icon"
-import "@material/mwc-circular-progress"
 import "../util/deletable_list_item"
 import '@vaadin/text-field';
 
@@ -25,9 +19,8 @@ import '@vaadin/text-field';
 import '@vaadin/button';
 import '@vaadin/grid';
 import { columnBodyRenderer } from '@vaadin/grid/lit.js';
-import "@material/mwc-button"
 import '@vaadin/grid/vaadin-grid-sort-column.js';
-import "@material/mwc-dialog"
+import { confirmDialog, showDialog } from "../util/dialog"
 
 @localized()
 @customElement("dwengo-student-classes-page")
@@ -35,15 +28,11 @@ class StudentClasses extends connect(store)(LitElement) {
 
     @property({type: Object}) groups: StudentClassGroupInfo[] = []
     @property({type: Object}) pending: StudentClassGroupInfo[] = []
-    @state() showJoinClassDialog: boolean = false
-    @state() showConfirmDialog: boolean = false
-    @state() itemSelectedToDelete: StudentClassGroupInfo | null = null
     
     private enteredSharingCode: string = ""
 
     handleJoinClassGroup(){
         store.dispatch(joinClassGroup(this.enteredSharingCode))
-        this.showJoinClassDialog = false
     }
 
     handleLeaveClassGroup(uuid){
@@ -54,43 +43,40 @@ class StudentClasses extends connect(store)(LitElement) {
        window.location.href= `${globalSettings.hostname}/dashboard/class/${uuid}`
     }
 
-    renderJoinClassGroupDialog(){
-        return html`
-        <mwc-dialog open="${this.showJoinClassDialog}" @closed=${_ => this.showJoinClassDialog = false}>
-            <div>
-                ${msg("Enter the code your teacher shared with you.")}
-            </div>
-            <vaadin-text-field
-                label="${msg("Sharing code")}"
-                helper-text="${"Must be 8 characters"}"
-                minlength="8"
-                maxlength="8"
-                @change=${(e) => this.enteredSharingCode = e.target.value}
-            ></vaadin-text-field>
-            <mwc-button @click="${() => {this.handleJoinClassGroup()}}" slot="primaryAction" dialogAction="close">
-                ${msg("Join")}
-            </mwc-button>
-            <mwc-button @click="${() => {this.showJoinClassDialog = false}}" slot="secondaryAction" dialogAction="close">
-                ${msg("Cancel")}
-            </mwc-button>
-        </mwc-dialog>
-        `
+    async showJoinClassGroupDialog(){
+        this.enteredSharingCode = ""
+        const { closed } = showDialog({
+            title: msg("Join class"),
+            width: "26rem",
+            body: html`
+                <p>${msg("Enter the code your teacher shared with you.")}</p>
+                <vaadin-text-field
+                    style="width: 100%"
+                    label="${msg("Sharing code")}"
+                    helper-text="${"Must be 8 characters"}"
+                    minlength="8"
+                    maxlength="8"
+                    @input=${(e) => this.enteredSharingCode = e.target.value}
+                ></vaadin-text-field>`,
+            buttons: [
+                { label: msg("Cancel"), value: "cancel", theme: "tertiary" },
+                { label: msg("Join"), value: "join", theme: "primary" },
+            ],
+        })
+        if (await closed === "join") {
+            this.handleJoinClassGroup()
+        }
     }
 
-    renderConfirmDialog(name: string | undefined, uuid: string | undefined){
-        return html`
-        <mwc-dialog open="${this.showConfirmDialog}" @closed=${_ => this.showConfirmDialog = false}>
-            <div>
-                ${msg("Are you sure you want to leave this classgroup: ")}<em>${name}</em>?
-            </div>
-            <mwc-button @click="${() => {this.handleLeaveClassGroup(uuid)}}" slot="primaryAction" dialogAction="close">
-                ${msg("Yes")}
-            </mwc-button>
-            <mwc-button @click="${() => {this.showConfirmDialog = false}}" slot="secondaryAction" dialogAction="close">
-                ${msg("Cancel")}
-            </mwc-button>
-        </mwc-dialog>
-        `
+    async confirmLeaveClassGroup(classGroup: StudentClassGroupInfo){
+        const confirmed = await confirmDialog({
+            title: msg("Leave"),
+            body: html`${msg("Are you sure you want to leave this classgroup: ")}<em>${classGroup.name}</em>?`,
+            danger: true,
+        })
+        if (confirmed) {
+            this.handleLeaveClassGroup(classGroup.uuid)
+        }
     }
 
     renderClassGroupList(list: StudentClassGroupInfo[]){
@@ -108,7 +94,7 @@ class StudentClasses extends connect(store)(LitElement) {
                         <vaadin-button 
                             theme="primary" 
                             class="item" 
-                            @click="${() => {this.itemSelectedToDelete = classGroup; this.showConfirmDialog = true}}">
+                            @click="${() => {this.confirmLeaveClassGroup(classGroup)}}">
                             <span class="material-symbols-outlined">
                                 delete
                             </span>
@@ -123,7 +109,7 @@ class StudentClasses extends connect(store)(LitElement) {
         return html`
             ${getGoogleMateriaIconsLinkTag()}
             <div class="join_classgroup_button">
-                <vaadin-button theme="primary" @click=${() => {this.showJoinClassDialog = true}}>${msg("Join class")}</vaadin-button>
+                <vaadin-button theme="primary" @click=${() => {this.showJoinClassGroupDialog()}}>${msg("Join class")}</vaadin-button>
             </div>
             <div class="classes_list your_classes_list">
                 <h1>${msg("Your classes")}</h1>
@@ -134,15 +120,10 @@ class StudentClasses extends connect(store)(LitElement) {
                 ${this.renderClassGroupList(this.pending)}
             </div>
             
-            ${this.showJoinClassDialog ? this.renderJoinClassGroupDialog() : ""}
-            ${this.showConfirmDialog ? this.renderConfirmDialog(this.itemSelectedToDelete?.name, this.itemSelectedToDelete?.uuid) : ""}
         `
     }
 
     static styles?: CSSResultGroup = css`
-        mwc-button {
-            --mdc-theme-primary: var(--theme-accentFillSelected);
-        }
         .classes_list {
             max-width: 100%;
         }

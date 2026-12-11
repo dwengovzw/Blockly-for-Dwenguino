@@ -424,7 +424,7 @@ Blockly.Blocks['procedures_defreturn_typed_params'] = {
         .appendField(nameField, 'NAME')
         .appendField('', 'PARAMS');
     this.appendValueInput('RETURN')
-        .setAlign(Blockly.ALIGN_RIGHT)
+        .setAlign(Blockly.inputs.Align.RIGHT)
         .appendField(new Blockly.FieldDropdown(Blockly.Arduino.TYPES), 'RETURN_TYPE')
         .appendField(Blockly.Msg.PROCEDURES_DEFRETURN_RETURN);
     this.setMutator(new Blockly.icons.MutatorIcon(['procedures_mutatorarg_typed_params'], this));
@@ -732,7 +732,7 @@ Blockly.Blocks['procedures_defreturn'] = {
         .appendField(nameField, 'NAME')
         .appendField('', 'PARAMS');
     this.appendValueInput('RETURN')
-        .setAlign(Blockly.ALIGN_RIGHT)
+        .setAlign(Blockly.inputs.Align.RIGHT)
         .appendField(Blockly.Msg['PROCEDURES_DEFRETURN_RETURN']);
     this.setMutator(new Blockly.icons.MutatorIcon(['procedures_mutatorarg'], this));
     if ((this.workspace.options.comments ||
@@ -1031,7 +1031,6 @@ Blockly.Blocks['procedures_callnoreturn'] = {
     this.argumentVarModels_ = [];
     this.quarkConnections_ = {};
     this.quarkIds_ = null;
-    this.previousEnabledState_ = true;
   },
 
   /**
@@ -1176,7 +1175,7 @@ Blockly.Blocks['procedures_callnoreturn'] = {
         // Add new input.
         field = new Blockly.FieldLabel(this.arguments_[i]);
         var input = this.appendValueInput('ARG' + i)
-            .setAlign(Blockly.ALIGN_RIGHT)
+            .setAlign(Blockly.inputs.Align.RIGHT)
             .appendField(field, 'ARGNAME' + i);
         if (this.workspace.rendered) input.init();
       }
@@ -1286,8 +1285,8 @@ Blockly.Blocks['procedures_callnoreturn'] = {
         var block = Blockly.utils.xml.createElement('block');
         block.setAttribute('type', this.defType_);
         var xy = this.getRelativeToSurfaceXY();
-        var x = xy.x + Blockly.SNAP_RADIUS * (this.RTL ? -1 : 1);
-        var y = xy.y + Blockly.SNAP_RADIUS * 2;
+        var x = xy.x + Blockly.config.snapRadius * (this.RTL ? -1 : 1);
+        var y = xy.y + Blockly.config.snapRadius * 2;
         block.setAttribute('x', x);
         block.setAttribute('y', y);
         var mutation = this.mutationToDom();
@@ -1325,12 +1324,8 @@ Blockly.Blocks['procedures_callnoreturn'] = {
           console.log('Saw an existing group while responding to a definition change');
         }
         Blockly.Events.setGroup(event.group);
-        if (event.newValue) {
-          this.previousEnabledState_ = this.isEnabled();
-          this.setEnabled(false);
-        } else {
-          this.setEnabled(this.previousEnabledState_);
-        }
+        // A caller is disabled for as long as its definition is; its own reasons stay.
+        this.setDisabledReason(!def.isEnabled(), 'DISABLED_PROCEDURE_DEFINITION');
         Blockly.Events.setGroup(oldGroup);
       }
     }
@@ -1382,7 +1377,6 @@ Blockly.Blocks['procedures_callreturn'] = {
     this.arguments_ = [];
     this.quarkConnections_ = {};
     this.quarkIds_ = null;
-    this.previousEnabledState_ = true;
   },
 
   getProcedureCall: Blockly.Blocks['procedures_callnoreturn'].getProcedureCall,
@@ -1477,12 +1471,12 @@ Blockly.Blocks['procedures_ifreturn'] = {
       }
       this.setWarningText(null);
       if (!this.isInFlyout) {
-        this.setEnabled(true);
+        this.setDisabledReason(false, 'UNPARENTED_IFRETURN');
       }
     } else {
       this.setWarningText(Blockly.Msg['PROCEDURES_IFRETURN_WARNING']);
       if (!this.isInFlyout && !this.getInheritedDisabled()) {
-        this.setEnabled(false);
+        this.setDisabledReason(true, 'UNPARENTED_IFRETURN');
       }
     }
   },

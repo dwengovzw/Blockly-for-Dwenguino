@@ -85,13 +85,23 @@ class SimulationControlsController {
         $('#db_simulator_menu').append('<div id="sim_menu"></div>');
 
         $('#sim_menu').append('<div id="sim_menu_buttons"></div>');
-        $('#sim_menu_buttons').append('<div id="sim_start" class="sim_item"></div>');
-        $('#sim_menu_buttons').append('<div id="sim_pause" class="sim_item_disabled"></div>');
-        $('#sim_menu_buttons').append('<div id="sim_stop" class="sim_item_disabled"></div>');
-        $('#sim_menu_buttons').append('<div id="sim_step" class="sim_item"></div>');
+        // Buttons for the keyboard too: focusable, and Enter or Space clicks them.
+        $('#sim_menu_buttons').append('<div id="sim_start" class="sim_item" role="button" tabindex="0"></div>');
+        $('#sim_menu_buttons').append('<div id="sim_pause" class="sim_item_disabled" role="button" tabindex="0" aria-disabled="true"></div>');
+        $('#sim_menu_buttons').append('<div id="sim_stop" class="sim_item_disabled" role="button" tabindex="0" aria-disabled="true"></div>');
+        $('#sim_menu_buttons').append('<div id="sim_step" class="sim_item" role="button" tabindex="0"></div>');
+        document.getElementById('sim_menu_buttons').addEventListener('keydown', (event) => {
+            const button = event.target;
+            if ((event.key === 'Enter' || event.key === ' ') && button.getAttribute('role') === 'button') {
+                event.preventDefault();
+                if (button.getAttribute('aria-disabled') !== 'true') {
+                    button.click();
+                }
+            }
+        });
 
 
-        $('#sim_menu').append('<div id="sim_scenarios" class="btn-group btn-group-toggle" data-toggle="buttons"></div>');
+        $('#sim_menu').append('<div id="sim_scenarios" role="radiogroup"></div>');
         $('#sim_scenarios').append('<div id="sim_scenarioTag" ></div>');
         $.each(Object.keys(this.scenarios), (index, value) => {
             let scenarioItem = '<div id="scenario_item_' + value + '" class="sim_scenario_item"></div>';
@@ -108,6 +118,9 @@ class SimulationControlsController {
             $('#sim_scenarios').append(scenarioItem);
             $('#scenario_item_' + value).append(label);
             $('#scenario_label_' + value).append(radioButton);
+            $('#sim_scenario_' + value).attr('aria-label',
+                DwengoUI.t('simulator.scenario_' + value));
+            $('#scenario_label_' + value + ' .scenario_image').attr('alt', '');
             if (value == this.scenarioView){
                 $('#sim_scenario_' + value).attr("checked", "checked");
                 $('#scenario_label_' + value).attr("class", "btn sim_scenario_btn active");
@@ -317,15 +330,30 @@ class SimulationControlsController {
     }
 
 
+    /** Gives a simulator button its icon and its name, as tooltip and for screen readers. */
+    labelControl(id, icon, label) {
+        const button = document.getElementById(id);
+        button.innerHTML = `<span class="fas ${icon}" aria-hidden="true"></span>`;
+        button.title = label;
+        button.setAttribute('aria-label', label);
+    }
+
+    /** Shows a simulator button as usable or not; the click handlers check the simulation state. */
+    setControlEnabled(id, enabled) {
+        const button = document.getElementById(id);
+        button.className = enabled ? "sim_item" : "sim_item_disabled";
+        button.setAttribute('aria-disabled', String(!enabled));
+    }
+
     translateSimulatorInterface() {
         // translation
-        document.getElementById('sim_start').innerHTML = "<span class='fas fa-play' alt='" + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',['start']) + "'></span>";
-        document.getElementById('sim_stop').innerHTML = "<span class='fas fa-stop' alt='" + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',['stop']) + "'></span>";
-        document.getElementById('sim_pause').innerHTML = "<span class='fas fa-pause' alt='" + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',['pause']) + "'></span>";
-        document.getElementById('sim_step').innerHTML = "<span class='fas fa-step-forward' alt='" + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',['step']) + "'></span>";
+        this.labelControl('sim_start', 'fa-play', DwengoUI.t('simulator.start'));
+        this.labelControl('sim_stop', 'fa-stop', DwengoUI.t('simulator.stop'));
+        this.labelControl('sim_pause', 'fa-pause', DwengoUI.t('simulator.pause'));
+        this.labelControl('sim_step', 'fa-step-forward', DwengoUI.t('simulator.step'));
         document.getElementById('sim_scenarioTag').textContent =
-            DwenguinoBlocklyLanguageSettings.translateFrom('simulator', ['scenario']) + ": " +
-            DwenguinoBlocklyLanguageSettings.translateFrom('simulator', ['scenario_' + this.scenarioView]);
+            DwengoUI.t('simulator.scenario') + ": " +
+            DwengoUI.t('simulator.scenario_' + this.scenarioView);
 
     }
 
@@ -407,11 +435,11 @@ class SimulationControlsController {
    */
     setButtonsStart() {
         // enable pauze and stop
-        document.getElementById('sim_pause').className = "sim_item";
-        document.getElementById('sim_stop').className = "sim_item";
+        this.setControlEnabled('sim_pause', true);
+        this.setControlEnabled('sim_stop', true);
         // disable start and step
-        document.getElementById('sim_start').className = "sim_item_disabled";
-        document.getElementById('sim_step').className = "sim_item_disabled";
+        this.setControlEnabled('sim_start', false);
+        this.setControlEnabled('sim_step', false);
     }
 
     /*
@@ -419,11 +447,11 @@ class SimulationControlsController {
     */
     setButtonsPause() {
         // enable start, stop and step
-        document.getElementById('sim_start').className = "sim_item";
-        document.getElementById('sim_step').className = "sim_item";
-        document.getElementById('sim_stop').className = "sim_item";
+        this.setControlEnabled('sim_start', true);
+        this.setControlEnabled('sim_step', true);
+        this.setControlEnabled('sim_stop', true);
         // disable pause
-        document.getElementById('sim_pause').className = "sim_item_disabled";
+        this.setControlEnabled('sim_pause', false);
     }
 
     /*
@@ -431,11 +459,11 @@ class SimulationControlsController {
     */
     setButtonsStop() {
         // enable start, stop and step
-        document.getElementById('sim_start').className = "sim_item";
-        document.getElementById('sim_step').className = "sim_item";
+        this.setControlEnabled('sim_start', true);
+        this.setControlEnabled('sim_step', true);
         // disable pause
-        document.getElementById('sim_stop').className = "sim_item_disabled";
-        document.getElementById('sim_pause').className = "sim_item_disabled";
+        this.setControlEnabled('sim_stop', false);
+        this.setControlEnabled('sim_pause', false);
     }
 
     /*
@@ -443,11 +471,11 @@ class SimulationControlsController {
     */
     setButtonsStep() {
         // enable start, stop and step
-        document.getElementById('sim_start').className = "sim_item";
-        document.getElementById('sim_step').className = "sim_item";
-        document.getElementById('sim_stop').className = "sim_item";
+        this.setControlEnabled('sim_start', true);
+        this.setControlEnabled('sim_step', true);
+        this.setControlEnabled('sim_stop', true);
         // disable pause
-        document.getElementById('sim_pause').className = "sim_item_disabled";
+        this.setControlEnabled('sim_pause', false);
     }
 
     /*
@@ -458,7 +486,7 @@ class SimulationControlsController {
         if (document.getElementsByClassName("alertDebug").length !== 0) {
             document.getElementsByClassName("alertDebug")[0].remove();
         }
-        var alertMessage = '<div class ="alertDebug">' + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',['alertDebug']) + '</div>';
+        var alertMessage = '<div class ="alertDebug">' + DwengoUI.t('simulator.alertDebug') + '</div>';
         $('#db_body').append(alertMessage);
         document.getElementsByClassName('alertDebug')[0].style.width = document.getElementById("blocklyDiv").style.width;
 

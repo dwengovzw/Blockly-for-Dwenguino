@@ -1,59 +1,64 @@
 /**
- *
+ * The cookie information dialog, where a visitor can also change the analytics choice
+ * (see analytics.ejs).
  */
 class CookiesInformation {
 
-    constructor(){
-    }
-
-    /**
-     * Initialize
-     */
     initCookiesInformation(){
-        this.loadCookiesInformationDialog();
-        //this.addCookiesInformationDialogEventHandlers();
-        this.showCookiesInformationDialog();
-    }
-
-    /**
-     * 
-     */
-    loadCookiesInformationDialog(){
-        const t = (key) => DwenguinoBlocklyLanguageSettings.translateFrom('cookieConsent', [key]);
-        const element = (tag, key) => $('<' + tag + '>').text(t(key));
-        $("#cookiesModal .modal-header").text(t('whatAreCookiesTitle'));
-        let closeButton = $('<button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal"><span aria-hidden="true">&times;</span></button>')
-            .attr('aria-label', t('close'));
-        $("#cookiesModal .modal-header").append(closeButton);
-        const message = $("#cookiesModal .modal-body .message");
-        message.empty();
-        message.append(element('p', 'whatAreCookiesDescription1'));
-        message.append(element('p', 'whatAreCookiesDescription2'));
-        message.append(element('h5', 'whichCookiesTitle').addClass('mt-4'));
-        message.append(element('h6', 'whatAreNecessaryCookiesTitle').addClass('mt-3 font-weight-bold'));
-        message.append(element('p', 'whatAreNecessaryCookiesDescription'));
-        message.append(element('h6', 'dwengoCookieTitle').addClass('font-italic'));
-        message.append(element('p', 'dwengoCookieDescription'));
-        message.append(element('h6', 'analyticsCookieTitle').addClass('mt-3 font-weight-bold'));
-        message.append(element('p', 'analyticsCookieDescription'));
-        message.append($('<p id="analytics-choice" class="font-italic">'));
-        message.append($('<div class="d-flex">')
-            .append($('<button id="analytics-allow" type="button" class="btn btn-sm btn-outline-success mr-2">').text(t('accept')))
-            .append($('<button id="analytics-refuse" type="button" class="btn btn-sm btn-outline-secondary">').text(t('refuse'))));
+        const t = (key) => DwengoUI.t('cookieConsent.' + key);
+        const element = (tag, key, className = "") => {
+            const node = document.createElement(tag);
+            node.textContent = t(key);
+            if (className) {
+                node.className = className;
+            }
+            return node;
+        };
+        const body = document.createElement("div");
+        body.className = "cookie-information";
+        body.append(
+            element("p", "whatAreCookiesDescription1"),
+            element("p", "whatAreCookiesDescription2"),
+            element("h3", "whichCookiesTitle"),
+            element("h4", "whatAreNecessaryCookiesTitle"),
+            element("p", "whatAreNecessaryCookiesDescription"),
+            element("h5", "dwengoCookieTitle"),
+            element("p", "dwengoCookieDescription"),
+            element("h4", "analyticsCookieTitle"),
+            element("p", "analyticsCookieDescription"),
+        );
+        this.choice = element("p", "analyticsDenied", "cookie-information__choice");
+        this.allow = document.createElement("vaadin-button");
+        this.allow.id = "analytics-allow";
+        this.allow.textContent = t("accept");
+        this.allow.addEventListener("click", () => this.chooseAnalytics(true));
+        this.refuse = document.createElement("vaadin-button");
+        this.refuse.id = "analytics-refuse";
+        this.refuse.textContent = t("refuse");
+        this.refuse.addEventListener("click", () => this.chooseAnalytics(false));
+        const buttons = document.createElement("div");
+        buttons.className = "cookie-information__buttons";
+        buttons.append(this.allow, this.refuse);
+        body.append(this.choice, buttons);
         this.showAnalyticsChoice();
-        $("#analytics-allow").click(() => this.chooseAnalytics(true));
-        $("#analytics-refuse").click(() => this.chooseAnalytics(false));
 
-        $("#cookiesModal .modal-footer").empty();
-        $("#cookiesModal .modal-footer").append($('<button type="button" class="btn btn-default" data-dismiss="modal" data-bs-dismiss="modal">').text(t('close')));
+        window.DwengoUI.showDialog({
+            id: "cookiesModal",
+            title: t("whatAreCookiesTitle"),
+            body,
+            width: "40rem",
+            buttons: [{ label: t("close"), value: "close", theme: "primary" }],
+        });
     }
 
     /** Shows whether Google Analytics is allowed now (see analytics.ejs). */
     showAnalyticsChoice(){
         const granted = window.dwengoAnalytics && window.dwengoAnalytics.choice() === "granted";
-        $("#analytics-allow").toggleClass("active", granted);
-        $("#analytics-refuse").toggleClass("active", !granted);
-        $("#analytics-choice").text(DwenguinoBlocklyLanguageSettings.translateFrom('cookieConsent', [granted ? 'analyticsGranted' : 'analyticsDenied']));
+        this.allow.setAttribute("theme", granted ? "primary" : "");
+        this.refuse.setAttribute("theme", granted ? "" : "primary");
+        this.allow.setAttribute("aria-pressed", String(granted));
+        this.refuse.setAttribute("aria-pressed", String(!granted));
+        this.choice.textContent = DwengoUI.t(granted ? 'cookieConsent.analyticsGranted' : 'cookieConsent.analyticsDenied');
     }
 
     chooseAnalytics(granted){
@@ -62,29 +67,6 @@ class CookiesInformation {
         }
         $("#cookie-consent").remove();
         this.showAnalyticsChoice();
-    }
-
-    /**
-     * Adds event handlers
-     */
-    addCookiesInformationDialogEventHandlers(){
-        $('.close').click(() => {
-            //this.hideTutorialDialog();
-        });
-    }
-
-    /**
-     * 
-     */
-    showCookiesInformationDialog(){
-        $("#cookiesModal").modal('show');
-    }
-
-    /**
-     * 
-     */
-    hideCookiesInformationDialog(){
-        $('#cookiesModal').modal("hide");
     }
 }
 

@@ -11,17 +11,29 @@ export const sourceLocale = `en`;
  * lexicographically.
  */
 export const targetLocales = [
+  `ar`,
   `de`,
+  `el`,
+  `es`,
   `fr`,
+  `it`,
+  `my`,
   `nl`,
+  `pl`,
 ] as const;
 
 /**
  * All valid project locale codes. Sorted lexicographically.
  */
 export const allLocales = [
+  `ar`,
   `de`,
+  `el`,
   `en`,
+  `es`,
   `fr`,
+  `it`,
+  `my`,
   `nl`,
+  `pl`,
 ] as const;

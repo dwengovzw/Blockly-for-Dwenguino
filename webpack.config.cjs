@@ -143,10 +143,14 @@ module.exports = [
         context: path.resolve(__dirname, "Blockly-for-Dwenguino"),
         entry: {
             app: path.resolve(__dirname, "Blockly-for-Dwenguino/dashboards/js/src/dashboard.ts"),
+            // The IDE's language and texts alone, for readonly.ejs
+            ide_i18n: path.resolve(__dirname, "Blockly-for-Dwenguino/dashboards/js/src/localization/ide_i18n_entry.ts"),
         },
         output: {
             path: path.resolve(__dirname, 'Blockly-for-Dwenguino/dashboards/js/dist/'),
-            filename: 'dashboards.bundle.js',
+            filename: (pathData) => pathData.chunk.name === "app" ? "dashboards.bundle.js" : "[name].bundle.js",
+            // Named chunks keep their name: the IDE pages load locale-<lang>.chunk.js with a <script> tag
+            chunkFilename: "[name].chunk.js",
             clean: true, // remove chunks and source maps left over from earlier builds
         },
         resolve:{

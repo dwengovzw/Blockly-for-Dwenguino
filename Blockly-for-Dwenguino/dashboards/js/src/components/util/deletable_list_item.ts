@@ -3,12 +3,12 @@
  */
 
 import { LitElement, css, html, CSSResultGroup } from "lit";
-import {customElement, property, state} from 'lit/decorators.js';
+import {customElement, property} from 'lit/decorators.js';
 import { localized, msg } from '@lit/localize';
 import { getGoogleMateriaIconsLinkTag } from "../../util"
 
-import "@material/mwc-button"
-import "@material/mwc-dialog"
+import "@vaadin/button"
+import { confirmDialog } from "./dialog"
 
 @localized()
 @customElement("dwengo-deletable-list-element")
@@ -18,10 +18,15 @@ class DeletableListItem extends LitElement {
     @property({type: Array}) button_icons: string[] = ["delete", "list"]
     @property({type: Boolean}) header: boolean = false
 
-    @state() showConfirmDialog: boolean = false;
-
-    handleDelete(){
-        this.showConfirmDialog = true;
+    async handleDelete(){
+        const confirmed = await confirmDialog({
+            title: msg("Delete"),
+            body: html`${msg("Are you sure you want to delete the item ")}<em>${this.fields.join(" - ")}</em>?`,
+            danger: true,
+        });
+        if (confirmed) {
+            this.handleDialogConfirm();
+        }
     }
 
     handleDialogConfirm(){
@@ -32,7 +37,6 @@ class DeletableListItem extends LitElement {
                 uuid: this.uuid
             }
         })
-        this.showConfirmDialog = false;
         this.dispatchEvent(event)
     }
 
@@ -50,33 +54,15 @@ class DeletableListItem extends LitElement {
     renderButtons(){
         return html`
         <span class="button_container">
-            <mwc-button class="button ${this.header ? "hidden" : ""}" @click=${this.handleDelete} raised>
-                <span class="material-symbols-outlined">
-                    ${this.button_icons[0]}
-                </span>
-            </mwc-button>
-            <mwc-button class="button ${this.header ? "hidden" : ""}" @click=${this.handleList} raised>
-                <span class="material-symbols-outlined">
-                    ${this.button_icons[1]}
-                </span>
-            </mwc-button>
+            <vaadin-button class="button ${this.header ? "hidden" : ""}" theme="icon tertiary"
+                    aria-label=${msg("Delete")} title=${msg("Delete")} @click=${this.handleDelete}>
+                <span class="material-symbols-outlined" aria-hidden="true">${this.button_icons[0]}</span>
+            </vaadin-button>
+            <vaadin-button class="button ${this.header ? "hidden" : ""}" theme="icon tertiary"
+                    aria-label=${msg("Open")} title=${msg("Open")} @click=${this.handleList}>
+                <span class="material-symbols-outlined" aria-hidden="true">${this.button_icons[1]}</span>
+            </vaadin-button>
         </span>`
-    }
-
-    renderConfirmDialog(){
-        return html`
-        <mwc-dialog open="${this.showConfirmDialog}" @closed=${_ => this.showConfirmDialog = false}>
-            <div>
-                ${msg("Are you sure you want to delete the item ")}<em>${this.fields.join(" - ")}</em>?
-            </div>
-            <mwc-button @click="${() => {this.handleDialogConfirm()}}" slot="primaryAction" dialogAction="close">
-                ${msg("Yes")}
-            </mwc-button>
-            <mwc-button @click="${() => {this.showConfirmDialog = false}}" slot="secondaryAction" dialogAction="close">
-                ${msg("Cancel")}
-            </mwc-button>
-        </mwc-dialog>
-        `
     }
 
     protected render(): unknown {
@@ -88,7 +74,6 @@ class DeletableListItem extends LitElement {
             })} 
             ${this.renderButtons()}
         </tr>
-        ${this.showConfirmDialog ? this.renderConfirmDialog() : ""}
         `
     }
 
@@ -106,8 +91,11 @@ class DeletableListItem extends LitElement {
         background-color: inherit;
         padding: 5px 0;
     }
-    mwc-button {
-        --mdc-theme-primary: var(--theme-accentFillSelected);
+    vaadin-button {
+        color: var(--dwengo-primary);
+    }
+    vaadin-button:hover {
+        background: var(--dwengo-green-light);
     }
     .item {
         margin: 2px 5px;

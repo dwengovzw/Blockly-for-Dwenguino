@@ -30,7 +30,7 @@ class BinaryInputRobotComponent extends RobotComponent {
     }
     
     createInputButton(type, id, translation_key){
-        let label = DwenguinoBlocklyLanguageSettings.translate(translation_key) + " " + id;
+        let label = DwengoUI.t(translation_key) + " " + id;
         let buttonId = '' + type + id;
         this._button = new Button(buttonId, 'sensor_options', label);
     }
@@ -53,7 +53,7 @@ class BinaryInputRobotComponent extends RobotComponent {
             }
         }
 
-        super.insertHtml(DwenguinoBlocklyLanguageSettings.translate([this._optionsMenuTranslationKey]));
+        super.insertHtml(DwengoUI.t(this._optionsMenuTranslationKey));
     }
 
     removeHtml(){

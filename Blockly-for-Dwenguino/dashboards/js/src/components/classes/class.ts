@@ -16,9 +16,8 @@ import '@vaadin/button';
 import '@vaadin/tabs'
 import '@vaadin/grid';
 import { columnBodyRenderer } from '@vaadin/grid/lit.js';
-import "@material/mwc-button"
 import '@vaadin/grid/vaadin-grid-sort-column.js';
-import "@material/mwc-dialog"
+import { confirmDialog } from "../util/dialog"
 import { UserInfo } from "../../state/features/user_slice";
 import "../user/public_profile"
 import { fetchPublicProfile } from "../../state/features/public_profile_slice";
@@ -29,10 +28,7 @@ import { fetchPublicProfile } from "../../state/features/public_profile_slice";
 class Class extends connect(store)(LitElement) {
     @property({type: Object}) 
     classGroup: ClassGroupInfo | null = store.getState().classGroup.currentGroup
-    @state() showConfirmDialog: boolean = false
 
-    private itemSelectedToDelete: UserInfo | null = null
-    private owner: boolean = false
     
 
     private _routes = new Routes(this, [
@@ -64,7 +60,6 @@ class Class extends connect(store)(LitElement) {
                 store.dispatch(setNotificationMessage(msg("Cannot remove last owner."), NotificationMessageType.ERROR, 2500))
             }   
         }
-        this.showConfirmDialog = false
     }
 
     handleDeleteStudent(studentUuid){
@@ -74,7 +69,6 @@ class Class extends connect(store)(LitElement) {
         } else {
             store.dispatch(deleteStudent(this.classGroup.uuid, studentUuid))
         }
-        this.showConfirmDialog = false
     }
 
     handleApproveStudent(studentUuid: string, approve: boolean){
@@ -101,9 +95,7 @@ class Class extends connect(store)(LitElement) {
                                 theme="primary" 
                                 class="item" 
                                 @click="${() => {
-                                    this.itemSelectedToDelete = user; 
-                                    this.showConfirmDialog = true;
-                                    this.owner = true;
+                                    this.confirmRemove(user, true);
                                 }
                                 }">
                                 <span class="material-symbols-outlined">
@@ -152,9 +144,7 @@ class Class extends connect(store)(LitElement) {
                                 class="item" 
                                 @click="${() => 
                                         {
-                                            this.itemSelectedToDelete = user; 
-                                            this.showConfirmDialog = true;
-                                            this.owner = false;
+                                            this.confirmRemove(user, false);
                                         }
                                     }"
                                 >
@@ -233,20 +223,15 @@ class Class extends connect(store)(LitElement) {
     }
 
 
-    renderConfirmDialog(){
-        return html`
-        <mwc-dialog open="${this.showConfirmDialog}" @closed=${_ => this.showConfirmDialog = false}>
-            <div>
-                ${msg("Are you sure you want to remove this ")}${this.owner ? msg("owner") : msg("student")}?
-            </div>
-            <mwc-button @click="${() => {this.owner ? this.handleDeleteOwner(this.itemSelectedToDelete?.uuid) : this.handleDeleteStudent(this.itemSelectedToDelete?.uuid)}}" slot="primaryAction" dialogAction="close">
-                ${msg("Yes")}
-            </mwc-button>
-            <mwc-button @click="${() => {this.showConfirmDialog = false}}" slot="secondaryAction" dialogAction="close">
-                ${msg("Cancel")}
-            </mwc-button>
-        </mwc-dialog>
-        `
+    async confirmRemove(user: UserInfo, owner: boolean){
+        const confirmed = await confirmDialog({
+            title: msg("Delete"),
+            body: html`${msg("Are you sure you want to remove this ")}${owner ? msg("owner") : msg("student")}?`,
+            danger: true,
+        })
+        if (confirmed) {
+            owner ? this.handleDeleteOwner(user.uuid) : this.handleDeleteStudent(user.uuid)
+        }
     }
 
     renderDetailsPage() {
@@ -262,7 +247,6 @@ class Class extends connect(store)(LitElement) {
                     ${this.renderStudentsList()}
                     <h2>${msg("Awaiting students")}</h2>
                     ${this.renderPendingList()}
-            ${this.showConfirmDialog ? this.renderConfirmDialog() : ""}
     `
     }
 

@@ -137,7 +137,6 @@ describe('static file guard', () => {
     it.each([
         '/DwenguinoIDE/js/dist/dwenguinoblockly.bundle.js',
         '/DwenguinoIDE/css/style.css',
-        '/DwenguinoIDE/msg/en.js',
         '/DwenguinoIDE/js/src/settings.js',
         '/DwenguinoIDE/js/dist/blockly/blockly.bundle.js',
         '/DwenguinoIDE/js/src/goog_shim.js',
@@ -145,8 +144,9 @@ describe('static file guard', () => {
         '/blockly/blocks/dwenguino_pins.js',
         '/blockly/generators/arduino/base.js',
         '/DwenguinoIDE/js/dist/blockly/msg/nl.js',
-        '/DwenguinoIDE/msg/blockly_dwengo.js',
         '/dashboards/js/dist/dashboards.bundle.js',
+        '/dashboards/js/dist/ide_i18n.bundle.js',
+        '/dashboards/js/dist/locale-nl.chunk.js',
         '//DwenguinoIDE/levels/spyrograph.xml',
         '/',
     ])('serves %s', (path) => {
@@ -171,6 +171,8 @@ describe('static file guard', () => {
         '/blockly/core/blockly.js',
         '/blockly/blockly_compressed.js',
         '/blockly/msg/js/nl.js',
+        '/DwenguinoIDE/msg/en.js',              // translations moved to @lit/localize (A8.6)
+        '/DwenguinoIDE/js/src/language_select.js',
         '/blockly/blockly_uncompressed.js',
         '/blockly/build.py',
         '/dashboards/xliff/nl.xlf',

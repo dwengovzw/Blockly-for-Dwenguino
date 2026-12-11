@@ -1,3 +1,4 @@
+import { createOptionsDialog, showOptionsDialog, removeOptionsDialog } from './options_dialog.js';
 import { AbstractRobotComponent } from './abstract_robot_component.js'
 import { TypesEnum } from '../robot_components_factory.js';
 import BindMethods from "../../../utils/bindmethods.js"
@@ -93,7 +94,7 @@ class SocialRobotLedMatrixSegment extends AbstractRobotComponent{
 
     insertHtml(){
         this.component_container = $("<div id='sim_" + this.getType() + this.getId() + "' class='sim_element sim_element_" + this.getType() + " draggable'></div>")
-        this.component_container.append($("<div></span>" + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',[this.getType()]) + " " + this.getId() + "</div>"))
+        this.component_container.append($("<div></span>" + DwengoUI.t('simulator.' + this.getType()) + " " + this.getId() + "</div>"))
         this.component_container.css('top', this.getOffset()['top'] + '%');
         this.component_container.css('left', this.getOffset()['left'] + '%');
         this.component_container.append("<canvas id='" + this.getCanvasId() + "' class='" + this.getHtmlClasses() + "'></canvas>");
@@ -101,11 +102,11 @@ class SocialRobotLedMatrixSegment extends AbstractRobotComponent{
         this.simulation_container.append(this.component_container);
 
         this.component_container.on('dblclick', () => { 
-            this.createComponentOptionsModalDialog(DwenguinoBlocklyLanguageSettings.translate(['ledmatrixOptions']));
+            this.createComponentOptionsModalDialog(DwengoUI.t('ledmatrixOptions'));
             this.showDialog();
         });
 
-        /*$('#sim_container').append("<div id='sim_" + this.getType() + this.getId() + "' class='sim_element sim_element_" + this.getType() + " draggable'><div><span class='grippy'></span>" + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',[this.getType()]) + " " + this.getId() + "</div></div>");
+        /*$('#sim_container').append("<div id='sim_" + this.getType() + this.getId() + "' class='sim_element sim_element_" + this.getType() + " draggable'><div><span class='grippy'></span>" + DwengoUI.t('simulator.' + this.getType()) + " " + this.getId() + "</div></div>");
         $('#sim_' + this.getType() + this.getId()).css('top', this.getOffset()['top'] + 'px');
         $('#sim_' + this.getType() + this.getId()).css('left', this.getOffset()['left'] + 'px');
         $('#sim_' + this.getType() + this.getId()).append("<canvas id='" + this.getCanvasId() + "' class='" + this.getHtmlClasses() + "'></canvas>");
@@ -113,7 +114,7 @@ class SocialRobotLedMatrixSegment extends AbstractRobotComponent{
         let simLedMatrix = document.getElementById('sim_'+this.getType() + this.getId());
 
         simLedMatrix.addEventListener('dblclick', () => { 
-            this.createComponentOptionsModalDialog(DwenguinoBlocklyLanguageSettings.translate(['ledmatrixOptions']));
+            this.createComponentOptionsModalDialog(DwengoUI.t('ledmatrixOptions'));
             this.showDialog();
         });*/
     }
@@ -169,29 +170,16 @@ class SocialRobotLedMatrixSegment extends AbstractRobotComponent{
         }
     }
 
-    showDialog(){
-        $("#componentOptionsModal").modal('show');
+    showDialog() {
+        showOptionsDialog();
     }
     
-    removeDialog(){
-        $('div').remove('#componentOptionsModal');
-        $('.modal-backdrop').remove();
+    removeDialog() {
+        removeOptionsDialog();
     }
 
     createComponentOptionsModalDialog(headerTitle){
-        this.removeDialog();
-    
-        $('#db_body').append('<div id="componentOptionsModal" class="modal fade" role="dialog"></div>');
-        $('#componentOptionsModal').append('<div id="componentOptionsModalDialog" class="modal-dialog"></div>');
-    
-        $('#componentOptionsModalDialog').append('<div id="componentOptionsModalContent" class="modal-content"></div>');
-    
-        $('#componentOptionsModalContent').append('<div id="componentOptionsModalHeader" class="modal-header"></div>');
-        $('#componentOptionsModalContent').append('<div id="componentOptionsModalBody" class="modal-body container"></div>');
-        $('#componentOptionsModalContent').append('<div id="componentOptionsModalFooter" class="modal-footer"></div>');
-    
-        $('#componentOptionsModalHeader').append('<h4 class="modal-title">'+ headerTitle +'</h4>');
-        $('#componentOptionsModalHeader').append('<button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal">&times;</button>');
+        createOptionsDialog(headerTitle);
 
         this.createPinOptionsInModalDialog();
     }

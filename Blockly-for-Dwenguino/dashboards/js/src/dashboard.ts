@@ -1,3 +1,5 @@
+// First: Dwengo's colours for Vaadin components, before any component is defined.
+import "./styles/vaadin_theme";
 import { LitElement, css, html, CSSResultGroup } from "lit";
 import { customElement, state } from "lit/decorators.js"; // needs .js to transpile
 import { Router } from "@lit-labs/router"
@@ -17,6 +19,7 @@ import "./components/savedstates/list"
 import "./components/portfolios/list"
 import "./components/portfolios/container"
 import "./components/util/accept_terms"
+import "./components/ide/index"
 
 // Polyfill URLPattern
 import {URLPattern} from "urlpattern-polyfill";

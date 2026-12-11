@@ -11,12 +11,6 @@ import { getGoogleMateriaIconsLinkTag } from "../../util"
 import {addClassGroup, ClassGroupInfo, getAllClassGroups, deleteClassGroup, getClassGroup} from "../../state/features/class_group_slice"
 import { Routes } from "@lit-labs/router"
 
-import "@material/mwc-textfield"
-import "@material/mwc-button"
-import "@material/mwc-checkbox"
-import "@material/mwc-formfield"
-import "@material/mwc-icon"
-import "@material/mwc-circular-progress"
 import "../util/deletable_list_item"
 import "./class"
 import "./class_nav"
@@ -24,9 +18,9 @@ import "./class_nav"
 import '@vaadin/button';
 import '@vaadin/grid';
 import { columnBodyRenderer } from '@vaadin/grid/lit.js';
-import "@material/mwc-button"
+import '@vaadin/text-field';
 import '@vaadin/grid/vaadin-grid-sort-column.js';
-import "@material/mwc-dialog"
+import { confirmDialog } from "../util/dialog"
 
 @localized()
 @customElement("dwengo-classes-page")
@@ -42,8 +36,6 @@ class Classes extends connect(store)(LitElement) {
     @state() newClassName: string = ""
     @state() newClassDescription: string = ""
 
-    @state() showConfirmDialog: boolean = false
-    @state() itemSelectedToDelete: ClassGroupInfo | null = null
 
     private _routes = new Routes(this, [
         {path: '', render: () => this.renderClassesList()},
@@ -76,7 +68,6 @@ class Classes extends connect(store)(LitElement) {
 
     handleDeleteClassGroup(uuid){
         store.dispatch(deleteClassGroup(uuid))
-        this.showConfirmDialog = false
     }
 
     handleShowClassGroup(uuid) {
@@ -84,20 +75,15 @@ class Classes extends connect(store)(LitElement) {
        //window.location.href=`${globalSettings.hostname}/dashboard/class/${uuid}`;
     }
 
-    renderConfirmDialog(name: string | undefined, uuid: string | undefined){
-        return html`
-        <mwc-dialog open="${this.showConfirmDialog}">
-            <div>
-                ${msg("Are you sure you want to remove this classgroup: ")}<em>${name}</em>?
-            </div>
-            <mwc-button @click="${() => {this.handleDeleteClassGroup(uuid)}}" slot="primaryAction" dialogAction="close">
-                ${msg("Yes")}
-            </mwc-button>
-            <mwc-button @click="${() => {this.showConfirmDialog = false}}" slot="secondaryAction" dialogAction="close">
-                ${msg("Cancel")}
-            </mwc-button>
-        </mwc-dialog>
-        `
+    async confirmDeleteClassGroup(classGroup: ClassGroupInfo){
+        const confirmed = await confirmDialog({
+            title: msg("Delete"),
+            body: html`${msg("Are you sure you want to remove this classgroup: ")}<em>${classGroup.name}</em>?`,
+            danger: true,
+        })
+        if (confirmed) {
+            this.handleDeleteClassGroup(classGroup.uuid)
+        }
     }
 
 
@@ -119,7 +105,7 @@ class Classes extends connect(store)(LitElement) {
                         <vaadin-button 
                             theme="primary" 
                             class="item" 
-                            @click="${() => {this.itemSelectedToDelete = classGroup; this.showConfirmDialog = true}}">
+                            @click="${() => {this.confirmDeleteClassGroup(classGroup)}}">
                             <span class="material-symbols-outlined">
                                 delete
                             </span>
@@ -146,11 +132,10 @@ class Classes extends connect(store)(LitElement) {
                 ></vaadin-grid-column>
             </vaadin-grid>
             <div class="add_menu">
-                <mwc-textfield class="item add_name_field" @change=${(e) => this.newClassName = e.target.value } outlined label="${msg("Name")}" type="text" value="${this.newClassName}"></mwc-textfield>
-                <mwc-textfield class="item add_description_field" @change=${(e) => this.newClassDescription = e.target.value } outlined label="${msg("Description")}" type="text" value="${this.newClassDescription}"></mwc-textfield>
-                <mwc-button class="item" @click=${this.addClassGroup} raised>${msg("Create")}</mwc-button>
+                <vaadin-text-field class="item add_name_field" @change=${(e) => this.newClassName = e.target.value } label="${msg("Name")}" .value="${this.newClassName}"></vaadin-text-field>
+                <vaadin-text-field class="item add_description_field" @change=${(e) => this.newClassDescription = e.target.value } label="${msg("Description")}" .value="${this.newClassDescription}"></vaadin-text-field>
+                <vaadin-button class="item" theme="primary" @click=${this.addClassGroup}>${msg("Create")}</vaadin-button>
             </div>
-            ${this.showConfirmDialog ? this.renderConfirmDialog(this.itemSelectedToDelete?.name, this.itemSelectedToDelete?.uuid) : ""}
         `
     }    
 
@@ -177,16 +162,10 @@ class Classes extends connect(store)(LitElement) {
         .add_menu {
             display: flex;
             flex-direction: row;
-            align-items: center;
+            align-items: flex-end;
+            flex-wrap: wrap;
             justify-content: space-between;
             margin-top: 10px;
-        }
-        .add_menu mwc-button {
-            --mdc-theme-primary: var(--theme-accentFillSelected);
-            width: 138px;
-        }
-        .add_menu mwc-textfield {
-            --mdc-theme-primary: var(--theme-accentFillSelected);
         }
         .add_name_field {
             min-width: 150px;

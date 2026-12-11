@@ -20,7 +20,7 @@
  *
  * Load it after the block definitions and before the generators.
  */
-/* global Blockly, DwenguinoBlocklyLanguageSettings */
+/* global Blockly, DwengoUI */
 var DwenguinoPins = (function () {
   "use strict";
 
@@ -531,7 +531,7 @@ var DwenguinoPins = (function () {
   };
 
   function message(key, pin, board) {
-    var text = DwenguinoBlocklyLanguageSettings.translate([key]);
+    var text = DwengoUI.t(key);
     return text.replace("%1", pin).replace("%2", board.label);
   }
 
