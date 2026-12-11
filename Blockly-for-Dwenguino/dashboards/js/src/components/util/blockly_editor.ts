@@ -216,7 +216,8 @@ class BlocklydownEditor extends LitElement {
             <!-- Import translation fallback file, needs to be loaded before Blockly and DwenguinoBlockly -->
             <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/msg/fallback.js"></script>
         
-            <script src="${this.base_url}/dwenguinoblockly/blockly/blockly_uncompressed.js"></script>
+            <script src="${this.base_url}/dwenguinoblockly/blockly/blockly_compressed.js"></script>
+            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/src/goog_shim.js"></script>
             <script src="${this.base_url}/dwenguinoblockly/blockly/msg/messages.js"></script>
         
             <!--<script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/src/language_select.js"></script>-->

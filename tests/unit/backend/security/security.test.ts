@@ -140,8 +140,8 @@ describe('static file guard', () => {
         '/DwenguinoIDE/css/style.css',
         '/DwenguinoIDE/msg/en.js',
         '/DwenguinoIDE/js/src/settings.js',
-        '/blockly/blockly_uncompressed.js',
-        '/closure-library/closure/goog/base.js',
+        '/blockly/blockly_compressed.js',
+        '/DwenguinoIDE/js/src/goog_shim.js',
         '/DwenguinoIDE/js/src/scenario/gripper/descriptors/halberd_linkage_gripper_assembly_descriptor.json',
         '/DwenguinoIDE/img/dwengo_logo.png',
     ])('serves %s', (path) => {
