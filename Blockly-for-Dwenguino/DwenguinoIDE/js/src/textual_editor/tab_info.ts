@@ -1,4 +1,3 @@
-import BindMethods from "../utils/bindmethods.js"
 import type * as Monaco from "monaco-editor/editor";
 import type { MonacoApi } from "./monaco_loader";
 import { safeFileName } from "../../../../../shared/constants/file_names.js";
@@ -7,76 +6,66 @@ export { TabInfo }
 
 type OnSaveStateChangedListener = (saveState: boolean) => void;
 
+let nextTabNumber = 0;
+
+/**
+ * One file of the code view. The code view has one Monaco editor (A9.3); each tab has its own text model,
+ * created the first time the tab is shown, and remembers its cursor and scroll position. Until it has a
+ * model, the tab only keeps its code.
+ */
 class TabInfo{
     _tabId:string;
-    _tabTitle:string = ""
-    _editorContainerId:string = ""
-    _code:string = ""
-    _editor:Monaco.editor.IStandaloneCodeEditor|null = null;
+    _tabTitle:string;
+    _code:string;
+    _model:Monaco.editor.ITextModel|null = null;
+    _modelListener:Monaco.IDisposable|null = null;
+    _viewState:Monaco.editor.ICodeEditorViewState|null = null;
     _saved:boolean = false;
     _onSaveStateChangedListeners:OnSaveStateChangedListener[] = [];
-
-    static $_FALLBACKUUID = 0;
+    /** The code the blocks generated for this tab, while it came from the blocks (see EditorPane.openGeneratedCode). */
+    generatedCode:string|null = null;
 
     constructor(code = "", title:string|null=null){
-        BindMethods(this);
-        // Fallback in non secure context. In non secure contexts the randomUUID function does not exist.
-        if (crypto.randomUUID){
-            this._tabId = crypto.randomUUID();
-        }else{
-            this._tabId = TabInfo.getFallbackId().toString();
-        }
-        
+        this._tabId = `textual_editor_tab_${nextTabNumber++}`;
         this._tabTitle = title ? safeFileName(title) : DwengoUI.t("defaultTabTitle");
-        this._editorContainerId = `editor_${this._tabId}`;
         this._code = code;
-    }
-
-    // Fallback in non secure context. 
-    static getFallbackId(){
-        let currentId = TabInfo.$_FALLBACKUUID;
-        TabInfo.$_FALLBACKUUID += 1;
-        return currentId;
     }
 
     addOnSavedStateChangedListener(func: OnSaveStateChangedListener){
         this._onSaveStateChangedListeners.push(func);
     }
 
-    /** Has the tab got its Monaco editor yet? Tabs get one when they are first shown (A9.2). */
-    isRendered():boolean{
-        return this._editor !== null;
-    }
-
-    renderEditor(monaco:MonacoApi){
-        if (this._editor){
-            return;
+    /** The tab's text model, created the first time the tab is shown. */
+    getModel(monaco:MonacoApi):Monaco.editor.ITextModel{
+        if (!this._model){
+            this._model = monaco.editor.createModel(this._code, "cpp");
+            this._modelListener = this._model.onDidChangeContent(() => this.setSaved(false));
         }
-        let container:HTMLElement = document.getElementById(this._editorContainerId) as HTMLElement
-        this._editor = monaco.editor.create(container, {  // Add editor to element
-            value: this._code,
-            language: 'cpp',
-            roundedSelection: false,
-            scrollBeyondLastLine: false,
-            readOnly: false,
-            theme: 'vs-dark',
-            //automaticLayout: true,
-        });
-        this._editor.getModel()?.onDidChangeContent(() => {
-            this.setSaved(false);
-        });
+        return this._model;
     }
 
-    getEditor():Monaco.editor.IStandaloneCodeEditor|null{
-        return this._editor;
+    hasModel():boolean{
+        return this._model !== null;
+    }
+
+    getViewState():Monaco.editor.ICodeEditorViewState|null{
+        return this._viewState;
+    }
+
+    setViewState(viewState:Monaco.editor.ICodeEditorViewState|null){
+        this._viewState = viewState;
+    }
+
+    /** Frees the model when the tab is closed. */
+    dispose(){
+        this._modelListener?.dispose();
+        this._model?.dispose();
+        this._modelListener = null;
+        this._model = null;
     }
 
     getTabId():string{
         return this._tabId;
-    }
-
-    setTabId(id:string){
-        this._tabId = id;
     }
 
     getTitle():string{
@@ -87,31 +76,23 @@ class TabInfo{
         this._tabTitle = safeFileName(title);
     }
 
-    getEditorContainerId():string{
-        return this._editorContainerId;
+    getCode():string{
+        return this._model ? this._model.getValue() : this._code;
     }
 
-    setEditorContainerId(editorContainerId:string){
-        this._editorContainerId = editorContainerId;
-    }
-
-    getCode(){
-        if (this._editor){
-            this._code = this._editor.getValue();
-        }
-        return this._code; // a tab that was never shown has no editor yet
-    }
-
+    /** Replaces the code (the model's too, if the tab has one), e.g. with newly generated code. */
     setCode(code:string){
-        let cleanedCode = code.replace(/(\r\n|\r|\n){2}/g, '$1').replace(/(\r\n|\r|\n){3,}/g, '$1\n').trim();
-        this._code = cleanedCode;
-        this._editor?.getModel()?.setValue(cleanedCode);
-        this.setSaved(false);
+        this._code = code;
+        if (this._model){
+            this._model.setValue(code);
+        } else {
+            this.setSaved(false);
+        }
     }
 
     setSaved(saved:boolean){
         if (this._saved != saved){
-            this._onSaveStateChangedListeners.forEach((listener) => listener(saved)); // Notify listerners of save state change.
+            this._onSaveStateChangedListeners.forEach((listener) => listener(saved)); // Notify listeners of save state change.
         }
         this._saved = saved;
     }

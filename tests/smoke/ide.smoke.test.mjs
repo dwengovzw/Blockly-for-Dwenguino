@@ -177,7 +177,7 @@ test("the code editor (Monaco) is loaded only when the code view is opened", asy
     assert.deepEqual([...new Set(ideScripts)], ["dwenguinoblockly.bundle.js"]);
     assert.equal(await monacoStyles(), false, "Monaco was loaded in block mode");
     await page.click("#code_checkbox");
-    const editor = await page.waitForSelector(".tabcontent .monaco-editor .view-lines", { visible: true, timeout: 30000 });
+    const editor = await page.waitForSelector("#editor_pane_editor .monaco-editor .view-lines", { visible: true, timeout: 30000 });
     await page.waitForFunction((el) => el.innerText.includes("digitalWrite"), {}, editor);
     const code = await editor.evaluate((el) => el.innerText.replace(/\u00a0/g, " "));
     assert.match(code, /digitalWrite\(LED13, HIGH\)/, "the code view does not show the program of the blocks");
