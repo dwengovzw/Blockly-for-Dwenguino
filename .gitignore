@@ -10,3 +10,6 @@ dist/
 
 # Local TLS test certificates: never commit keys
 backend/security/
+
+# Generated JSDoc (npm run docs)
+/docs/

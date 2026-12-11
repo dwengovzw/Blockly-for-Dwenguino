@@ -82,7 +82,7 @@ verified, and deferred follow-ups. Persist durable structural findings to
 - [ ] New scenarios must be registered in `simulation/dwenguino_simulation.js` and map to a
       `SCENARIO` enum value in `shared/types/saved_state.types.ts`.
 - [ ] Gripper (`gripper/`) is **3D + kinematics + active development** — minimal, well-tested changes
-      only; respect the descriptor JSON contract (see root `KINEMATICS_DESCRIPTOR_GUIDE.md`).
+      only; respect the descriptor JSON contract (see `documentation/gripper/KINEMATICS_DESCRIPTOR_GUIDE.md`).
 
 ### Backend controllers/routes (`backend/`)
 - [ ] Keep the routes → controllers → models MVC separation.

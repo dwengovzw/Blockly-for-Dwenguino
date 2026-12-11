@@ -86,6 +86,6 @@ npm ci
 
 We refer to [this styleguide](https://google.github.io/styleguide/jsguide.html) to help you contribute to the Dwenguinoblockly project. 
 
-The documentation can be accessed from the `docs` folder (`docs/index.html`). You can generate new documentation by running the following command: `./node_modules/.bin/jsdoc -c jsdoc-conf.json -r -d docs`.
+The code documentation is generated, not committed: run `npm run docs` and open `docs/index.html`.
 
 

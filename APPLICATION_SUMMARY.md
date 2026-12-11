@@ -153,8 +153,8 @@ The largest and oldest part. Written mostly in **plain JS with jQuery/Bootstrap*
   - `gripper/` — a **3D kinematics simulator** built on Three.js: `KinematicsEngine`,
     `ConstraintSolver`, `ModelLoader` (GLB/GLTF + DRACO), `ThreeSceneManager`, `TouchSensorManager`,
     `GraspableObject`, driven by JSON **kinematics descriptors**. This is an **actively developed
-    area** — see root docs `KINEMATICS_DESCRIPTOR_GUIDE.md`, `PER_ENTITY_WEIGHTS_*`,
-    `ROTATION_GAIN_TUNING.md`, and the many markdown notes inside `gripper/`.
+    area** — see `documentation/gripper/` (`KINEMATICS_DESCRIPTOR_GUIDE.md`, `PER_ENTITY_WEIGHTS_*`,
+    `ROTATION_GAIN_TUNING.md`) and the many markdown notes inside `gripper/`.
   - `ridingrobot/`, `spyrograph/`, `plotter/`, `conveyor/` — additional 2D scenarios.
 - **`textual_editor/`** — a Monaco wrapper: `editor_pane.ts`, `tab_info.ts`, `error_log.ts`,
   `layout_config.ts`, `dwenguino_code_samples.ts`. Emits "has become unsaved" events back to the IDE.
