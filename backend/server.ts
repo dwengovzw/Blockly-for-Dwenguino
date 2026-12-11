@@ -6,7 +6,6 @@ import mongoose from 'mongoose';
 import cookieParser from 'cookie-parser';
 
 //mongoose.set('debug', true);
-//import i18n from 'i18n-x';
 
 // Import routers
 import blocklyRoutes from './routes/blockly-routes.js'
@@ -16,7 +15,6 @@ import userRouter from "./routes/user.routes.js"
 import classGroupRouter from './routes/classgroup.router.js';
 import savedProgramsRouter from "./routes/saved_state.router.js"
 // Import test router
-//import testRouter from './routes/test_auth.routes.js';
 
 // For deploying to production
 import compression from 'compression';
@@ -26,7 +24,6 @@ import helmet from 'helmet';
 import cookieSession from "cookie-session"
 
 // For profiling the application in development
-//import profiler from 'v8-profiler-node8'
 
 //Configure cors middleware for the run route to allow all requests
 import cors from 'cors';
@@ -116,23 +113,6 @@ app.use(cookieParser());
 app.use(express.json()); //Used to parse JSON bodies
 app.use(express.urlencoded({extended: true})); //Parse URL-encoded bodies
 app.use(rejectOperatorKeys); // Refuse MongoDB operators like ?uuid[$ne]=x in any input
-//app.use(mongoSanitize({ replaceWith: '_' }));  // Sanitize data in the request body/params/header/query
-// app.use((req, res, next) => {
-//   if (req.body) mongoSanitize.sanitize(req.body);
-//   if (req.params) mongoSanitize.sanitize(req.params);
-
-//   // Do NOT assign to req.query
-//   // Instead, if you need sanitized query values, read them into a new object
-//   const sanitizedQuery = req.query
-//     ? mongoSanitize.sanitize({ ...req.query })
-//     : {};
-
-//   // You can use sanitizedQuery in your route handlers instead of req.query
-//   //req.sanitizedQuery = sanitizedQuery; // attach as a new property
-
-//   next();
-// });
-//app.use(expressMongoSanitize());
 
 app.use(
     cookieSession({

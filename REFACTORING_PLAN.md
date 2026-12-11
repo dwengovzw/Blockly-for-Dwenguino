@@ -42,7 +42,8 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 |------|--------|
 | A1 Security fixes | ✅ Done, on `develop` and `unified`. Not yet deployed to production. |
 | A2 Deployability | ✅ Done, on `develop` and `unified`. The dev site on the CI server runs the new image; production not yet deployed (runbook: `PRODUCTION_DEPLOY.md` in `ci_setup`). |
-| A3–A8 | Not started. |
+| A3 Dead weight | ✅ Done on branch `feat/a3-dead-weight`, not yet merged into `develop`. |
+| A4–A8 | Not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -60,7 +61,7 @@ All findings below were confirmed in the code.
 
 > **Status:** done, on `develop` and `unified`; production not yet deployed. Deviations from the table:
 > - **A1.2:** compiling stays anonymous, as in the IDE today, with per-IP rate limits.
-> - **A1.7:** uses a deny-list (`backend/middleware/static_file_guard.ts`); the allow-list comes with A3.
+> - **A1.7:** started as a deny-list; since A3, `backend/middleware/static_file_guard.ts` is an allow-list.
 > - **A1.9:** one high advisory remains, a dompurify copy inside `monaco-editor`; the Monaco upgrade (0.55 → 0.58) is left for Renovate.
 > - **A1.1:** set `COMPILE_UID`/`COMPILE_GID` in A2.1 so the compiler cannot read the `.env` files at all.
 
@@ -116,6 +117,15 @@ Goal: one image, configured only through environment variables, that starts the 
 ## A3. Delete dead weight *(S–M, low risk, large payoff)*
 
 Delete in small PRs and smoke-test the IDE after each one.
+
+> **Status:** done on `feat/a3-dead-weight` (one commit per group), not yet merged. Deviations from the list below:
+> - **Compressed Blockly:** the pages load `blockly_compressed.js` plus a small `goog_shim.js`, but still load the block and generator files one by one instead of `blocks_compressed.js`. Same files as before, so less risk; A7 replaces all of it.
+> - **Also removed:** `jquery.contextMenu`, hopscotch and the old step-by-step tours (`DwenguinoIDE/tutorials`; nothing started a tour any more), `socialroboteditor.ejs` (no route), the unused log statistics handlers, 17 more npm packages nothing imports (among them `bcrypt`, so the image build no longer runs `npm rebuild`), and stray root files.
+> - **Kept:** `debugjs` (until A7), the `@material/mwc-*` packages (the dashboards still use them), `ElementQueries`, `diff.js`, `exercise_templates/`.
+> - **Static files (A1.7):** `/dwenguinoblockly` now serves only an allow-list.
+> - **Undo button image:** 967 KB → 3 KB.
+> - **Results:** source tree without the compilation toolchains 168 MB → 78 MB (7,777 → 1,188 files). IDE page 245 → 101 requests and 15.4 MB → 11.6 MB, so the page-weight target of half is not met: what remains is mostly the 5.4 MB simulator bundle, the 1.3 MB dashboards bundle and the 1.2 MB `debugjs` (A7/A8 work).
+> - **Checked:** builds, all unit tests, and a headless Chrome run on the production build against an in-memory MongoDB: IDE, read-only view, dashboard page, the simulator, and identical Arduino and JavaScript code for all example programs before and after. Not checked: compiling for a real board, and the logged-in dashboards and portfolios.
 
 - **Frontend libraries the source never uses:** `dropzone`, `matterjs`, `nerdamer`, `prettify`, `auto-complete`, `socket.io.js`; the duplicate `jquery-ui` tag (`index.ejs:287` and `:478`).
 - **Unused pages and features:**

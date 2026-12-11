@@ -21,7 +21,7 @@ can run independently.
 - Block editor that generates Arduino/Dwenguino **C++** with **live block→code translation**.
 - **In-browser simulation** with multiple pluggable *scenarios* (social robot, riding robot,
   plotter, spyrograph, conveyor, and a 3D **gripper** simulator).
-- Predefined **tutorials** for classroom use.
+- Example programs for classroom workshops (`DwenguinoIDE/exercise_templates/`).
 - **Textual editor** (Monaco) as an alternative to blocks, with tabs and error logging.
 - **Server-side compilation & upload** to the Dwenguino/Halberd board.
 - **User accounts** with OAuth (LeerID, ACM, GitHub, plus a mock provider).
@@ -89,16 +89,14 @@ Blockly-for-Dwenguino/                 ← git root / workspace
 ├── Blockly-for-Dwenguino/             ← FRONTEND (nested)
 │   ├── DwenguinoIDE/js/src/           ← main IDE (legacy JS)
 │   ├── dashboards/js/src/             ← Lit + RTK dashboards (TS)
-│   ├── editor/js/src/                 ← Lit editor shell (TS, WIP)
-│   ├── blockly/                       ← vendored Blockly + custom blocks/generators
-│   ├── closure-library/
+│   ├── blockly/                       ← vendored Blockly 3 + custom blocks/generators
 │   └── *.ejs / *.html                 ← page templates
 ├── shared/                            ← types & constants shared FE↔BE
 ├── msg/                               ← top-level i18n
 ├── tests/                             ← unit (jest) + end_to_end (puppeteer)
 ├── deploy/                            ← deploy.sh, docker_deploy.sh
-├── docs/ documentation/              ← generated JSDoc + notes
-├── webpack.config.cjs / .dev.cjs      ← 3-bundle build
+├── documentation/                    ← design notes (JSDoc: npm run docs → docs/)
+├── webpack.config.cjs / .dev.cjs      ← 2-bundle build
 └── package.json                       ← scripts, deps
 ```
 
@@ -119,7 +117,7 @@ Blockly-for-Dwenguino/                 ← git root / workspace
     concrete `acm`, `github`, `leerid`, and `mock` implementations.
   - `models/` — Mongoose schemas: `user` (+ `role`), `class_group`, `assignment_group`,
     `student_team`, `portfolio` (+ `portfolio_items/`), `saved_state`, `logitem`.
-- **Auth & security** — `middleware/authJwt.ts`, `verifySignUp.ts`, `middleware.ts`
+- **Auth & security** — `middleware/authJwt.ts`, `middleware.ts`
   (`verifyTokenAjax`, `verifyUserExists`, `roleCheck("teacher")`). `security/` holds TLS cert/key.
 - **Compilation service** — `controllers/util.controller.ts` is the heart of hardware support:
   1. Receives generated C++ (`getDwenguinoBinary` / `getHalberdBinary`).
@@ -127,7 +125,7 @@ Blockly-for-Dwenguino/                 ← git root / workspace
   3. Invokes the Arduino toolchain (`arduino-cli` / `make`) via `child_process.exec` using bundled
      binaries in `compilation/bin/{linux,windows}` and libraries in `compilation/libraries`.
   4. Returns a board-flashable binary (`.hex` for the Dwenguino USB bootloader, `.uf2` for Halberd).
-- **Views** — EJS templates (`index.ejs`, `dashboard.ejs`, `readonly.ejs`, `socialroboteditor.ejs`)
+- **Views** — EJS templates (`index.ejs`, `dashboard.ejs`, `readonly.ejs`)
   are served for the SPA entry points.
 
 ---
@@ -153,8 +151,8 @@ The largest and oldest part. Written mostly in **plain JS with jQuery/Bootstrap*
   - `gripper/` — a **3D kinematics simulator** built on Three.js: `KinematicsEngine`,
     `ConstraintSolver`, `ModelLoader` (GLB/GLTF + DRACO), `ThreeSceneManager`, `TouchSensorManager`,
     `GraspableObject`, driven by JSON **kinematics descriptors**. This is an **actively developed
-    area** — see root docs `KINEMATICS_DESCRIPTOR_GUIDE.md`, `PER_ENTITY_WEIGHTS_*`,
-    `ROTATION_GAIN_TUNING.md`, and the many markdown notes inside `gripper/`.
+    area** — see `documentation/gripper/` (`KINEMATICS_DESCRIPTOR_GUIDE.md`, `PER_ENTITY_WEIGHTS_*`,
+    `ROTATION_GAIN_TUNING.md`) and the many markdown notes inside `gripper/`.
   - `ridingrobot/`, `spyrograph/`, `plotter/`, `conveyor/` — additional 2D scenarios.
 - **`textual_editor/`** — a Monaco wrapper: `editor_pane.ts`, `tab_info.ts`, `error_log.ts`,
   `layout_config.ts`, `dwenguino_code_samples.ts`. Emits "has become unsaved" events back to the IDE.
@@ -173,9 +171,9 @@ A **modern, cleanly-structured** SPA and the reference for where the codebase is
   log_item, oauth, notification). Async thunks call the backend REST API with JWT.
 - **`localization/`, `middleware/`, `styles/`, `util.ts`**.
 
-### 5c. Editor — newer shell (`editor/js/src/`)
-A minimal **Lit** app (`editor.ts` renders `<dwengo-editor-menu>`). Appears to be an in-progress
-next-generation editor shell; currently small.
+### 5c. Editor — newer shell (removed)
+A minimal Lit editor shell lived in `editor/js/src/`; it was removed in REFACTORING_PLAN.md A3
+because its bundle was no longer built.
 
 ### 5d. Blockly integration (`Blockly-for-Dwenguino/blockly/`)
 A **vendored copy of Google Blockly** (Closure-based) with project-specific additions:
@@ -201,8 +199,8 @@ A **vendored copy of Google Blockly** (Closure-based) with project-specific addi
 ## 7. Build, run & test
 
 - **Module system:** ESM (`"type": "module"`), Node ≥ 16.
-- **Frontend build:** webpack produces **three bundles** — `simulator` (DwenguinoIDE),
-  `dashboards`, `editor` — via babel + `ts-loader` (`webpack.config.cjs` prod,
+- **Frontend build:** webpack produces **two bundles** — `simulator` (DwenguinoIDE)
+  and `dashboards` — via babel + `ts-loader` (`webpack.config.cjs` prod,
   `webpack.config.dev.cjs` dev). Monaco is bundled via `monaco-editor-webpack-plugin`.
 - **Backend build:** `tsc --project backend/tsconfig.json` → `backend/dist/`.
 - **Scripts:** `npm run build` / `build-dev`; `npm start` runs `backend/dist/backend/index.js`.
@@ -248,7 +246,7 @@ These are candidate areas for the later cleanup/DRY/readability and UI-revamp ph
 
 **Architecture / consistency**
 - **Two paradigms** (legacy jQuery god-object vs. modern Lit/RTK). Converging the IDE toward the
-  Lit/TypeScript component model used by `dashboards`/`editor` is the biggest structural win.
+  Lit/TypeScript component model used by `dashboards` is the biggest structural win.
 - `DwenguinoBlockly` mixes **state, persistence, UI wiring, and board selection** in one global
   object — a prime candidate for decomposition (state store, persistence service, UI controllers).
 - The **double-nested `Blockly-for-Dwenguino/Blockly-for-Dwenguino/`** path and duplicate tsconfigs
@@ -268,10 +266,8 @@ These are candidate areas for the later cleanup/DRY/readability and UI-revamp ph
 - Commented-out middleware (mongo-sanitize) and code blocks in `server.ts` should be resolved.
 
 **Housekeeping**
-- Numerous **design-note markdown files** at the repo root and inside `gripper/`, plus `.bak` files
-  (`dwenguino_simulation_scenario_gripper.js.bak`) and `tsconfigold.json.txt`, should be organized
-  into `documentation/` or removed.
-- Generated `docs/` (JSDoc) is checked in and large.
+- The root design notes moved to `documentation/gripper/`; more notes remain inside `gripper/docs/`.
+- Generated `docs/` (JSDoc) is no longer committed (`npm run docs`).
 
 **UI/UX (for the revamp phase)**
 - The IDE UI is jQuery/Bootstrap-era; the dashboards use Vaadin + Material web components. A UI

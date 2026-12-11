@@ -140,10 +140,15 @@ describe('static file guard', () => {
         '/DwenguinoIDE/css/style.css',
         '/DwenguinoIDE/msg/en.js',
         '/DwenguinoIDE/js/src/settings.js',
-        '/blockly/blockly_uncompressed.js',
-        '/closure-library/closure/goog/base.js',
-        '/DwenguinoIDE/js/src/scenario/gripper/descriptors/halberd_linkage_gripper_assembly_descriptor.json',
+        '/blockly/blockly_compressed.js',
+        '/DwenguinoIDE/js/src/goog_shim.js',
         '/DwenguinoIDE/img/dwengo_logo.png',
+        '/blockly/blocks/dwenguino_pins.js',
+        '/blockly/generators/arduino/base.js',
+        '/blockly/msg/js/nl.js',
+        '/dashboards/js/dist/dashboards.bundle.js',
+        '//DwenguinoIDE/levels/spyrograph.xml',
+        '/',
     ])('serves %s', (path) => {
         expect(isBlockedStaticPath(path, true)).toBe(false);
     });
@@ -151,7 +156,6 @@ describe('static file guard', () => {
     it.each([
         '/blockly/demos/index.html',
         '/blockly/tests/jsunit/index.html',
-        '/DwenguinoIDE/js/lib/admin/index.html',
         '/admin.html',
         '/index.ejs',
         '/DwenguinoIDE/js/src/textual_editor/textual_editor.ts',
@@ -161,6 +165,17 @@ describe('static file guard', () => {
         '/blockly/package.json',
         '/.gitignore',
         '/DwenguinoIDE/js/src/%2e%2e/x.ts',
+        // Not on the allow-list
+        '/DwenguinoIDE/js/src/dwenguino_blockly.js',
+        '/DwenguinoIDE/js/src/scenario/gripper/descriptors/halberd_linkage_gripper_assembly_descriptor.json',
+        '/blockly/core/blockly.js',
+        '/blockly/blockly_uncompressed.js',
+        '/blockly/build.py',
+        '/dashboards/xliff/nl.xlf',
+        '/declarations.d.ts',
+        '/DwenguinoIDE/css/../js/src/dwenguino_blockly.js',
+        '/DwenguinoIDE/css/%2e%2e/%2e%2e/blockly/build.py',
+        '/DwenguinoIDE/css\\..\\x.js',
     ])('refuses %s in production', (path) => {
         expect(isBlockedStaticPath(path, true)).toBe(true);
     });

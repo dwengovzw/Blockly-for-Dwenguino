@@ -115,7 +115,6 @@ class AbstractOAuthController {
             })        
     
             req.session.token = token;
-            //res.send(`<h1>Test</h1><p><a href="http://${process.env.SERVER_URL}${authState.originalTarget}${authState.originalQuery !== '' ? "?" + authState.originalQuery : ""}">Return to original page</a></p>`)
             if (user.acceptedTerms) {
                 return res.redirect(redirectUrlAfterLogin(authState))
             } else {

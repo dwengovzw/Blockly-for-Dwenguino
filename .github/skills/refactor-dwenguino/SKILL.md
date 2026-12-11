@@ -24,7 +24,7 @@ silently in one edit.**
 - Read the **entire** file(s) in scope before editing — no partial-context edits.
 - Find all callers and side effects: use `vscode_listCodeUsages` on exported symbols and
   `grep_search` for global/`window` access, jQuery selectors, and event names.
-- Identify the **layer/bundle**: legacy IDE (`DwenguinoIDE`), dashboards (Lit/RTK), editor (Lit),
+- Identify the **layer/bundle**: legacy IDE (`DwenguinoIDE`), dashboards (Lit/RTK),
   backend, shared, or vendored (out of scope).
 - List the **public contracts** the code participates in (REST paths, block IDs, generated C++,
   saved-state schema, i18n keys) — these must survive the refactor.
@@ -82,7 +82,7 @@ verified, and deferred follow-ups. Persist durable structural findings to
 - [ ] New scenarios must be registered in `simulation/dwenguino_simulation.js` and map to a
       `SCENARIO` enum value in `shared/types/saved_state.types.ts`.
 - [ ] Gripper (`gripper/`) is **3D + kinematics + active development** — minimal, well-tested changes
-      only; respect the descriptor JSON contract (see root `KINEMATICS_DESCRIPTOR_GUIDE.md`).
+      only; respect the descriptor JSON contract (see `documentation/gripper/KINEMATICS_DESCRIPTOR_GUIDE.md`).
 
 ### Backend controllers/routes (`backend/`)
 - [ ] Keep the routes → controllers → models MVC separation.
@@ -109,7 +109,7 @@ verified, and deferred follow-ups. Persist durable structural findings to
 |---------|---------|
 | Backend build | `npm run build-dev-backend` |
 | Backend tests | `npm run test-backend` |
-| Frontend dev build (3 bundles) | `npm run build-dev-frontend` |
+| Frontend dev build (2 bundles) | `npm run build-dev-frontend` |
 | Frontend unit tests | `npm run test-frontend` |
 | Full dev build (build both sides — run regularly) | `npm run build-dev` |
 | Per-file TS errors | use `get_errors` on changed files |
@@ -117,7 +117,7 @@ verified, and deferred follow-ups. Persist durable structural findings to
 ## Anti-patterns to avoid
 - Rewriting a whole legacy file in one pass instead of incremental extraction.
 - Mixing a behavior change into a "pure refactor" commit.
-- Editing vendored Blockly/closure or `dist/` build outputs.
+- Editing vendored Blockly or `dist/` build outputs.
 - Removing jQuery/globals that inline HTML handlers still depend on.
 - Deleting `.bak`/design-note files without asking.
 - Silently changing REST paths, block IDs, generated C++, or i18n keys.

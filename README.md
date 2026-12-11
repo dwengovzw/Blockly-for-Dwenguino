@@ -7,7 +7,7 @@ The application has the following features:
 * Using the blocks editor to create arduino/dwenguino c++ code.
 * Live translation of blocks to code.
 * In browser simulation environment with different scenarios.
-* Predefined tutorials to be used in a classroom.
+* Example programs for classroom workshops.
 * Multiple language support (English, Dutch, French, German, Greek, Italian, Malay)
 * Direct compilation and upload to the Dwenguino board through nodejs application.
 * Textual editor based on the [vscode monaco editor](https://github.com/microsoft/monaco-editor)
@@ -86,6 +86,6 @@ npm ci
 
 We refer to [this styleguide](https://google.github.io/styleguide/jsguide.html) to help you contribute to the Dwenguinoblockly project. 
 
-The documentation can be accessed from the `docs` folder (`docs/index.html`). You can generate new documentation by running the following command: `./node_modules/.bin/jsdoc -c jsdoc-conf.json -r -d docs`.
+The code documentation is generated, not committed: run `npm run docs` and open `docs/index.html`.
 
 

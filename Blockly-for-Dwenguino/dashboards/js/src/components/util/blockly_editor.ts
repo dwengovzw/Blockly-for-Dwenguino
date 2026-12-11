@@ -30,11 +30,6 @@ class BlocklydownEditor extends LitElement {
             <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/bootstrap.min.css">
             <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/bootstrap-grid.css">
             <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/bootstrap-reboot.css">
-            <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/prettify.css">
-            <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/hopscotch.css">
-            <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/jquery.contextMenu.css">
-            <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/tutorials.css">
-            <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/auto-complete.css">
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
             <link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet' type='text/css'>
         </head>
@@ -159,22 +154,7 @@ class BlocklydownEditor extends LitElement {
                         </div>
                     </div>
             </div>
-        
-        
-            <div id="tutorialModal" class="modal fade" role="dialog">
-                <div class="modal-dialog"><!-- Modal content-->
-                    <div class="modal-content">
-                        <div class="modal-header">
-                        </div>
-                        <div class="modal-body">
-                            <div class="message"></div>
-                        </div>
-                        <div class="modal-footer">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        
+
             <div id="cookiesModal" class="modal fade" role="dialog">
                 <div class="modal-dialog"><!-- Modal content-->
                     <div class="modal-content">
@@ -213,15 +193,15 @@ class BlocklydownEditor extends LitElement {
             <!--<script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/src/settings.js"></script>-->
         
             <!-- import jquery -->
-        
-        
+
             <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/jquery/jquery-3.1.1.min.js"></script>
             <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/jquery-ui/jquery-ui.js"></script>
         
             <!-- Import translation fallback file, needs to be loaded before Blockly and DwenguinoBlockly -->
             <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/msg/fallback.js"></script>
         
-            <script src="${this.base_url}/dwenguinoblockly/blockly/blockly_uncompressed.js"></script>
+            <script src="${this.base_url}/dwenguinoblockly/blockly/blockly_compressed.js"></script>
+            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/src/goog_shim.js"></script>
             <script src="${this.base_url}/dwenguinoblockly/blockly/msg/messages.js"></script>
         
             <!--<script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/src/language_select.js"></script>-->
@@ -245,10 +225,7 @@ class BlocklydownEditor extends LitElement {
                 }
             </script>
             <script type="text/javascript" src="${this.base_url}/dwenguinoblockly/dashboards/js/dist/dashboards.bundle.js"></script>
-        
-            <!--Scripts for step by step tutorials -->
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/hopscotch.js"></script>
-        
+
             <script src="${this.base_url}/dwenguinoblockly/blockly/generators/arduino.js"></script>
             <script src="${this.base_url}/dwenguinoblockly/blockly/generators/python.js"></script>
         
@@ -268,8 +245,7 @@ class BlocklydownEditor extends LitElement {
             <script src="${this.base_url}/dwenguinoblockly/blockly/blocks/comments.js"></script>
             <script src="${this.base_url}/dwenguinoblockly/blockly/blocks/drawingrobot.js"></script>
             <script src="${this.base_url}/dwenguinoblockly/blockly/blocks/conveyor.js"></script>
-        
-        
+
             <!-- Blockly translators to c++ code -->
         
             <script src="${this.base_url}/dwenguinoblockly/blockly/generators/arduino/logic.js"></script>
@@ -312,26 +288,11 @@ class BlocklydownEditor extends LitElement {
             <script src="${this.base_url}/dwenguinoblockly/blockly/generators/python/dwenguino.js"></script>
             <!-- extra javascript libs -->
         
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/jquery-ui/jquery-ui.js"></script>
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/prettify.js"></script>
             <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/diff.js"></script>
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/jquery.contextMenu.js"></script>
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/auto-complete.js"></script>
-            <!-- Matter -->
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/matterjs/matter.js"></script>
-        
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/nerdamer/nerdamer.core.js"></script> <!-- assuming you've saved the file in the root of course -->
-            <!-- LOAD ADD-ONS -->
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/nerdamer/Algebra.js"></script>
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/nerdamer/Calculus.js"></script>
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/nerdamer/Solve.js"></script>
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/nerdamer/Extra.js"></script> <!-- again assuming you've saved the files in root -->
-        
+
             <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/ResizeSensor.js"></script>
             <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/ElementQueries.js"></script>
             <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/debugjs.js" type="text/javascript"></script>
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/socket.io.js"></script>
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/dropzone.js"></script>
         
             <!-- DwenguinoBlockly core modules, in the future should be reduced to only the DwenguinoBlockly.js file -->
             <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/dist/dwenguinoblockly.bundle.js"></script>

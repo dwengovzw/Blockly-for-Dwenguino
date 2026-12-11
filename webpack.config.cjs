@@ -16,7 +16,8 @@ module.exports = [
         },
         output: {
             path: path.resolve('./Blockly-for-Dwenguino/DwenguinoIDE/js/dist'),
-            filename: 'dwenguinoblockly.bundle.js'
+            filename: 'dwenguinoblockly.bundle.js',
+            clean: true, // remove chunks and source maps left over from earlier builds
         },
         module: {
             rules: [
@@ -141,7 +142,8 @@ module.exports = [
         },
         output: {
             path: path.resolve(__dirname, 'Blockly-for-Dwenguino/dashboards/js/dist/'),
-            filename: 'dashboards.bundle.js'
+            filename: 'dashboards.bundle.js',
+            clean: true, // remove chunks and source maps left over from earlier builds
         },
         resolve:{
             extensions: ['.ts', '.js', '.cjs', '.ttf', '.json', '.jsx', '.tsx']  

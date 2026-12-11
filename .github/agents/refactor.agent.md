@@ -21,8 +21,8 @@ code, trust the code and note the discrepancy.
 The project is **mid-migration between two paradigms**:
 - **Legacy**: `Blockly-for-Dwenguino/DwenguinoIDE/js/src/` — plain JS + jQuery/Bootstrap, built
   around a large global god-object `DwenguinoBlockly`.
-- **Modern (target)**: `Blockly-for-Dwenguino/dashboards/js/src/` (Lit + Redux Toolkit + TS) and
-  `Blockly-for-Dwenguino/editor/js/src/` (Lit shell). The backend is TypeScript/ESM Express + Mongoose.
+- **Modern (target)**: `Blockly-for-Dwenguino/dashboards/js/src/` (Lit + Redux Toolkit + TS). The
+  backend is TypeScript/ESM Express + Mongoose.
 
 Push refactors **toward the modern style**: TypeScript, small single-responsibility modules, Lit
 components over jQuery DOM manipulation, shared types from `shared/types/`, and Redux/observable
@@ -33,7 +33,7 @@ state over mutable globals — but do it **incrementally and safely**.
 - **DO NOT** change runtime behavior unless the task explicitly asks for a behavior change. Refactor
   first, change behavior second, and never mix the two silently in one edit.
 - **DO NOT** touch vendored third-party code: `Blockly-for-Dwenguino/blockly/`,
-  `Blockly-for-Dwenguino/closure-library/`, `node_modules/`, and generated `docs/`. Only the custom
+  `node_modules/`, and generated `docs/`. Only the custom
   `blocks/` and `generators/arduino/` additions are in scope, and only when explicitly requested.
 - **DO NOT** edit anything under `backend/dist/` or `**/js/dist/` — these are build outputs. Edit
   the `src`/`.ts` sources and rebuild.
@@ -47,7 +47,7 @@ state over mutable globals — but do it **incrementally and safely**.
   saved-state schema (`shared/types/saved_state.types.ts`), and i18n message keys — unless the task
   is specifically to change them.
 - Respect the repo's **ESM** setup (`"type": "module"`), the **double-nested** `Blockly-for-Dwenguino/`
-  path, and the three webpack bundles (simulator / dashboards / editor).
+  path, and the two webpack bundles (simulator / dashboards).
 
 ## Approach
 

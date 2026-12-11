@@ -21,7 +21,6 @@ The codebase is **mid-migration between two paradigms**. Refactors should push t
 |-------|-------|-----------|
 | `Blockly-for-Dwenguino/DwenguinoIDE/js/src/` | Legacy **JS + jQuery/Bootstrap**, global `DwenguinoBlockly` god-object | ← refactor toward TS + modular services |
 | `Blockly-for-Dwenguino/dashboards/js/src/` | Modern **Lit + Redux Toolkit + TypeScript** | ✅ the reference style |
-| `Blockly-for-Dwenguino/editor/js/src/` | **Lit + TypeScript** shell (WIP) | ✅ next-gen editor direction |
 | `backend/` | **TypeScript + ESM + Express + Mongoose**, MVC | ✅ keep clean MVC |
 
 ## Repository layout (mind the double nesting)
@@ -36,19 +35,18 @@ backend/                      Express + Mongoose (TS, ESM): routes → controlle
 Blockly-for-Dwenguino/        FRONTEND (nested)
   DwenguinoIDE/js/src/        main IDE: dwenguino_blockly.js, simulation/, scenario/, textual_editor/
   dashboards/js/src/          Lit + RTK: components/, state/features/*_slice.ts
-  editor/js/src/              Lit editor shell (WIP)
-  blockly/                    VENDORED Blockly + custom blocks/ and generators/arduino/
-  closure-library/            VENDORED
+  blockly/                    VENDORED Blockly 3 + custom blocks/ and generators/arduino/
+                              (pages load blockly_compressed.js + DwenguinoIDE/js/src/goog_shim.js)
 shared/types/                 types & constants shared FE↔BE (saved_state, user, portfolio, …)
 msg/  (+ per-app msg/)         i18n
 tests/                        unit (jest + mongodb-memory-server) + end_to_end (puppeteer)
-webpack.config.cjs / .dev.cjs 3 bundles: simulator, dashboards, editor
+webpack.config.cjs / .dev.cjs 2 bundles: simulator, dashboards
 ```
 
 ## Build, run, test
 
 - **Module system:** ESM (`"type": "module"` in package.json). Node ≥ 16.
-- **Frontend build:** `npm run build-dev-frontend` (webpack, 3 bundles) — prod: `npm run build-frontend`.
+- **Frontend build:** `npm run build-dev-frontend` (webpack, 2 bundles) — prod: `npm run build-frontend`.
 - **Backend build:** `npm run build-dev-backend` (`tsc` → `backend/dist/`) — prod: `npm run build-backend`.
 - **Full:** `npm run build-dev` / `npm run build`.
 - **Run backend:** `npm start` (serves `backend/dist/backend/index.js`; needs `MONGODB_URI`; port `12032`).
@@ -59,9 +57,9 @@ webpack.config.cjs / .dev.cjs 3 bundles: simulator, dashboards, editor
 
 **Do not edit (out of scope):**
 - Vendored code: `Blockly-for-Dwenguino/blockly/` (except custom `blocks/` & `generators/arduino/`
-  when explicitly asked), `Blockly-for-Dwenguino/closure-library/`, `node_modules/`.
+  when explicitly asked), `node_modules/`.
 - Build outputs: `backend/dist/`, `**/js/dist/`. Edit the sources and rebuild.
-- Generated `docs/` (JSDoc).
+- Generated `docs/` (JSDoc, not committed: `npm run docs`).
 
 **Preserve these contracts unless the task is to change them:**
 - REST route paths (`backend/routes/`), Blockly block IDs, and generated C++ output.
@@ -82,6 +80,8 @@ webpack.config.cjs / .dev.cjs 3 bundles: simulator, dashboards, editor
 - Keep `.js` imports written with explicit extensions where the existing ESM/webpack setup requires it.
 - Add a new simulation by extending `DwenguinoSimulationScenario` and registering it in
   `DwenguinoIDE/js/src/simulation/dwenguino_simulation.js`.
+- `/dwenguinoblockly` serves only an allow-list (`backend/middleware/static_file_guard.ts`). A page
+  that loads a file from a new folder needs an entry there, or the file returns 404.
 - After edits, run the **narrowest** relevant build + tests and check `get_errors` before reporting.
 
 ## Where to find things
