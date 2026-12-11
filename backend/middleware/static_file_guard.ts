@@ -1,27 +1,43 @@
+import path from "path";
 import { Request, Response, NextFunction } from "express";
 
-// The frontend folder is served as static files, but it also holds source code, templates,
-// notes, backups and unused vendored demos. Until the build writes everything the browser
-// needs into one public folder (REFACTORING_PLAN.md, A3), this guard refuses the files the
-// browser never needs.
+// The frontend folder holds source code, templates, notes and vendored build tooling next to
+// the files the browser needs. Only the paths below are served from /dwenguinoblockly; the
+// rest gets a 404. Add a folder here when the pages start loading something new from it.
 
-/** Folders that are never served (matched against the start of the path). */
-const BLOCKED_FOLDERS = [
-    "/blockly/demos/",
-    "/blockly/tests/",
-    "/blockly/appengine/",
-    "/DwenguinoIDE/js/lib/admin/",
-    "/node_modules/",
+/** Folders the browser loads from (matched against the start of the path). */
+const ALLOWED_FOLDERS = [
+    "/DwenguinoIDE/js/dist/",       // simulator bundle and its chunks
+    "/DwenguinoIDE/js/lib/",        // jQuery, jQuery UI, JsDiff, debugjs, ResizeSensor, ElementQueries
+    "/DwenguinoIDE/css/",
+    "/DwenguinoIDE/img/",           // also Blockly's media folder
+    "/DwenguinoIDE/fonts/",
+    "/DwenguinoIDE/webfonts/",
+    "/DwenguinoIDE/msg/",           // IDE translations
+    "/DwenguinoIDE/levels/",        // toolbox per scenario
+    "/DwenguinoIDE/exercise_templates/",
+    "/dashboards/js/dist/",
+    // Blockly 3 is loaded as separate scripts until the upgrade (REFACTORING_PLAN.md, A7)
+    "/blockly/blocks/",
+    "/blockly/generators/",
+    "/blockly/msg/",
+    "/blockly/media/",
 ];
 
-/** File names and extensions that are never served. */
+/** Single files the pages load from folders that are otherwise private. */
+const ALLOWED_FILES = [
+    "/", "/index.html",             // redirects old /dwenguinoblockly/ links to the IDE
+    "/blockly/blockly_compressed.js",
+    "/DwenguinoIDE/js/src/settings.js",
+    "/DwenguinoIDE/js/src/language_select.js",
+    "/DwenguinoIDE/js/src/goog_shim.js",
+];
+
+/** Never served, even inside an allowed folder. */
 const BLOCKED_FILES = [
     /\.(?:ts|tsx|ejs|md|bak|orig|sh|cjs)$/i,  // source, templates, notes, scripts (.d.ts included)
     /(?:^|\/)\.[^/]*$/,                       // dotfiles like .gitignore or .env
-    /_backup\d*\.[^/]*$/i,                    // old copies like DwenguinoSimulation_backup.js
     /(?:^|\/)(?:package(?:-lock)?|tsconfig[^/]*)\.json$/i,
-    /(?:^|\/)admin\.html$/i,
-    /(?:^|\/)tsconfigold\.json\.txt$/i,
 ];
 
 /** Source maps are only served outside production: they expose the original source. */
@@ -34,9 +50,14 @@ export function isBlockedStaticPath(urlPath: string, production: boolean): boole
     } catch {
         return true;
     }
-    if (BLOCKED_FOLDERS.some((folder) => decoded.startsWith(folder))) return true;
-    if (BLOCKED_FILES.some((pattern) => pattern.test(decoded))) return true;
-    return production && SOURCE_MAP.test(decoded);
+    if (decoded.includes("\0") || decoded.includes("\\")) return true;
+    // Collapse "//" and resolve "." and ".." the way the static file server will
+    const normalized = path.posix.normalize(decoded);
+    const allowed = ALLOWED_FILES.includes(normalized)
+        || ALLOWED_FOLDERS.some((folder) => normalized.startsWith(folder));
+    if (!allowed) return true;
+    if (BLOCKED_FILES.some((pattern) => pattern.test(normalized))) return true;
+    return production && SOURCE_MAP.test(normalized);
 }
 
 export function staticFileGuard(req: Request, res: Response, next: NextFunction) {
