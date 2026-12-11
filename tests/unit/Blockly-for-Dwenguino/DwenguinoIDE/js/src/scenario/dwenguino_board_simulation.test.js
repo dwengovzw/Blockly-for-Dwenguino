@@ -26,6 +26,8 @@ test("Wall sonar value is rounded to no decimals", () => {
     const simulation = new DwenguinoBoardSimulation(null);
     simulation.setUseSonarSlider(false);
     simulation.initSimulationDisplay('sim_container');
+    // The sonar value is only shown while a simulation runs
+    simulation.setIsSimulationRunning(true);
     simulation.updateScenarioDisplay(board);
 
     const input = document.getElementById('sonar_input');
