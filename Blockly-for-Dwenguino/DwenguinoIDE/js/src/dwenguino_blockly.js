@@ -15,7 +15,7 @@ import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boar
 
 window.$ = window.jQuery = jQuery;
 
-/* global Blockly, hopscotch, tutorials, JsDiff, DwenguinoBlocklyLanguageSettings, MSG, BlocklyStorage */
+/* global Blockly, JsDiff, DwenguinoBlocklyLanguageSettings, MSG, BlocklyStorage */
 
 //export { DwenguinoBlockly as default }
 

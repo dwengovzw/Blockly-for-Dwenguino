@@ -30,8 +30,6 @@ class BlocklydownEditor extends LitElement {
             <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/bootstrap.min.css">
             <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/bootstrap-grid.css">
             <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/bootstrap-reboot.css">
-            <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/hopscotch.css">
-            <link rel="stylesheet" href="${this.base_url}/dwenguinoblockly/DwenguinoIDE/css/tutorials.css">
             <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
             <link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet' type='text/css'>
         </head>
@@ -157,20 +155,6 @@ class BlocklydownEditor extends LitElement {
                     </div>
             </div>
 
-            <div id="tutorialModal" class="modal fade" role="dialog">
-                <div class="modal-dialog"><!-- Modal content-->
-                    <div class="modal-content">
-                        <div class="modal-header">
-                        </div>
-                        <div class="modal-body">
-                            <div class="message"></div>
-                        </div>
-                        <div class="modal-footer">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        
             <div id="cookiesModal" class="modal fade" role="dialog">
                 <div class="modal-dialog"><!-- Modal content-->
                     <div class="modal-content">
@@ -241,10 +225,7 @@ class BlocklydownEditor extends LitElement {
                 }
             </script>
             <script type="text/javascript" src="${this.base_url}/dwenguinoblockly/dashboards/js/dist/dashboards.bundle.js"></script>
-        
-            <!--Scripts for step by step tutorials -->
-            <script src="${this.base_url}/dwenguinoblockly/DwenguinoIDE/js/lib/hopscotch.js"></script>
-        
+
             <script src="${this.base_url}/dwenguinoblockly/blockly/generators/arduino.js"></script>
             <script src="${this.base_url}/dwenguinoblockly/blockly/generators/python.js"></script>
         
