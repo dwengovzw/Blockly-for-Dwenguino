@@ -15,6 +15,7 @@ import os from "os";
 import path from "path";
 import { compilerUserOptions, hideServerPaths, validateSketchSource } from "../controllers/compile_guard.js";
 import { logger } from "../utils/logger.js";
+import { CompileCache } from "./compile_cache.js";
 import { CompileQueue, QueueFullError } from "./compile_queue.js";
 import { runCommand, type CommandResult } from "./run_command.js";
 
@@ -42,6 +43,8 @@ export interface CompilerConfig {
     maxWaiting: number;
     /** Time limit for one toolchain step, per board. */
     timeoutMs: Record<BoardKey, number>;
+    /** Size of the cache of compiled programs; 0 turns it off. */
+    cacheBytes: number;
 }
 
 /** A program the compiler cannot or will not handle: sent to the user as an error report. */
@@ -74,12 +77,16 @@ interface BuildDir {
 
 export class Compiler {
     readonly queue: CompileQueue;
+    readonly cache: CompileCache | null;
+    /** Compiles under way, by cache key: the same program sent twice at once is built once. */
+    private readonly inFlight = new Map<string, Promise<CompileResult>>();
     private readonly binDir: string;
     private readonly arduinoCliBoards: Record<"halberd" | "dwenguino_v3", ArduinoCliBoard>;
     private workDirReady: Promise<void> | null = null;
 
     constructor(readonly config: CompilerConfig) {
         this.queue = new CompileQueue(config.concurrency, config.maxWaiting);
+        this.cache = config.cacheBytes > 0 ? new CompileCache(path.join(config.workDir, "cache"), config.cacheBytes) : null;
         this.binDir = path.join(config.compilationDir, "bin", process.env.DEPLOYED_OS || "linux");
         const uf2conv = path.join(this.binDir, "uf2conv.py");
         this.arduinoCliBoards = {
@@ -114,8 +121,27 @@ export class Compiler {
         if (refusal) {
             return failure("The program was not compiled", refusal);
         }
+        const key = CompileCache.key(board, code as string);
+        const cached = await this.cache?.get(key);
+        if (cached) {
+            return { ok: true, ...cached };
+        }
+        let compiling = this.inFlight.get(key);
+        if (!compiling) {
+            compiling = this.queueBuild(board, code as string, key)
+                .finally(() => this.inFlight.delete(key));
+            this.inFlight.set(key, compiling);
+        }
+        return compiling;
+    }
+
+    private async queueBuild(board: BoardKey, code: string, key: string): Promise<CompileResult> {
         try {
-            return await this.queue.run(() => this.build(board, code as string));
+            const result = await this.queue.run(() => this.build(board, code));
+            if (result.ok === true) {
+                await this.cache?.put(key, { file: result.file, filename: result.filename });
+            }
+            return result;
         } catch (error) {
             if (error instanceof QueueFullError) {
                 return failure("The compiler is busy",
@@ -279,6 +305,7 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): CompilerCon
         maxWaiting: positiveInt(env.COMPILE_QUEUE_LIMIT, 100),
         // The ESP32 toolchain is much slower than the others.
         timeoutMs: { dwenguino: timeout ?? 60_000, halberd: timeout ?? 60_000, dwenguino_v3: timeout ?? 120_000 },
+        cacheBytes: (env.COMPILE_CACHE_MB === "0" ? 0 : positiveInt(env.COMPILE_CACHE_MB, 256)) * 1024 * 1024,
     };
 }
 
