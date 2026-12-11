@@ -24,6 +24,7 @@ const BASE = process.env.SMOKE_URL ? process.env.SMOKE_URL.replace(/\/$/, "") : 
 
 let mongo, server, serverLog = "", browser, page, downloads;
 const problems = [];
+const ideScripts = []; // scripts the page loaded from DwenguinoIDE/js/dist/ (not Blockly's dist/blockly/)
 
 function hasAvrToolchain() {
     try {
@@ -77,6 +78,7 @@ before(async () => {
     // /user/info answers 401 to a visitor who is not logged in; that is how the page finds out.
     const expected = (r) => r.status() === 401 && new URL(r.url()).pathname.endsWith("/user/info");
     page.on("response", (r) => { if (sameOrigin(r.url()) && r.status() >= 400 && !expected(r)) problems.push(`${r.status()}: ${r.url()}`); });
+    page.on("request", (r) => { const m = r.url().match(/\/DwenguinoIDE\/js\/dist\/([^/]+\.js)$/); if (m) ideScripts.push(m[1]); });
 });
 
 after(async () => {
@@ -165,5 +167,21 @@ test("the run button compiles the program", { skip: !process.env.SMOKE_URL && !h
     const disposition = response.headers()["content-disposition"] || "";
     assert.doesNotMatch(disposition, /error\.log/, "the server sent compiler errors instead of a program");
     assert.match(disposition, /attachment/);
+    assert.deepEqual(problems, []);
+});
+
+test("the code editor (Monaco) is loaded only when the code view is opened", async () => {
+    // Block mode needs only the IDE's own bundle: Monaco is a chunk of its own (A9.2). Monaco's
+    // styles are added when its code runs, so they show whether it was loaded.
+    const monacoStyles = () => page.evaluate(() => [...document.querySelectorAll("style")].some((el) => el.textContent.includes(".monaco-editor")));
+    assert.deepEqual([...new Set(ideScripts)], ["dwenguinoblockly.bundle.js"]);
+    assert.equal(await monacoStyles(), false, "Monaco was loaded in block mode");
+    await page.click("#code_checkbox");
+    const editor = await page.waitForSelector(".tabcontent .monaco-editor .view-lines", { visible: true, timeout: 30000 });
+    await page.waitForFunction((el) => el.innerText.includes("digitalWrite"), {}, editor);
+    const code = await editor.evaluate((el) => el.innerText.replace(/\u00a0/g, " "));
+    assert.match(code, /digitalWrite\(LED13, HIGH\)/, "the code view does not show the program of the blocks");
+    assert.ok(new Set(ideScripts).size > 1, "switching to code loaded no editor chunk");
+    assert.equal(await monacoStyles(), true);
     assert.deepEqual(problems, []);
 });

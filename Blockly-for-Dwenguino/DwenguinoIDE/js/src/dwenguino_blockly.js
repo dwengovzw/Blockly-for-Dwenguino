@@ -1594,6 +1594,8 @@ let DwenguinoBlockly = {
       DwenguinoBlockly.textualEditor.getEditorPane().closeTabs(false);
     }
     DwenguinoBlockly.setOpenTextualEditorTabs(openTabsCode);
+    // Monaco is loaded the first time the code view is shown (A9.2).
+    DwenguinoBlockly.textualEditor.show().catch((err) => console.error("Could not load the code editor", err));
     DwenguinoBlockly.saveState();
   },
   setOpenTextualEditorTabs(openTabsCode = []) {

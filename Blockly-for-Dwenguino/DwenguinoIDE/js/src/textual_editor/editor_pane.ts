@@ -1,6 +1,7 @@
 import BindMethods from "../utils/bindmethods.js"
 import LayoutConfig from "./layout_config";
 import { TabInfo }   from "./tab_info"
+import { loadMonaco, MonacoApi } from "./monaco_loader";
 import DwenguinoBlockly from "../dwenguino_blockly.js";
 
 class EditorPane{
@@ -17,6 +18,7 @@ class EditorPane{
     $_tabsInfo:TabInfo[] = [];
     $_selectedTab:TabInfo|null = null;
     $_hasBecomeUnsavedEventListeners:Function[] = [];
+    _monaco:MonacoApi|null = null; // set by show(); until then tabs keep their code without an editor
 
     constructor(containerId:string){
         BindMethods(this);
@@ -64,7 +66,21 @@ class EditorPane{
         $(`#${tabInfo.getEditorContainerId()}`).css({display: "block"});
         $(".tablinks").css({"background-color": "rgba(255, 255, 255, 0.1)"});
         $(`#${tabInfo.getTabId()}`).css({"background-color": "rgba(255, 255, 255, 0.2)"});
-        
+        // A tab gets its editor once it is visible, so the editor starts with the right size.
+        if (this._monaco){
+            tabInfo.renderEditor(this._monaco);
+        }
+    }
+
+    /**
+     * The code view is shown: load Monaco (the first time) and give the selected tab its editor.
+     * Before this, tabs (e.g. from a saved program opened in block mode) only hold their code.
+     */
+    async show(){
+        this._monaco = await loadMonaco();
+        if (this.$_selectedTab){
+            this.selectTab(this.$_selectedTab);
+        }
     }
 
     openTab(code:string = "", title:string|null=null){
@@ -82,7 +98,6 @@ class EditorPane{
         this.addTabHeader(newTabInfo);
         this.addTabContentPane(newTabInfo);
         this.selectTab(newTabInfo);
-        newTabInfo.renderEditor();
         this.handleTabSavedStateChanged(false);
     }
 
