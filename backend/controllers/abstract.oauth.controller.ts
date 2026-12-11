@@ -3,6 +3,7 @@ import jwt_settings from "../config/jwt.config.js";
 import { User, IUser } from "../models/user.model.js"
 import { IRole, Role } from "../models/role.model.js"
 import crypto from "crypto"
+import { cookieSecure } from "../config/session.config.js"
 
 /** Cookie that holds the OAuth nonce between login() and redirect(). */
 const OAUTH_NONCE_COOKIE = "oauth_nonce"
@@ -56,7 +57,7 @@ class AbstractOAuthController {
         res.cookie(OAUTH_NONCE_COOKIE, nonce, {
             httpOnly: true,
             sameSite: "lax",
-            secure: process.env.COOKIE_SECURE === "true",
+            secure: cookieSecure(),
             maxAge: 15 * 60 * 1000,
         })
         authState.nonce = nonce
