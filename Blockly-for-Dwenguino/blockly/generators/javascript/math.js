@@ -26,18 +26,16 @@
 
 var machine = "DwenguinoSimulation.";
 
-goog.provide('Blockly.JavaScript.math');
-
-goog.require('Blockly.JavaScript');
 
 
-Blockly.JavaScript['math_number'] = function(block) {
+
+Blockly.JavaScript.forBlock['math_number'] = function(block) {
   // Numeric value.
   var code = parseFloat(block.getFieldValue('NUM'));
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['math_arithmetic'] = function(block) {
+Blockly.JavaScript.forBlock['math_arithmetic'] = function(block) {
   // Basic arithmetic operators, and power.
   var OPERATORS = {
     'ADD': [' + ', Blockly.JavaScript.ORDER_ADDITION],
@@ -61,7 +59,7 @@ Blockly.JavaScript['math_arithmetic'] = function(block) {
   return [code, order];
 };
 
-Blockly.JavaScript['math_single'] = function(block) {
+Blockly.JavaScript.forBlock['math_single'] = function(block) {
   // Math operators with single operand.
   var operator = block.getFieldValue('OP');
   var code;
@@ -145,7 +143,7 @@ Blockly.JavaScript['math_single'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_DIVISION];
 };
 
-Blockly.JavaScript['math_constant'] = function(block) {
+Blockly.JavaScript.forBlock['math_constant'] = function(block) {
   // Constants: PI, E, the Golden Ratio, sqrt(2), 1/sqrt(2), INFINITY.
   var CONSTANTS = {
     'PI': ['Math.PI', Blockly.JavaScript.ORDER_MEMBER],
@@ -159,7 +157,7 @@ Blockly.JavaScript['math_constant'] = function(block) {
   return CONSTANTS[block.getFieldValue('CONSTANT')];
 };
 
-Blockly.JavaScript['math_number_property'] = function(block) {
+Blockly.JavaScript.forBlock['math_number_property'] = function(block) {
   // Check if a number is even, odd, prime, whole, positive, or negative
   // or if it is divisible by certain number. Returns true or false.
   var number_to_check = Blockly.JavaScript.valueToCode(block, 'NUMBER_TO_CHECK',
@@ -217,22 +215,22 @@ Blockly.JavaScript['math_number_property'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_EQUALITY];
 };
 
-Blockly.JavaScript['math_change'] = function(block) {
+Blockly.JavaScript.forBlock['math_change'] = function(block) {
   // Add to a variable in place.
   var argument0 = Blockly.JavaScript.valueToCode(block, 'DELTA',
       Blockly.JavaScript.ORDER_ADDITION) || '0';
-  var varName = Blockly.JavaScript.variableDB_.getName(
-      block.getFieldValue('VAR'), Blockly.Variables.NAME_TYPE);
+  var varName = Blockly.JavaScript.nameDB_.getName(
+      block.getFieldValue('VAR'), Blockly.Names.NameType.VARIABLE);
   return varName + ' = (typeof ' + varName + ' == \'number\' ? ' + varName +
       ' : 0) + ' + argument0 + ';\n';
 };
 
 // Rounding functions have a single operand.
-Blockly.JavaScript['math_round'] = Blockly.JavaScript['math_single'];
+Blockly.JavaScript.forBlock['math_round'] = Blockly.JavaScript.forBlock['math_single'];
 // Trigonometry functions have a single operand.
-Blockly.JavaScript['math_trig'] = Blockly.JavaScript['math_single'];
+Blockly.JavaScript.forBlock['math_trig'] = Blockly.JavaScript.forBlock['math_single'];
 
-Blockly.JavaScript['math_on_list'] = function(block) {
+Blockly.JavaScript.forBlock['math_on_list'] = function(block) {
   // Math functions for lists.
   var func = block.getFieldValue('OP');
   var list, code;
@@ -362,7 +360,7 @@ Blockly.JavaScript['math_on_list'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['math_modulo'] = function(block) {
+Blockly.JavaScript.forBlock['math_modulo'] = function(block) {
   // Remainder computation.
   var argument0 = Blockly.JavaScript.valueToCode(block, 'DIVIDEND',
       Blockly.JavaScript.ORDER_MODULUS) || '0';
@@ -372,7 +370,7 @@ Blockly.JavaScript['math_modulo'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_MODULUS];
 };
 
-Blockly.JavaScript['math_constrain'] = function(block) {
+Blockly.JavaScript.forBlock['math_constrain'] = function(block) {
   // Constrain a number between two limits.
   var argument0 = Blockly.JavaScript.valueToCode(block, 'VALUE',
       Blockly.JavaScript.ORDER_COMMA) || '0';
@@ -385,7 +383,7 @@ Blockly.JavaScript['math_constrain'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['math_random_int'] = function(block) {
+Blockly.JavaScript.forBlock['math_random_int'] = function(block) {
   // Random integer between [X] and [Y].
   var argument0 = Blockly.JavaScript.valueToCode(block, 'FROM',
       Blockly.JavaScript.ORDER_COMMA) || '0';
@@ -395,18 +393,18 @@ Blockly.JavaScript['math_random_int'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['math_random_float'] = function(block) {
+Blockly.JavaScript.forBlock['math_random_float'] = function(block) {
   // Random fraction between 0 and 1.
   return ['Math.random()', Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['random_seed'] = function(block) {
+Blockly.JavaScript.forBlock['random_seed'] = function(block) {
   var seed = Blockly.JavaScript.valueToCode(block, 'SEED',
       Blockly.JavaScript.ORDER_ATOMIC) || '0';
   return machine + 'setRandomSeed(' + seed + ');\n';
 };
 
-Blockly.JavaScript['char_type'] = function (block) {
+Blockly.JavaScript.forBlock['char_type'] = function (block) {
     var text_bitmask = block.getFieldValue('BITMASK');
     if (text_bitmask[1] ==  "b"){
       text_bitmask = text_bitmask.substr(2, text_bitmask.length);

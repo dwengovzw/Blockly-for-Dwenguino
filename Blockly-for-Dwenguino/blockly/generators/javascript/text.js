@@ -21,18 +21,16 @@
  */
 'use strict';
 
-goog.provide('Blockly.JavaScript.texts');
-
-goog.require('Blockly.JavaScript');
 
 
-Blockly.JavaScript['text'] = function(block) {
+
+Blockly.JavaScript.forBlock['text'] = function(block) {
   // Text value.
   var code = Blockly.JavaScript.quote_(block.getFieldValue('TEXT'));
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['text_multiline'] = function(block) {
+Blockly.JavaScript.forBlock['text_multiline'] = function(block) {
   // Text value.
   var code = Blockly.JavaScript.multiline_quote_(block.getFieldValue('TEXT'));
   if (code.includes('\n')) {
@@ -48,8 +46,8 @@ Blockly.JavaScript['text_multiline'] = function(block) {
  * @return {string} Code evaluating to a string.
  * @private
  */
-Blockly.JavaScript.text.forceString_ = function(value) {
-  if (Blockly.JavaScript.text.forceString_.strRegExp.test(value)) {
+Blockly.JavaScript.forBlock['text'].forceString_ = function(value) {
+  if (Blockly.JavaScript.forBlock['text'].forceString_.strRegExp.test(value)) {
     return value;
   }
   return 'String(' + value + ')';
@@ -58,9 +56,9 @@ Blockly.JavaScript.text.forceString_ = function(value) {
 /**
  * Regular expression to detect a single-quoted string literal.
  */
-Blockly.JavaScript.text.forceString_.strRegExp = /^\s*'([^']|\\')*'\s*$/;
+Blockly.JavaScript.forBlock['text'].forceString_.strRegExp = /^\s*'([^']|\\')*'\s*$/;
 
-Blockly.JavaScript['text_join'] = function(block) {
+Blockly.JavaScript.forBlock['text_join'] = function(block) {
   // Create a string made up of any number of elements of any type.
   switch (block.itemCount_) {
     case 0:
@@ -68,15 +66,15 @@ Blockly.JavaScript['text_join'] = function(block) {
     case 1:
       var element = Blockly.JavaScript.valueToCode(block, 'ADD0',
           Blockly.JavaScript.ORDER_NONE) || '\'\'';
-      var code = Blockly.JavaScript.text.forceString_(element);
+      var code = Blockly.JavaScript.forBlock['text'].forceString_(element);
       return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
     case 2:
       var element0 = Blockly.JavaScript.valueToCode(block, 'ADD0',
           Blockly.JavaScript.ORDER_NONE) || '\'\'';
       var element1 = Blockly.JavaScript.valueToCode(block, 'ADD1',
           Blockly.JavaScript.ORDER_NONE) || '\'\'';
-      var code = Blockly.JavaScript.text.forceString_(element0) + ' + ' +
-          Blockly.JavaScript.text.forceString_(element1);
+      var code = Blockly.JavaScript.forBlock['text'].forceString_(element0) + ' + ' +
+          Blockly.JavaScript.forBlock['text'].forceString_(element1);
       return [code, Blockly.JavaScript.ORDER_ADDITION];
     default:
       var elements = new Array(block.itemCount_);
@@ -89,30 +87,30 @@ Blockly.JavaScript['text_join'] = function(block) {
   }
 };
 
-Blockly.JavaScript['text_append'] = function(block) {
+Blockly.JavaScript.forBlock['text_append'] = function(block) {
   // Append to a variable in place.
-  var varName = Blockly.JavaScript.variableDB_.getName(
-      block.getFieldValue('VAR'), Blockly.Variables.NAME_TYPE);
+  var varName = Blockly.JavaScript.nameDB_.getName(
+      block.getFieldValue('VAR'), Blockly.Names.NameType.VARIABLE);
   var value = Blockly.JavaScript.valueToCode(block, 'TEXT',
       Blockly.JavaScript.ORDER_NONE) || '\'\'';
-  return varName + ' += ' + Blockly.JavaScript.text.forceString_(value) + ';\n';
+  return varName + ' += ' + Blockly.JavaScript.forBlock['text'].forceString_(value) + ';\n';
 };
 
-Blockly.JavaScript['text_length'] = function(block) {
+Blockly.JavaScript.forBlock['text_length'] = function(block) {
   // String or array length.
   var text = Blockly.JavaScript.valueToCode(block, 'VALUE',
       Blockly.JavaScript.ORDER_FUNCTION_CALL) || '\'\'';
   return [text + '.length', Blockly.JavaScript.ORDER_MEMBER];
 };
 
-Blockly.JavaScript['text_isEmpty'] = function(block) {
+Blockly.JavaScript.forBlock['text_isEmpty'] = function(block) {
   // Is the string null or array empty?
   var text = Blockly.JavaScript.valueToCode(block, 'VALUE',
       Blockly.JavaScript.ORDER_MEMBER) || '\'\'';
   return ['!' + text + '.length', Blockly.JavaScript.ORDER_LOGICAL_NOT];
 };
 
-Blockly.JavaScript['text_indexOf'] = function(block) {
+Blockly.JavaScript.forBlock['text_indexOf'] = function(block) {
   // Search the text for a substring.
   var operator = block.getFieldValue('END') == 'FIRST' ?
       'indexOf' : 'lastIndexOf';
@@ -128,7 +126,7 @@ Blockly.JavaScript['text_indexOf'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['text_charAt'] = function(block) {
+Blockly.JavaScript.forBlock['text_charAt'] = function(block) {
   // Get letter at index.
   // Note: Until January 2013 this block did not have the WHERE input.
   var where = block.getFieldValue('WHERE') || 'FROM_START';
@@ -174,7 +172,7 @@ Blockly.JavaScript['text_charAt'] = function(block) {
  * @return {string} Index expression.
  * @private
  */
-Blockly.JavaScript.text.getIndex_ = function(stringName, where, opt_at) {
+Blockly.JavaScript.forBlock['text'].getIndex_ = function(stringName, where, opt_at) {
   if (where == 'FIRST') {
     return '0';
   } else if (where == 'FROM_END') {
@@ -186,7 +184,7 @@ Blockly.JavaScript.text.getIndex_ = function(stringName, where, opt_at) {
   }
 };
 
-Blockly.JavaScript['text_getSubstring'] = function(block) {
+Blockly.JavaScript.forBlock['text_getSubstring'] = function(block) {
   // Get substring.
   var text = Blockly.JavaScript.valueToCode(block, 'STRING',
       Blockly.JavaScript.ORDER_FUNCTION_CALL) || '\'\'';
@@ -233,7 +231,7 @@ Blockly.JavaScript['text_getSubstring'] = function(block) {
   } else {
     var at1 = Blockly.JavaScript.getAdjusted(block, 'AT1');
     var at2 = Blockly.JavaScript.getAdjusted(block, 'AT2');
-    var getIndex_ = Blockly.JavaScript.text.getIndex_;
+    var getIndex_ = Blockly.JavaScript.forBlock['text'].getIndex_;
     var wherePascalCase = {'FIRST': 'First', 'LAST': 'Last',
       'FROM_START': 'FromStart', 'FROM_END': 'FromEnd'};
     var functionName = Blockly.JavaScript.provideFunction_(
@@ -259,7 +257,7 @@ Blockly.JavaScript['text_getSubstring'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['text_changeCase'] = function(block) {
+Blockly.JavaScript.forBlock['text_changeCase'] = function(block) {
   // Change capitalization.
   var OPERATORS = {
     'UPPERCASE': '.toUpperCase()',
@@ -289,7 +287,7 @@ Blockly.JavaScript['text_changeCase'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['text_trim'] = function(block) {
+Blockly.JavaScript.forBlock['text_trim'] = function(block) {
   // Trim spaces.
   var OPERATORS = {
     'LEFT': ".replace(/^[\\s\\xa0]+/, '')",
@@ -302,14 +300,14 @@ Blockly.JavaScript['text_trim'] = function(block) {
   return [text + operator, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['text_print'] = function(block) {
+Blockly.JavaScript.forBlock['text_print'] = function(block) {
   // Print statement.
   var msg = Blockly.JavaScript.valueToCode(block, 'TEXT',
       Blockly.JavaScript.ORDER_NONE) || '\'\'';
   return 'window.alert(' + msg + ');\n';
 };
 
-Blockly.JavaScript['text_prompt_ext'] = function(block) {
+Blockly.JavaScript.forBlock['text_prompt_ext'] = function(block) {
   // Prompt function.
   if (block.getField('TEXT')) {
     // Internal message.
@@ -327,9 +325,9 @@ Blockly.JavaScript['text_prompt_ext'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['text_prompt'] = Blockly.JavaScript['text_prompt_ext'];
+Blockly.JavaScript.forBlock['text_prompt'] = Blockly.JavaScript.forBlock['text_prompt_ext'];
 
-Blockly.JavaScript['text_count'] = function(block) {
+Blockly.JavaScript.forBlock['text_count'] = function(block) {
   var text = Blockly.JavaScript.valueToCode(block, 'TEXT',
       Blockly.JavaScript.ORDER_MEMBER) || '\'\'';
   var sub = Blockly.JavaScript.valueToCode(block, 'SUB',
@@ -348,7 +346,7 @@ Blockly.JavaScript['text_count'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_SUBTRACTION];
 };
 
-Blockly.JavaScript['text_replace'] = function(block) {
+Blockly.JavaScript.forBlock['text_replace'] = function(block) {
   var text = Blockly.JavaScript.valueToCode(block, 'TEXT',
       Blockly.JavaScript.ORDER_MEMBER) || '\'\'';
   var from = Blockly.JavaScript.valueToCode(block, 'FROM',
@@ -370,7 +368,7 @@ Blockly.JavaScript['text_replace'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_MEMBER];
 };
 
-Blockly.JavaScript['text_reverse'] = function(block) {
+Blockly.JavaScript.forBlock['text_reverse'] = function(block) {
   var text = Blockly.JavaScript.valueToCode(block, 'TEXT',
       Blockly.JavaScript.ORDER_MEMBER) || '\'\'';
   var code = text + '.split(\'\').reverse().join(\'\')';

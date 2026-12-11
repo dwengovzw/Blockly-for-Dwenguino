@@ -23,28 +23,26 @@
  */
 'use strict';
 
-goog.provide('Blockly.Arduino.texts');
-
-goog.require('Blockly.Arduino');
 
 
-Blockly.Arduino.text = function() {
+
+Blockly.Arduino.forBlock['text'] = function() {
   // Text value.
   var code = Blockly.Arduino.quote_(this.getFieldValue('TEXT'));
   return ["String(" + code + ")", Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.char = function() {
+Blockly.Arduino.forBlock['char'] = function() {
   // Character value.
   var code = this.getFieldValue('CHAR');
   return ["'" + code + "'", Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.text_append = function(){
+Blockly.Arduino.forBlock['text_append'] = function(){
     
 };
 
-Blockly.Arduino.text_join = function(){
+Blockly.Arduino.forBlock['text_join'] = function(){
     var itemCount = this.itemCount_;
     var code = "";
     if (itemCount > 0){

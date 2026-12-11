@@ -4,11 +4,9 @@
  */
  'use strict';
 
- goog.provide('Blockly.Arduino.input');
  
- goog.require('Blockly.Arduino');
 
- Blockly.Arduino.input.pinMappings = {
+ Blockly.Arduino.inputPinMappings = {
     "SONAR1": 
         {
            "trig": "A1",
@@ -25,14 +23,14 @@
 };
  
  // This is now integrated in the setup loop structure so children don't have to know about the initialisation step and can just start coding
- Blockly.Arduino['initdwenguino'] = function (block) {
+ Blockly.Arduino.forBlock['initdwenguino'] = function (block) {
     return code;
  };
 
- Blockly.Arduino['input_sonar_sensor_select'] = function () {
+ Blockly.Arduino.forBlock['input_sonar_sensor_select'] = function () {
     var number = this.getFieldValue('number');
-    var value_trig = Blockly.Arduino.input.pinMappings[number]["trig"];
-    var value_echo = Blockly.Arduino.input.pinMappings[number]["echo"]; 
+    var value_trig = Blockly.Arduino.inputPinMappings[number]["trig"];
+    var value_echo = Blockly.Arduino.inputPinMappings[number]["echo"]; 
 
     //define sonar settings
     Blockly.Arduino.definitions_['define_newping_h'] = "#include <NewPing.h>\n";
@@ -49,9 +47,9 @@
 };
 
 
-Blockly.Arduino['input_sound_sensor_select'] = function (block) {
+Blockly.Arduino.forBlock['input_sound_sensor_select'] = function (block) {
     var number = this.getFieldValue('number');
-    var pin = Blockly.Arduino.input.pinMappings[number]["digital"];
+    var pin = Blockly.Arduino.inputPinMappings[number]["digital"];
    Blockly.Arduino.definitions_['define_sound_sensor_' + pin] = "#define SOUND_SENSOR_PIN_" + pin + " " + pin + "\n";
  
    Blockly.Arduino.setups_['define_dwenguino_sound_sensor_' + pin] = "pinMode(SOUND_SENSOR_PIN_" + pin + ", INPUT);";
@@ -60,7 +58,7 @@ Blockly.Arduino['input_sound_sensor_select'] = function (block) {
    return [code, Blockly.Arduino.ORDER_NONE];
 };
 
- Blockly.Arduino['input_sound_sensor'] = function (block) {
+ Blockly.Arduino.forBlock['input_sound_sensor'] = function (block) {
    var pin = Blockly.Arduino.valueToCode(block, 'pin', Blockly.Arduino.ORDER_NONE);
    Blockly.Arduino.definitions_['define_sound_sensor_' + pin] = "#define SOUND_SENSOR_PIN_" + pin + " " + pin + "\n";
  
@@ -70,7 +68,7 @@ Blockly.Arduino['input_sound_sensor_select'] = function (block) {
    return [code, Blockly.Arduino.ORDER_NONE];
  };
  
- Blockly.Arduino['input_pir_sensor'] = function (block) {
+ Blockly.Arduino.forBlock['input_pir_sensor'] = function (block) {
    var value_trig = Blockly.Arduino.valueToCode(block, 'trig', Blockly.Arduino.ORDER_NONE);
    //define pir settings
    Blockly.Arduino.definitions_['define_pir_trig_' + value_trig] = "#define TRIGGER_PIN_" + value_trig + " " + value_trig + "\n";
@@ -84,7 +82,7 @@ Blockly.Arduino['input_sound_sensor_select'] = function (block) {
  
  
  
- Blockly.Arduino['input_touch_sensor'] = function (block) {
+ Blockly.Arduino.forBlock['input_touch_sensor'] = function (block) {
    var pin = Blockly.Arduino.valueToCode(block, 'pin', Blockly.Arduino.ORDER_NONE);
    Blockly.Arduino.definitions_['define_touch_sensor_' + pin] = "#define TOUCH_SENSOR_PIN_" + pin + " " + pin + "\n";
  
@@ -94,7 +92,7 @@ Blockly.Arduino['input_sound_sensor_select'] = function (block) {
    return [code, Blockly.Arduino.ORDER_NONE];
  };
  
- Blockly.Arduino['input_button'] = function (block) {
+ Blockly.Arduino.forBlock['input_button'] = function (block) {
    var pin = Blockly.Arduino.valueToCode(block, 'pin', Blockly.Arduino.ORDER_NONE);
    Blockly.Arduino.definitions_['define_button_' + pin] = "#define BUTTON_PIN_" + pin + " " + pin + "\n";
  
@@ -104,7 +102,7 @@ Blockly.Arduino['input_sound_sensor_select'] = function (block) {
    return [code, Blockly.Arduino.ORDER_NONE];
  };
  
- Blockly.Arduino['input_read_pin'] = function(block){
+ Blockly.Arduino.forBlock['input_read_pin'] = function(block){
      var pin_number = Blockly.Arduino.valueToCode(block, "PIN", Blockly.Arduino.ORDER_ATOMIC);
      Blockly.Arduino.setups_['setup_input_' + pin_number] = 'pinMode(' + pin_number + ', INPUT_PULLUP);\n';
  
@@ -113,7 +111,7 @@ Blockly.Arduino['input_sound_sensor_select'] = function (block) {
  };
 
 
- Blockly.Arduino['input_light_sensor'] = function (block) {
+ Blockly.Arduino.forBlock['input_light_sensor'] = function (block) {
   var pin = Blockly.Arduino.valueToCode(block, 'pin', Blockly.Arduino.ORDER_NONE);
   Blockly.Arduino.definitions_['define_light_sensor_' + pin] = "#define LIGHT_SENSOR_PIN_" + pin + " " + pin + "\n";
 

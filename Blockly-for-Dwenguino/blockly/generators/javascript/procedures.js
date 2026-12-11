@@ -21,15 +21,13 @@
  */
 'use strict';
 
-goog.provide('Blockly.JavaScript.procedures');
-
-goog.require('Blockly.JavaScript');
 
 
-Blockly.JavaScript['procedures_defreturn'] = function(block) {
+
+Blockly.JavaScript.forBlock['procedures_defreturn'] = function(block) {
   // Define a procedure with a return value.
-  var funcName = Blockly.JavaScript.variableDB_.getName(
-      block.getFieldValue('NAME'), Blockly.Procedures.NAME_TYPE);
+  var funcName = Blockly.JavaScript.nameDB_.getName(
+      block.getFieldValue('NAME'), Blockly.Names.NameType.PROCEDURE);
   var xfix1 = '';
   if (Blockly.JavaScript.STATEMENT_PREFIX) {
     xfix1 += Blockly.JavaScript.injectId(Blockly.JavaScript.STATEMENT_PREFIX,
@@ -61,8 +59,8 @@ Blockly.JavaScript['procedures_defreturn'] = function(block) {
   }
   var args = [];
   for (var i = 0; i < block.arguments_.length; i++) {
-    args[i] = Blockly.JavaScript.variableDB_.getName(block.arguments_[i],
-        Blockly.Variables.NAME_TYPE);
+    args[i] = Blockly.JavaScript.nameDB_.getName(block.arguments_[i],
+        Blockly.Names.NameType.VARIABLE);
   }
   var code = 'var ' + funcName + ' = function(' + args.join(', ') + ') {\n' +
       xfix1 + loopTrap + branch + xfix2 + returnValue + '}';
@@ -76,13 +74,13 @@ Blockly.JavaScript['procedures_defreturn'] = function(block) {
 
 // Defining a procedure without a return value uses the same generator as
 // a procedure with a return value.
-Blockly.JavaScript['procedures_defnoreturn'] =
-    Blockly.JavaScript['procedures_defreturn'];
+Blockly.JavaScript.forBlock['procedures_defnoreturn'] =
+    Blockly.JavaScript.forBlock['procedures_defreturn'];
 
-Blockly.JavaScript['procedures_callreturn'] = function(block) {
+Blockly.JavaScript.forBlock['procedures_callreturn'] = function(block) {
   // Call a procedure with a return value.
-  var funcName = Blockly.JavaScript.variableDB_.getName(
-      block.getFieldValue('NAME'), Blockly.Procedures.NAME_TYPE);
+  var funcName = Blockly.JavaScript.nameDB_.getName(
+      block.getFieldValue('NAME'), Blockly.Names.NameType.PROCEDURE);
   var args = [];
   for (var i = 0; i < block.arguments_.length; i++) {
     args[i] = Blockly.JavaScript.valueToCode(block, 'ARG' + i,
@@ -93,15 +91,15 @@ Blockly.JavaScript['procedures_callreturn'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['procedures_callnoreturn'] = function(block) {
+Blockly.JavaScript.forBlock['procedures_callnoreturn'] = function(block) {
   // Call a procedure with no return value.
   // Generated code is for a function call as a statement is the same as a
   // function call as a value, with the addition of line ending.
-  var tuple = Blockly.JavaScript['procedures_callreturn'](block);
+  var tuple = Blockly.JavaScript.forBlock['procedures_callreturn'](block);
   return tuple[0] + ';\n';
 };
 
-Blockly.JavaScript['procedures_ifreturn'] = function(block) {
+Blockly.JavaScript.forBlock['procedures_ifreturn'] = function(block) {
   // Conditionally return value from a procedure.
   var condition = Blockly.JavaScript.valueToCode(block, 'CONDITION',
       Blockly.JavaScript.ORDER_NONE) || 'false';

@@ -43,11 +43,13 @@
     <!-- Import translation fallback file, needs to be loaded before Blockly and DwenguinoBlockly -->
     <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/msg/fallback.js"></script>
 
-    <script src="<%- base_url %>/dwenguinoblockly/blockly/blockly_compressed.js"></script>
+    <!-- Blockly from npm (webpack.blockly.cjs), as the global Blockly -->
+    <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/dist/blockly/blockly.bundle.js"></script>
     <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/src/goog_shim.js"></script>
-    <script src="<%- base_url %>/dwenguinoblockly/blockly/msg/messages.js"></script>
 
     <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/src/language_select.js"></script>
+    <!-- Dwengo's own Blockly texts and block colours, after Blockly's language file -->
+    <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/msg/blockly_dwengo.js"></script>
 
     <script src="<%- base_url %>/dwenguinoblockly/blockly/generators/arduino.js"></script>
     <script src="<%- base_url %>/dwenguinoblockly/blockly/generators/python.js"></script>
@@ -76,10 +78,11 @@
         let workspace = Blockly.inject("blocklyDiv", 
                                         { 
                                             readOnly: true, 
+                                            media: "<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/dist/blockly/media/",
                                             scrollbars: true, 
                                             zoom: { controls: true, wheel: true, startScale: 1.0, maxScale: 3, minScale: 0.3, scaleSpeed: 1.2, pinch: true } 
                                         }); 
-            var xml = Blockly.Xml.textToDom(<%- blocks_xml_json %>); 
+            var xml = Blockly.utils.xml.textToDom(<%- blocks_xml_json %>); 
             Blockly.Xml.domToWorkspace(xml, workspace); 
         } 
         injectBlockly();

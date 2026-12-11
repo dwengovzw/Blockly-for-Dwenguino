@@ -8,9 +8,7 @@
  'use strict';
  var machine = "DwenguinoSimulation.";
  
- goog.provide('Blockly.Python.output');
  
- goog.require('Blockly.Python');
  
  var eyePatterns = [
    [ 0, 126, 129, 177, 177, 129, 126, 0],  // 0 - 'Rest Position'
@@ -73,11 +71,11 @@
    [ 0, 32, 80, 112, 112, 80, 32, 0],  // 57 - 'Peering 4'
  ];
  
- Blockly.Python['initdwenguino'] = function (block) {
+ Blockly.Python.forBlock['initdwenguino'] = function (block) {
      return "";
  };
  
- Blockly.Python['socialrobot_rgbled'] = function(block){
+ Blockly.Python.forBlock['socialrobot_rgbled'] = function(block){
    var pin_red = Blockly.Python.valueToCode(block, 'pin_red', Blockly.Python.ORDER_NONE);
    var pin_green = Blockly.Python.valueToCode(block, 'pin_green', Blockly.Python.ORDER_NONE);
    var pin_blue = Blockly.Python.valueToCode(block, 'pin_blue', Blockly.Python.ORDER_NONE);
@@ -86,7 +84,7 @@
    return code;
  };
  
- Blockly.Python['socialrobot_rgbled_off'] = function(block) {
+ Blockly.Python.forBlock['socialrobot_rgbled_off'] = function(block) {
    var pin_red = Blockly.Python.valueToCode(block, 'pin_red', Blockly.Python.ORDER_NONE);
    var pin_green = Blockly.Python.valueToCode(block, 'pin_green', Blockly.Python.ORDER_NONE);
    var pin_blue = Blockly.Python.valueToCode(block, 'pin_blue', Blockly.Python.ORDER_NONE);
@@ -95,7 +93,7 @@
    return code;
  };
  
- Blockly.Python['socialrobot_rgb_color'] = function(block){
+ Blockly.Python.forBlock['socialrobot_rgb_color'] = function(block){
    var redComponent = block.getFieldValue('RED');
    var greenComponent = block.getFieldValue('GREEN');
    var blueComponent = block.getFieldValue('BLUE');
@@ -104,7 +102,7 @@
    return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['socialrobot_rgb_color_with_numbers'] = function(block){
+ Blockly.Python.forBlock['socialrobot_rgb_color_with_numbers'] = function(block){
    var redComponent = Blockly.Python.valueToCode(block, 'RED', Blockly.Python.ORDER_NONE);
    var greenComponent = Blockly.Python.valueToCode(block, 'GREEN', Blockly.Python.ORDER_NONE);
    var blueComponent = Blockly.Python.valueToCode(block, 'BLUE', Blockly.Python.ORDER_NONE);
@@ -113,7 +111,7 @@
    return code;
  };
  
- Blockly.Python['socialrobot_show_ledmatrix_image'] = function(block) {
+ Blockly.Python.forBlock['socialrobot_show_ledmatrix_image'] = function(block) {
    let segment = block.getFieldValue('NUMBERDISPLAY');
    let matrix = '[';
    for (var row = 0; row < 8; row++) {
@@ -138,7 +136,7 @@
    return code;
  };
  
- Blockly.Python['socialrobot_show_ledmatrix_eye_pattern'] = function(block) {
+ Blockly.Python.forBlock['socialrobot_show_ledmatrix_eye_pattern'] = function(block) {
    let segment = block.getFieldValue('NUMBERDISPLAY');
    let eyePatternIndex = block.getFieldValue('EYEPATTERN');
    let eyePattern = eyePatterns[eyePatternIndex];
@@ -165,19 +163,19 @@
    return code;
  }
  
- Blockly.Python['socialrobot_clear_ledmatrix_segment'] = function(block) {
+ Blockly.Python.forBlock['socialrobot_clear_ledmatrix_segment'] = function(block) {
    let segment = block.getFieldValue('NUMBERDISPLAY');
  
    let code = machine + 'clearLedmatrixDisplaySegment(' + segment + ')\n';
    return code;
  }
  
- Blockly.Python['socialrobot_clear_ledmatrix'] = function(block) {
+ Blockly.Python.forBlock['socialrobot_clear_ledmatrix'] = function(block) {
    let code = machine + 'clearLedmatrixDisplay()\n';
    return code;
  }
  
- Blockly.Python['socialrobot_servo'] = function (block) {
+ Blockly.Python.forBlock['socialrobot_servo'] = function (block) {
    var value_pin = Blockly.Python.valueToCode(block, 'pin', Blockly.Python.ORDER_ATOMIC);
    var value_angle = Blockly.Python.valueToCode(block, 'angle', Blockly.Python.ORDER_ATOMIC);
    // Assemble Python into code variable.
@@ -185,7 +183,7 @@
    return code;
  };
  
- Blockly.Python['socialrobot_arms_down'] = function(block) {
+ Blockly.Python.forBlock['socialrobot_arms_down'] = function(block) {
    var value_servo_right_hand = Blockly.Python.valueToCode(block, 'servo_right_hand1', Blockly.Python.ORDER_ATOMIC);
    var value_servo_left_hand = Blockly.Python.valueToCode(block, 'servo_left_hand1', Blockly.Python.ORDER_ATOMIC);
    
@@ -196,7 +194,7 @@
  };
  
  
- Blockly.Python['socialrobot_arms_up'] = function(block) {
+ Blockly.Python.forBlock['socialrobot_arms_up'] = function(block) {
    var value_servo_right_hand = Blockly.Python.valueToCode(block, 'servo_right_hand2', Blockly.Python.ORDER_ATOMIC);
    var value_servo_left_hand = Blockly.Python.valueToCode(block, 'servo_left_hand2', Blockly.Python.ORDER_ATOMIC);
    
@@ -206,7 +204,7 @@
    return code;
  };
  
- Blockly.Python['socialrobot_wave_arms'] = function(block) {
+ Blockly.Python.forBlock['socialrobot_wave_arms'] = function(block) {
    var value_servo_right_hand = Blockly.Python.valueToCode(block, 'servo_right_hand', Blockly.Python.ORDER_ATOMIC);
    var value_servo_left_hand = Blockly.Python.valueToCode(block, 'servo_left_hand', Blockly.Python.ORDER_ATOMIC);
    
@@ -220,7 +218,7 @@
    return code;
  };
  
- Blockly.Python['socialrobot_eyes_left'] = function(block) {
+ Blockly.Python.forBlock['socialrobot_eyes_left'] = function(block) {
    var value_servo_right_eye = Blockly.Python.valueToCode(block, 'servo_right_eye', Blockly.Python.ORDER_ATOMIC);
    var value_servo_left_eye = Blockly.Python.valueToCode(block, 'servo_left_eye', Blockly.Python.ORDER_ATOMIC);
    
@@ -231,7 +229,7 @@
    return code;
  };
  
- Blockly.Python['socialrobot_eyes_right'] = function(block) {
+ Blockly.Python.forBlock['socialrobot_eyes_right'] = function(block) {
    var value_servo_right_eye = Blockly.Python.valueToCode(block, 'servo_right_eye1', Blockly.Python.ORDER_ATOMIC);
    var value_servo_left_eye = Blockly.Python.valueToCode(block, 'servo_left_eye1', Blockly.Python.ORDER_ATOMIC);
    
@@ -242,7 +240,7 @@
    return code;
  };
  
- Blockly.Python['socialrobot_set_pin'] = function(block){
+ Blockly.Python.forBlock['socialrobot_set_pin'] = function(block){
    var pin_number = Blockly.Python.valueToCode(block, "PIN", Blockly.Python.ORDER_ATOMIC);
    var pin_state = Blockly.Python.valueToCode(block, "PIN_STATE", Blockly.Python.ORDER_ATOMIC);
  

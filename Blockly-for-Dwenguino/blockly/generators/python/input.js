@@ -8,43 +8,41 @@
  'use strict';
  var machine = "DwenguinoSimulation.";
  
- goog.provide('Blockly.Python.input');
  
- goog.require('Blockly.Python');
  
- Blockly.Python['initdwenguino'] = function (block) {
+ Blockly.Python.forBlock['initdwenguino'] = function (block) {
      return "";
  };
  
- Blockly.Python['pir_sensor'] = function (block) {
+ Blockly.Python.forBlock['pir_sensor'] = function (block) {
    var value_trig = Blockly.Python.valueToCode(block, 'trig', Blockly.Python.ORDER_NONE);
  
    var code = machine + "pir(" + value_trig + ')';
    return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['sound_sensor'] = function (block) {
+ Blockly.Python.forBlock['sound_sensor'] = function (block) {
    var pin = Blockly.Python.valueToCode(block, 'pin', Blockly.Python.ORDER_NONE);
  
    var code = machine + "soundSensor(" + pin + ')';
    return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['touch_sensor'] = function (block) {
+ Blockly.Python.forBlock['touch_sensor'] = function (block) {
    var pin = Blockly.Python.valueToCode(block, 'pin', Blockly.Python.ORDER_NONE);
  
    var code = machine + "touchSensor(" + pin + ')';
    return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['button'] = function(block) {
+ Blockly.Python.forBlock['button'] = function(block) {
    var pin = Blockly.Python.valueToCode(block, 'pin', Blockly.Python.ORDER_NONE);
  
    var code = machine + "readButton('" + pin + "')";
    return [code, Blockly.Python.ORDER_ATOMIC];
  }
  
- Blockly.Python['socialrobot_read_pin'] = function(block){
+ Blockly.Python.forBlock['socialrobot_read_pin'] = function(block){
    var pin_number = Blockly.Python.valueToCode(block, "PIN", Blockly.Python.ORDER_ATOMIC);
  
    //Blockly.Python.setups_['setup_input_' + pin_number] = 'pinMode(' + pin_number + ', INPUT);\n';
@@ -54,7 +52,7 @@
  };
  
  
- Blockly.Python['light_sensor'] = function (block) {
+ Blockly.Python.forBlock['light_sensor'] = function (block) {
   var pin = Blockly.Python.valueToCode(block, 'pin', Blockly.Python.ORDER_NONE);
 
   var code = machine + "lightSensor(" + pin + ')';

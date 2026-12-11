@@ -98,7 +98,7 @@ Blockly.Constants.VariablesDynamic.CUSTOM_CONTEXT_MENU_VARIABLE_GETTER_SETTER_MI
       var opposite_type;
       var contextMenuMsg;
       var id = this.getFieldValue('VAR');
-      var variableModel = this.workspace.getVariableById(id);
+      var variableModel = this.workspace.getVariableMap().getVariableById(id);
       var varType = variableModel.type;
       if (this.type == 'variables_get_dynamic') {
         opposite_type = 'variables_set_dynamic';
@@ -180,7 +180,7 @@ Blockly.Constants.VariablesDynamic.DELETE_OPTION_CALLBACK_FACTORY = function(blo
   return function() {
     var workspace = block.workspace;
     var variable = block.getField('VAR').getVariable();
-    workspace.deleteVariableById(variable.getId());
+    Blockly.Variables.deleteVariable(workspace, variable);
     workspace.refreshToolboxSelection();
   };
 };

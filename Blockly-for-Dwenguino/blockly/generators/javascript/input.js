@@ -8,11 +8,9 @@
  'use strict';
  var machine = "DwenguinoSimulation.";
  
- goog.provide('Blockly.JavaScript.input');
  
- goog.require('Blockly.JavaScript');
 
- Blockly.JavaScript.input.pinMappings = {
+ Blockly.JavaScript.inputPinMappings = {
   "SONAR1": 
       {
          "trig": "A1",
@@ -28,14 +26,14 @@
   }
 };
  
- Blockly.JavaScript['initdwenguino'] = function (block) {
+ Blockly.JavaScript.forBlock['initdwenguino'] = function (block) {
      return "";
  };
  
- Blockly.JavaScript['input_sonar_sensor_select'] = function (block) {
+ Blockly.JavaScript.forBlock['input_sonar_sensor_select'] = function (block) {
     var number = this.getFieldValue('number');
-    var value_trig = "\"" + Blockly.JavaScript.input.pinMappings[number]["trig"] + "\"";
-    var value_echo = "\"" + Blockly.JavaScript.input.pinMappings[number]["echo"] + "\""; 
+    var value_trig = "\"" + Blockly.JavaScript.inputPinMappings[number]["trig"] + "\"";
+    var value_echo = "\"" + Blockly.JavaScript.inputPinMappings[number]["echo"] + "\""; 
 
     //  Assemble JavaScript into code variable.
     var code = machine + "sonar(" + value_trig +', ' + value_echo + ')';
@@ -43,22 +41,22 @@
     return [code, Blockly.JavaScript.ORDER_NONE];
 };
 
-Blockly.JavaScript['input_sound_sensor_select'] = function (block) {
+Blockly.JavaScript.forBlock['input_sound_sensor_select'] = function (block) {
   var number = this.getFieldValue('number');
-  var pin = "\"" + Blockly.JavaScript.input.pinMappings[number]["digital"] + "\""; 
+  var pin = "\"" + Blockly.JavaScript.inputPinMappings[number]["digital"] + "\""; 
 
   var code = machine + "soundSensor(" + pin + ')';
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['input_sound_sensor'] = function (block) {
+Blockly.JavaScript.forBlock['input_sound_sensor'] = function (block) {
   var pin = Blockly.JavaScript.valueToCode(block, 'pin', Blockly.JavaScript.ORDER_NONE);
 
   var code = machine + "soundSensor(" + pin + ')';
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
- Blockly.JavaScript['input_pir_sensor'] = function (block) {
+ Blockly.JavaScript.forBlock['input_pir_sensor'] = function (block) {
    var value_trig = Blockly.JavaScript.valueToCode(block, 'trig', Blockly.JavaScript.ORDER_NONE);
  
    var code = machine + "pir(" + value_trig + ')';
@@ -66,21 +64,21 @@ Blockly.JavaScript['input_sound_sensor'] = function (block) {
  };
 
 
- Blockly.JavaScript['input_touch_sensor'] = function (block) {
+ Blockly.JavaScript.forBlock['input_touch_sensor'] = function (block) {
    var pin = Blockly.JavaScript.valueToCode(block, 'pin', Blockly.JavaScript.ORDER_NONE);
  
    var code = machine + "touchSensor(" + pin + ')';
    return [code, Blockly.JavaScript.ORDER_ATOMIC];
  };
  
- Blockly.JavaScript['input_button'] = function(block) {
+ Blockly.JavaScript.forBlock['input_button'] = function(block) {
    var pin = Blockly.JavaScript.valueToCode(block, 'pin', Blockly.JavaScript.ORDER_NONE);
  
    var code = machine + "readButton(" + pin + ")";
    return [code, Blockly.JavaScript.ORDER_ATOMIC];
  }
  
- Blockly.JavaScript['input_read_pin'] = function(block){
+ Blockly.JavaScript.forBlock['input_read_pin'] = function(block){
    var pin_number = Blockly.JavaScript.valueToCode(block, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
  
    //Blockly.JavaScript.setups_['setup_input_' + pin_number] = 'pinMode(' + pin_number + ', INPUT);\n';
@@ -89,7 +87,7 @@ Blockly.JavaScript['input_sound_sensor'] = function (block) {
    return [code, Blockly.Arduino.ORDER_ATOMIC];
  };
  
- Blockly.JavaScript['input_light_sensor'] = function (block) {
+ Blockly.JavaScript.forBlock['input_light_sensor'] = function (block) {
   var pin = Blockly.JavaScript.valueToCode(block, 'pin', Blockly.JavaScript.ORDER_NONE);
 
   var code = machine + "lightSensor(" + pin + ')';

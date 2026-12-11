@@ -24,12 +24,10 @@
  */
  'use strict';
 
- goog.provide('Blockly.Python.loops');
- 
- goog.require('Blockly.Python');
  
  
- Blockly.Python['controls_repeat_ext'] = function(block) {
+ 
+ Blockly.Python.forBlock['controls_repeat_ext'] = function(block) {
    // Repeat n times.
    if (block.getField('TIMES')) {
      // Internal number.
@@ -39,7 +37,7 @@
      var repeats = Blockly.Python.valueToCode(block, 'TIMES',
          Blockly.Python.ORDER_NONE) || '0';
    }
-   if (Blockly.isNumber(repeats)) {
+   if (Blockly.utils.string.isNumber(repeats)) {
      repeats = parseInt(repeats, 10);
    } else {
      repeats = 'int(' + repeats + ')';
@@ -47,15 +45,15 @@
    var branch = Blockly.Python.statementToCode(block, 'DO');
    branch = Blockly.Python.addLoopTrap(branch, block.id) ||
        Blockly.Python.PASS;
-   var loopVar = Blockly.Python.variableDB_.getDistinctName(
-       'count', Blockly.Variables.NAME_TYPE);
+   var loopVar = Blockly.Python.nameDB_.getDistinctName(
+       'count', Blockly.Names.NameType.VARIABLE);
    var code = 'for ' + loopVar + ' in range(' + repeats + '):\n' + branch;
    return code;
  };
  
- Blockly.Python['controls_repeat'] = Blockly.Python['controls_repeat_ext'];
+ Blockly.Python.forBlock['controls_repeat'] = Blockly.Python.forBlock['controls_repeat_ext'];
  
- Blockly.Python['controls_whileUntil'] = function(block) {
+ Blockly.Python.forBlock['controls_whileUntil'] = function(block) {
    // Do while/until loop.
    var until = block.getFieldValue('MODE') == 'UNTIL';
    var argument0 = Blockly.Python.valueToCode(block, 'BOOL',
@@ -70,10 +68,10 @@
    return 'while ' + argument0 + ':\n' + branch;
  };
  
- Blockly.Python['controls_for'] = function(block) {
+ Blockly.Python.forBlock['controls_for'] = function(block) {
    // For loop.
-   var variable0 = Blockly.Python.variableDB_.getName(
-       block.getFieldValue('VAR'), Blockly.Variables.NAME_TYPE);
+   var variable0 = Blockly.Python.nameDB_.getName(
+       block.getFieldValue('VAR'), Blockly.Names.NameType.VARIABLE);
    var argument0 = Blockly.Python.valueToCode(block, 'FROM',
        Blockly.Python.ORDER_NONE) || '0';
    var argument1 = Blockly.Python.valueToCode(block, 'TO',
@@ -113,8 +111,8 @@
          defineDownRange() + '(' + start + ', ' + end + ', ' + inc + ')';
    };
  
-   if (Blockly.isNumber(argument0) && Blockly.isNumber(argument1) &&
-       Blockly.isNumber(increment)) {
+   if (Blockly.utils.string.isNumber(argument0) && Blockly.utils.string.isNumber(argument1) &&
+       Blockly.utils.string.isNumber(increment)) {
      // All parameters are simple numbers.
      argument0 = parseFloat(argument0);
      argument1 = parseFloat(argument1);
@@ -152,7 +150,7 @@
    } else {
      // Cache non-trivial values to variables to prevent repeated look-ups.
      var scrub = function(arg, suffix) {
-       if (Blockly.isNumber(arg)) {
+       if (Blockly.utils.string.isNumber(arg)) {
          // Simple number.
          arg = parseFloat(arg);
        } else if (arg.match(/^\w+$/)) {
@@ -160,8 +158,8 @@
          arg = 'float(' + arg + ')';
        } else {
          // It's complicated.
-         var varName = Blockly.Python.variableDB_.getDistinctName(
-             variable0 + suffix, Blockly.Variables.NAME_TYPE);
+         var varName = Blockly.Python.nameDB_.getDistinctName(
+             variable0 + suffix, Blockly.Names.NameType.VARIABLE);
          code += varName + ' = float(' + arg + ')\n';
          arg = varName;
        }
@@ -186,10 +184,10 @@
    return code;
  };
  
- Blockly.Python['controls_forEach'] = function(block) {
+ Blockly.Python.forBlock['controls_forEach'] = function(block) {
    // For each loop.
-   var variable0 = Blockly.Python.variableDB_.getName(
-       block.getFieldValue('VAR'), Blockly.Variables.NAME_TYPE);
+   var variable0 = Blockly.Python.nameDB_.getName(
+       block.getFieldValue('VAR'), Blockly.Names.NameType.VARIABLE);
    var argument0 = Blockly.Python.valueToCode(block, 'LIST',
        Blockly.Python.ORDER_RELATIONAL) || '[]';
    var branch = Blockly.Python.statementToCode(block, 'DO');
@@ -199,7 +197,7 @@
    return code;
  };
  
- Blockly.Python['controls_flow_statements'] = function(block) {
+ Blockly.Python.forBlock['controls_flow_statements'] = function(block) {
    // Flow statements: continue, break.
    switch (block.getFieldValue('FLOW')) {
      case 'BREAK':

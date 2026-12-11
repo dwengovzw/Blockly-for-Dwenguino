@@ -21,14 +21,11 @@
  */
 'use strict';
 
-goog.provide('Blockly.JavaScript.variablesDynamic');
 
-goog.require('Blockly.JavaScript');
-goog.require('Blockly.JavaScript.variables');
 
 
 // JavaScript is dynamically typed.
-Blockly.JavaScript['variables_get_dynamic'] =
-    Blockly.JavaScript['variables_get'];
-Blockly.JavaScript['variables_set_dynamic'] =
-    Blockly.JavaScript['variables_set'];
+Blockly.JavaScript.forBlock['variables_get_dynamic'] =
+    Blockly.JavaScript.forBlock['variables_get'];
+Blockly.JavaScript.forBlock['variables_set_dynamic'] =
+    Blockly.JavaScript.forBlock['variables_set'];

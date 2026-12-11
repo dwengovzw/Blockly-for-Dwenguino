@@ -24,16 +24,32 @@
  */
  'use strict';
 
- goog.provide('Blockly.Python');
  
- goog.require('Blockly.Generator');
  
  
  /**
   * Python code generator.
   * @type {!Blockly.Generator}
   */
- Blockly.Python = new Blockly.Generator('Python');
+ Blockly.Python = new Blockly.CodeGenerator('Python');
+
+/**
+ * An input the block does not have gives no code, as in Blockly 3. Blockly 12 throws instead,
+ * which would break old programs whose blocks lack an input that a generator asks for.
+ */
+Blockly.Python.valueToCode = function(block, name, outerOrder) {
+  if (!block.getInput(name)) {
+    return '';
+  }
+  return Blockly.CodeGenerator.prototype.valueToCode.call(this, block, name, outerOrder);
+};
+
+Blockly.Python.statementToCode = function(block, name) {
+  if (!block.getInput(name)) {
+    return '';
+  }
+  return Blockly.CodeGenerator.prototype.statementToCode.call(this, block, name);
+};
  
  /**
   * List of illegal variable names.
@@ -140,20 +156,20 @@
    // Create a dictionary of setups to be printed before the code.
    Blockly.Python.setups_ = [];
  
-   if (!Blockly.Python.variableDB_) {
-     Blockly.Python.variableDB_ =
+   if (!Blockly.Python.nameDB_) {
+     Blockly.Python.nameDB_ =
          new Blockly.Names(Blockly.Python.RESERVED_WORDS_);
    } else {
-     Blockly.Python.variableDB_.reset();
+     Blockly.Python.nameDB_.reset();
    }
 
-   Blockly.Python.variableDB_.setVariableMap(workspace.getVariableMap());
+   Blockly.Python.nameDB_.setVariableMap(workspace.getVariableMap());
  
    var defvars = [];
-   var variables = workspace.getAllVariables();
+   var variables = workspace.getVariableMap().getAllVariables();
    for (var i = 0; i < variables.length; i++) {
-     defvars[i] = Blockly.Python.variableDB_.getName(variables[i],
-         Blockly.Variables.NAME_TYPE) + ' = None';
+     defvars[i] = Blockly.Python.nameDB_.getName(variables[i].getId(),
+         Blockly.Names.NameType.VARIABLE) + ' = None';
    }
    Blockly.Python.definitions_['variables'] = defvars.join('\n');
  };
@@ -182,7 +198,7 @@
    delete Blockly.Python.functionNames_;
    delete Blockly.Python.setups_;
  
-   Blockly.Python.variableDB_.reset();
+   Blockly.Python.nameDB_.reset();
    var allDefs = imports.join('\n') + '\n\n' + definitions.join('\n\n');
  
    var joinedSetups = setups.join("\n\t");
@@ -260,7 +276,7 @@
      // Collect comments for all value arguments.
      // Don't collect comments for nested statements.
      for (var i = 0; i < block.inputList.length; i++) {
-       if (block.inputList[i].type == Blockly.INPUT_VALUE) {
+       if (block.inputList[i].type == Blockly.inputs.inputTypes.VALUE) {
          var childBlock = block.inputList[i].connection.targetBlock();
          if (childBlock) {
            var comment = Blockly.Python.allNestedComments(childBlock);
@@ -295,7 +311,7 @@
        Blockly.Python.ORDER_NONE;
    var at = Blockly.Python.valueToCode(block, atId, atOrder) || defaultAtIndex;
  
-   if (Blockly.isNumber(at)) {
+   if (Blockly.utils.string.isNumber(at)) {
      // If the index is a naked number, adjust it right now.
      at = parseInt(at, 10) + delta;
      if (opt_negate) {

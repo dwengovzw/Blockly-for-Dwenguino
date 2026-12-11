@@ -229,7 +229,7 @@ Blockly.Constants.Variables.DELETE_OPTION_CALLBACK_FACTORY = function(block) {
   return function() {
     var workspace = block.workspace;
     var variable = block.getField('VAR').getVariable();
-    workspace.deleteVariableById(variable.getId());
+    Blockly.Variables.deleteVariable(workspace, variable);
     workspace.refreshToolboxSelection();
   };
 };

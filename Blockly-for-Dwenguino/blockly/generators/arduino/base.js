@@ -23,25 +23,23 @@
  */
 'use strict';
 
-goog.provide('Blockly.Arduino.base');
-
-goog.require('Blockly.Arduino');
 
 
-Blockly.Arduino.dwenguino_delay = function() {
+
+Blockly.Arduino.forBlock['dwenguino_delay'] = function() {
   var delay_time = Blockly.Arduino.valueToCode(this, 'DELAY_TIME', Blockly.Arduino.ORDER_ATOMIC) || '1000'
   var code = 'delay(' + delay_time + ');\n';
   return code;
 };
 
-Blockly.Arduino.base_map = function() {
+Blockly.Arduino.forBlock['base_map'] = function() {
   var value_num = Blockly.Arduino.valueToCode(this, 'NUM', Blockly.Arduino.ORDER_NONE);
   var value_dmax = Blockly.Arduino.valueToCode(this, 'DMAX', Blockly.Arduino.ORDER_ATOMIC);
   var code = 'map(' + value_num + ', 0, 1024, 0, ' + value_dmax + ')';
   return [code, Blockly.Arduino.ORDER_NONE];
 };
 
-Blockly.Arduino.inout_buildin_led = function() {
+Blockly.Arduino.forBlock['inout_buildin_led'] = function() {
   var value_state = Blockly.Arduino.valueToCode(this, "STATE", Blockly.Arduino.ORDER_ATOMIC);
   //Blockly.Arduino.setups_['setup_output_13'] = 'pinMode(13, OUTPUT);';
   let code = 'pinMode(LED13, OUTPUT);\n'
@@ -49,7 +47,7 @@ Blockly.Arduino.inout_buildin_led = function() {
   return code;
 };
 
-Blockly.Arduino.inout_digital_write = function() {
+Blockly.Arduino.forBlock['inout_digital_write'] = function() {
   var dropdown_pin = DwenguinoPins.cppName(this.getFieldValue('PIN'));
   var dropdown_stat = this.getFieldValue('STAT');
   //Blockly.Arduino.setups_['setup_output_' + dropdown_pin] = 'pinMode(' + dropdown_pin + ', OUTPUT);';
@@ -58,7 +56,7 @@ Blockly.Arduino.inout_digital_write = function() {
   return code;
 };
 
-Blockly.Arduino.inout_digital_write_pin = function() {
+Blockly.Arduino.forBlock['inout_digital_write_pin'] = function() {
   var value_pin = Blockly.Arduino.valueToCode(this, "PIN", Blockly.Arduino.ORDER_ATOMIC);
   console.log(value_pin);
   var value_state = Blockly.Arduino.valueToCode(this, 'STATE', Blockly.Arduino.ORDER_ATOMIC);
@@ -68,7 +66,7 @@ Blockly.Arduino.inout_digital_write_pin = function() {
   return code;
 };
 
-Blockly.Arduino.inout_digital_read = function() {
+Blockly.Arduino.forBlock['inout_digital_read'] = function() {
   var dropdown_pin = DwenguinoPins.cppName(this.getFieldValue('PIN'));
   //Blockly.Arduino.setups_['setup_input_' + dropdown_pin] = 'pinMode(' + dropdown_pin + ', INPUT);';
   let code = 'pinMode(' + dropdown_pin + ', INPUT);\n'
@@ -76,7 +74,7 @@ Blockly.Arduino.inout_digital_read = function() {
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.inout_digital_read_pin = function() {
+Blockly.Arduino.forBlock['inout_digital_read_pin'] = function() {
   var value_pin = Blockly.Arduino.valueToCode(this, 'PIN', Blockly.Arduino.ORDER_ATOMIC);
   console.log(value_pin);
   //Blockly.Arduino.setups_['setup_input_' + value_pin] = 'pinMode(' + value_pin + ', INPUT);';
@@ -85,7 +83,7 @@ Blockly.Arduino.inout_digital_read_pin = function() {
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.inout_analog_write = function() {
+Blockly.Arduino.forBlock['inout_analog_write'] = function() {
   var dropdown_pin = this.getFieldValue('PIN');
   //var dropdown_stat = this.getFieldValue('STAT');
   var value_num = Blockly.Arduino.valueToCode(this, 'NUM', Blockly.Arduino.ORDER_ATOMIC);
@@ -95,19 +93,19 @@ Blockly.Arduino.inout_analog_write = function() {
   return code;
 };
 
-Blockly.Arduino.inout_analog_write_pin = function() {
+Blockly.Arduino.forBlock['inout_analog_write_pin'] = function() {
   var value_num = Blockly.Arduino.valueToCode(this, 'NUM', Blockly.Arduino.ORDER_ATOMIC);
   var value_pin = Blockly.Arduino.valueToCode(this, 'PIN', Blockly.Arduino.ORDER_ATOMIC);
   var code = 'analogWrite(' + value_pin + ', ' + value_num + ');\n';
   return code;
 };
 
-Blockly.Arduino.base_pins_list = function() {
+Blockly.Arduino.forBlock['base_pins_list'] = function() {
   var dropdown_value = this.getFieldValue('PIN');
   return [dropdown_value, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.inout_analog_read = function() {
+Blockly.Arduino.forBlock['inout_analog_read'] = function() {
   var dropdown_pin = this.getFieldValue('PIN');
   //Blockly.Arduino.setups_['setup_input_'+dropdown_pin] = 'pinMode('+dropdown_pin+', INPUT);';
   let code = 'pinMode('+dropdown_pin+', INPUT);\n'
@@ -115,7 +113,7 @@ Blockly.Arduino.inout_analog_read = function() {
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.inout_analog_read_pin = function() {
+Blockly.Arduino.forBlock['inout_analog_read_pin'] = function() {
   var value_pin = Blockly.Arduino.valueToCode(this, 'PIN', Blockly.Arduino.ORDER_ATOMIC);
   //Blockly.Arduino.setups_['setup_input_'+dropdown_pin] = 'pinMode('+dropdown_pin+', INPUT);';
   let code = 'pinMode('+dropdown_pin+', INPUT);\n'
@@ -123,7 +121,7 @@ Blockly.Arduino.inout_analog_read_pin = function() {
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.inout_tone = function() {
+Blockly.Arduino.forBlock['inout_tone'] = function() {
   var dropdown_pin = this.getFieldValue("PIN");
   var value_num = Blockly.Arduino.valueToCode(this, "NUM", Blockly.Arduino.ORDER_ATOMIC);
   //Blockly.Arduino.setups_['setup_output'+dropdown_pin] = 'pinMode('+dropdown_pin+', OUTPUT);';
@@ -132,7 +130,7 @@ Blockly.Arduino.inout_tone = function() {
   return code;
 };
 
-Blockly.Arduino.inout_tone_pin = function() {
+Blockly.Arduino.forBlock['inout_tone_pin'] = function() {
   var value_pin = Blockly.Arduino.valueToCode(this, "PIN", Blockly.Arduino.ORDER_ATOMIC);
   var value_num = Blockly.Arduino.valueToCode(this, "NUM", Blockly.Arduino.ORDER_ATOMIC);
   //Blockly.Arduino.setups_['setup_output'+value_pin] = 'pinMode('+value_pin+', OUTPUT);';
@@ -141,7 +139,7 @@ Blockly.Arduino.inout_tone_pin = function() {
   return code;
 };
 
-Blockly.Arduino.inout_notone = function() {
+Blockly.Arduino.forBlock['inout_notone'] = function() {
   var dropdown_pin = this.getFieldValue("PIN");
   //Blockly.Arduino.setups_['setup_output'+dropdown_pin] = 'pinMode('+dropdown_pin+', OUTPUT);';
   let code = 'pinMode('+dropdown_pin+', OUTPUT);\n'
@@ -149,7 +147,7 @@ Blockly.Arduino.inout_notone = function() {
   return code;
 };
 
-Blockly.Arduino.inout_notone_pin = function() {
+Blockly.Arduino.forBlock['inout_notone_pin'] = function() {
   var value_pin = Blockly.Arduino.valueToCode(this, "PIN", Blockly.Arduino.ORDER_ATOMIC);
   //Blockly.Arduino.setups_['setup_output'+value_pin] = 'pinMode('+value_pin+', OUTPUT);';
   let code = 'pinMode('+value_pin+', OUTPUT);\n'
@@ -157,13 +155,13 @@ Blockly.Arduino.inout_notone_pin = function() {
   return code;
 };
 
-Blockly.Arduino.inout_highlow = function() {
+Blockly.Arduino.forBlock['inout_highlow'] = function() {
   // Boolean values HIGH and LOW.
   var code = (this.getFieldValue('BOOL') == 'HIGH') ? 'HIGH' : 'LOW';
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.servo_move = function() {
+Blockly.Arduino.forBlock['servo_move'] = function() {
   var dropdown_pin = this.getFieldValue('PIN');
   var value_degree = Blockly.Arduino.valueToCode(this, 'DEGREE', Blockly.Arduino.ORDER_ATOMIC);
 
@@ -175,7 +173,7 @@ Blockly.Arduino.servo_move = function() {
   return code;
 };
 
-Blockly.Arduino.servo_read_degrees = function() {
+Blockly.Arduino.forBlock['servo_read_degrees'] = function() {
   var dropdown_pin = this.getFieldValue('PIN');
 
   Blockly.Arduino.definitions_['define_servo'] = '#include &lt;Servo.h&gt;\n';
@@ -186,7 +184,7 @@ Blockly.Arduino.servo_read_degrees = function() {
   return code;
 };
 
-Blockly.Arduino.serial_print = function() {
+Blockly.Arduino.forBlock['serial_print'] = function() {
   var content = Blockly.Arduino.valueToCode(this, 'CONTENT', Blockly.Arduino.ORDER_ATOMIC) || '0'
   //content = content.replace('(','').replace(')','');
 

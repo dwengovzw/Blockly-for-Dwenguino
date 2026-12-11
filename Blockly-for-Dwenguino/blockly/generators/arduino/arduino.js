@@ -4,11 +4,9 @@
  */
 'use strict';
 
-goog.provide('Blockly.Arduino.arduino');
 
-goog.require('Blockly.Arduino');
 
-Blockly.Arduino['setup_loop_structure_arduino'] = function (block) {
+Blockly.Arduino.forBlock['setup_loop_structure_arduino'] = function (block) {
     var statements_setup = Blockly.Arduino.statementToCode(block, 'SETUP');
     var statements_loop = Blockly.Arduino.statementToCode(block, 'LOOP');
     // Assemble Arduino into code variable.

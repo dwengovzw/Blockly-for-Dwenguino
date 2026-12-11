@@ -92,6 +92,6 @@ DwenguinoBlocklyLanguageSettings.getLang = function() {
 // Load the Code demo's language strings.
 document.write('<script src="/dwenguinoblockly/DwenguinoIDE/msg/' + DwenguinoBlocklyLanguageSettings.getLang() + '.js"></script>\n');
 // Load Blockly's language strings.
-document.write('<script src="/dwenguinoblockly/blockly/msg/js/' + DwenguinoBlocklyLanguageSettings.getLang() + '.js"></script>\n');
+document.write('<script src="/dwenguinoblockly/DwenguinoIDE/js/dist/blockly/msg/' + DwenguinoBlocklyLanguageSettings.getLang() + '.js"></script>\n');
 
 export default DwenguinoBlocklyLanguageSettings;

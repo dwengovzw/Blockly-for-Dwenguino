@@ -23,16 +23,32 @@
  */
 'use strict';
 
-goog.provide('Blockly.Arduino');
 
-goog.require('Blockly.Generator');
 
 
 /**
  * Arduino code generator.
  * @type !Blockly.Generator
  */
-Blockly.Arduino = new Blockly.Generator('Arduino');
+Blockly.Arduino = new Blockly.CodeGenerator('Arduino');
+
+/**
+ * An input the block does not have gives no code, as in Blockly 3. Blockly 12 throws instead,
+ * which would break old programs whose blocks lack an input that a generator asks for.
+ */
+Blockly.Arduino.valueToCode = function(block, name, outerOrder) {
+  if (!block.getInput(name)) {
+    return '';
+  }
+  return Blockly.CodeGenerator.prototype.valueToCode.call(this, block, name, outerOrder);
+};
+
+Blockly.Arduino.statementToCode = function(block, name) {
+  if (!block.getInput(name)) {
+    return '';
+  }
+  return Blockly.CodeGenerator.prototype.statementToCode.call(this, block, name);
+};
 
 /**
  * List of illegal variable names.
@@ -209,14 +225,14 @@ Blockly.Arduino.init = function(workspace) {
   Blockly.Arduino.setups_ = Object.create(null);
 
   //Create a dictionary for variable types and names
-    if (!Blockly.Arduino.variableDB_) {
-            Blockly.Arduino.variableDB_ =
+    if (!Blockly.Arduino.nameDB_) {
+            Blockly.Arduino.nameDB_ =
                             new Blockly.Names(Blockly.Arduino.RESERVED_WORDS_);
     } else {
-            Blockly.Arduino.variableDB_.reset();
+            Blockly.Arduino.nameDB_.reset();
     }
 
-    Blockly.Arduino.variableDB_.setVariableMap(workspace.getVariableMap());
+    Blockly.Arduino.nameDB_.setVariableMap(workspace.getVariableMap());
 
 };
 
@@ -340,7 +356,7 @@ Blockly.Arduino.scrub_ = function(block, code) {
     // Collect comments for all value arguments.
     // Don't collect comments for nested statements.
     for (var x = 0; x < block.inputList.length; x++) {
-      if (block.inputList[x].type == Blockly.INPUT_VALUE) {
+      if (block.inputList[x].type == Blockly.inputs.inputTypes.VALUE) {
         var childBlock = block.inputList[x].connection.targetBlock();
         if (childBlock) {
           var comment = Blockly.Arduino.allNestedComments(childBlock);

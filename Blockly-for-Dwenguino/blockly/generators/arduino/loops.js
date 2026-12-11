@@ -23,15 +23,13 @@
  */
 'use strict';
 
-goog.provide('Blockly.Arduino.loops');
-
-goog.require('Blockly.Arduino');
 
 
-Blockly.Arduino.controls_for = function() {
+
+Blockly.Arduino.forBlock['controls_for'] = function() {
   // For loop.
-  var variable0 = Blockly.Arduino.variableDB_.getName(
-      this.getFieldValue('VAR'), Blockly.Variables.NAME_TYPE);
+  var variable0 = Blockly.Arduino.nameDB_.getName(
+      this.getFieldValue('VAR'), Blockly.Names.NameType.VARIABLE);
   var argument0 = Blockly.Arduino.valueToCode(this, 'FROM',
       Blockly.Arduino.ORDER_ASSIGNMENT) || '0';
   var argument1 = Blockly.Arduino.valueToCode(this, 'TO',
@@ -72,7 +70,7 @@ Blockly.Arduino.controls_for = function() {
   return code;
 };
 
-Blockly.Arduino.controls_whileUntil = function() {
+Blockly.Arduino.forBlock['controls_whileUntil'] = function() {
   // Do while/until loop.
   var until = this.getFieldValue('MODE') == 'UNTIL';
   var argument0 = Blockly.Arduino.valueToCode(this, 'BOOL',

@@ -9,7 +9,6 @@ import { localized, msg } from '@lit/localize';
 import { connect } from "pwa-helpers"
 import { getGoogleMateriaIconsLinkTag } from "../../../util"
 import { BlocklyProgSequenceItemInfo } from "../../../state/features/portfolio_slice";
-import * as Blockly from "blockly"
 import {ref, Ref, createRef} from 'lit/directives/ref.js';
 
 @localized()

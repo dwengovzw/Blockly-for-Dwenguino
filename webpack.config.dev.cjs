@@ -4,7 +4,10 @@ const webpack = require("webpack");
 
 
 
+const blocklyConfig = require("./webpack.blockly.cjs");
+
 module.exports = [
+    blocklyConfig("development"),
     {
         name: "simulator",
         mode: "development",
@@ -18,7 +21,8 @@ module.exports = [
         output: {
             path: path.resolve('./Blockly-for-Dwenguino/DwenguinoIDE/js/dist'),
             filename: 'dwenguinoblockly.bundle.js',
-            clean: true, // remove chunks and source maps left over from earlier builds
+            // remove chunks and source maps left over from earlier builds; blockly/ is the Blockly build's
+            clean: { keep: /^blockly[\\/]/ },
         },
         devtool: 'source-map',
         module: {

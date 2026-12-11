@@ -45,6 +45,8 @@
         "db-start": "./cli.js"
     },
     "dependencies": {
+        "@blockly/field-colour": "^13.5.1",
+        "@blockly/field-multilineinput": "^13.5.1",
         "@lit-labs/router": "^0.1.4",
         "@lit/localize": "^0.12.2",
         "@material/mwc-button": "^0.27.0",
@@ -77,7 +79,7 @@
         "@vaadin/text-area": "^25.0.3",
         "@vaadin/text-field": "^25.0.3",
         "axios": "^1.22.0",
-        "blockly": "^12.3.1",
+        "blockly": "^13.5.1",
         "bootstrap": "^5.3.8",
         "compression": "^1.8.2",
         "cookie-parser": "^1.4.7",
@@ -149,6 +151,7 @@
         "babel-runtime": "^6.26.0",
         "clean-webpack-plugin": "^4.0.0",
         "compression-webpack-plugin": "^11.1.0",
+        "copy-webpack-plugin": "^14.0.0",
         "css-loader": "^7.1.2",
         "file-loader": "^6.2.0",
         "fork-ts-checker-webpack-plugin": "^9.1.0",

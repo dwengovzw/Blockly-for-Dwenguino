@@ -21,12 +21,9 @@
  */
 'use strict';
 
-goog.provide('Blockly.Python.variablesDynamic');
 
-goog.require('Blockly.Python');
-goog.require('Blockly.Python.variables');
 
 
 // Python is dynamically typed.
-Blockly.Python['variables_get_dynamic'] = Blockly.Python['variables_get'];
-Blockly.Python['variables_set_dynamic'] = Blockly.Python['variables_set'];
+Blockly.Python.forBlock['variables_get_dynamic'] = Blockly.Python.forBlock['variables_get'];
+Blockly.Python.forBlock['variables_set_dynamic'] = Blockly.Python.forBlock['variables_set'];

@@ -21,17 +21,15 @@
  */
 'use strict';
 
-goog.provide('Blockly.JavaScript.lists');
-
-goog.require('Blockly.JavaScript');
 
 
-Blockly.JavaScript['lists_create_empty'] = function(block) {
+
+Blockly.JavaScript.forBlock['lists_create_empty'] = function(block) {
   // Create an empty list.
   return ['[]', Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['lists_create_with'] = function(block) {
+Blockly.JavaScript.forBlock['lists_create_with'] = function(block) {
   // Create a list with any number of elements of any type.
   var elements = new Array(block.itemCount_);
   for (var i = 0; i < block.itemCount_; i++) {
@@ -42,7 +40,7 @@ Blockly.JavaScript['lists_create_with'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['lists_repeat'] = function(block) {
+Blockly.JavaScript.forBlock['lists_repeat'] = function(block) {
   // Create a list with one element repeated.
   var functionName = Blockly.JavaScript.provideFunction_(
       'listsRepeat',
@@ -62,21 +60,21 @@ Blockly.JavaScript['lists_repeat'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['lists_length'] = function(block) {
+Blockly.JavaScript.forBlock['lists_length'] = function(block) {
   // String or array length.
   var list = Blockly.JavaScript.valueToCode(block, 'VALUE',
       Blockly.JavaScript.ORDER_MEMBER) || '[]';
   return [list + '.length', Blockly.JavaScript.ORDER_MEMBER];
 };
 
-Blockly.JavaScript['lists_isEmpty'] = function(block) {
+Blockly.JavaScript.forBlock['lists_isEmpty'] = function(block) {
   // Is the string null or array empty?
   var list = Blockly.JavaScript.valueToCode(block, 'VALUE',
       Blockly.JavaScript.ORDER_MEMBER) || '[]';
   return ['!' + list + '.length', Blockly.JavaScript.ORDER_LOGICAL_NOT];
 };
 
-Blockly.JavaScript['lists_indexOf'] = function(block) {
+Blockly.JavaScript.forBlock['lists_indexOf'] = function(block) {
   // Find an item in the list.
   var operator = block.getFieldValue('END') == 'FIRST' ?
       'indexOf' : 'lastIndexOf';
@@ -91,7 +89,7 @@ Blockly.JavaScript['lists_indexOf'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['lists_getIndex'] = function(block) {
+Blockly.JavaScript.forBlock['lists_getIndex'] = function(block) {
   // Get element at index.
   // Note: Until January 2013 this block did not have MODE or WHERE inputs.
   var mode = block.getFieldValue('MODE') || 'GET';
@@ -170,7 +168,7 @@ Blockly.JavaScript['lists_getIndex'] = function(block) {
   throw Error('Unhandled combination (lists_getIndex).');
 };
 
-Blockly.JavaScript['lists_setIndex'] = function(block) {
+Blockly.JavaScript.forBlock['lists_setIndex'] = function(block) {
   // Set element at index.
   // Note: Until February 2013 this block did not have MODE or WHERE inputs.
   var list = Blockly.JavaScript.valueToCode(block, 'LIST',
@@ -185,8 +183,8 @@ Blockly.JavaScript['lists_setIndex'] = function(block) {
     if (list.match(/^\w+$/)) {
       return '';
     }
-    var listVar = Blockly.JavaScript.variableDB_.getDistinctName(
-        'tmpList', Blockly.Variables.NAME_TYPE);
+    var listVar = Blockly.JavaScript.nameDB_.getDistinctName(
+        'tmpList', Blockly.Names.NameType.VARIABLE);
     var code = 'var ' + listVar + ' = ' + list + ';\n';
     list = listVar;
     return code;
@@ -231,8 +229,8 @@ Blockly.JavaScript['lists_setIndex'] = function(block) {
       break;
     case ('RANDOM'):
       var code = cacheList();
-      var xVar = Blockly.JavaScript.variableDB_.getDistinctName(
-          'tmpX', Blockly.Variables.NAME_TYPE);
+      var xVar = Blockly.JavaScript.nameDB_.getDistinctName(
+          'tmpX', Blockly.Names.NameType.VARIABLE);
       code += 'var ' + xVar + ' = Math.floor(Math.random() * ' + list +
           '.length);\n';
       if (mode == 'SET') {
@@ -255,7 +253,7 @@ Blockly.JavaScript['lists_setIndex'] = function(block) {
  * @return {string} Index expression.
  * @private
  */
-Blockly.JavaScript.lists.getIndex_ = function(listName, where, opt_at) {
+Blockly.JavaScript.listsGetIndex_ = function(listName, where, opt_at) {
   if (where == 'FIRST') {
     return '0';
   } else if (where == 'FROM_END') {
@@ -267,7 +265,7 @@ Blockly.JavaScript.lists.getIndex_ = function(listName, where, opt_at) {
   }
 };
 
-Blockly.JavaScript['lists_getSublist'] = function(block) {
+Blockly.JavaScript.forBlock['lists_getSublist'] = function(block) {
   // Get sublist.
   var list = Blockly.JavaScript.valueToCode(block, 'LIST',
       Blockly.JavaScript.ORDER_MEMBER) || '[]';
@@ -313,7 +311,7 @@ Blockly.JavaScript['lists_getSublist'] = function(block) {
   } else {
     var at1 = Blockly.JavaScript.getAdjusted(block, 'AT1');
     var at2 = Blockly.JavaScript.getAdjusted(block, 'AT2');
-    var getIndex_ = Blockly.JavaScript.lists.getIndex_;
+    var getIndex_ = Blockly.JavaScript.listsGetIndex_;
     var wherePascalCase = {'FIRST': 'First', 'LAST': 'Last',
         'FROM_START': 'FromStart', 'FROM_END': 'FromEnd'};
     var functionName = Blockly.JavaScript.provideFunction_(
@@ -339,7 +337,7 @@ Blockly.JavaScript['lists_getSublist'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['lists_sort'] = function(block) {
+Blockly.JavaScript.forBlock['lists_sort'] = function(block) {
   // Block for sorting a list.
   var list = Blockly.JavaScript.valueToCode(block, 'LIST',
       Blockly.JavaScript.ORDER_FUNCTION_CALL) || '[]';
@@ -366,7 +364,7 @@ Blockly.JavaScript['lists_sort'] = function(block) {
       Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['lists_split'] = function(block) {
+Blockly.JavaScript.forBlock['lists_split'] = function(block) {
   // Block for splitting text into a list, or joining a list into text.
   var input = Blockly.JavaScript.valueToCode(block, 'INPUT',
       Blockly.JavaScript.ORDER_MEMBER);
@@ -390,7 +388,7 @@ Blockly.JavaScript['lists_split'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['lists_reverse'] = function(block) {
+Blockly.JavaScript.forBlock['lists_reverse'] = function(block) {
   // Block for reversing a list.
   var list = Blockly.JavaScript.valueToCode(block, 'LIST',
       Blockly.JavaScript.ORDER_FUNCTION_CALL) || '[]';

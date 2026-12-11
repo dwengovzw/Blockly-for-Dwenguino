@@ -4,18 +4,16 @@
  */
 'use strict';
 
-goog.provide('Blockly.Arduino.conveyor');
 
-goog.require('Blockly.Arduino');
 
 
 // This is now integrated in the setup loop structure so children don't have to know about the initialisation step and can just start coding
-Blockly.Arduino['initdwenguino'] = function (block) {
+Blockly.Arduino.forBlock['initdwenguino'] = function (block) {
 
     return code;
 };
 
-Blockly.Arduino['conveyor_ledstrip'] = function (block) {
+Blockly.Arduino.forBlock['conveyor_ledstrip'] = function (block) {
     var clockpin = Blockly.Arduino.valueToCode(block, 'clockPin', Blockly.Arduino.ORDER_NONE) || '10';
     var datapin = Blockly.Arduino.valueToCode(block, 'dataPin', Blockly.Arduino.ORDER_NONE) || '11';
 
@@ -63,7 +61,7 @@ ledStrip.show();
 };
 
 
-Blockly.Arduino['conveyor_rgb_color'] = function (block) {
+Blockly.Arduino.forBlock['conveyor_rgb_color'] = function (block) {
     var r = parseInt(block.getFieldValue('RED'));
     var g = parseInt(block.getFieldValue('GREEN'));
     var b = parseInt(block.getFieldValue('BLUE'));
@@ -72,7 +70,7 @@ Blockly.Arduino['conveyor_rgb_color'] = function (block) {
     return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino['conveyor_rgb_color_with_numbers'] = function (block) {
+Blockly.Arduino.forBlock['conveyor_rgb_color_with_numbers'] = function (block) {
     var r = parseInt(Blockly.Arduino.valueToCode(block, 'RED', Blockly.Arduino.ORDER_NONE) || '0');
     var g = parseInt(Blockly.Arduino.valueToCode(block, 'GREEN', Blockly.Arduino.ORDER_NONE) || '0');
     var b = parseInt(Blockly.Arduino.valueToCode(block, 'BLUE', Blockly.Arduino.ORDER_NONE) || '0');
@@ -81,7 +79,7 @@ Blockly.Arduino['conveyor_rgb_color_with_numbers'] = function (block) {
     return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino['conveyor_color'] = function (block) {
+Blockly.Arduino.forBlock['conveyor_color'] = function (block) {
     let conv_colors = {
         noColor: "0",
         black: "855309",
@@ -102,7 +100,7 @@ Blockly.Arduino['conveyor_color'] = function (block) {
     return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino['conveyor_color_sensor'] = function (block) {
+Blockly.Arduino.forBlock['conveyor_color_sensor'] = function (block) {
     var pin = Blockly.Arduino.valueToCode(block, 'pin', Blockly.Arduino.ORDER_NONE) || '0';
     // Because there are only 14 digital pins, 4 analog pins are used as digital pins.
     Blockly.Arduino.definitions_['define_S0'] = "const int S0 = A0;";  // Frequency scaling
@@ -151,7 +149,7 @@ long sensorVal(int outPin) {
     return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino['conveyor_belt'] = function (block) {
+Blockly.Arduino.forBlock['conveyor_belt'] = function (block) {
     var value_speed = Blockly.Arduino.valueToCode(block, 'speed', Blockly.Arduino.ORDER_ATOMIC) || '0';
     //import dwenguino motors
     Blockly.Arduino.definitions_['define_dwenguinomotor_h'] = "#include <DwenguinoMotor.h>\n";
@@ -164,7 +162,7 @@ Blockly.Arduino['conveyor_belt'] = function (block) {
 };
 
 
-Blockly.Arduino['conveyor_button'] = function (block) {
+Blockly.Arduino.forBlock['conveyor_button'] = function (block) {
     var pin = Blockly.Arduino.valueToCode(block, 'pin', Blockly.Arduino.ORDER_NONE) || '5';
     //Blockly.Arduino.setups_['setup_buttonpin_' + pin] = "pinMode(" + pin + ", INPUT);";
     let code = "pinMode(" + pin + ", INPUT);\n"
@@ -172,7 +170,7 @@ Blockly.Arduino['conveyor_button'] = function (block) {
     return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino['similar_color'] = function (block) {
+Blockly.Arduino.forBlock['similar_color'] = function (block) {
     var colA = Blockly.Arduino.valueToCode(block, 'colorA', Blockly.Arduino.ORDER_NONE) || '0';
     var colB = Blockly.Arduino.valueToCode(block, 'colorB', Blockly.Arduino.ORDER_NONE) || '0';
     var diff = parseInt(block.getFieldValue("diff"));

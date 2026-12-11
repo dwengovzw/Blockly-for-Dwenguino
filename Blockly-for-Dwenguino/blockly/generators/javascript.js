@@ -26,16 +26,32 @@
  */
 'use strict';
 
-goog.provide('Blockly.JavaScript');
 
-goog.require('Blockly.Generator');
 
 
 /**
  * JavaScript code generator.
  * @type {!Blockly.Generator}
  */
-Blockly.JavaScript = new Blockly.Generator('JavaScript');
+Blockly.JavaScript = new Blockly.CodeGenerator('JavaScript');
+
+/**
+ * An input the block does not have gives no code, as in Blockly 3. Blockly 12 throws instead,
+ * which would break old programs whose blocks lack an input that a generator asks for.
+ */
+Blockly.JavaScript.valueToCode = function(block, name, outerOrder) {
+  if (!block.getInput(name)) {
+    return '';
+  }
+  return Blockly.CodeGenerator.prototype.valueToCode.call(this, block, name, outerOrder);
+};
+
+Blockly.JavaScript.statementToCode = function(block, name) {
+  if (!block.getInput(name)) {
+    return '';
+  }
+  return Blockly.CodeGenerator.prototype.statementToCode.call(this, block, name);
+};
 
 /**
  * List of illegal variable names.
@@ -151,21 +167,21 @@ Blockly.JavaScript.init = function(workspace) {
   Blockly.JavaScript.functionNames_ = Object.create(null);
 
   //Create a dictionary for variable types and names
-  if (!Blockly.JavaScript.variableDB_) {
-    Blockly.JavaScript.variableDB_ =
+  if (!Blockly.JavaScript.nameDB_) {
+    Blockly.JavaScript.nameDB_ =
         new Blockly.Names(Blockly.JavaScript.RESERVED_WORDS_);
   } else {
-    Blockly.JavaScript.variableDB_.reset();
+    Blockly.JavaScript.nameDB_.reset();
   }
 
-  Blockly.JavaScript.variableDB_.setVariableMap(workspace.getVariableMap());
+  Blockly.JavaScript.nameDB_.setVariableMap(workspace.getVariableMap());
 
   var defvars = [];
-  var variables = workspace.getAllVariables();
+  var variables = workspace.getVariableMap().getAllVariables();
   if (variables.length) {
     for (var i = 0; i < variables.length; i++) {
-      defvars[i] = Blockly.JavaScript.variableDB_.getName(variables[i]["id_"],
-          Blockly.Variables.NAME_TYPE);
+      defvars[i] = Blockly.JavaScript.nameDB_.getName(variables[i].getId(),
+          Blockly.Names.NameType.VARIABLE);
     }
     Blockly.JavaScript.definitions_['variables'] =
         'var ' + defvars.join(', ') + ';\n';
@@ -199,7 +215,7 @@ Blockly.JavaScript.finish = function(code) {
   // Clean up temporary data.
   delete Blockly.JavaScript.definitions_;
   delete Blockly.JavaScript.functionNames_;
-  Blockly.JavaScript.variableDB_.reset();
+  Blockly.JavaScript.nameDB_.reset();
  
   return allDefs.replace(/\n\n+/g, '\n\n').replace(/\n*$/, '\n\n') + code;
 };
@@ -272,7 +288,7 @@ Blockly.JavaScript.scrub_ = function(block, code) {
     // Collect comments for all value arguments.
     // Don't collect comments for nested statements.
     for (var i = 0; i < block.inputList.length; i++) {
-      if (block.inputList[i].type === Blockly.INPUT_VALUE) {
+      if (block.inputList[i].type === Blockly.inputs.inputTypes.VALUE) {
         var childBlock = block.inputList[i].connection.targetBlock();
         if (childBlock) {
           var comment = Blockly.JavaScript.allNestedComments(childBlock);
@@ -319,7 +335,7 @@ Blockly.JavaScript.getAdjusted = function(block, atId, opt_delta, opt_negate,
         defaultAtIndex;
   }
 
-  if (Blockly.isNumber(at)) {
+  if (Blockly.utils.string.isNumber(at)) {
     // If the index is a naked number, adjust it right now.
     at = parseFloat(at) + delta;
     if (opt_negate) {

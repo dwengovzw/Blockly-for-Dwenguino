@@ -24,25 +24,23 @@
  */
  'use strict';
 
- goog.provide('Blockly.Python.procedures');
- 
- goog.require('Blockly.Python');
  
  
- Blockly.Python['procedures_defreturn'] = function(block) {
+ 
+ Blockly.Python.forBlock['procedures_defreturn'] = function(block) {
    // Define a procedure with a return value.
    // First, add a 'global' statement for every variable that is not shadowed by
    // a local parameter.
    var globals = [];
    for (var i = 0, varName; varName = block.workspace.variableList[i]; i++) {
      if (block.arguments_.indexOf(varName) == -1) {
-       globals.push(Blockly.Python.variableDB_.getName(varName,
-           Blockly.Variables.NAME_TYPE));
+       globals.push(Blockly.Python.nameDB_.getName(varName,
+           Blockly.Names.NameType.VARIABLE));
      }
    }
    globals = globals.length ? '  global ' + globals.join(', ') + '\n' : '';
-   var funcName = Blockly.Python.variableDB_.getName(block.getFieldValue('NAME'),
-       Blockly.Procedures.NAME_TYPE);
+   var funcName = Blockly.Python.nameDB_.getName(block.getFieldValue('NAME'),
+       Blockly.Names.NameType.PROCEDURE);
    var branch = Blockly.Python.statementToCode(block, 'STACK');
    if (Blockly.Python.STATEMENT_PREFIX) {
      branch = Blockly.Python.prefixLines(
@@ -62,8 +60,8 @@
    }
    var args = [];
    for (var i = 0; i < block.arguments_.length; i++) {
-     args[i] = Blockly.Python.variableDB_.getName(block.arguments_[i],
-         Blockly.Variables.NAME_TYPE);
+     args[i] = Blockly.Python.nameDB_.getName(block.arguments_[i],
+         Blockly.Names.NameType.VARIABLE);
    }
    var code = 'def ' + funcName + '(' + args.join(', ') + '):\n' +
        globals + branch + returnValue;
@@ -75,13 +73,13 @@
  
  // Defining a procedure without a return value uses the same generator as
  // a procedure with a return value.
- Blockly.Python['procedures_defnoreturn'] =
-     Blockly.Python['procedures_defreturn'];
+ Blockly.Python.forBlock['procedures_defnoreturn'] =
+     Blockly.Python.forBlock['procedures_defreturn'];
  
- Blockly.Python['procedures_callreturn'] = function(block) {
+ Blockly.Python.forBlock['procedures_callreturn'] = function(block) {
    // Call a procedure with a return value.
-   var funcName = Blockly.Python.variableDB_.getName(block.getFieldValue('NAME'),
-       Blockly.Procedures.NAME_TYPE);
+   var funcName = Blockly.Python.nameDB_.getName(block.getFieldValue('NAME'),
+       Blockly.Names.NameType.PROCEDURE);
    var args = [];
    for (var i = 0; i < block.arguments_.length; i++) {
      args[i] = Blockly.Python.valueToCode(block, 'ARG' + i,
@@ -91,10 +89,10 @@
    return [code, Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['procedures_callnoreturn'] = function(block) {
+ Blockly.Python.forBlock['procedures_callnoreturn'] = function(block) {
    // Call a procedure with no return value.
-   var funcName = Blockly.Python.variableDB_.getName(block.getFieldValue('NAME'),
-       Blockly.Procedures.NAME_TYPE);
+   var funcName = Blockly.Python.nameDB_.getName(block.getFieldValue('NAME'),
+       Blockly.Names.NameType.PROCEDURE);
    var args = [];
    for (var i = 0; i < block.arguments_.length; i++) {
      args[i] = Blockly.Python.valueToCode(block, 'ARG' + i,
@@ -104,7 +102,7 @@
    return code;
  };
  
- Blockly.Python['procedures_ifreturn'] = function(block) {
+ Blockly.Python.forBlock['procedures_ifreturn'] = function(block) {
    // Conditionally return value from a procedure.
    var condition = Blockly.Python.valueToCode(block, 'CONDITION',
        Blockly.Python.ORDER_NONE) || 'False';

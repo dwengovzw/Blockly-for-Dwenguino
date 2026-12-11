@@ -21,12 +21,10 @@
  */
 'use strict';
 
-goog.provide('Blockly.JavaScript.logic');
-
-goog.require('Blockly.JavaScript');
 
 
-Blockly.JavaScript['controls_if'] = function(block) {
+
+Blockly.JavaScript.forBlock['controls_if'] = function(block) {
   // If/elseif/else condition.
   var n = 0;
   var code = '', branchCode, conditionCode;
@@ -61,9 +59,9 @@ Blockly.JavaScript['controls_if'] = function(block) {
   return code + '\n';
 };
 
-Blockly.JavaScript['controls_ifelse'] = Blockly.JavaScript['controls_if'];
+Blockly.JavaScript.forBlock['controls_ifelse'] = Blockly.JavaScript.forBlock['controls_if'];
 
-Blockly.JavaScript['logic_compare'] = function(block) {
+Blockly.JavaScript.forBlock['logic_compare'] = function(block) {
   // Comparison operator.
   var OPERATORS = {
     'EQ': '==',
@@ -82,7 +80,7 @@ Blockly.JavaScript['logic_compare'] = function(block) {
   return [code, order];
 };
 
-Blockly.JavaScript['logic_operation'] = function(block) {
+Blockly.JavaScript.forBlock['logic_operation'] = function(block) {
   // Operations 'and', 'or'.
   var operator = (block.getFieldValue('OP') == 'AND') ? '&&' : '||';
   var order = (operator == '&&') ? Blockly.JavaScript.ORDER_LOGICAL_AND :
@@ -107,7 +105,7 @@ Blockly.JavaScript['logic_operation'] = function(block) {
   return [code, order];
 };
 
-Blockly.JavaScript['logic_negate'] = function(block) {
+Blockly.JavaScript.forBlock['logic_negate'] = function(block) {
   // Negation.
   var order = Blockly.JavaScript.ORDER_LOGICAL_NOT;
   var argument0 = Blockly.JavaScript.valueToCode(block, 'BOOL', order) ||
@@ -116,18 +114,18 @@ Blockly.JavaScript['logic_negate'] = function(block) {
   return [code, order];
 };
 
-Blockly.JavaScript['logic_boolean'] = function(block) {
+Blockly.JavaScript.forBlock['logic_boolean'] = function(block) {
   // Boolean values true and false.
   var code = (block.getFieldValue('BOOL') == 'TRUE') ? 'true' : 'false';
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['logic_null'] = function(block) {
+Blockly.JavaScript.forBlock['logic_null'] = function(block) {
   // Null data type.
   return ['null', Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['logic_ternary'] = function(block) {
+Blockly.JavaScript.forBlock['logic_ternary'] = function(block) {
   // Ternary operator.
   var value_if = Blockly.JavaScript.valueToCode(block, 'IF',
       Blockly.JavaScript.ORDER_CONDITIONAL) || 'false';

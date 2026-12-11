@@ -95,7 +95,7 @@ test("the IDE opens with an empty program and no errors", async () => {
 
 test("a block dragged from the toolbox snaps into the loop", async () => {
     // "Dwenguino" is the category's name in every language.
-    const category = await page.waitForSelector("xpath/.//*[contains(@class,'blocklyTreeLabel')][text()='Dwenguino']");
+    const category = await page.waitForSelector("xpath/.//*[contains(@class,'blocklyToolboxCategoryLabel')][text()='Dwenguino']");
     await category.click();
     await page.waitForFunction(() => Blockly.getMainWorkspace().getFlyout().isVisible());
 
@@ -104,7 +104,7 @@ test("a block dragged from the toolbox snaps into the loop", async () => {
         const flyout = Blockly.getMainWorkspace().getFlyout();
         const led = flyout.getWorkspace().getTopBlocks(true).find((b) => b.type === "dwenguino_set_led");
         const box = led.getSvgRoot().getBoundingClientRect();
-        const flyoutBox = flyout.svgGroup_.getBoundingClientRect();
+        const flyoutBox = flyout.getWorkspace().getParentSvg().getBoundingClientRect();
         return { top: box.top, left: box.left, bottom: box.bottom, flyoutTop: flyoutBox.top, flyoutBottom: flyoutBox.bottom, flyoutX: flyoutBox.left + 20 };
     });
     let box = await ledBox();
@@ -125,8 +125,8 @@ test("a block dragged from the toolbox snaps into the loop", async () => {
         const loopXY = loop.getRelativeToSurfaceXY();
         const target = loop.getInput("LOOP").connection;
         return {
-            x: loopBox.left + (target.x_ - loopXY.x) * ws.scale,
-            y: loopBox.top + (target.y_ - loopXY.y) * ws.scale,
+            x: loopBox.left + (target.x - loopXY.x) * ws.scale,
+            y: loopBox.top + (target.y - loopXY.y) * ws.scale,
         };
     });
     const grab = { x: 12, y: 8 }; // a point on the block's label, away from its inputs

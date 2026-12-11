@@ -257,10 +257,37 @@ var DwenguinoPins = (function () {
    * the other boards, so a program made for another board keeps its pins; such
    * a pin gets a warning instead.
    */
-  function FieldPinDropdown(opt_validator) {
-    FieldPinDropdown.superClass_.constructor.call(this, FieldPinDropdown.generateOptions, opt_validator);
+  class FieldPinDropdown extends Blockly.FieldDropdown {
+    constructor(opt_validator) {
+      super(FieldPinDropdown.generateOptions, opt_validator);
+    }
+
+    static fromJson(options) {
+      return new FieldPinDropdown();
+    }
+
+    doClassValidation_(opt_newValue) {
+      var pin = normalisePinValue(opt_newValue);
+      if (pin === null && this.sourceBlock_) {
+        console.warn("Unknown pin '" + opt_newValue + "' on block " + this.sourceBlock_.type + "; keeping " + this.getValue() + ".");
+      }
+      return pin;
+    }
+
+    doValueUpdate_(newValue) {
+      this.value_ = newValue; // generateOptions reads the new value
+      this.getOptions(false); // rebuild the options, so a pin of another board is listed
+      super.doValueUpdate_(newValue);
+    }
+
+    /** Rebuilds the options after the board changed. */
+    refreshOptions() {
+      this.doValueUpdate_(this.getValue());
+      if (this.forceRerender) {
+        this.forceRerender();
+      }
+    }
   }
-  Blockly.utils.object.inherits(FieldPinDropdown, Blockly.FieldDropdown);
 
   FieldPinDropdown.generateOptions = function () {
     var board = getBoard();
@@ -272,33 +299,6 @@ var DwenguinoPins = (function () {
       options.push([value, value]);
     }
     return options;
-  };
-
-  FieldPinDropdown.fromJson = function (options) {
-    return new FieldPinDropdown();
-  };
-
-  FieldPinDropdown.prototype.doClassValidation_ = function (opt_newValue) {
-    var pin = normalisePinValue(opt_newValue);
-    if (pin === null && this.sourceBlock_) {
-      console.warn("Unknown pin '" + opt_newValue + "' on block " + this.sourceBlock_.type + "; keeping " + this.getValue() + ".");
-    }
-    return pin;
-  };
-
-  FieldPinDropdown.prototype.doValueUpdate_ = function (newValue) {
-    this.value_ = newValue; // generateOptions reads the new value
-    this.generatedOptions_ = null;
-    FieldPinDropdown.superClass_.doValueUpdate_.call(this, newValue);
-  };
-
-  /** Rebuilds the options after the board changed. */
-  FieldPinDropdown.prototype.refreshOptions = function () {
-    this.generatedOptions_ = null;
-    this.doValueUpdate_(this.getValue());
-    if (this.forceRerender) {
-      this.forceRerender();
-    }
   };
 
   Blockly.fieldRegistry.register("field_pin_dropdown", FieldPinDropdown);
@@ -358,7 +358,7 @@ var DwenguinoPins = (function () {
     var workspace = new Blockly.Workspace();
     try {
       var block = workspace.newBlock(type);
-      check = block.outputConnection ? block.outputConnection.check_ || null : undefined;
+      check = block.outputConnection ? block.outputConnection.getCheck() : undefined;
     } catch (e) {
       check = null; // Unknown type: leave it to Blockly.
     } finally {
@@ -467,27 +467,54 @@ var DwenguinoPins = (function () {
   }
 
   var originalDomToBlock = null;
+  var originalDomToWorkspace = null;
 
+  /** Puts the blocks taken out of a block's pin inputs to the right of that block. */
+  function placeRemoved(removed, block, workspace) {
+    if (!removed.length || workspace.isFlyout) {
+      return;
+    }
+    var xy = block.getRelativeToSurfaceXY();
+    var width = block.getHeightWidth ? block.getHeightWidth().width : 0;
+    removed.forEach(function (element, i) {
+      var loose = originalDomToBlock(element, workspace);
+      loose.moveBy(xy.x + width + 40, xy.y + i * 40);
+    });
+  }
+
+  /**
+   * Converts the pin inputs of old programs while they load. Blockly's domToWorkspace does not
+   * call Blockly.Xml.domToBlock, so both are wrapped.
+   */
   function installXmlMigration() {
     if (originalDomToBlock) {
       return;
     }
     originalDomToBlock = Blockly.Xml.domToBlock;
+    originalDomToWorkspace = Blockly.Xml.domToWorkspace;
     Blockly.Xml.domToBlock = function (xmlBlock, workspace) {
       var removed = migrateBlockXml(xmlBlock);
-      var block = originalDomToBlock.call(this, xmlBlock, workspace);
-      if (removed.length && !workspace.isFlyout) {
-        // domToWorkspace moves the block to its x/y only after this returns,
-        // so place the removed blocks relative to those attributes.
-        var x = parseInt(xmlBlock.getAttribute("x"), 10) || 0;
-        var y = parseInt(xmlBlock.getAttribute("y"), 10) || 0;
-        var width = block.getHeightWidth ? block.getHeightWidth().width : 0;
-        removed.forEach(function (element, i) {
-          var loose = Blockly.Xml.domToBlock(element, workspace);
-          loose.moveBy(x + width + 40, y + i * 40);
-        });
-      }
+      var block = originalDomToBlock(xmlBlock, workspace);
+      placeRemoved(removed, block, workspace);
       return block;
+    };
+    Blockly.Xml.domToWorkspace = function (xml, workspace) {
+      var converted = [];
+      childElements(xml, ["block"]).forEach(function (element) {
+        var removed = migrateBlockXml(element);
+        if (removed.length) {
+          // The id finds the block again once it is loaded and moved to its x/y.
+          if (!element.getAttribute("id")) {
+            element.setAttribute("id", Blockly.utils.idGenerator.genUid());
+          }
+          converted.push({ id: element.getAttribute("id"), removed: removed });
+        }
+      });
+      var ids = originalDomToWorkspace(xml, workspace);
+      converted.forEach(function (item) {
+        placeRemoved(item.removed, workspace.getBlockById(item.id), workspace);
+      });
+      return ids;
     };
   }
 

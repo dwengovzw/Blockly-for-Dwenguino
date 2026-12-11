@@ -24,59 +24,57 @@
  */
 'use strict';
 
-goog.provide('Blockly.JavaScript.variables');
-
-goog.require('Blockly.JavaScript');
 
 
-Blockly.JavaScript['variables_get'] = function(block) {
+
+Blockly.JavaScript.forBlock['variables_get'] = function(block) {
   // Variable getter.
-  var code = Blockly.JavaScript.variableDB_.getName(block.getFieldValue('VAR'),
-      Blockly.Variables.NAME_TYPE);
+  var code = Blockly.JavaScript.nameDB_.getName(block.getFieldValue('VAR'),
+      Blockly.Names.NameType.VARIABLE);
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['variables_get_int'] = function(block) {
+Blockly.JavaScript.forBlock['variables_get_int'] = function(block) {
   // Variable getter.
-  var code = Blockly.JavaScript.variableDB_.getName(block.getFieldValue('VAR'),
-      Blockly.Variables.NAME_TYPE);
+  var code = Blockly.JavaScript.nameDB_.getName(block.getFieldValue('VAR'),
+      Blockly.Names.NameType.VARIABLE);
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
 
-Blockly.JavaScript['variables_get_string'] = function(block) {
+Blockly.JavaScript.forBlock['variables_get_string'] = function(block) {
   // Variable getter.
-  var code = Blockly.JavaScript.variableDB_.getName(block.getFieldValue('VAR'),
-      Blockly.Variables.NAME_TYPE);
+  var code = Blockly.JavaScript.nameDB_.getName(block.getFieldValue('VAR'),
+      Blockly.Names.NameType.VARIABLE);
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['variables_set_int'] = function(block) {
+Blockly.JavaScript.forBlock['variables_set_int'] = function(block) {
   // Variable setter.
   var argument0 = Blockly.JavaScript.valueToCode(block, 'VALUE',
       Blockly.JavaScript.ORDER_ASSIGNMENT) || '0';
-  var varName = Blockly.JavaScript.variableDB_.getName(
-      block.getFieldValue('VAR'), Blockly.Variables.NAME_TYPE);
+  var varName = Blockly.JavaScript.nameDB_.getName(
+      block.getFieldValue('VAR'), Blockly.Names.NameType.VARIABLE);
   return varName + ' = ' + argument0 + ';\n';
 };
 
-Blockly.JavaScript.variables_declare_set_int = function() {
+Blockly.JavaScript.forBlock['variables_declare_set_int'] = function() {
   // Variable setter.
   var varValue = Blockly.JavaScript.valueToCode(this, 'VALUE',
       Blockly.JavaScript.ORDER_ASSIGNMENT) || '0';
-  var varName = Blockly.JavaScript.variableDB_.getName(this.getFieldValue('VAR'),
-      Blockly.Variables.NAME_TYPE);
+  var varName = Blockly.JavaScript.nameDB_.getName(this.getFieldValue('VAR'),
+      Blockly.Names.NameType.VARIABLE);
   //Blockly.JavaScript.definitions_[varName] = 'var ' + varName + ';\n';
 
   return varName + ' = ' + varValue + ';\n';
 };
 
-Blockly.JavaScript.variables_declare_set_string = function() {
+Blockly.JavaScript.forBlock['variables_declare_set_string'] = function() {
   // Variable setter.
   var varValue = Blockly.JavaScript.valueToCode(this, 'VALUE',
       Blockly.JavaScript.ORDER_ASSIGNMENT) || '0';
-  var varName = Blockly.JavaScript.variableDB_.getName(this.getFieldValue('VAR'),
-      Blockly.Variables.NAME_TYPE);
+  var varName = Blockly.JavaScript.nameDB_.getName(this.getFieldValue('VAR'),
+      Blockly.Names.NameType.VARIABLE);
   //Blockly.JavaScript.definitions_[varName] = 'var ' + varName + ';\n';
 
   return varName + ' = ' + varValue + ';\n';
