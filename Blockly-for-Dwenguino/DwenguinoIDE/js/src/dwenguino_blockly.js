@@ -1192,6 +1192,7 @@ let DwenguinoBlockly = {
     var blocklyArea = document.getElementById("db_blockly");
     var blocklyDiv = document.getElementById("blocklyDiv");
     let workspace = Blockly.inject(blocklyDiv, {
+      ...Blockly.dwengoInjectOptions,
       toolbox: document.getElementById("toolbox"),
       media: DwenguinoBlockly.basepath + "DwenguinoIDE/js/dist/blockly/media/",
       zoom: { controls: true, wheel: true },

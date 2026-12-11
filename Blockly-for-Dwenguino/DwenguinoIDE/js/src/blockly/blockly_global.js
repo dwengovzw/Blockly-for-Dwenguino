@@ -1,5 +1,5 @@
 /**
- * Blockly 12 from npm, as the global `Blockly` that the block, generator and message scripts
+ * Blockly 13 from npm, as the global `Blockly` that the block, generator and message scripts
  * expect. The pages load this bundle (blockly.bundle.js) first, then those scripts with
  * <script> tags, then the IDE bundle.
  *
@@ -26,6 +26,33 @@ exportsOf(FieldColourModule, "registerFieldColour").registerFieldColour();
 exportsOf(FieldMultilineInputModule, "registerFieldMultilineInput").registerFieldMultilineInput();
 // The Blockly 3 scripts keep their constants here.
 Blockly.Constants = {};
+
+// Dwengo's look for every workspace (IDE and read-only page): pass it to Blockly.inject together
+// with the renderer, as in Blockly.dwengoInjectOptions. The colours follow css/dwengo-theme.css;
+// block colours stay those of the blocks.
+Blockly.Themes.Dwengo = Blockly.Theme.defineTheme("dwengo", {
+  base: Blockly.Themes.Classic,
+  componentStyles: {
+    workspaceBackgroundColour: "#f6faf2",
+    toolboxBackgroundColour: "#ffffff",
+    toolboxForegroundColour: "#1e2b11",
+    flyoutBackgroundColour: "#e9ede5",
+    flyoutForegroundColour: "#1e2b11",
+    flyoutOpacity: 0.96,
+    scrollbarColour: "#b6beae",
+    scrollbarOpacity: 0.7,
+    insertionMarkerColour: "#1e2b11",
+    insertionMarkerOpacity: 0.25,
+    cursorColour: "#4e7d24",
+    selectedGlowColour: "#ffd600",
+  },
+  fontStyle: { family: '"Roboto", system-ui, sans-serif', weight: "500", size: 12 },
+});
+Blockly.dwengoInjectOptions = { renderer: "zelos", theme: Blockly.Themes.Dwengo };
+// Block colours are given as hues; a bit more saturated and lighter than Blockly's default
+// (0.45, 0.65) so they read well with the Zelos renderer.
+Blockly.utils.colour.setHsvSaturation(0.55);
+Blockly.utils.colour.setHsvValue(0.72);
 
 window.Blockly = Blockly;
 

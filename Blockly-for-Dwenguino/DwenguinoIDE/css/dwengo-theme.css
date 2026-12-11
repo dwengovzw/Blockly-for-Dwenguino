@@ -1,0 +1,171 @@
+/*
+ * Dwengo design tokens, for the IDE and the dashboards (REFACTORING_PLAN.md A8.2).
+ * Change colours, spacing and fonts here only. The --theme-* and --lumo-* names are the older
+ * names that existing styles still use; they point at the tokens.
+ */
+:root {
+    /* Brand: Dwengo green. --dwengo-primary is dark enough for white text (contrast 4.9:1). */
+    --dwengo-green: #87c544;
+    --dwengo-green-light: #eef6e6;
+    --dwengo-green-lighter: #f6faf2;
+    --dwengo-primary: #4e7d24;
+    --dwengo-primary-hover: #44701f;
+    --dwengo-on-primary: #ffffff;
+
+    /* Surfaces and text */
+    --dwengo-surface: #ffffff;
+    --dwengo-surface-alt: #f4f6f1;
+    --dwengo-surface-sunken: #e9ede5;
+    --dwengo-border: #d7ddd1;
+    --dwengo-border-strong: #b6beae;
+    --dwengo-text: #1e2b11;
+    --dwengo-text-secondary: #56614b;
+    --dwengo-text-disabled: #9aa391;
+
+    /* Feedback */
+    --dwengo-success-bg: #e3f1d6;
+    --dwengo-success-text: #2f5214;
+    --dwengo-error: #c62828;
+    --dwengo-error-bg: #fbe7e7;
+    --dwengo-error-text: #7a1a1a;
+    --dwengo-warning-bg: #fff4d6;
+    --dwengo-warning-text: #6b4e00;
+
+    /* Code editor and output (dark) */
+    --dwengo-code-bg: #1e1e1e;
+    --dwengo-code-text: #d4d4d4;
+
+    /* Type */
+    --dwengo-font: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --dwengo-font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+    --dwengo-font-size-s: 0.875rem;
+    --dwengo-font-size-m: 1rem;
+    --dwengo-font-size-l: 1.25rem;
+    --dwengo-font-size-xl: 1.5rem;
+
+    /* Space, shape, depth */
+    --dwengo-space-xs: 0.25rem;
+    --dwengo-space-s: 0.5rem;
+    --dwengo-space-m: 0.75rem;
+    --dwengo-space-l: 1rem;
+    --dwengo-space-xl: 1.5rem;
+    --dwengo-radius-s: 4px;
+    --dwengo-radius-m: 8px;
+    --dwengo-radius-l: 12px;
+    --dwengo-shadow-s: 0 1px 2px rgb(30 43 17 / 0.12);
+    --dwengo-shadow-m: 0 4px 12px rgb(30 43 17 / 0.16);
+    --dwengo-shadow-l: 0 12px 32px rgb(30 43 17 / 0.22);
+    --dwengo-focus-ring: 0 0 0 3px rgb(135 197 68 / 0.6);
+
+    /* Layout */
+    --dwengo-header-height: 56px;
+    /* Smallest size of anything that can be tapped (WCAG 2.5.5). */
+    --dwengo-touch-target: 44px;
+
+    /* Vaadin base styles (Vaadin 25 without a theme package) */
+    --vaadin-text-color: var(--dwengo-text);
+    --vaadin-text-color-secondary: var(--dwengo-text-secondary);
+    --vaadin-text-color-disabled: var(--dwengo-text-disabled);
+    --vaadin-background-color: var(--dwengo-surface);
+    --vaadin-background-container: var(--dwengo-surface-alt);
+    --vaadin-background-container-strong: var(--dwengo-surface-sunken);
+    --vaadin-border-color: var(--dwengo-border-strong);
+    --vaadin-border-color-secondary: var(--dwengo-border);
+    --vaadin-focus-ring-color: var(--dwengo-green);
+    --vaadin-focus-ring-width: 3px;
+    --vaadin-radius-s: var(--dwengo-radius-s);
+    --vaadin-radius-m: var(--dwengo-radius-m);
+    --vaadin-radius-l: var(--dwengo-radius-l);
+    --vaadin-icon-color: currentColor;
+
+    /* Older names, still used by existing styles */
+    --theme-accentFillRest: var(--dwengo-green);
+    --theme-accentFillHover: #7eb940;
+    --theme-accentFillActive: #96cc5c;
+    --theme-accentFillSelected: var(--dwengo-primary);
+    --theme-accentForegroundCut: var(--dwengo-text);
+    --theme-accentForegroundHighlight: #ffeb3b;
+    --theme-neutralFocusInnerAccent: var(--dwengo-green-lighter);
+    --theme-neutralFocus: #7d8873;
+    --theme-neutralFillRest: var(--dwengo-surface-sunken);
+    --theme-neutralFillHover: #dce2d7;
+    --theme-neutralFillActive: #e9eee4;
+    --theme-neutralFillSelected: var(--dwengo-surface-sunken);
+    --theme-neutralForegroundRest: var(--dwengo-text);
+    --theme-neutralFillStealthRest: var(--dwengo-green-lighter);
+    --theme-neutralFillStealthHover: #e9eee4;
+    --theme-neutralFillStealthActive: #eef3ea;
+    --theme-neutralFillStealthSelected: var(--dwengo-surface-sunken);
+    --theme-neutralOutlineRest: var(--dwengo-border-strong);
+    --theme-neutralOutlineHover: #8f9986;
+    --theme-neutralOutlineActive: #cdd3c7;
+    --theme-white: #fff;
+    --theme-black: #000;
+    --theme-notification-message-border-color: #c3e6cb;
+    --theme-notification-message-background-color: var(--dwengo-success-bg);
+    --theme-notification-message-color: var(--dwengo-success-text);
+    --theme-notification-error-border-color: #e5c1c1;
+    --theme-notification-error-background-color: var(--dwengo-error-bg);
+    --theme-notification-error-color: var(--dwengo-error-text);
+    --theme-danger-color: var(--dwengo-error);
+    --theme-main-page-margin: 2rem;
+    --theme-base-font-size: var(--dwengo-font-size-m);
+    --theme-border-radius: var(--dwengo-radius-s);
+    --lumo-primary-color: var(--dwengo-primary);
+    --lumo-primary-contrast-color: var(--dwengo-on-primary);
+    --lumo-primary-text-color: var(--dwengo-primary);
+    --lumo-contrast-10pct: rgb(30 43 17 / 0.1);
+    --lumo-font-family: var(--dwengo-font);
+    --lumo-font-size-l: var(--dwengo-font-size-l);
+    --lumo-space-xs: var(--dwengo-space-xs);
+    --lumo-space-m: var(--dwengo-space-s);
+    --lumo-error-color: var(--dwengo-error);
+    --lumo-error-text-color: var(--dwengo-error);
+}
+
+html {
+    color: var(--dwengo-text);
+    font-family: var(--dwengo-font);
+    font-size: var(--dwengo-font-size-m);
+    -webkit-text-size-adjust: 100%;
+}
+
+/* Vaadin buttons in Dwengo colours */
+vaadin-button {
+    --vaadin-button-font-weight: 500;
+    min-height: var(--dwengo-touch-target);
+}
+vaadin-button[theme~="primary"] {
+    --vaadin-button-background: var(--dwengo-primary);
+    --vaadin-button-text-color: var(--dwengo-on-primary);
+    --vaadin-button-border-color: transparent;
+}
+vaadin-button[theme~="primary"]:hover {
+    --vaadin-button-background: var(--dwengo-primary-hover);
+}
+vaadin-button[theme~="error"] {
+    --vaadin-button-text-color: var(--dwengo-error);
+}
+vaadin-button[theme~="primary"][theme~="error"] {
+    --vaadin-button-background: var(--dwengo-error);
+    --vaadin-button-text-color: #fff;
+}
+vaadin-button[theme~="icon"] {
+    min-width: var(--dwengo-touch-target);
+    padding: 0;
+}
+
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible {
+    outline: none;
+    box-shadow: var(--dwengo-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

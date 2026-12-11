@@ -8,6 +8,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <title>dwengo IDE</title>
+    <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/css/dwengo-theme.css">
+    <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/css/blockly-dwengo.css">
     <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/css/all.css" rel="stylesheet">
     <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/css/style.css">
     <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/css/colors.css">
@@ -77,6 +79,7 @@
         let injectBlockly = function(){
         let workspace = Blockly.inject("blocklyDiv", 
                                         { 
+                                            ...Blockly.dwengoInjectOptions,
                                             readOnly: true, 
                                             media: "<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/dist/blockly/media/",
                                             scrollbars: true, 
