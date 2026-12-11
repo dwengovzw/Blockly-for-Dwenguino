@@ -259,6 +259,8 @@ export const IDE_MESSAGES: Record<string, () => string> = {
     "triggerPin": () => msg("Trigger pin", { id: "triggerPin" }),
     "echoPin": () => msg("Echo pin", { id: "echoPin" }),
     "defaultTabTitle": () => msg("New tab", { id: "defaultTabTitle" }),
+    "outputEmpty": () => msg("What the compiler says about your program appears here.", { id: "outputEmpty" }),
+    "codeEditorLabel": () => msg("Code editor. Ctrl+M (on a Mac: Ctrl+Shift+M) switches the Tab key between indenting and moving to the next button.", { id: "codeEditorLabel" }),
     "send": () => msg("Send", { id: "send" }),
     "cookieConsent.close": () => msg("Close", { id: "cookieConsent.close" }),
     "cookieConsent.cookieConsent": () => msg("We use cookies that the simulator needs. With your permission we also use Google Analytics to see how the site is used. ", { id: "cookieConsent.cookieConsent" }),

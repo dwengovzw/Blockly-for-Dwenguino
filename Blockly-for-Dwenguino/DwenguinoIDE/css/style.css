@@ -129,12 +129,6 @@
 
 #db_code_pane{
     visibility: hidden;
-    height: 100%;
-    overflow-y: hidden;
-    overflow-x: hidden;
-    display: flex;
-    align-items: stretch;
-    flex-direction: column;
 }
 
 #db_code_pane_utils{
@@ -1523,86 +1517,6 @@ cursor: pointer;
 
 
 
-
-/* Tooltip container */
-.mytooltip {
-    position: relative;
-    display: inline-block;
-    z-index: 5;
-  }
-  
-  /* Tooltip text */
-  .mytooltip .mytooltiptext {
-    top: 30px;
-    left: 5px;
-    visibility: hidden;
-    width: 120px;
-    background-color: black;
-    color: #fff;
-    text-align: center;
-    padding: 5px 0;
-    border-radius: 6px;
-   
-    /* Position the tooltip text - see examples below! */
-    position: absolute;
-    z-index: 1;
-  }
-  
-  /* Show the tooltip text when you mouse over the tooltip container */
-  .mytooltip:hover .mytooltiptext {
-    visibility: visible;
-  }
-
-.my-dropdown-toggle {
-    padding: 0; 
-    background-color: #1e1e1e; 
-    color: #8bab42
-}
-/**** ****/
-ul.my-dropdown { 
-    display: none; 
-    position: absolute; 
-    top: 40px; 
-    left: 50px;
-    margin-top: 0px; 
-    padding: 0px 5px 0 0; 
-    background-color: #1e1e1e; 
-    color: #8bab42; 
-    border: solid 1px #8bab42; 
-    z-index: 2000
-}
-
-ul.my-dropdown li { 
-    list-style-type: none; 
-}
-ul.my-dropdown li a { 
-    text-decoration: none; 
-    padding: 0em 1em; 
-    display: block; 
-    color: #8bab42
-}
-ul.my-dropdown li a:hover {
-    filter: brightness(0.65);
-}
-
-/* Style for textual editor */
-#editor_pane_header .tab::-webkit-scrollbar {
-    display: none;
-}
-
-#editor_pane_header .tab{
-    -ms-overflow-style: none;
-    scrollbar-width: 0;
-}
-
-.no_scrollbars::-webkit-scrollbar {
-    display: none;
-}
-
-.no_scrollbars {
-    -ms-overflow-style: none;
-    scrollbar-width: 0; 
-}
 
 /* Compile errors explained for students (compile_errors/render_compile_errors.ts). */
 .compile-errors {

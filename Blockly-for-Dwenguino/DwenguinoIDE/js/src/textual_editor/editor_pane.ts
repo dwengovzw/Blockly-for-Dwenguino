@@ -1,72 +1,57 @@
 import BindMethods from "../utils/bindmethods.js"
 import type * as Monaco from "monaco-editor/editor";
-import LayoutConfig from "./layout_config";
-import { TabInfo }   from "./tab_info"
+import { TabInfo } from "./tab_info"
 import { loadMonaco, MonacoApi } from "./monaco_loader";
-import DwenguinoBlockly from "../dwenguino_blockly.js";
+import { dwengoTheme, THEME_NAME } from "./monaco_theme";
+import type { CodeViewElement, EditorSettings } from "./code_view_element";
+import { DEFAULT_FILE_NAME } from "../../../../../shared/constants/file_names.js";
 
 /**
- * The files of the code view: a row of tabs above one Monaco editor (A9.3). Each tab has its own text
- * model; selecting a tab puts its model in the editor and restores its cursor and scroll position.
+ * The files of the code view and its one Monaco editor (A9.3). Each tab has its own text model; selecting a
+ * tab puts its model in the editor and restores its cursor and scroll position. The tabs themselves are
+ * drawn by <dwengo-code-view> (A9.4): this class tells it which files are open and acts on its events.
  */
 class EditorPane{
-    _containerId:string = "";
-    _headerId:string = "editor_pane_header";
-    _editorId:string = "editor_pane_editor";
-    _tabSavedIndicatorId:string = "textual_editor_tab_saved_indicator";
-    _tabHeaderContainer:JQuery<HTMLElement>;
-    _tabHeaderContainerId:string = "editor_pane_tab_header_container";
-    $_container:JQuery<HTMLElement>;
-    $_editorPaneEditorContainer:JQuery<HTMLElement>;
-    $_editorHost:JQuery<HTMLElement>;
-    $_headerContainer:JQuery<HTMLElement>;
+    _view:CodeViewElement;
+    _editorHost:HTMLElement;
     $_tabsInfo:TabInfo[] = [];
     $_selectedTab:TabInfo|null = null;
     $_hasBecomeUnsavedEventListeners:Function[] = [];
     _monaco:MonacoApi|null = null; // set by show(); until then tabs keep their code without a model
     _editor:Monaco.editor.IStandaloneCodeEditor|null = null;
 
-    constructor(containerId:string){
+    /**
+     * view: the <dwengo-code-view> element; editorContainer: its "editor" slot, in which the editor is made.
+     */
+    constructor(view:CodeViewElement, editorContainer:HTMLElement){
         BindMethods(this);
-        this._containerId = containerId;
-
-        this.$_container = $("#" + this._containerId);
-        this.$_container.empty()
-        this.$_headerContainer = $("<div>").attr("id", this._headerId).css({display: "flex"});
-
-        this._tabHeaderContainer = $("<div>").attr("id", this._tabHeaderContainerId).attr("class", "tab");
-        this._tabHeaderContainer.css(
-            {
-                width: "100%",
-                height: "100%",
-                "overflow-x": "scroll", 
-                display: "flex", 
-                "flex-direction": "row", 
-                "-ms-overflow-style": "none", 
-                "scrollbar-width": "none"
-            });
-
-        this.$_headerContainer.append(this._tabHeaderContainer);
-
+        this._view = view;
         // The editor fills this box whatever its size: the box gets its size from the layout, never
         // from the editor inside it, so the editor can follow the pane when it grows or shrinks.
-        this.$_editorPaneEditorContainer = $("<div>").attr("id", this._editorId);
-        this.$_editorHost = $("<div>").attr("class", "textual-editor-host");
-        this.$_editorPaneEditorContainer.append(this.$_editorHost);
+        this._editorHost = document.createElement("div");
+        this._editorHost.className = "textual-editor-host";
+        this._editorHost.style.visibility = "hidden";
+        editorContainer.append(this._editorHost);
 
-        this.$_container.append(this.$_headerContainer);
-        this.$_container.append(this.$_editorPaneEditorContainer);
-
-        this.initStyle();
+        const onFile = (handler:(tab:TabInfo, detail:any) => void) => (event:Event) => {
+            const detail = (event as CustomEvent).detail;
+            const tab = this.$_tabsInfo.find((t) => t.getTabId() === detail?.id);
+            if (tab){
+                handler(tab, detail);
+            }
+        };
+        view.addEventListener("file-select", onFile((tab) => this.selectTab(tab)));
+        view.addEventListener("file-close", onFile((tab) => this.closeTab(tab)));
+        view.addEventListener("file-rename", onFile((tab, detail) => this.renameTab(tab, detail.title)));
+        view.addEventListener("file-new", () => this.openTab("", this.uniqueTitle(DEFAULT_FILE_NAME)));
+        view.addEventListener("editor-settings-changed", (event) => this.applySettings((event as CustomEvent<EditorSettings>).detail));
+        this.updateView();
     }
-    /**
-     * @brief Set the style of the editor pane
-     */
-    initStyle(){
-        this.$_container.css({"display": "flex", "flex-direction": "column", "background-color": LayoutConfig.backgroundColor, "color": LayoutConfig.foregroundColor, "padding-right": "1px", "min-width": "0"});
-        this.$_headerContainer.css({"height": LayoutConfig.paneHeaderHeight, "flex": "none", "padding-left": "10px", "padding-top": "5px", "font-weight": "bold", "border-bottom": `solid ${LayoutConfig.borderColor} 1px`, "border-top": `solid ${LayoutConfig.borderColor} 1px`});
-        this.$_editorPaneEditorContainer.css({"flex": "1 1 0", "min-height": "0", "position": "relative"});
-        this.$_editorHost.css({"position": "absolute", "inset": "10px 0 0 0", "visibility": "hidden"});
+
+    /** Tells the code view which files are open, which one is selected and which are unsaved. */
+    updateView(){
+        this._view.files = this.$_tabsInfo.map((tab) => ({ id: tab.getTabId(), title: tab.getTitle(), unsaved: !tab.getSaved() }));
+        this._view.selected = this.$_selectedTab?.getTabId() ?? null;
     }
 
     selectTab(tabInfo:TabInfo){
@@ -75,8 +60,7 @@ class EditorPane{
             previous.setViewState(this._editor.saveViewState());
         }
         this.$_selectedTab = tabInfo;
-        $(".tablinks").css({"background-color": "rgba(255, 255, 255, 0.1)"});
-        $(`#${tabInfo.getTabId()}`).css({"background-color": "rgba(255, 255, 255, 0.2)"});
+        this.updateView();
         this.showSelectedTab();
     }
 
@@ -88,7 +72,7 @@ class EditorPane{
         const tab = this.$_selectedTab;
         if (!tab){
             this._editor.setModel(null);
-            this.$_editorHost.css({"visibility": "hidden"});
+            this._editorHost.style.visibility = "hidden";
             return;
         }
         const model = tab.getModel(this._monaco);
@@ -99,7 +83,19 @@ class EditorPane{
                 this._editor.restoreViewState(viewState);
             }
         }
-        this.$_editorHost.css({"visibility": "visible"});
+        this._editorHost.style.visibility = "visible";
+    }
+
+    /** Monaco's options for the view's size: a narrow view gets a larger font and no minimap. */
+    editorOptions(settings:Partial<EditorSettings>):Monaco.editor.IEditorOptions{
+        return {
+            fontSize: settings.fontSize ?? 14,
+            minimap: { enabled: !settings.compact },
+        };
+    }
+
+    applySettings(settings:EditorSettings){
+        this._editor?.updateOptions(this.editorOptions(settings));
     }
 
     /**
@@ -109,13 +105,16 @@ class EditorPane{
     async show(){
         this._monaco = await loadMonaco();
         if (!this._editor){
-            this._editor = this._monaco.editor.create(this.$_editorHost[0], {
+            this._monaco.editor.defineTheme(THEME_NAME, dwengoTheme());
+            this._editor = this._monaco.editor.create(this._editorHost, {
                 model: null,
                 roundedSelection: false,
                 scrollBeyondLastLine: false,
-                theme: 'vs-dark',
+                theme: THEME_NAME,
                 automaticLayout: true,       // follows its box when the window or the panes change size
                 fixedOverflowWidgets: true,  // suggestions and hovers are not cut off by the pane's edges
+                ariaLabel: DwengoUI.t("codeEditorLabel"),
+                ...this.editorOptions({ fontSize: this._view.fontSize, compact: this._view.compact }),
             });
         }
         this.showSelectedTab();
@@ -133,9 +132,11 @@ class EditorPane{
     }
 
     addTab(tabInfo:TabInfo){
-        tabInfo.addOnSavedStateChangedListener(this.handleTabSavedStateChanged);
+        tabInfo.addOnSavedStateChangedListener((saved:boolean) => {
+            this.updateView();
+            this.handleTabSavedStateChanged(saved);
+        });
         this.$_tabsInfo.push(tabInfo);
-        this.addTabHeader(tabInfo);
         this.selectTab(tabInfo);
         this.handleTabSavedStateChanged(false);
         return tabInfo;
@@ -189,6 +190,12 @@ class EditorPane{
         return `${name} (${n})${extension}`;
     }
 
+    renameTab(tabInfo:TabInfo, title:string){
+        tabInfo.setTitle(title); // cleaned there: a file name is text, never HTML
+        this.updateView();
+        this.handleTabSavedStateChanged(false);
+    }
+
     handleTabSavedStateChanged(saved:boolean){
         if (!saved){
             this.$_hasBecomeUnsavedEventListeners.forEach((func) => func());
@@ -203,19 +210,15 @@ class EditorPane{
         this.$_hasBecomeUnsavedEventListeners = this.$_hasBecomeUnsavedEventListeners.filter((f) => f != func);
     }
 
-    /** Closes every tab; with notify, the student is asked about each unsaved one and can keep it. */
-    closeTabs(notify=true){
-        [...this.$_tabsInfo].forEach((tabInfo:TabInfo) => this.closeTab(tabInfo, notify));
+    /** Closes every tab, without asking (e.g. before a saved program's tabs are opened). */
+    closeTabs(){
+        [...this.$_tabsInfo].forEach((tabInfo:TabInfo) => this.closeTab(tabInfo));
     }
 
-    /** Returns whether the tab was closed (the student can cancel closing an unsaved tab). */
-    closeTab(tabInfo:TabInfo, notify=true){
-        if (!tabInfo.getSaved() && notify){
-            if (!confirm(DwengoUI.t("confirm_close"))){
-                return false;
-            }
-        }
-        $(`#${tabInfo.getTabId()}`).remove();
+    /**
+     * Closes a tab. The code view asks the student first when the tab is unsaved (A8.3 dialog).
+     */
+    closeTab(tabInfo:TabInfo){
         this.$_tabsInfo = this.$_tabsInfo.filter((tab) => tab !== tabInfo);
         if (this.$_selectedTab === tabInfo){
             // Show another tab first, then free the closed tab's model.
@@ -226,88 +229,21 @@ class EditorPane{
                 this.showSelectedTab();
             }
         }
+        this.updateView();
         tabInfo.dispose();
-        return true;
-    }
-
-    addTabHeader(tabInfo:TabInfo){
-        let tabHtml = $("<span>").attr("id", tabInfo.getTabId()).attr("class", "tablinks")
-        let tabSavedIndicator = $("<span>").attr("class", this._tabSavedIndicatorId).prop("display", false).text("*");
-        let tabText = $("<span>").text(tabInfo.getTitle()); // a file name from outside: text, never HTML
-        let tabTextEditField = $("<textarea>").attr("rows", 1).attr("cols", 20);
-        let tabCloseButton = $("<img>");
-
-        tabHtml.css({display: "flex", padding: "0 5px", margin: "0 5px", "flex-direction": "row", "justify-content": "space-between", "border-radius": "5px 5px 0 0", "background-color": "rgba(255, 255, 255, 0.2)", "align-items": "center"})
-        tabTextEditField.css({display: "none", "background-color": "transparent", color: "inherit", "overflow": "hidden", border: "none", outline: "none", resize: "none", "box-shadow": "none"});
-        tabCloseButton.attr("src", `${DwenguinoBlockly.basepath}DwenguinoIDE/img/icons/xmark-solid.svg`).css({width: "18px", height: "18px", "margin-left": "5px"})
-
-        // Listen for saved state changes and hide star accordingly
-        tabInfo.addOnSavedStateChangedListener((savedState:boolean) => { 
-            tabSavedIndicator.prop("hidden", savedState);
-        })
-
-        tabText.on("click", (e) => {
-            this.selectTab(tabInfo);
-        })
-
-        tabCloseButton.on("click", (e) => {
-            this.closeTab(tabInfo);
-        })
-
-        tabText.on("dblclick", (e) => {
-            let oldText = tabText.text();
-            tabTextEditField.val(oldText);
-            tabText.css({display: "none"});
-            tabTextEditField.css({display: "inline"});
-            tabTextEditField.select();
-        })
-
-        let handleFinishEditing = (e:any) => {
-            let newText = tabTextEditField.val();
-            if (newText !== undefined){
-                tabInfo.setTitle(newText as string);
-                tabText.text(tabInfo.getTitle());
-                tabText.css({display: "inline"});
-                tabTextEditField.css({display: "none"});
-                this.handleTabSavedStateChanged(false);
-            }
-            
-        }
-
-        tabTextEditField.on("focusout", (e) => {
-            handleFinishEditing(e);
-        })
-
-        tabTextEditField.on("keydown", (e) => {
-            if (e.key == "Enter"){
-                e.preventDefault();
-                handleFinishEditing(e)
-            } else if (e.key == "Escape"){ // hide textarea but do not update text
-                e.preventDefault();
-                let oldText = tabText.text();
-                tabTextEditField.val(oldText); // Set the text that was in the tab back into the textfield
-                tabText.css({display: "inline"});
-                tabTextEditField.css({display: "none"});
-            }
-        })
-
-        tabHtml.append(tabSavedIndicator);
-        tabHtml.append(tabText);
-        tabHtml.append(tabTextEditField);
-        tabHtml.append(tabCloseButton);
-        this._tabHeaderContainer.append(tabHtml);
     }
 
     getCurrentCode(){
         return this.$_selectedTab ? this.$_selectedTab.getCode() : "";
     }
 
+    /** The selected file's name, also used for downloads. */
     getCurrentTabName(){
-        return this.$_selectedTab ? this.$_selectedTab.getTitle() : "No file selected";
+        return this.$_selectedTab ? this.$_selectedTab.getTitle() : DEFAULT_FILE_NAME;
     }
 
     saveCurrentTab(){
-        if (this.$_selectedTab){ 
+        if (this.$_selectedTab){
             this.$_selectedTab.setSaved(true);
         };
     }
@@ -324,8 +260,6 @@ class EditorPane{
             }
         })
     }
-
-   
 }
 
 export default EditorPane;

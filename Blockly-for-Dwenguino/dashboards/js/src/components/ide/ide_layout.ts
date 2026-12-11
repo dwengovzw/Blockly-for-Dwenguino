@@ -10,12 +10,12 @@
  * Events (bubbling): split-drag-start, split-drag-end, active-pane-changed.
  */
 import { LitElement, css, html } from "lit";
-import { customElement, property, state, query } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
+import "./split_handle";
 
 export type IdePane = "blocks" | "simulator";
 
 const SPLIT_STORAGE_KEY = "dwengo_ide_split";
-const KEY_STEP = 0.05;
 
 @customElement("dwengo-ide-layout")
 export class IdeLayout extends LitElement {
@@ -51,16 +51,11 @@ export class IdeLayout extends LitElement {
     @state()
     narrow = false;
 
-    @query(".panes")
-    private panes!: HTMLElement;
-
     private resizeObserver = new ResizeObserver((entries) => {
         const width = entries[0]?.contentRect.width ?? 0;
         this.narrow = width > 0 && width < this.narrowWidth;
         this.toggleAttribute("narrow", this.narrow);
     });
-
-    private dragging = false;
 
     private static storedSplit(): number {
         const stored = Number(window.localStorage?.getItem(SPLIT_STORAGE_KEY));
@@ -93,62 +88,14 @@ export class IdeLayout extends LitElement {
         this.dispatchEvent(new CustomEvent("active-pane-changed", { detail: { pane }, bubbles: true }));
     }
 
-    private clamp(fraction: number): number {
-        return Math.min(1 - this.minFraction, Math.max(this.minFraction, fraction));
+    private onDrag(dragging: boolean): void {
+        this.toggleAttribute("dragging", dragging);
+        this.dispatchEvent(new CustomEvent(dragging ? "split-drag-start" : "split-drag-end", { bubbles: true }));
     }
 
-    private setSplit(fraction: number): void {
-        this.split = this.clamp(fraction);
-    }
-
-    private storeSplit(): void {
+    private onSplitChange(event: CustomEvent<{ value: number }>): void {
+        this.split = event.detail.value;
         window.localStorage?.setItem(SPLIT_STORAGE_KEY, String(this.split));
-    }
-
-    private onPointerDown(event: PointerEvent): void {
-        if (event.button !== 0) {
-            return;
-        }
-        event.preventDefault();
-        const handle = event.currentTarget as HTMLElement;
-        handle.setPointerCapture(event.pointerId);
-        this.dragging = true;
-        this.toggleAttribute("dragging", true);
-        this.dispatchEvent(new CustomEvent("split-drag-start", { bubbles: true }));
-    }
-
-    private onPointerMove(event: PointerEvent): void {
-        if (!this.dragging) {
-            return;
-        }
-        const box = this.panes.getBoundingClientRect();
-        this.setSplit((event.clientX - box.left) / box.width);
-    }
-
-    private onPointerUp(event: PointerEvent): void {
-        if (!this.dragging) {
-            return;
-        }
-        (event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId);
-        this.dragging = false;
-        this.toggleAttribute("dragging", false);
-        this.storeSplit();
-        this.dispatchEvent(new CustomEvent("split-drag-end", { bubbles: true }));
-    }
-
-    private onHandleKey(event: KeyboardEvent): void {
-        const moves: Record<string, number> = {
-            ArrowLeft: this.split - KEY_STEP,
-            ArrowRight: this.split + KEY_STEP,
-            Home: this.minFraction,
-            End: 1 - this.minFraction,
-        };
-        if (!(event.key in moves)) {
-            return;
-        }
-        event.preventDefault();
-        this.setSplit(moves[event.key]);
-        this.storeSplit();
     }
 
     private onTabKey(event: KeyboardEvent): void {
@@ -192,22 +139,19 @@ export class IdeLayout extends LitElement {
                 >
                     <slot name="blocks"></slot>
                 </div>
-                <div
+                <dwengo-split-handle
                     class="handle"
-                    role="separator"
-                    aria-orientation="vertical"
-                    aria-label=${this.handleLabel}
-                    aria-valuemin=${Math.round(this.minFraction * 100)}
-                    aria-valuemax=${Math.round((1 - this.minFraction) * 100)}
-                    aria-valuenow=${Math.round(this.split * 100)}
-                    tabindex=${sideBySide ? "0" : "-1"}
+                    orientation="vertical"
+                    label=${this.handleLabel}
+                    .value=${this.split}
+                    .min=${this.minFraction}
+                    .max=${1 - this.minFraction}
                     ?hidden=${!sideBySide}
-                    @pointerdown=${this.onPointerDown}
-                    @pointermove=${this.onPointerMove}
-                    @pointerup=${this.onPointerUp}
-                    @pointercancel=${this.onPointerUp}
-                    @keydown=${this.onHandleKey}
-                ></div>
+                    @split-input=${(event: CustomEvent<{ value: number }>) => (this.split = event.detail.value)}
+                    @split-change=${this.onSplitChange}
+                    @split-drag-start=${() => this.onDrag(true)}
+                    @split-drag-end=${() => this.onDrag(false)}
+                ></dwengo-split-handle>
                 <div
                     id="pane-simulator"
                     class="pane simulator"
@@ -296,38 +240,6 @@ export class IdeLayout extends LitElement {
             z-index: 0;
             opacity: 0;
             pointer-events: none;
-        }
-        .handle {
-            position: relative;
-            cursor: col-resize;
-            touch-action: none;
-            background: var(--dwengo-border, #d6dbd0);
-            transition: background-color 0.15s;
-        }
-        /* A wider area to grab than the visible bar, for fingers. */
-        .handle::before {
-            content: "";
-            position: absolute;
-            inset: 0 -10px;
-        }
-        .handle::after {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 2px;
-            height: 32px;
-            transform: translate(-50%, -50%);
-            border-left: 2px dotted var(--dwengo-text-secondary, #555);
-        }
-        .handle:hover,
-        :host([dragging]) .handle {
-            background: var(--dwengo-green, #87c544);
-        }
-        .handle:focus-visible {
-            outline: 2px solid var(--dwengo-primary, #4e7d24);
-            outline-offset: 0;
-            background: var(--dwengo-green, #87c544);
         }
     `;
 }

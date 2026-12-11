@@ -48,7 +48,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A6 Privacy | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. |
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
-| A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4–A9.7 not started. |
+| A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on branch `feat/a9.4-code-view`. A9.5–A9.7 not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -428,7 +428,7 @@ left out of A8. It is still jQuery with inline styles, and the editor itself is 
 | A9.1 | ✅ **Fix the file-name injection** *(S, before B)*. Set tab titles with `textContent`, never `.html()`. In addition, `/openTextualProgram`, saved programs and the IDE keep only letters (any script), digits, spaces and `._-()` of a file name, at most 64 characters; if nothing is left, the name is `program.cpp` (`shared/constants/file_names.ts`). | The cross-site form post shows the name as text and runs nothing; unit tests for the route, the saved-state check and the tab header. |
 | A9.2 | ✅ **Monaco current and smaller.** Upgrade `monaco-editor` (0.58 now) and its webpack plugin. If the plugin does not support the new version, use Monaco's own worker setup. Build only `cpp` and the features in use. Load Monaco with a dynamic `import()` the first time the code view opens, or when a program opens in text mode. | `npm audit` shows no Monaco/dompurify advisory; `dist` has one worker and no other language chunks; the IDE in blocks mode loads no Monaco code (bytes before and after in the PR); smoke test passes. |
 | A9.3 | ✅ **One editor with a model per tab.** One Monaco editor, one text model per tab, and each tab's cursor and scroll position kept when switching. Models are disposed on close. The editor follows its container (a `ResizeObserver` calling `editor.layout()`, as Blockly does since A8.4), and `fixedOverflowWidgets` keeps suggestions from being clipped. Blocks → Code reuses `blocks.cpp` while the student hasn't changed it, otherwise opens `blocks (2).cpp`. Remove the dead code and the broken copy fallback (the clipboard API works on https in every supported browser). The saved-state schema stays the same. | Unit tests for opening, renaming, closing and saving tabs and for a save/load round trip; in the browser check the editor always has its pane's size. |
-| A9.4 | **The code view in Lit + Vaadin, for every screen size.** A `dwengo-code-view` component with: a toolbar (copy, examples, font size − / +); file tabs (`vaadin-tabs`, keyboard-reachable, a labelled close button, rename in a text field, an unsaved marker); the editor; and below it an Output / Serial monitor panel (`vaadin-tabsheet`), resizable with the A8.4 split handle. Below 768 px the panel becomes a tab next to the editor, and Monaco drops the minimap and uses a larger font. A Monaco theme from the A8.2 tokens; the unsaved-tab question uses the A8.3 dialog. Document Monaco's Ctrl+M (Tab moves focus) next to the editor, so keyboard users are not trapped. All texts through `msg()`. | Usable at 360, 768 and 1024 px and on desktop (screenshots in the PR); the code view works with the keyboard alone; smoke test passes. |
+| A9.4 | ✅ **The code view in Lit + Vaadin, for every screen size.** A `dwengo-code-view` component with: a toolbar (copy, examples, font size − / +); file tabs (`vaadin-tabs`, keyboard-reachable, a labelled close button, rename in a text field, an unsaved marker); the editor; and below it an Output / Serial monitor panel (`vaadin-tabsheet`), resizable with the A8.4 split handle. Below 768 px the panel becomes a tab next to the editor, and Monaco drops the minimap and uses a larger font. A Monaco theme from the A8.2 tokens; the unsaved-tab question uses the A8.3 dialog. Document Monaco's Ctrl+M (Tab moves focus) next to the editor, so keyboard users are not trapped. All texts through `msg()`. | Usable at 360, 768 and 1024 px and on desktop (screenshots in the PR); the code view works with the keyboard alone; smoke test passes. |
 | A9.5 | **IntelliSense from a board catalog.** A typed catalog per board: functions, constants, classes with their public methods, signatures and a one-line description. A script generates a first version once from the board's headers (`backend/compilation/hardware/dwengo/<arch>/`, `board_libraries/`, the Arduino core), then it is curated by hand. Descriptions go through `msg()`, English and Dutch first. Providers: completion (global names; after `x.` the methods of `x`'s class, found by a simple scan for declarations such as `Servo x;` plus the library objects such as `dwenguinoLCD`), signature help on `(` and `,`, and hover. Keep the snippets (setup/loop skeleton, control structures). The catalog follows the board selector. Replaces the 199-item list. | Unit tests for the declaration scan and the providers; after `Servo s;`, typing `s.` lists only Servo's methods; `SW_N` and `LEDS` are suggested; V3-only libraries appear only for the V3. |
 | A9.6 | **Compile errors in the editor.** After a compile, turn the parsed errors (`explainCompileErrors`) into Monaco markers on the right tab: a squiggle on the line, with the student-friendly text on hover. Clicking an error in Output moves the cursor to its line. Markers clear at the next compile. Check that the line numbers match on all boards (arduino-cli adds `#line` directives when it preprocesses `.ino` files). | Unit tests for the mapping; a wrong program shows a squiggle on the right line for all three boards. |
 | A9.7 | *Optional:* Monaco's own menus in the IDE language, for the languages Monaco has translations for, if the Monaco version in use supports loading them. | The editor's context menu is in Dutch on the Dutch page. |
@@ -493,6 +493,52 @@ one editor that resizes. A9.5 and A9.6 are independent of A9.4.
 > - **Found on the way, not fixed:** `ScenarioNames.SPYROGRAPH` in `simulation/dwenguino_simulation.js` reads
 >   `SCENARIO.SPYROGRAPH`, but the key is `spyrograph`, so it is `undefined`. The IDE then warns "Scenario
 >   'undefined' not found" and falls back to the spyrograph, and states saved with that default have no scenario.
+
+> **How A9.4 was done (11 December):**
+> - **`dwengo-code-view`** (`dashboards/js/src/components/ide/code_view.ts`) draws the toolbar, the file tabs and
+>   the panels; the IDE keeps the files and the editor. `EditorPane` sets the element's `files` and `selected`
+>   and acts on its events (`file-select`, `file-close`, `file-rename`, `file-new`, `copy-code`,
+>   `example-open`, `editor-settings-changed`); `code_view_element.ts` describes that interface on the IDE side.
+>   The editor, the Output and the serial monitor stay in the light DOM (slots), because Monaco puts its styles
+>   in the page's `<head>`.
+> - **Toolbar:** new file, rename, copy, examples, smaller / larger text (kept in `localStorage`) and keyboard
+>   shortcuts. Copying shows a status message over the editor.
+> - **File tabs:** `vaadin-tabs`; the arrow keys move between tabs and Enter selects one. F2 renames, Delete closes.
+>   Each tab has a labelled close button (`tabindex="-1"`, because a control inside a tab can't be in the tab
+>   order) and a dot for unsaved changes. Renaming uses a dialog with a text field. Closing an unsaved file asks
+>   with the A8.3 dialog instead of `confirm()`.
+> - **Panel:** Output and Serial monitor under the editor, with a handle between them. The A8.4 handle is now
+>   its own element, `dwengo-split-handle` (both orientations), used by `dwengo-ide-layout` and the code view.
+>   Below 768 px, Code, Output and Serial monitor are tabs over the whole view; the editor then has no minimap
+>   and a 16 px font (14 px otherwise). A compile error brings the Output into view.
+> - **Deviations from the plan:** the panel uses `vaadin-tabs` with its own panels instead of `vaadin-tabsheet`,
+>   which isn't installed and would put the panels in its own shadow DOM, where Monaco can't run. The Examples menu
+>   is a small menu button of its own (WAI-ARIA pattern). `vaadin-menu-bar` would be a new dependency, and npm
+>   would install it with newer versions of the shared Vaadin packages than the 25.0.3 in use.
+> - **Theme:** `monaco_theme.ts` defines `dwengo-dark` from the tokens: `--dwengo-code-bg` and `--dwengo-code-text`,
+>   green keywords, cursor and current line number, and comments in `--dwengo-text-disabled`. The Output uses the
+>   same colours, with errors and warnings in colours that have at least 4.5:1 contrast. `layout_config.ts`
+>   and the old menu and tooltip CSS are removed.
+> - **Keyboard:** the keyboard button lists the shortcuts, starting with Ctrl+M (Ctrl+Shift+M on a Mac), which
+>   lets Tab leave the editor. The editor's accessible name says the same.
+> - **Texts:** `msg()` in the component, `DwengoUI.t()` for the editor's label and the empty Output. All are in Dutch;
+>   the other languages show English until they are translated (as for the A8 texts).
+> - **Fixed on the way:** `TabInfo.setSaved` told its listeners before it changed its state, so they read the old
+>   state. An example name like `constructor` matched an object property. Downloads in text mode without a file
+>   are called `program.cpp` (was "No file selected").
+> - **Checks:**
+>   - Unit tests (24) cover the view's files and events, the editor settings, the theme, the Output and the toolbar.
+>   - The smoke test checks that `blocks.cpp` is shown as the selected tab.
+>   - In the browser (Dutch page) at 1440×900, 1024×768, 768×1024 and 360×740: the editor fills its box (within
+>     1 px of rounding) and the page never scrolls sideways.
+>   - With the keyboard alone: Tab reaches the file tab, the seven tool buttons and the editor, and Ctrl+M then
+>     Tab leaves the editor. The arrows, F2 (rename, with the name cleaned) and Delete (asks; Escape keeps the
+>     file) work on the tabs, and the arrows, Enter and Escape in the Examples menu.
+>   - Dragging the panel handle resizes the editor and is remembered.
+>   - The IDE's own handle still works with the mouse and the keys, is remembered after a reload, and is hidden
+>     on narrow screens.
+>   - Cost: the dashboards bundle grows by 20 KB (4.4 KB gzipped).
+> - **Not done:** the serial monitor is still the prebuilt, English element (its source is not in this repo).
 
 ## What we are deliberately **not** doing
 - No new editor shell or framework rewrite. No microservices beyond the compile worker. No Kubernetes.

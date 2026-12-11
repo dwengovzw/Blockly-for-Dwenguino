@@ -639,3 +639,66 @@ img, svg {
 .readonly-simulator-button:hover {
     background: var(--dwengo-primary-hover);
 }
+
+/* The code view (A9.4): <dwengo-code-view> lays it out; these are the parts the IDE puts in it. */
+#editor_pane_editor {
+    position: relative;
+}
+/* Sized by the layout, never by the editor inside it (A9.3). */
+.textual-editor-host {
+    position: absolute;
+    inset: var(--dwengo-space-xs) 0 0 0;
+}
+.textual-output {
+    overflow: auto;
+    padding: var(--dwengo-space-s) var(--dwengo-space-l);
+    font-size: var(--dwengo-font-size-s);
+    line-height: 1.5;
+}
+.textual-output:focus-visible {
+    outline: 2px solid var(--dwengo-green);
+    outline-offset: -2px;
+}
+.textual-output__log {
+    font-family: var(--dwengo-font-mono);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+/* On --dwengo-code-bg; both at least 4.5:1. */
+.textual-output__error {
+    color: #f48771;
+}
+.textual-output__warning {
+    color: #e2c08d;
+}
+#db_code_pane serial-monitor {
+    display: block;
+    overflow: auto;
+}
+
+/* The code view's keyboard shortcuts (a dialog) */
+.dwengo-shortcuts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--dwengo-space-s) var(--dwengo-space-l);
+    margin: 0;
+}
+.dwengo-shortcuts dt,
+.dwengo-shortcuts dd {
+    margin: 0;
+}
+.dwengo-shortcuts kbd {
+    display: inline-block;
+    padding: 0 var(--dwengo-space-s);
+    border: 1px solid var(--dwengo-border-strong);
+    border-bottom-width: 2px;
+    border-radius: var(--dwengo-radius-s);
+    background: var(--dwengo-surface-alt);
+    font-family: var(--dwengo-font-mono);
+    font-size: var(--dwengo-font-size-s);
+    white-space: nowrap;
+}
+.textual-output__empty {
+    margin: 0;
+    color: var(--dwengo-text-disabled);
+}

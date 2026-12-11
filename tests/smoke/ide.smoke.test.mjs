@@ -181,6 +181,10 @@ test("the code editor (Monaco) is loaded only when the code view is opened", asy
     await page.waitForFunction((el) => el.innerText.includes("digitalWrite"), {}, editor);
     const code = await editor.evaluate((el) => el.innerText.replace(/\u00a0/g, " "));
     assert.match(code, /digitalWrite\(LED13, HIGH\)/, "the code view does not show the program of the blocks");
+    // The code view (A9.4) lists the file as a selected tab.
+    const files = await page.evaluate(() => [...document.getElementById("db_code_pane").shadowRoot.querySelectorAll(".files vaadin-tab")]
+        .map((tab) => [tab.querySelector(".file-title").textContent, tab.hasAttribute("selected")]));
+    assert.deepEqual(files, [["blocks.cpp", true]]);
     assert.ok(new Set(ideScripts).size > 1, "switching to code loaded no editor chunk");
     assert.equal(await monacoStyles(), true);
     assert.deepEqual(problems, []);

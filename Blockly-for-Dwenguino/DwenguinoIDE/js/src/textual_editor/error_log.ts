@@ -1,77 +1,61 @@
 import BindMethods from "../utils/bindmethods.js"
-import LayoutConfig from "./layout_config";
 
+/**
+ * The Output of the code view: what the compiler said, with the errors explained above it. Its styles are
+ * in DwenguinoIDE/css/ide.css (.textual-output).
+ */
 class ErrorLog{
-    containerId:string = "";
-    $_container:JQuery<HTMLElement>;
-    $_headerContainer:JQuery<HTMLElement>;
-    $_logOutputContainer:JQuery<HTMLElement>;
-    
-    constructor(containerId:string){
+    _container:HTMLElement;
+
+    constructor(container:HTMLElement){
         BindMethods(this);
-        this.containerId = containerId;
-        this.$_container = $("#" + this.containerId);
-
-        this.$_headerContainer = $("<div>");
-        this.$_headerContainer.html("Output");
-
-        this.$_logOutputContainer = $("<div>");
-        
-        this.$_container.append(this.$_headerContainer);
-        this.$_container.append(this.$_logOutputContainer);
-        
-        this.initStyle();
+        this._container = container;
+        this._container.classList.add("textual-output");
+        this._container.tabIndex = 0; // scrollable with the keyboard
+        this.clearContent();
     }
 
     /**
-     * @brief Set the style of the error pane
-     */
-    initStyle(){
-        this.$_container.css({"background-color": LayoutConfig.backgroundColor, "color": LayoutConfig.foregroundColor});
-        this.$_container.css({"position": "relative", "border-left": `solid 1px ${LayoutConfig.foregroundColor}`});
-        this.$_logOutputContainer.attr("class", "no_scrollbars");
-        this.$_logOutputContainer.css({"position": "absolute", "bottom": "0", "top": LayoutConfig.paneHeaderHeight, "left": "0px", "right": "0px", "padding": "5px 20px", "overflow": "scroll", "scrollbar-color": LayoutConfig.foregroundColor, "scrollbar-width": "thin"});
-        this.$_headerContainer.css({"height": LayoutConfig.paneHeaderHeight, "padding-left": "10px", "padding-top": "5px", "font-weight": "bold", "border-bottom": `solid ${LayoutConfig.borderColor} 1px`, "border-top": `solid ${LayoutConfig.borderColor} 1px`});
-    }
-
-    /**
-     * @brief Set the text of the editor view
-     * @param {string} logText Text to be written inside the error log view
+     * @brief Set the text of the Output
+     * @param {string} logText Text to be written inside the Output
      * @param explanation The errors in logText explained (see compile_errors), shown above it
      */
     setContent(logText:string, explanation:HTMLElement|null = null){
-        this.$_logOutputContainer.empty();
+        this._container.replaceChildren();
         // Explained errors first; the compiler output stays below them.
         if (explanation){
-            this.$_logOutputContainer.append(explanation);
+            this._container.append(explanation);
         }
+        const output = document.createElement("div");
+        output.className = "textual-output__log";
         logText.split(/\r?\n/).forEach(lineText => {
-            let lineElem = $("<div>");
-            lineElem.css({"color": this.getColorForLine(lineText)})
-            lineElem.text(lineText);
-            this.$_logOutputContainer.append(lineElem);
-        })
-        //this.$_logOutputContainer.html(logText.replace(/\n/g, "<br />"));
+            const line = document.createElement("div");
+            const kind = this.getKindOfLine(lineText);
+            if (kind){
+                line.className = `textual-output__${kind}`;
+            }
+            line.textContent = lineText;
+            output.append(line);
+        });
+        this._container.append(output);
     }
 
-    getColorForLine(lineText:string){
-        let colorMap:any = {
-            "error": "red",
-            "waring": "yellow"
+    getKindOfLine(lineText:string):"error"|"warning"|null{
+        const text = lineText.toLowerCase();
+        if (text.includes("error")){
+            return "error";
         }
-        for (const key of Object.keys(colorMap)){
-            if (lineText.toLowerCase().includes(key)){
-                return colorMap[key];
-            }
-        }
-        return "#8bab42"
+        return text.includes("warning") ? "warning" : null;
     }
 
     /**
-     * @brief Clears the content of the error log
+     * @brief Clears the content of the Output
      */
     clearContent(){
-        this.$_logOutputContainer.text("");
+        const empty = document.createElement("p");
+        empty.className = "textual-output__empty";
+        empty.textContent = DwengoUI.t("outputEmpty");
+        this._container.replaceChildren(empty);
     }
 }
 
