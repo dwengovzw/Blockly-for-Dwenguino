@@ -340,12 +340,12 @@ Blockly.Constants.Loops.CONTROL_FLOW_IN_LOOP_CHECK_MIXIN = {
         .getSurroundLoop(this)) {
       this.setWarningText(null);
       if (!this.isInFlyout) {
-        this.setEnabled(true);
+        this.setDisabledReason(false, 'CONTROL_FLOW_NOT_IN_LOOP');
       }
     } else {
       this.setWarningText(Blockly.Msg['CONTROLS_FLOW_STATEMENTS_WARNING']);
       if (!this.isInFlyout && !this.getInheritedDisabled()) {
-        this.setEnabled(false);
+        this.setDisabledReason(true, 'CONTROL_FLOW_NOT_IN_LOOP');
       }
     }
   }

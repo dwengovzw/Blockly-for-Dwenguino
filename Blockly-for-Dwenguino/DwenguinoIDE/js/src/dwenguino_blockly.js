@@ -374,7 +374,7 @@ let DwenguinoBlockly = {
           data
         );
         DwenguinoBlockly.logger.recordEvent(eventToRecord);
-      } else if (event.type == Blockly.Events.UNDO) {
+      } else if (event.type == "undo") { // Blockly 3's Events.UNDO; Blockly 13 has no such event
         var data = {};
         eventToRecord = DwenguinoBlockly.logger.createEvent(
           EVENT_NAMES.undo,
