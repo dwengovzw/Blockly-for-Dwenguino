@@ -13,10 +13,7 @@
     <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/css/all.css" rel="stylesheet">
     <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/css/style.css">
     <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/css/colors.css">
-    <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/lib/jquery-ui/jquery-ui.css">
-    <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/css/bootstrap-grid.css">
-    <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/css/bootstrap-reboot.css">
+    <link rel="stylesheet" href="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/css/ide.css">
 </head>
 <body id="db_body">
     <!--Blockly is injected into the following div, therafter it is positioned over the db_blockly div -->
@@ -27,7 +24,7 @@
             <div id="simulator_link">
                 <form target="_blank" method="post" action="<%- form_target %>" target="_blank">
                     <input type="hidden" name="xml" value="<%= blocks_xml %>" /> 
-                    <a target="_blank" class="btn simulator" role="button" aria-disabled="true" onclick="this.parentNode.submit();" style="margin-top:5px;padding: 0.375rem 0.75rem;border-radius:0.25rem;background-color:#87C544;color:white">Simulator</a>
+                    <button type="submit" class="readonly-simulator-button">Simulator</button>
                 </form>
             </div>
          <% } %>
@@ -40,7 +37,6 @@
     <!-- import jquery -->
 
     <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/lib/jquery/jquery-3.1.1.min.js"></script>
-    <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/lib/jquery-ui/jquery-ui.js"></script>
 
     <!-- Import translation fallback file, needs to be loaded before Blockly and DwenguinoBlockly -->
     <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/msg/fallback.js"></script>

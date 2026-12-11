@@ -8,7 +8,7 @@ import { Request, Response, NextFunction } from "express";
 /** Folders the browser loads from (matched against the start of the path). */
 const ALLOWED_FOLDERS = [
     "/DwenguinoIDE/js/dist/",       // simulator bundle and its chunks, Blockly with its texts and media
-    "/DwenguinoIDE/js/lib/",        // jQuery, jQuery UI, JsDiff, debugjs, ResizeSensor, ElementQueries
+    "/DwenguinoIDE/js/lib/",        // jQuery, JsDiff, debugjs, ResizeSensor, ElementQueries
     "/DwenguinoIDE/css/",
     "/DwenguinoIDE/img/",
     "/DwenguinoIDE/fonts/",

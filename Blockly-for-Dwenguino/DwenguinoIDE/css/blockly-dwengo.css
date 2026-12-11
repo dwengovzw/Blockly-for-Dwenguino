@@ -48,3 +48,15 @@
 .blocklyTrash > image:hover {
     opacity: 0.85;
 }
+/* Phones: a narrower toolbox leaves more room for the blocks. */
+@media (max-width: 599.98px) {
+    .blocklyToolboxCategory {
+        height: var(--dwengo-touch-target);
+        line-height: var(--dwengo-touch-target);
+        padding-right: var(--dwengo-space-s);
+    }
+    .blocklyToolboxCategoryLabel {
+        padding: 0 var(--dwengo-space-xs);
+        font-size: 13px;
+    }
+}

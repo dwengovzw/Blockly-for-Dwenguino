@@ -19,7 +19,7 @@ The codebase is **mid-migration between two paradigms**. Refactors should push t
 
 | Layer | Style | Direction |
 |-------|-------|-----------|
-| `Blockly-for-Dwenguino/DwenguinoIDE/js/src/` | Legacy **JS + jQuery/Bootstrap**, global `DwenguinoBlockly` god-object | ← refactor toward TS + modular services |
+| `Blockly-for-Dwenguino/DwenguinoIDE/js/src/` | Legacy **JS + jQuery**, global `DwenguinoBlockly` god-object; its header, layout and dialogs are Lit + Vaadin parts from `dashboards/js/src/components/ide/` | ← refactor toward TS + modular services |
 | `Blockly-for-Dwenguino/dashboards/js/src/` | Modern **Lit + Redux Toolkit + TypeScript** | ✅ the reference style |
 | `backend/` | **TypeScript + ESM + Express + Mongoose**, MVC | ✅ keep clean MVC |
 

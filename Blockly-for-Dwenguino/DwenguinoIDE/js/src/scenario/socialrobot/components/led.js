@@ -52,7 +52,7 @@ class SocialRobotLed extends RobotComponent{
 
 
     insertHtml() {
-        super.insertHtml("ledOptions");
+        super.insertHtml(DwenguinoBlocklyLanguageSettings.translate(["ledOptions"]));
     }
 
     toXml() {

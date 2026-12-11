@@ -61,7 +61,7 @@ flowchart LR
 ### Two coding paradigms coexist (the central architectural tension)
 | Area | Style | Notes |
 |------|-------|-------|
-| **DwenguinoIDE** (main IDE) | Legacy **ES5/ES6 + jQuery + Bootstrap**, a large global object | The oldest, largest, most feature-rich part. |
+| **DwenguinoIDE** (main IDE) | Legacy **ES5/ES6 + jQuery**, a large global object; header, layout and dialogs in Lit + Vaadin | The oldest, largest, most feature-rich part. |
 | **Dashboards** | Modern **Lit web components + Redux Toolkit**, TypeScript | Cleanly structured, slice-based state. |
 | **Editor** | **Lit** shell, TypeScript | Newest, minimal, appears to be an in-progress rewrite direction. |
 | **Backend** | **TypeScript, ESM, Express, Mongoose** | MVC-ish (routes → controllers → models). |
@@ -135,7 +135,12 @@ Blockly-for-Dwenguino/                 ← git root / workspace
 ## 5. Frontend deep-dive
 
 ### 5a. DwenguinoIDE — the main IDE (`DwenguinoIDE/js/src/`)
-The largest and oldest part. Written mostly in **plain JS with jQuery/Bootstrap**.
+The largest and oldest part. Written mostly in **plain JS with jQuery**. Its interface parts come from
+the dashboards bundle, which the IDE page loads first (`dashboards/js/src/components/ide/`):
+`dwengo-ide-layout` (editor and simulator side by side with a drag handle; tabs on narrow screens) and
+`window.DwengoUI.showDialog` (every dialog). The header in `index.ejs` uses Vaadin buttons and selects.
+Styles: `css/dwengo-theme.css` (tokens, shared with the dashboards), `css/ide.css` (the IDE's own
+interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
 
 - **`dwenguino_blockly.js`** — the entry point and a large global object `DwenguinoBlockly` that acts
   as a *god object*: it holds editor state (`workspace`, `simulatorState`, current board, current
@@ -276,8 +281,8 @@ These are candidate areas for the later cleanup/DRY/readability and UI-revamp ph
 - Generated `docs/` (JSDoc) is no longer committed (`npm run docs`).
 
 **UI/UX (for the revamp phase)**
-- The IDE UI is jQuery/Bootstrap-era; the dashboards use Vaadin + Material web components. A UI
-  revamp could standardize on the modern component set for a consistent look and feel.
+- The UI framework is Lit + Vaadin (REFACTORING_PLAN.md A8). Bootstrap and jQuery UI are gone from the
+  IDE; the dashboards still have some Material (`mwc-*`) components to replace.
 
 ---
 

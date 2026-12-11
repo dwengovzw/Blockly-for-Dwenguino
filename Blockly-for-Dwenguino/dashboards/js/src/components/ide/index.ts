@@ -4,7 +4,10 @@
  * when the IDE starts: custom elements, and window.DwengoUI for plain functions.
  */
 import "@vaadin/button";
+import "@vaadin/select";
 import "@vaadin/text-field";
+import "@vaadin/tooltip";
+import "./ide_layout";
 import { showDialog } from "./dialog";
 
 export interface DwengoUI {
