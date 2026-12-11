@@ -64,7 +64,7 @@ const PortfolioSchema = new Schema<IPortfolio>(PortfolioFields)
 const Portfolio = model<IPortfolio>('Portfolio', PortfolioSchema)
 
 export {
-    IPortfolio,
+    type IPortfolio,
     Portfolio,
-    INewPortfolio
+    type INewPortfolio
 }

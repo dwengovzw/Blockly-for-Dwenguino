@@ -15,6 +15,6 @@ interface IAnnotatedDrawingItemModel extends Model<IAnnotatedDrawingItem>{}
 const AnnotatedDrawingItem = PortfolioItem.discriminator<IAnnotatedDrawingItem, IAnnotatedDrawingItemModel>(ITEMTYPES.AnnotatedDrawing, AnnotatedDrawingItemSchema)
 
 export {
-    IAnnotatedDrawingItem,
+    type IAnnotatedDrawingItem,
     AnnotatedDrawingItem
 }

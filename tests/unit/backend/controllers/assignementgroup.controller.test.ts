@@ -11,21 +11,21 @@ import { IStudentTeam } from "../../../../backend/models/student_team.model";
 import { IAssignmentGroup } from "../../../../backend/models/assignment_group.model";
 
 // ---- ESM-compatible mocks ----
-jest.unstable_mockModule('../../../../backend/dist/models/student_team.model', () => ({
+jest.unstable_mockModule('../../../../backend/models/student_team.model', () => ({
   StudentTeam: { findOneAndDelete: jest.fn() }
 }));
 
-jest.unstable_mockModule('../../../../backend/dist/models/portfolio.model', () => ({
+jest.unstable_mockModule('../../../../backend/models/portfolio.model', () => ({
   Portfolio: {}
 }));
 
 // ---- Dynamically import after mocks ----
-const { User } = await import("../../../../backend/dist/models/user.model");
-const { ClassGroup } = await import("../../../../backend/dist/models/class_group.model");
-const { AssignmentGroup } = await import("../../../../backend/dist/models/assignment_group.model");
-const { StudentTeam } = await import("../../../../backend/dist/models/student_team.model");
-const { Portfolio } = await import("../../../../backend/dist/models/portfolio.model");
-const { AssignmentGroupController } = await import("../../../../backend/dist/controllers/assignmentgroup.controller");
+const { User } = await import("../../../../backend/models/user.model");
+const { ClassGroup } = await import("../../../../backend/models/class_group.model");
+const { AssignmentGroup } = await import("../../../../backend/models/assignment_group.model");
+const { StudentTeam } = await import("../../../../backend/models/student_team.model");
+const { Portfolio } = await import("../../../../backend/models/portfolio.model");
+const { AssignmentGroupController } = await import("../../../../backend/controllers/assignmentgroup.controller");
 
 // ---- Shared mock data ----
 let existingUser: IUser = {

@@ -4,8 +4,8 @@
 
 import { describe, expect, it, jest, beforeEach } from '@jest/globals';
 //import { mockDatabaseData } from "../../../../backend/utils/add_mock_database_data"
-import AbstractOAuthController, { safeRedirectPath, redirectUrlAfterLogin } from '../../../../backend/dist/controllers/abstract.oauth.controller';
-import { User } from '../../../../backend/dist/models/user.model';
+import AbstractOAuthController, { safeRedirectPath, redirectUrlAfterLogin } from '../../../../backend/controllers/abstract.oauth.controller';
+import { User } from '../../../../backend/models/user.model';
 import jwt from "jsonwebtoken"
 
 const mockPlatform = 'mockPlatform';

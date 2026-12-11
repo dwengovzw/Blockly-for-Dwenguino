@@ -6,14 +6,14 @@
 
 import { beforeAll, describe, expect, it } from '@jest/globals';
 import request from 'supertest';
-import { buildCompilerEnv } from '../../../../backend/dist/controllers/compile_guard';
+import { buildCompilerEnv } from '../../../../backend/controllers/compile_guard';
 
 describe('GET /healthz', () => {
     let app;
     beforeAll(async () => {
         // The server needs a cookie secret to start; tests have no .env.
         process.env.COOKIE_SECRET = process.env.COOKIE_SECRET || 'test-cookie-secret';
-        ({ app } = await import('../../../../backend/dist/server'));
+        ({ app } = await import('../../../../backend/server'));
     });
 
     it('answers 503 while the database is not connected', async () => {

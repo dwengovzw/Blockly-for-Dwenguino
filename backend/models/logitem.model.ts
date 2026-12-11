@@ -56,6 +56,6 @@ let getLogItem = function (callback, limit) {
     LogItem.find(callback).limit(limit);
 }
 
-export { getLogItem, ILogItem, LogSchemaFields, LogItemSchema }
+export { getLogItem, type ILogItem, LogSchemaFields, LogItemSchema }
 
 export default LogItem;

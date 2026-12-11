@@ -60,6 +60,6 @@ const AssignmentGroup = model<IAssignmentGroup>('AssignmentGroup', AssignmentGro
 
 
 export  {
-    IAssignmentGroup,
+    type IAssignmentGroup,
     AssignmentGroup
 }

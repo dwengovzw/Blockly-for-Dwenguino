@@ -14,6 +14,6 @@ let SolutionItemSchema = (props) => {
 }
 
 export {
-    ISolutionItem,
+    type ISolutionItem,
     SolutionItemSchema
 }

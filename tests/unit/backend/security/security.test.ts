@@ -6,11 +6,11 @@
 
 import { describe, expect, it, jest } from '@jest/globals';
 import { buildCompilerEnv, compilerUserOptions, validateSketchSource, hideServerPaths, MAX_SOURCE_LENGTH }
-    from '../../../../backend/dist/controllers/compile_guard';
-import UtilController from '../../../../backend/dist/controllers/util.controller';
-import { jsonForInlineScript } from '../../../../backend/dist/utils/safe_json';
-import { findOperatorKey, rejectOperatorKeys } from '../../../../backend/dist/middleware/reject_operator_keys';
-import { isBlockedStaticPath } from '../../../../backend/dist/middleware/static_file_guard';
+    from '../../../../backend/controllers/compile_guard';
+import UtilController from '../../../../backend/controllers/util.controller';
+import { jsonForInlineScript } from '../../../../backend/utils/safe_json';
+import { findOperatorKey, rejectOperatorKeys } from '../../../../backend/middleware/reject_operator_keys';
+import { isBlockedStaticPath } from '../../../../backend/middleware/static_file_guard';
 
 describe('compiler environment', () => {
     const serverEnv = {

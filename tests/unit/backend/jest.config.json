@@ -1,19 +1,39 @@
 {
   "testEnvironment": "node",
   "moduleNameMapper": {
-    "@exmpl/(.*)": "<rootDir>/src/$1",
-    "^\\.\\.\\/\\.\\.\\/\\.\\.\\/\\.\\.\\/backend\\/dist\\/(.*)$": "<rootDir>/../../../backend/dist/backend/$1"
+    "^(\\.{1,2}/.*)\\.js$": "$1"
   },
   "transform": {
-    "^.+\\.(t|j)s$": ["babel-jest", {
-      "presets": [
-        ["@babel/preset-env", { "targets": { "node": "current" } }],
-        ["@babel/preset-typescript", { "allowDeclareFields": true }]
-      ]
-    }]
+    "^.+\\.(t|j)s$": [
+      "babel-jest",
+      {
+        "presets": [
+          [
+            "@babel/preset-env",
+            {
+              "targets": {
+                "node": "current"
+              }
+            }
+          ],
+          [
+            "@babel/preset-typescript",
+            {
+              "allowDeclareFields": true
+            }
+          ]
+        ]
+      }
+    ]
   },
-  "extensionsToTreatAsEsm": [".ts"],
-  "moduleFileExtensions": ["ts", "js", "json"],
+  "extensionsToTreatAsEsm": [
+    ".ts"
+  ],
+  "moduleFileExtensions": [
+    "ts",
+    "js",
+    "json"
+  ],
   "verbose": true,
   "preset": "ts-jest/presets/default-esm",
   "testMatch": [

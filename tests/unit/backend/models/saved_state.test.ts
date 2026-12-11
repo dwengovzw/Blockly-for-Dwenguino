@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { SavedState } from '../../../../backend/dist/models/saved_state.model'
+import { SavedState } from '../../../../backend/models/saved_state.model'
 import { describe, expect, it } from '@jest/globals';
 import { Types } from 'mongoose';
 

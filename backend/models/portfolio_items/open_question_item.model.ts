@@ -15,6 +15,6 @@ interface IOpenQuestionItemModel extends Model<IOpenQuestionItem>{}
 const OpenQuestionItem = PortfolioItem.discriminator<IOpenQuestionItem, IOpenQuestionItemModel>(ITEMTYPES.OpenQuestion, OpenQuestionItemSchema)
 
 export {
-    IOpenQuestionItem,
+    type IOpenQuestionItem,
     OpenQuestionItem
 }

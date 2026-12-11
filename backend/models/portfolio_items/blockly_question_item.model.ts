@@ -15,6 +15,6 @@ interface IBlocklyQuestionItemModel extends Model<IBlocklyQuestionItem>{}
 const BlocklyQuestionItem = PortfolioItem.discriminator<IBlocklyQuestionItem, IBlocklyQuestionItemModel>(ITEMTYPES.BlocklyQuestion, BlocklyQuestionItemSchema)
 
 export {
-    IBlocklyQuestionItem,
+    type IBlocklyQuestionItem,
     BlocklyQuestionItem
 }

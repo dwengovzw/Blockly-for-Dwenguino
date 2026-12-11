@@ -54,6 +54,6 @@ const StudentTeam = model<IStudentTeam>('StudentTeam', StudentTeamSchema)
 
 
 export {
-    IStudentTeam,
+    type IStudentTeam,
     StudentTeam
 }

@@ -71,7 +71,7 @@ const PortfolioItemSchema = new Schema<IPortfolioItem>(PortfolioItemFields)
 const PortfolioItem = model<IPortfolioItem>(ITEMTYPES.PortfolioItem, PortfolioItemSchema)
 
 export {
-    IPortfolioItem,
+    type IPortfolioItem,
     PortfolioItem,
-    IPortfolioItemDisplayInformation
+    type IPortfolioItemDisplayInformation
 }
