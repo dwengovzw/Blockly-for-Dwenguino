@@ -248,6 +248,7 @@ var MSG_FALLBACK = {
   nameProjectToSave: "Give your project a name.",
   clear: "Clear",
   save: "Save",
+  cancel: "Cancel",
   delete: "Delete",
   restore: "Restore",
   open: "Open",

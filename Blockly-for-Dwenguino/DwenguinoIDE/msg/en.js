@@ -226,6 +226,7 @@ var MSG = {
   },
   clear: "Clear",
   save: "Save",
+  cancel: "Cancel",
   delete: "Delete",
   restore: "Restore",
   open: "Open",

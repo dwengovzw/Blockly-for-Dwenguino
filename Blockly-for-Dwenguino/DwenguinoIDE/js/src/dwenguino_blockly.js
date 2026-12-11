@@ -8,7 +8,6 @@ import jQuery from "jquery";
 //import 'jquery-ui-bundle';
 //import 'jquery-ui/ui';
 import 'jquery-ui/ui/widgets/resizable';
-import 'bootstrap';
 import TextualEditor from './textual_editor/textual_editor.ts'
 import { renderCompileErrors } from './compile_errors/render_compile_errors.ts'
 import { ScenarioNames } from './simulation/dwenguino_simulation.js'
@@ -195,7 +194,8 @@ let DwenguinoBlockly = {
           }
         },
         (err) => {
-          console.error(err);
+          // Closing the dialog without a file is a normal choice.
+          console.debug(err);
         }
       );
     });
@@ -222,12 +222,6 @@ let DwenguinoBlockly = {
     // The cookie information stays reachable, so a choice about analytics can be changed later.
     $("#db_menu_item_cookies").on("click", () => {
       DwenguinoBlockly.cookiesInformation.initCookiesInformation();
-    });
-
-    $("#submit_save_modal_dialog_button").on("click", (e) => {
-      setTimeout(() => {
-        DwenguinoBlockly.saveStateHandler(true, true);
-      });
     });
 
     document.addEventListener("keydown", (e) => {
@@ -542,9 +536,8 @@ let DwenguinoBlockly = {
     );
     DwenguinoBlockly.logger.recordEvent(event);
   },
-  saveStateHandler: async function (notify = true, inCloud=false) {
-    let name =
-      $("#saveToProfileModal .modal-body #filename").val() || "no name";
+  saveStateHandler: async function (notify = true, inCloud = false, name = "") {
+    name = name.trim() || "no name";
     let view = DwenguinoBlockly.currentProgrammingContext;
     let scenario =
       DwenguinoBlockly.simulationEnvironment.getCurrentScenario().name;
@@ -655,8 +648,6 @@ let DwenguinoBlockly = {
         ])
       );
       console.log(e);
-    } finally {
-      $("#saveToProfileModal .modal-body #filename").val("");
     }
   },
   saveStateIntoLocalstorage: function (serializedState) {
@@ -919,38 +910,41 @@ let DwenguinoBlockly = {
   },
 
   showModalErrorDialog: function (error) {
-    // Set modal dialog error messages.
-    $("#errorModal .modal-header").html(
-      DwenguinoBlocklyLanguageSettings.translate(["downloadError"])
-    );
-    $("#errorModal .modal-body .message").html(
-      DwenguinoBlocklyLanguageSettings.translate(["compileError"])
-    );
+    const translate = (key) => DwenguinoBlocklyLanguageSettings.translate(key);
+    const timedOut = error.message && error.message.signal === "SIGTERM";
     // What the compiler complains about, in words a student understands.
-    const explained = error.message.signal === "SIGTERM" ? null : DwenguinoBlockly.renderCompileErrors(error.trace);
+    const explained = timedOut ? null : DwenguinoBlockly.renderCompileErrors(error.trace);
+    const body = document.createElement("div");
+    body.className = "compile-error-dialog";
     if (explained) {
-      $("#errorModal .modal-header").text(
-        DwenguinoBlocklyLanguageSettings.translate(["compileErrors", "title"])
-      );
-      $("#errorModal .modal-body .message").empty().append(explained);
-    }
-
-    // Create additional info button
-    $("#errorModal .modal-body .console").hide();
-    $("#errorModal .modal-body .error_details").off("click");
-    const showOutput = DwenguinoBlocklyLanguageSettings.translate(["compileErrors", "showOutput"]);
-    $("#errorModal .modal-body .error_details").attr({ title: showOutput, "aria-label": showOutput });
-    $("#errorModal .modal-body .error_details").click(function () {
-      $("#errorModal .modal-body .console").toggle();
-    });
-
-    if (error.message.signal === "SIGTERM") {
-      $("#errorModal .modal-body .console").html("Operation timed out");
+      body.append(explained);
     } else {
-      // Compiler output contains the program's code: show it as text, never as HTML.
-      $("#errorModal .modal-body .console").text(error.trace);
+      const message = document.createElement("p");
+      message.className = "compile-error-dialog__message";
+      message.textContent = translate(["compileError"]);
+      body.append(message);
     }
-    $("#errorModal").modal("show");
+    // The compiler's own output, one click away. It contains the program's code: text, never HTML.
+    const details = document.createElement("details");
+    details.className = "compile-error-dialog__output";
+    const summary = document.createElement("summary");
+    summary.textContent = translate(["compileErrors", "showOutput"]);
+    const output = document.createElement("pre");
+    output.textContent = timedOut ? "Operation timed out" : error.trace;
+    details.append(summary, output);
+    body.append(details);
+    window.DwengoUI.showDialog({
+      id: "errorModal",
+      title: explained ? translate(["compileErrors", "title"]) : DwenguinoBlockly.plainText(translate(["downloadError"])),
+      body,
+      width: "44rem",
+    });
+  },
+  /** Text of a message that may contain HTML (some translations do), for places that show text. */
+  plainText: function (html) {
+    const element = document.createElement("div");
+    element.innerHTML = html;
+    return element.textContent.trim();
   },
   /** The compiler output explained, or null when there is no error to explain. */
   renderCompileErrors: function (trace) {
@@ -959,14 +953,24 @@ let DwenguinoBlockly = {
     );
   },
 
+  /**
+   * Shows a message in a dialog.
+   * @param {string} title Text, or a translation that contains HTML (only its text is shown)
+   * @param {string|Node} message HTML from the translations, or a node
+   * @return the dialog (see dashboards/js/src/components/ide/dialog.ts)
+   */
   showNotificationModal: function (title, message) {
-    // Set modal dialog error messages.
-    $("#notificationModal .modal-header").html(title);
-    $("#notificationModal .modal-header").append(
-      '<button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal"><span aria-hidden="true">&times;</span></button></div>'
-    );
-    $("#notificationModal .modal-body .message").html(message);
-    $("#notificationModal").modal("show");
+    let body = message;
+    if (typeof message === "string") {
+      body = document.createElement("div");
+      body.innerHTML = message; // translations only, never user input
+    }
+    return window.DwengoUI.showDialog({
+      id: "notificationModal",
+      title: DwenguinoBlockly.plainText(title),
+      body,
+      width: "36rem",
+    });
   },
 
   /**
@@ -993,26 +997,46 @@ let DwenguinoBlockly = {
     ];
     const message =
       "<ol>" + steps.map((step) => "<li>" + escape(step) + "</li>").join("") + "</ol>" +
-      '<label><input type="checkbox" id="uf2_help_hide"> ' + escape(translate("uf2HelpDontShowAgain")) + "</label>";
-    DwenguinoBlockly.showNotificationModal(escape(translate("uf2HelpTitle")), message);
-    $("#notificationModal").one("hidden.bs.modal", () => {
-      if ($("#uf2_help_hide").is(":checked") && window.localStorage) {
+      '<label class="dialog-checkbox"><input type="checkbox" id="uf2_help_hide"> ' + escape(translate("uf2HelpDontShowAgain")) + "</label>";
+    const body = document.createElement("div");
+    body.innerHTML = message;
+    DwenguinoBlockly.showNotificationModal(translate("uf2HelpTitle"), body).closed.then(() => {
+      if (body.querySelector("#uf2_help_hide").checked && window.localStorage) {
         window.localStorage.setItem(storageKey, "1");
       }
     });
   },
 
+  /** Asks for a name, then saves the program in the user's account. */
   showSaveToProfileModal: function () {
-    $("#saveToProfileModal .modal-header").html(
-      DwenguinoBlocklyLanguageSettings.translate(["saveToProfile"])
-    );
-    $("#saveToProfileModal .modal-header").append(
-      '<button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>'
-    );
-    $("#saveToProfileModal .modal-body .message").html(
-      DwenguinoBlocklyLanguageSettings.translate(["nameProjectToSave"])
-    );
-    $("#saveToProfileModal").modal("show");
+    const translate = (key) => DwenguinoBlocklyLanguageSettings.translate([key]);
+    const body = document.createElement("div");
+    const field = document.createElement("vaadin-text-field");
+    field.id = "filename";
+    field.label = translate("nameProjectToSave");
+    field.style.width = "100%";
+    body.append(field);
+    const dialog = window.DwengoUI.showDialog({
+      id: "saveToProfileModal",
+      title: translate("saveToProfile"),
+      body,
+      width: "28rem",
+      buttons: [
+        { label: translate("cancel"), value: "cancel", theme: "tertiary" },
+        { label: translate("save"), value: "save", theme: "primary" },
+      ],
+    });
+    field.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        dialog.close("save");
+      }
+    });
+    setTimeout(() => field.focus(), 100);
+    dialog.closed.then((value) => {
+      if (value === "save") {
+        DwenguinoBlockly.saveStateHandler(true, true, field.value);
+      }
+    });
   },
 
   disableRunButton: function () {

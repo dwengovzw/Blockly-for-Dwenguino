@@ -11,6 +11,7 @@
     <%# Colours, fonts and spacing shared with the dashboards (REFACTORING_PLAN.md A8.2) %>
     <link rel="stylesheet" href="<%- base_url -%>/dwenguinoblockly/DwenguinoIDE/css/dwengo-theme.css">
     <link rel="stylesheet" href="<%- base_url -%>/dwenguinoblockly/DwenguinoIDE/css/blockly-dwengo.css">
+    <link rel="stylesheet" href="<%- base_url -%>/dwenguinoblockly/DwenguinoIDE/css/ide.css">
     <link rel="stylesheet" href="<%- base_url -%>/dwenguinoblockly/DwenguinoIDE/css/all.css" rel="stylesheet">
     <link rel="stylesheet" href="<%- base_url -%>/dwenguinoblockly/DwenguinoIDE/css/style.css">
     <link rel="stylesheet" href="<%- base_url -%>/dwenguinoblockly/DwenguinoIDE/css/colors.css">
@@ -91,98 +92,7 @@
         </category>
     </xml>
 
-    <div id="dropzoneModal" class="modal fade" role="dialog">
-        <div id="modalDialog" class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                </div>
-                <div class="modal-body">
-                    <div class="message"></div>
-                </div>
-                <div class="modal-footer">
-                    <button id="submit_upload_modal_dialog_button" type="button" class="btn btn-default" data-dismiss="modal" data-bs-dismiss="modal">Ok</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="saveToProfileModal" class="modal fade" role="dialog">
-        <div id="modalDialog" class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                </div>
-                <div class="modal-body">
-                    <div class="message"></div>
-                    <div class="filename"><input id="filename" type="text"></input></div>
-                </div>
-                <div class="modal-footer">
-                    <button id="submit_save_modal_dialog_button" type="button" class="btn btn-default" data-dismiss="modal" data-bs-dismiss="modal">Ok</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="notificationModal" class="modal fade" role="dialog">
-        <div id="modalDialog" class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                </div>
-                <div class="modal-body">
-                    <div class="message"></div>
-                </div>
-                <div class="modal-footer">
-                    <button id="notification_modal_dialog_button" type="button" class="btn btn-default" data-dismiss="modal" data-bs-dismiss="modal">Ok</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal dialog to show error information-->
-    <div id="errorModal" class="modal fade" role="dialog">
-            <div class="modal-dialog"><!-- Modal content-->
-                <div class="modal-content">
-                    <div class="modal-header">
-                    Error
-                    </div>
-                    <div class="modal-body">
-                        <div class="message"></div>
-                        <button class="error_details"><span class="fas fa-terminal"></span></button>
-                        <div class="console"></div>
-                    </div>
-                    <div class="modal-footer">
-                    <button id="submit_modal_error_dialog" type="button" class="btn btn-default" data-dismiss="modal" data-bs-dismiss="modal">Ok</button>
-                    </div>
-                </div>
-            </div>
-    </div>
-
-    <div id="cookiesModal" class="modal fade" role="dialog">
-        <div class="modal-dialog"><!-- Modal content-->
-            <div class="modal-content">
-                <div class="modal-header">
-                </div>
-                <div class="modal-body">
-                    <div class="message"></div>
-                </div>
-                <div class="modal-footer">
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="arduinoWarningModal" class="modal fade" role="dialog">
-        <div class="modal-dialog"><!-- Modal content-->
-            <div class="modal-content">
-                <div class="modal-header">
-                </div>
-                <div class="modal-body">
-                    <div class="message"></div>
-                </div>
-                <div class="modal-footer">
-                </div>
-            </div>
-        </div>
-    </div>
+    <%# Dialogs: window.DwengoUI.showDialog (dashboards/js/src/components/ide/dialog.ts) %>
 
     <!-- set base path for front end application-->
     <script nonce="<%- nonce -%>">

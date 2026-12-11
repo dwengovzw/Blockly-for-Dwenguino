@@ -21,91 +21,82 @@ class FileIOController {
     }
 
     /**
-     * Displays a dialog to upload a text (text) file
-     * @returns a promise which returns the contents of the file
+     * Displays a dialog to open a text file: chosen with a button or dropped on the dialog.
+     * @returns a promise for {filename, content}; rejected when the dialog is closed without a file
      */
     static uploadTextFile() {
-        return new Promise((res, rej) => {
-            let text = "";
-            let fileName = ""
-            if (window.File && window.FileReader && window.FileList && window.Blob) {
+        const t = (key) => DwenguinoBlocklyLanguageSettings.translateFrom('dropzone', [key]);
+        if (!(window.File && window.FileReader)) {
+            return Promise.reject("File IO libraries not supported");
+        }
+        let chosen = null;
 
-                $('#dropzoneModal .modal-header').empty();
-                $('#dropzoneModal .modal-header').append('<h4 class="modal-title">Upload</h4>');
-                $('#dropzoneModal .modal-header').append('<button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>');
-                $('#dropzoneModal .modal-body .message').empty();
-                $('#dropzoneModal .modal-body .message').append('<p>' + DwenguinoBlocklyLanguageSettings.translateFrom('dropzone',['dictSelectFile']) + '</p>');
-                $('#dropzoneModal .modal-body .message').append('<label for="fileInput" class="form-label">Choose file </label><input type="file" id="fileInput" class="form-control">');
-                $('#dropzoneModal .modal-body .message').append('<div id="filedrag">' + DwenguinoBlocklyLanguageSettings.translateFrom('dropzone',['dictDefaultMessage']) + '</div>');
-                $('#dropzoneModal .modal-body .message').append('<pre id="fileDisplayArea"></pre>');
-                $('#dropzoneModal .modal-footer').empty();
-                $('#dropzoneModal .modal-footer').append('<button id="submit_upload_modal_dialog_button" type="button" class="btn btn-default" data-dismiss="modal" data-bs-dismiss="modal">Ok</button>');
+        const body = document.createElement("div");
+        body.className = "file-drop";
+        const input = document.createElement("input");
+        input.type = "file";
+        input.id = "fileInput";
+        input.accept = ".xml,.cpp,.ino,.h,.txt,text/*";
+        input.className = "file-drop__input";
+        const zone = document.createElement("label");
+        zone.htmlFor = input.id;
+        zone.className = "file-drop__zone";
+        zone.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">upload_file</span>';
+        const choose = document.createElement("span");
+        choose.className = "file-drop__choose";
+        choose.textContent = t("dictChooseFile");
+        const hint = document.createElement("span");
+        hint.textContent = t("dictDefaultMessage");
+        zone.append(choose, hint);
+        const status = document.createElement("p");
+        status.className = "file-drop__status";
+        status.setAttribute("role", "status");
+        body.append(input, zone, status);
 
-                $("#dropzoneModal").modal('show');
+        const dialog = window.DwengoUI.showDialog({
+            id: "dropzoneModal",
+            title: t("dictSelectFile"),
+            body,
+            width: "28rem",
+            buttons: [{ label: "OK", value: "ok", theme: "primary" }],
+        });
 
-                var processFile = function (file) {
-                    var textType = /text.*/;
-
-                    if (file.type.match(textType) || file.name.endsWith(".cpp")) {
-                        var reader = new FileReader();
-
-                        reader.onload = function (e) {
-                            fileDisplayArea.innerText = file.name;
-                            fileName = file.name
-                            text = reader.result;
-                        }
-
-                        reader.readAsText(file);
-                    } else {
-                        fileDisplayArea.innerText = DwenguinoBlocklyLanguageSettings.translateFrom('dropzone',['dictFileNotSupported']);
-                    }
-                }
-
-                var fileInput = document.getElementById('fileInput');
-                var fileDisplayArea = document.getElementById('fileDisplayArea');
-
-                fileInput.addEventListener('change', function (e) {
-                    var file = fileInput.files[0];
-                    processFile(file);
-                });
-
-                // file drag hover
-                var FileDragHover = function (e) {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    e.target.className = (e.type == "dragover" ? "hover" : "");
-                };
-
-                // file selection
-                var FileSelectHandler = function (e) {
-                    // cancel event and hover styling
-                    FileDragHover(e);
-                    // fetch FileList object
-                    var files = e.target.files || e.dataTransfer.files;
-                    var file = files[0];
-                    processFile(file);
-                };
-
-                var filedrag = document.getElementById("filedrag");
-                filedrag.addEventListener("dragover", FileDragHover, false);
-                filedrag.addEventListener("dragleave", FileDragHover, false);
-                filedrag.addEventListener("drop", FileSelectHandler, false);
-                filedrag.style.display = "block";
-
-                $("#dropzoneModal").on('click',(e) => {
-                    let target  = $(e.target);
-                    if (target.is("button.close") || target.is("div#dropzoneModal.modal.fade")){
-                        rej("Dialog closed without result");
-                    }
-                });
-
-                $("#submit_upload_modal_dialog_button").click(function () {
-                    res({filename: fileName, content: text});
-                });
-
-            } else {
-                rej("File IO libraries not supported");
+        const processFile = (file) => {
+            if (!file) {
+                return;
             }
+            if (file.type.match(/text.*/) || /\.(cpp|ino|h|xml|txt)$/i.test(file.name)) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    chosen = { filename: file.name, content: reader.result };
+                    status.textContent = file.name;
+                    status.classList.remove("file-drop__status--error");
+                };
+                reader.readAsText(file);
+            } else {
+                chosen = null;
+                status.textContent = t("dictFileNotSupported");
+                status.classList.add("file-drop__status--error");
+            }
+        };
+        input.addEventListener("change", () => processFile(input.files[0]));
+        const hover = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            zone.classList.toggle("file-drop__zone--hover", e.type === "dragover");
+        };
+        zone.addEventListener("dragover", hover);
+        zone.addEventListener("dragleave", hover);
+        zone.addEventListener("drop", (e) => {
+            hover(e);
+            processFile(e.dataTransfer.files[0]);
+        });
+
+        return dialog.closed.then((value) => {
+            if (value === "ok" && chosen) {
+                return chosen;
+            }
+            throw "Dialog closed without result";
         });
     }
 }

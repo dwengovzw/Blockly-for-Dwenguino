@@ -284,6 +284,7 @@ var MSG = {
   stepperMotorTooltip: "Kies welke van de twee motoren van de tekenrobot dat je wil aansturen.",
   clear: "Wissen",
   save: "Opslaan",
+  cancel: "Annuleren",
   delete: "Verwijder",
   restore: "Herstellen",
   open: "Open",

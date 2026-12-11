@@ -1,0 +1,162 @@
+/*
+ * The IDE's own interface (REFACTORING_PLAN.md A8.3); tokens in dwengo-theme.css.
+ */
+
+/* Contents of the IDE's dialogs */
+.compile-error-dialog__message {
+    margin: 0 0 var(--dwengo-space-l);
+    white-space: pre-line;
+}
+.compile-error-dialog__output summary {
+    color: var(--dwengo-text-secondary);
+    cursor: pointer;
+}
+.compile-error-dialog__output pre {
+    max-height: 40vh;
+    overflow: auto;
+    margin: var(--dwengo-space-s) 0 0;
+    padding: var(--dwengo-space-m);
+    border-radius: var(--dwengo-radius-m);
+    background: var(--dwengo-code-bg);
+    color: var(--dwengo-code-text);
+    font: 0.85rem/1.4 var(--dwengo-font-mono);
+    white-space: pre-wrap;
+}
+.dialog-checkbox {
+    display: flex;
+    align-items: center;
+    gap: var(--dwengo-space-s);
+    min-height: var(--dwengo-touch-target);
+}
+
+.file-drop__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+.file-drop__zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--dwengo-space-xs);
+    padding: var(--dwengo-space-xl);
+    border: 2px dashed var(--dwengo-border-strong);
+    border-radius: var(--dwengo-radius-l);
+    color: var(--dwengo-text-secondary);
+    text-align: center;
+    cursor: pointer;
+}
+.file-drop__zone .material-symbols-outlined {
+    font-size: 40px;
+    color: var(--dwengo-primary);
+}
+.file-drop__input:focus-visible + .file-drop__zone,
+.file-drop__zone:hover,
+.file-drop__zone--hover {
+    border-color: var(--dwengo-primary);
+    background: var(--dwengo-green-lighter);
+}
+.file-drop__choose {
+    color: var(--dwengo-primary);
+    font-weight: 600;
+}
+.file-drop__status {
+    min-height: 1.5em;
+    margin: var(--dwengo-space-s) 0 0;
+    font-weight: 500;
+}
+.file-drop__status--error {
+    color: var(--dwengo-error);
+}
+
+.cookie-information h3 {
+    margin: var(--dwengo-space-xl) 0 var(--dwengo-space-s);
+    font-size: var(--dwengo-font-size-l);
+}
+.cookie-information h4 {
+    margin: var(--dwengo-space-l) 0 var(--dwengo-space-xs);
+    font-size: var(--dwengo-font-size-m);
+}
+.cookie-information h5 {
+    margin: var(--dwengo-space-s) 0 var(--dwengo-space-xs);
+    font-size: var(--dwengo-font-size-m);
+    font-style: italic;
+    font-weight: 500;
+}
+.cookie-information__choice {
+    font-style: italic;
+}
+.cookie-information__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--dwengo-space-s);
+}
+
+/* Social robot component options: rows of label + control (the markup still uses grid class names). */
+.component-options .row {
+    display: grid;
+    grid-template-columns: minmax(6rem, auto) 1fr;
+    align-items: center;
+    gap: var(--dwengo-space-s) var(--dwengo-space-l);
+    margin: 0 0 var(--dwengo-space-l);
+}
+.component-options .row > [class*="col"] {
+    min-width: 0;
+}
+.component-options select,
+.component-options input[type="text"],
+.component-options input[type="number"] {
+    min-height: 36px;
+    padding: 0 var(--dwengo-space-s);
+    border: 1px solid var(--dwengo-border-strong);
+    border-radius: var(--dwengo-radius-s);
+    background: var(--dwengo-surface);
+    font: inherit;
+}
+.component-options input[type="range"] {
+    width: 100%;
+    accent-color: var(--dwengo-primary);
+}
+.component-options .pinButton {
+    min-width: 3rem;
+    min-height: 36px;
+    margin: 0 var(--dwengo-space-xs) var(--dwengo-space-xs) 0;
+    padding: 0 var(--dwengo-space-s);
+    border: 1px solid var(--dwengo-border-strong);
+    border-radius: var(--dwengo-radius-s);
+    background: var(--dwengo-surface);
+    color: var(--dwengo-text);
+    font: 500 var(--dwengo-font-size-s) var(--dwengo-font);
+    cursor: pointer;
+}
+.component-options .pinButton:hover {
+    border-color: var(--dwengo-primary);
+}
+.component-options .pinButton.option_button_selected {
+    border-color: var(--dwengo-primary);
+    background: var(--dwengo-primary);
+    color: var(--dwengo-on-primary);
+}
+.component-options .pinButton.option_button_disabled {
+    opacity: 0.4;
+}
+.component-options .slider {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--dwengo-surface-sunken);
+    opacity: 1;
+}
+.component-options .slider::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--dwengo-primary);
+}
+.component-options .slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 50%;
+    background: var(--dwengo-primary);
+}

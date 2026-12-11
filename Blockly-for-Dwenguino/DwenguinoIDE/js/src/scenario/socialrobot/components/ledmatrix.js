@@ -1,3 +1,4 @@
+import { createOptionsDialog, showOptionsDialog, removeOptionsDialog } from './options_dialog.js';
 import { AbstractRobotComponent } from './abstract_robot_component.js'
 import { TypesEnum } from '../robot_components_factory.js';
 import BindMethods from "../../../utils/bindmethods.js"
@@ -168,29 +169,16 @@ class SocialRobotLedMatrix extends AbstractRobotComponent{
         }
     }
 
-    showDialog(){
-        $("#componentOptionsModal").modal('show');
+    showDialog() {
+        showOptionsDialog();
     }
     
-    removeDialog(){
-        $('div').remove('#componentOptionsModal');
-        $('.modal-backdrop').remove();
+    removeDialog() {
+        removeOptionsDialog();
     }
 
     createComponentOptionsModalDialog(headerTitle){
-        this.removeDialog();
-    
-        $('#db_body').append('<div id="componentOptionsModal" class="modal fade" role="dialog"></div>');
-        $('#componentOptionsModal').append('<div id="componentOptionsModalDialog" class="modal-dialog"></div>');
-    
-        $('#componentOptionsModalDialog').append('<div id="componentOptionsModalContent" class="modal-content"></div>');
-    
-        $('#componentOptionsModalContent').append('<div id="componentOptionsModalHeader" class="modal-header"></div>');
-        $('#componentOptionsModalContent').append('<div id="componentOptionsModalBody" class="modal-body container"></div>');
-        $('#componentOptionsModalContent').append('<div id="componentOptionsModalFooter" class="modal-footer"></div>');
-    
-        $('#componentOptionsModalHeader').append('<h4 class="modal-title">'+ headerTitle +'</h4>');
-        $('#componentOptionsModalHeader').append('<button type="button" class="close" data-dismiss="modal" data-bs-dismiss="modal">&times;</button>');
+        createOptionsDialog(headerTitle);
 
         this.createPinOptionsInModalDialog();
     }

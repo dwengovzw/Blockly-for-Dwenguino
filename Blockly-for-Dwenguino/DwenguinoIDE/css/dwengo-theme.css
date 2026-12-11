@@ -169,3 +169,27 @@ select:focus-visible,
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Dialogs (vaadin-dialog, see dashboards/js/src/components/ide/dialog.ts) */
+vaadin-dialog.dwengo-dialog::part(overlay) {
+    border-radius: var(--dwengo-radius-l);
+    box-shadow: var(--dwengo-shadow-l);
+    max-width: calc(100vw - 2rem);
+    max-height: calc(100vh - 2rem);
+}
+vaadin-dialog.dwengo-dialog::part(header) {
+    padding: var(--dwengo-space-m) var(--dwengo-space-m) var(--dwengo-space-s) var(--dwengo-space-xl);
+}
+vaadin-dialog.dwengo-dialog::part(title) {
+    font-size: var(--dwengo-font-size-l);
+    font-weight: 600;
+}
+vaadin-dialog.dwengo-dialog::part(content) {
+    padding: var(--dwengo-space-s) var(--dwengo-space-xl) var(--dwengo-space-l);
+    line-height: 1.5;
+}
+vaadin-dialog.dwengo-dialog::part(footer) {
+    gap: var(--dwengo-space-s);
+    padding: var(--dwengo-space-m) var(--dwengo-space-xl);
+    background: var(--dwengo-surface-alt);
+}
