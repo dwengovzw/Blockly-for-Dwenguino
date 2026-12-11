@@ -30,7 +30,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | Jan 2027 | A3 delete dead weight, A4 tests | B1–B3 GitHub Actions, GHCR, Renovate | — |
 | Feb–Mar 2027 | A5 compile service, A6 privacy | B4–B5 automatic staging, retire Jenkins | **Window 2** (school holiday, e.g. spring break): move to a new server |
 | Spring–Summer 2027 | A7 Blockly v12 | — | Shut down the old server |
-| Later, opportunistic | A8 UI refresh | — | — |
+| Later, opportunistic | A8 UI refresh; A9 textual editor (A9.1 right away) | — | — |
 
 > ⚠️ The one exception to "application first": **Window 1 (backups) should be scheduled as soon as possible.**
 > Today the only database backup is a single copy on the same disk as the database, and it is deleted before each
@@ -48,6 +48,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A6 Privacy | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. |
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
+| A9 Textual editor | Not started. Audited 11 December. A9.1 fixes a script injection through file names in the code view, so do it first. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -357,10 +358,93 @@ Only for screens you are touching anyway:
 > shadow roots get Dwengo's colours from `dashboards/js/src/styles/vaadin_theme.ts`. The Material web
 > components (`@material/mwc-*`) also went: the dashboards now use only Vaadin.
 
+## A9. Textual editor (Monaco) *(M–L; A9.1 first and soon)*
+
+The code view (`DwenguinoIDE/js/src/textual_editor/`, about 900 lines plus 500 lines of example programs) was
+left out of A8. It is still jQuery with inline styles, and the editor itself is barely configured.
+
+> **Audit, 11 December 2026.** Done by reading the code and with a headless Chrome check at 1400, 1000 and 390 px
+> on the dev build.
+>
+> **Security**
+> - **Script injection through the file name (high).** `editor_pane.ts` puts a tab's title into the page with
+>   jQuery `.html()`. Titles come from `POST /openTextualProgram`, from saved programs and from uploaded files.
+>   `/openTextualProgram` accepts a form from any site, without a login, and the CSP allows inline event handlers
+>   (`scriptSrcAttr: 'unsafe-inline'`). A form on another site that posts the file name
+>   `<img src=x onerror=…>` therefore runs script on the IDE's origin; the browser check confirmed it. The
+>   SameSite=Strict session cookie does not stop this: the injected script's own requests are same-site, so it can
+>   call the API as the logged-in user.
+>
+> **Layout**
+> - `automaticLayout` is commented out and nothing calls `editor.layout()`, so an editor keeps the size it had
+>   when it was created. At 1000 px it stays 699 px wide in a 500 px column and taller than its pane, and the serial
+>   monitor is pushed partly off screen.
+> - The code view sizes itself with `100vw` and `50vw` and absolute positioning instead of following its pane. At
+>   390 px the editor, the Output pane and the serial monitor stand side by side, and the code column is 100 px wide.
+> - Its colours are hard-coded (`layout_config.ts`, Monaco's `vs-dark`) instead of the A8.2 tokens.
+> - Tabs are `<span>`s with click handlers: they can't be reached with the keyboard and have no roles, and the
+>   close icon has no label. Renaming works only by double-click, and closing an unsaved tab uses `confirm()`.
+>
+> **Editor lifecycle**
+> - Every tab creates its own Monaco editor. Closing a tab removes its DOM but never disposes the editor or its model.
+> - Each switch from Blocks to Code opens another `blocks.cpp` tab if the generated code has changed. Tabs are
+>   matched by identical code, so two different files with the same text also collapse into one tab.
+> - `setCode`, `looseFocus` and `createDCmotorDependencyProposals` are unused or empty.
+> - The copy fallback creates a `<dummy-text-area>` element, so it never copies.
+>
+> **IntelliSense**
+> - There is one completion provider, a fixed list of 199 items ("many thanks to gpt for this"). Every item is
+>   offered everywhere, whatever comes before the cursor.
+> - The list has problems of its own:
+>   - Methods are offered without their object (`write` 7 times, `begin` 5 times).
+>   - It includes the private fields of `LiquidCrystal` (`_rs_pin`, …).
+>   - `snippetCompletionProvider` is not a Monaco option.
+>   - The documentation texts are English only.
+> - **Missing:**
+>   - The boards' own names: `LEDS`, `SW_N`…`SW_C`, `BUZZER` and `PRESSED`.
+>   - Methods after a dot for objects the student declared: `Servo s; s.` should list Servo's methods.
+>   - Signature help and hover.
+> - The list is the same for all three boards, although the V3 (ESP32-S3) and the Halberd have other libraries.
+> - Compile errors appear only as text in the Output pane. The editor shows no squiggles, and clicking an error
+>   doesn't jump to its line, although A8.1 already parses the line numbers (`compile_errors/explain_compile_errors.ts`).
+>
+> **Build and loading**
+> - `MonacoWebpackPlugin` runs with its defaults, so the build emits workers for TypeScript, CSS, HTML and JSON
+>   (the TypeScript worker alone is 13 MB in the dev build) and 81 language chunks. The page uses only C++: the
+>   check showed that the browser loads only the `cpp` chunk and `editor.worker.js`.
+> - Monaco is in the main IDE bundle, so every visitor downloads it, including students who never open the code view.
+> - Monaco 0.55.1 bundles a vulnerable `dompurify` (high, the one advisory A1.9 left). A1.9 left the upgrade
+>   (now 0.58) to Renovate, which does not exist yet (B3).
+>
+> **Texts and tests**
+> - "Output" and "No file selected" are hard-coded English.
+> - The serial monitor is a prebuilt file (`dashboards/assets/js/serial-monitor.js`) whose source is not in this
+>   repo, and it is English.
+> - Monaco's own menus are English.
+> - There are no tests for the code view.
+
+| # | Step | Done when |
+|---|------|-----------|
+| A9.1 | **Fix the file-name injection** *(S, before B)*. Set tab titles with `textContent`, never `.html()`. In addition, the server limits file names in `/openTextualProgram` and in saved programs to a short name of letters, digits, spaces and `._-` (otherwise `program.cpp`). | The cross-site form post shows the name as text and runs nothing; unit tests for the route, the saved-state check and the tab header. |
+| A9.2 | **Monaco current and smaller.** Upgrade `monaco-editor` (0.58 now) and its webpack plugin. If the plugin does not support the new version, use Monaco's own worker setup. Build only `cpp` and the features in use. Load Monaco with a dynamic `import()` the first time the code view opens, or when a program opens in text mode. | `npm audit` shows no Monaco/dompurify advisory; `dist` has one worker and no other language chunks; the IDE in blocks mode loads no Monaco code (bytes before and after in the PR); smoke test passes. |
+| A9.3 | **One editor with a model per tab.** One Monaco editor, one text model per tab, and each tab's cursor and scroll position kept when switching. Models are disposed on close. The editor follows its container (a `ResizeObserver` calling `editor.layout()`, as Blockly does since A8.4), and `fixedOverflowWidgets` keeps suggestions from being clipped. Blocks → Code reuses `blocks.cpp` while the student hasn't changed it, otherwise opens `blocks (2).cpp`. Remove the dead code and the broken copy fallback (the clipboard API works on https in every supported browser). The saved-state schema stays the same. | Unit tests for opening, renaming, closing and saving tabs and for a save/load round trip; in the browser check the editor always has its pane's size. |
+| A9.4 | **The code view in Lit + Vaadin, for every screen size.** A `dwengo-code-view` component with: a toolbar (copy, examples, font size − / +); file tabs (`vaadin-tabs`, keyboard-reachable, a labelled close button, rename in a text field, an unsaved marker); the editor; and below it an Output / Serial monitor panel (`vaadin-tabsheet`), resizable with the A8.4 split handle. Below 768 px the panel becomes a tab next to the editor, and Monaco drops the minimap and uses a larger font. A Monaco theme from the A8.2 tokens; the unsaved-tab question uses the A8.3 dialog. Document Monaco's Ctrl+M (Tab moves focus) next to the editor, so keyboard users are not trapped. All texts through `msg()`. | Usable at 360, 768 and 1024 px and on desktop (screenshots in the PR); the code view works with the keyboard alone; smoke test passes. |
+| A9.5 | **IntelliSense from a board catalog.** A typed catalog per board: functions, constants, classes with their public methods, signatures and a one-line description. A script generates a first version once from the board's headers (`backend/compilation/hardware/dwengo/<arch>/`, `board_libraries/`, the Arduino core), then it is curated by hand. Descriptions go through `msg()`, English and Dutch first. Providers: completion (global names; after `x.` the methods of `x`'s class, found by a simple scan for declarations such as `Servo x;` plus the library objects such as `dwenguinoLCD`), signature help on `(` and `,`, and hover. Keep the snippets (setup/loop skeleton, control structures). The catalog follows the board selector. Replaces the 199-item list. | Unit tests for the declaration scan and the providers; after `Servo s;`, typing `s.` lists only Servo's methods; `SW_N` and `LEDS` are suggested; V3-only libraries appear only for the V3. |
+| A9.6 | **Compile errors in the editor.** After a compile, turn the parsed errors (`explainCompileErrors`) into Monaco markers on the right tab: a squiggle on the line, with the student-friendly text on hover. Clicking an error in Output moves the cursor to its line. Markers clear at the next compile. Check that the line numbers match on all boards (arduino-cli adds `#line` directives when it preprocesses `.ino` files). | Unit tests for the mapping; a wrong program shows a squiggle on the right line for all three boards. |
+| A9.7 | *Optional:* Monaco's own menus in the IDE language, for the languages Monaco has translations for, if the Monaco version in use supports loading them. | The editor's context menu is in Dutch on the Dutch page. |
+
+Order: A9.1 now, as a small security fix. A9.2 and A9.3 come before A9.4, because the new component is built on
+one editor that resizes. A9.5 and A9.6 are independent of A9.4.
+
 ## What we are deliberately **not** doing
 - No new editor shell or framework rewrite. No microservices beyond the compile worker. No Kubernetes.
 - No breaking up `DwenguinoBlockly` or moving everything to TypeScript just for neatness. Change those files only when a task requires it.
 - No `strict: true` across the whole repo at once. Do enable `noImplicitAny` for `backend/` after A2.
+- No C++ language server for the code view (clangd as WebAssembly in the browser, or a clangd service on the
+  server). It would give exact completions and errors while typing, but the browser would have to download clangd
+  plus the board's headers (the ESP32 core alone is 81 MB, with 400 headers). A server-side clangd would be a
+  second service that parses student code and needs the same isolation as the compile worker (A5). The catalog
+  in A9.5 plus the compile markers in A9.6 cover what students need; reconsider only if they prove too limited.
 
 ---
 
