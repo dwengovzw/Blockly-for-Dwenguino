@@ -1,0 +1,45 @@
+<script>
+    // Google Analytics, loaded only when the user allowed it (REFACTORING_PLAN.md A6).
+    // The choice is made in the IDE's cookie banner (displayCookieConsent in dwenguino_blockly.js)
+    // or cookie information (user/cookies_information.js) and kept in localStorage.
+    window.dwengoAnalytics = (function () {
+        var ID = "G-6R5D9RYVWX";
+        var KEY = "analytics_consent";
+        var loaded = false;
+        function choice() {
+            try { return localStorage.getItem(KEY); } catch (e) { return null; }
+        }
+        function load() {
+            window["ga-disable-" + ID] = false;
+            if (loaded) return;
+            loaded = true;
+            var script = document.createElement("script");
+            script.async = true;
+            script.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
+            document.head.appendChild(script);
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { window.dataLayer.push(arguments); };
+            window.gtag("js", new Date());
+            window.gtag("config", ID);
+        }
+        function stop() {
+            // Stops a Google Analytics that is already loaded, and removes its cookies.
+            window["ga-disable-" + ID] = true;
+            document.cookie.split(";").forEach(function (cookie) {
+                var name = cookie.split("=")[0].trim();
+                if (name === "_ga" || name.indexOf("_ga_") === 0) {
+                    var domain = location.hostname;
+                    document.cookie = name + "=; Max-Age=0; path=/";
+                    document.cookie = name + "=; Max-Age=0; path=/; domain=" + domain;
+                    document.cookie = name + "=; Max-Age=0; path=/; domain=." + domain.split(".").slice(-2).join(".");
+                }
+            });
+        }
+        function set(granted) {
+            try { localStorage.setItem(KEY, granted ? "granted" : "denied"); } catch (e) {}
+            if (granted) { load(); } else { stop(); }
+        }
+        if (choice() === "granted") load();
+        return { choice: choice, set: set };
+    })();
+</script>

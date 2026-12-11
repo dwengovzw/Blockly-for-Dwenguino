@@ -218,6 +218,11 @@ let DwenguinoBlockly = {
       DwenguinoBlockly.downloadFileHandler();
     });
 
+    // The cookie information stays reachable, so a choice about analytics can be changed later.
+    $("#db_menu_item_cookies").on("click", () => {
+      DwenguinoBlockly.cookiesInformation.initCookiesInformation();
+    });
+
     $("#submit_save_modal_dialog_button").on("click", (e) => {
       setTimeout(() => {
         DwenguinoBlockly.saveStateHandler(true, true);
@@ -1404,6 +1409,11 @@ let DwenguinoBlockly = {
       DwenguinoBlocklyLanguageSettings.translate(["compileAndDownload"]);
     document.getElementById("db_menu_item_clear").title =
       DwenguinoBlocklyLanguageSettings.translate(["compileEmptyProgram"]);
+    const cookieMenuItem = document.getElementById("db_menu_item_cookies");
+    if (cookieMenuItem) {
+      cookieMenuItem.title = DwenguinoBlocklyLanguageSettings.translateFrom(
+        "cookieConsent", ["whatAreCookiesTitle"]);
+    }
 
     var categories = [
       "catLogic",
@@ -1601,38 +1611,36 @@ let DwenguinoBlockly = {
     // Called from the aruino IDE on close. For now do nothing.
   },
 
+  /**
+   * Asks once whether Google Analytics may be used (see analytics.ejs); the banner stays until
+   * the user chooses. Necessary cookies need no permission.
+   */
   displayCookieConsent: function () {
-    // If not yet accepted show cookies banner
-    if (localStorage.getItem("cookies") !== "accept") {
-      let cookieConsent =
-        DwenguinoBlocklyLanguageSettings.translateFrom("cookieConsent", [
-          "cookieConsent",
-        ]) +
-        '<a id="cookie-info" href="#" class="ml-1">' +
-        DwenguinoBlocklyLanguageSettings.translateFrom("cookieConsent", [
-          "cookieInfo",
-        ]) +
-        "</a>" +
-        '<div class=" ml-2 d-flex align-items-center justify-content-center g-2"> <button id="allow-cookies" class="allow-button mr-1">' +
-        DwenguinoBlocklyLanguageSettings.translateFrom("cookieConsent", [
-          "close",
-        ]) +
-        "</button></div>";
-
-      $("#cookie-consent").html(cookieConsent);
-
-      let self = this;
-      $("#cookie-info").click(() => {
-        self.cookiesInformation.initCookiesInformation();
-      });
-
-      $("#allow-cookies").click(function () {
-        localStorage.setItem("cookies", "accept");
-        $("#cookie-consent").remove();
-      });
-    } else {
+    const analytics = window.dwengoAnalytics;
+    if (!analytics || analytics.choice()) {
       $("#cookie-consent").remove();
+      return;
     }
+    const t = (key) => DwenguinoBlocklyLanguageSettings.translateFrom("cookieConsent", [key]);
+    $("#cookie-consent").html(
+      $("<span>").text(t("cookieConsent")).prop("outerHTML") +
+      '<a id="cookie-info" href="#" class="ml-1">' + $("<span>").text(t("cookieInfo")).html() + "</a>" +
+      '<div class="ml-2 d-flex align-items-center justify-content-center g-2">' +
+      '<button id="allow-cookies" class="allow-button mr-1"></button>' +
+      '<button id="refuse-cookies" class="allow-button mr-1"></button></div>');
+    $("#allow-cookies").text(t("accept"));
+    $("#refuse-cookies").text(t("refuse"));
+
+    $("#cookie-info").click((event) => {
+      event.preventDefault();
+      this.cookiesInformation.initCookiesInformation();
+    });
+    const choose = (granted) => {
+      analytics.set(granted);
+      $("#cookie-consent").remove();
+    };
+    $("#allow-cookies").click(() => choose(true));
+    $("#refuse-cookies").click(() => choose(false));
   },
 };
 
