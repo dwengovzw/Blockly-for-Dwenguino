@@ -47,7 +47,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A5 Compile service | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. The worker (A5.4) is ready but no deployment uses it yet: that needs the compose files in `ci_setup`. |
 | A6 Privacy | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. |
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
-| A8 UI refresh | ✅ Done (A8.1–A8.6) on branch `feat/a8-ui-refresh`; not yet merged into `develop`. The branch also holds a fix for two Blockly 13 API changes that `develop` lacks (commit `af4d2f7a`). |
+| A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
