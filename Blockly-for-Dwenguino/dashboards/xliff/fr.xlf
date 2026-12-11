@@ -603,6 +603,18 @@
   <source>Your account could not be deleted. Try again later.</source>
   <target>Votre compte n'a pas pu être supprimé. Réessayez plus tard.</target>
 </trans-unit>
+<trans-unit id="s19bee21a859fbea0">
+  <source>Leave</source>
+  <target>Quitter</target>
+</trans-unit>
+<trans-unit id="s091d3d07b5b3076f">
+  <source>OK</source>
+  <target>OK</target>
+</trans-unit>
+<trans-unit id="s5e8250fb85d64c23">
+  <source>Close</source>
+  <target>Fermer</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -11,12 +11,8 @@ import { getGoogleMateriaIconsLinkTag } from "../../util"
 import { UserInfo, initialUserState, putUserInfo, deleteAccount, exportUserDataUrl } from "../../state/features/user_slice"
 
 
-import "@material/mwc-textfield"
-import "@material/mwc-button"
-import "@material/mwc-checkbox"
-import "@material/mwc-formfield"
-import "@material/mwc-icon"
-import "@material/mwc-circular-progress"
+import '@vaadin/button';
+import '@vaadin/checkbox';
 import '@vaadin/date-picker';
 import '@vaadin/text-field';
 import '@vaadin/email-field';
@@ -63,19 +59,24 @@ class Profile extends connect(store)(LitElement) {
                 <div><vaadin-text-field @change=${(e) => this.userInfo.lastname = e.target.value } outlined label="${msg("Lastname")}" type="text" value="${this.userInfo?.lastname}"></vaadin-text-field></div>
                 <div><vaadin-email-field @change=${(e) => this.userInfo.email = e.target.value } outlined label="${msg("Email")}" type="email" value="${this.userInfo?.email}"></vaadin-email-field></div>
                 <div><vaadin-date-picker @change=${(e) => this.userInfo.birthdate = new Date(e.target.value).toISOString()} outlined label="${msg("Birthdate")}" value="${this.userInfo?.birthdate ? `${new Date(this.userInfo?.birthdate as string).toISOString().split('T')[0]}`: ""}"></vaadin-date-picker></div>
-                <div><mwc-textfield outlined label="${msg("You are logged in with")}" type="text" disabled="true" value= "${this.userInfo?.platform}"></mwc-textfield></div>
-                <mwc-button @click=${this.handleSave} raised>${msg("Save")}</mwc-button>
+                <div><vaadin-text-field label="${msg("You are logged in with")}" readonly value="${this.userInfo?.platform}"></vaadin-text-field></div>
+                <vaadin-button theme="primary" @click=${this.handleSave}>${msg("Save")}</vaadin-button>
             </div>
             <div class="your-data">
                 <h2>${msg("Your data")}</h2>
                 <p>${msg("Download everything we store about you: your profile, programs, portfolios, classes and activity logs.")}</p>
-                <a href="${exportUserDataUrl()}" download><mwc-button outlined>${msg("Download my data")}</mwc-button></a>
+                <a class="link-button" href="${exportUserDataUrl()}" download>
+                    <span class="material-symbols-outlined" aria-hidden="true">download</span>${msg("Download my data")}
+                </a>
                 <h3>${msg("Delete my account")}</h3>
                 <p>${msg("This deletes your account with your programs, portfolios and activity logs. Classes you created alone are deleted too. This cannot be undone.")}</p>
-                <mwc-formfield label="${msg("I understand that my account and data will be deleted for good.")}">
-                    <mwc-checkbox @change=${(e) => this.deleteConfirmed = e.target.checked}></mwc-checkbox>
-                </mwc-formfield>
-                <mwc-button class="danger" raised ?disabled=${!this.deleteConfirmed} @click=${this.handleDeleteAccount}>${msg("Delete my account")}</mwc-button>
+                <vaadin-checkbox
+                    label="${msg("I understand that my account and data will be deleted for good.")}"
+                    @change=${(e) => this.deleteConfirmed = e.target.checked}
+                ></vaadin-checkbox>
+                <div>
+                    <vaadin-button theme="primary error" ?disabled=${!this.deleteConfirmed} @click=${this.handleDeleteAccount}>${msg("Delete my account")}</vaadin-button>
+                </div>
             </div>
         `
     }
@@ -85,69 +86,36 @@ class Profile extends connect(store)(LitElement) {
             padding: var(--theme-main-page-margin);
             margin: 0;
         }
-        vaadin-email-field::part(label) {
-            color: var(--theme-accentFillSelected);
-        }
-        
-        vaadin-date-picker::part(label) {
-            color: var(--theme-accentFillSelected);
-        }
-        
-        vaadin-text-field::part(label) {
-            color: var(--theme-accentFillSelected);
-        }
-
-        mwc-textfield {
-            --mdc-theme-primary: var(--theme-accentFillSelected);
-        }
-        mwc-button {
-            --mdc-theme-primary: var(--theme-accentFillSelected);
-        }
-        mwc-checkbox {
-            --mdc-theme-primary: var(--theme-accentFillSelected);
-        }
         .profile-info div {
             margin: 1rem 0;
+        }
+        .profile-info vaadin-text-field,
+        .profile-info vaadin-email-field,
+        .profile-info vaadin-date-picker {
+            width: min(22rem, 100%);
         }
         .your-data {
             margin-top: 3rem;
             max-width: 40rem;
         }
-        mwc-button.danger {
-            --mdc-theme-primary: #b00020;
+        .your-data vaadin-checkbox {
+            margin: 0.5rem 0 1rem;
         }
-        mwc-formfield {
-            display: block;
+        .link-button {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--dwengo-space-s, 0.5rem);
+            min-height: var(--dwengo-touch-target, 44px);
+            padding: 0 var(--dwengo-space-l, 1rem);
+            border: 1px solid var(--dwengo-primary, #4e7d24);
+            border-radius: var(--dwengo-radius-m, 8px);
+            color: var(--dwengo-primary, #4e7d24);
+            font-weight: 500;
+            text-decoration: none;
         }
-        .checkbox-container.highlightborder {
-            border-color: var(--theme-accentFillSelected);
+        .link-button:hover {
+            background: var(--dwengo-green-light, #eef6e6);
         }
-        .checkbox-container {
-            display: inline-block;
-            padding: 0px 27px 10px 16px;
-            border-radius: 4px;
-            border: 1px solid rgba(0, 0, 0, 0.38);
-        }
-        .checkbox-label.highlightlabel {
-            color: var(--theme-accentFillSelected);
-        }
-        .checkbox-label {
-            position: relative;
-            top: -0.65rem;
-            padding: 0.3rem;
-            left: 0.2rem;
-            font-size: 0.75rem;
-            color: rgba(0, 0, 0, 0.6);
-            background-color: var(--theme-neutralFocusInnerAccent);
-            z-index: 5;
-        }
-        mwc-checkbox {
-            --mdc-theme-secondary: var(--theme-accentFillSelected);
-        }
-        mwc-circular-progress {
-            --mdc-theme-primary: var(--theme-accentFillSelected);
-        }
-        
     `
 }
 

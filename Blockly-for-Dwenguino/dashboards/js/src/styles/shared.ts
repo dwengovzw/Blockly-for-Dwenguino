@@ -56,3 +56,22 @@ export const noselect = css`
             box-shadow: 0 0 10px 0 var(--theme-accentFillSelected);
             border-width: 2px;
         }`
+/** A Vaadin icon button (theme="icon tertiary") in Dwengo's colours, big enough to tap. */
+export const iconButtonStyles = css`
+    vaadin-button.icon-button {
+        min-width: var(--dwengo-touch-target, 44px);
+        height: var(--dwengo-touch-target, 44px);
+        padding: 0;
+        color: var(--dwengo-primary, #4e7d24);
+        border-radius: var(--dwengo-radius-m, 8px);
+    }
+    vaadin-button.icon-button:hover:not([disabled]) {
+        background: var(--dwengo-green-light, #eef6e6);
+    }
+    vaadin-button.icon-button.danger {
+        color: var(--dwengo-error, #c62828);
+    }
+    vaadin-button.icon-button.danger:hover:not([disabled]) {
+        background: var(--dwengo-error-bg, #fbe7e7);
+    }
+`

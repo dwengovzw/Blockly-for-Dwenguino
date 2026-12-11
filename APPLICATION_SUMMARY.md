@@ -138,7 +138,7 @@ Blockly-for-Dwenguino/                 ← git root / workspace
 The largest and oldest part. Written mostly in **plain JS with jQuery**. Its interface parts come from
 the dashboards bundle, which the IDE page loads first (`dashboards/js/src/components/ide/`):
 `dwengo-ide-layout` (editor and simulator side by side with a drag handle; tabs on narrow screens) and
-`window.DwengoUI.showDialog` (every dialog). The header in `index.ejs` uses Vaadin buttons and selects.
+`window.DwengoUI.showDialog` (every dialog, from `components/util/dialog.ts`). The header in `index.ejs` uses Vaadin buttons and selects.
 Styles: `css/dwengo-theme.css` (tokens, shared with the dashboards), `css/ide.css` (the IDE's own
 interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
 
@@ -281,8 +281,9 @@ These are candidate areas for the later cleanup/DRY/readability and UI-revamp ph
 - Generated `docs/` (JSDoc) is no longer committed (`npm run docs`).
 
 **UI/UX (for the revamp phase)**
-- The UI framework is Lit + Vaadin (REFACTORING_PLAN.md A8). Bootstrap and jQuery UI are gone from the
-  IDE; the dashboards still have some Material (`mwc-*`) components to replace.
+- The UI framework is Lit + Vaadin (REFACTORING_PLAN.md A8); Bootstrap, jQuery UI and Material (`mwc-*`)
+  are gone. Every dialog goes through `dashboards/js/src/components/util/dialog.ts` (`showDialog`,
+  `confirmDialog`). Vaadin components get Dwengo's colours from `dashboards/js/src/styles/vaadin_theme.ts`.
 
 ---
 

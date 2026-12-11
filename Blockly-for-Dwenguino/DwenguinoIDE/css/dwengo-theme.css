@@ -130,30 +130,8 @@ html {
     -webkit-text-size-adjust: 100%;
 }
 
-/* Vaadin buttons in Dwengo colours */
-vaadin-button {
-    --vaadin-button-font-weight: 500;
-    min-height: var(--dwengo-touch-target);
-}
-vaadin-button[theme~="primary"] {
-    --vaadin-button-background: var(--dwengo-primary);
-    --vaadin-button-text-color: var(--dwengo-on-primary);
-    --vaadin-button-border-color: transparent;
-}
-vaadin-button[theme~="primary"]:hover {
-    --vaadin-button-background: var(--dwengo-primary-hover);
-}
-vaadin-button[theme~="error"] {
-    --vaadin-button-text-color: var(--dwengo-error);
-}
-vaadin-button[theme~="primary"][theme~="error"] {
-    --vaadin-button-background: var(--dwengo-error);
-    --vaadin-button-text-color: #fff;
-}
-vaadin-button[theme~="icon"] {
-    min-width: var(--dwengo-touch-target);
-    padding: 0;
-}
+/* Vaadin buttons get Dwengo's colours from dashboards/js/src/styles/vaadin_theme.ts, which
+   reaches into shadow roots. */
 
 a:focus-visible,
 button:focus-visible,
@@ -170,7 +148,7 @@ select:focus-visible,
     }
 }
 
-/* Dialogs (vaadin-dialog, see dashboards/js/src/components/ide/dialog.ts) */
+/* Dialogs (vaadin-dialog, see dashboards/js/src/components/util/dialog.ts) */
 vaadin-dialog.dwengo-dialog::part(overlay) {
     border-radius: var(--dwengo-radius-l);
     box-shadow: var(--dwengo-shadow-l);

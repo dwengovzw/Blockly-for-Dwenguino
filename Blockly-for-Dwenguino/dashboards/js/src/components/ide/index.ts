@@ -8,7 +8,7 @@ import "@vaadin/select";
 import "@vaadin/text-field";
 import "@vaadin/tooltip";
 import "./ide_layout";
-import { showDialog } from "./dialog";
+import { showDialog } from "../util/dialog";
 
 export interface DwengoUI {
     showDialog: typeof showDialog;

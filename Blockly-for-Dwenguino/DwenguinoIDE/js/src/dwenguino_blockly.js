@@ -987,7 +987,7 @@ let DwenguinoBlockly = {
    * Shows a message in a dialog.
    * @param {string} title Text, or a translation that contains HTML (only its text is shown)
    * @param {string|Node} message HTML from the translations, or a node
-   * @return the dialog (see dashboards/js/src/components/ide/dialog.ts)
+   * @return the dialog (see dashboards/js/src/components/util/dialog.ts)
    */
   showNotificationModal: function (title, message) {
     let body = message;

@@ -6,7 +6,7 @@
 import "@vaadin/dialog";
 import "@vaadin/button";
 import type { Dialog } from "@vaadin/dialog";
-import { html, render } from "lit";
+import { html, render, type TemplateResult } from "lit";
 import { msg } from "@lit/localize";
 
 export interface DialogButton {
@@ -19,8 +19,8 @@ export interface DialogButton {
 
 export interface DialogOptions {
     title: string;
-    /** Text (shown as text, never as HTML) or a node, which the dialog shows as it is. */
-    body: Node | string;
+    /** Text (shown as text, never as HTML), a node, or a Lit template. */
+    body: Node | string | TemplateResult;
     /** Default: one "OK" button. An empty list shows no buttons. */
     buttons?: DialogButton[];
     /** CSS width, e.g. "32rem". The dialog is never wider than the screen. */
@@ -61,7 +61,7 @@ export function showDialog(options: DialogOptions): DialogHandle {
         dialog.opened = false;
     };
 
-    const body = typeof options.body === "string" ? document.createTextNode(options.body) : options.body;
+    const body = toNode(options.body);
     const buttons = options.buttons ?? [{ label: msg("OK"), value: "ok", theme: "primary" }];
 
     dialog.headerRenderer = (root) => {
@@ -93,4 +93,39 @@ export function showDialog(options: DialogOptions): DialogHandle {
         dialog.opened = true;
     });
     return { closed, close, element: dialog };
+}
+
+function toNode(body: DialogOptions["body"]): Node {
+    if (typeof body === "string") {
+        return document.createTextNode(body);
+    }
+    if (body instanceof Node) {
+        return body;
+    }
+    const container = document.createElement("div");
+    render(body, container);
+    return container;
+}
+
+export interface ConfirmOptions {
+    title: string;
+    body: DialogOptions["body"];
+    /** Label of the button that confirms; default "Yes". */
+    confirmLabel?: string;
+    /** Shows the confirm button in the error colour, for deleting. */
+    danger?: boolean;
+}
+
+/** Asks a yes/no question; resolves true only when the user confirms. */
+export function confirmDialog(options: ConfirmOptions): Promise<boolean> {
+    const { closed } = showDialog({
+        title: options.title,
+        body: options.body,
+        width: "28rem",
+        buttons: [
+            { label: msg("Cancel"), value: "cancel", theme: "tertiary" },
+            { label: options.confirmLabel ?? msg("Yes"), value: "confirm", theme: options.danger ? "primary error" : "primary" },
+        ],
+    });
+    return closed.then((value) => value === "confirm");
 }
