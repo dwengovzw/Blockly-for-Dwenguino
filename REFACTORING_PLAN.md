@@ -40,14 +40,14 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 
 | Part | Status |
 |------|--------|
-| A1 Security fixes | ✅ Done, merged into `develop`. Not yet on `unified` (production). |
-| A2 Deployability | ✅ Done on `feat/a2-deployability`. Merged with the Dwenguino V3 work (`feat/dwenguino-v3`, same commit), pushed, not yet on `develop`. |
+| A1 Security fixes | ✅ Done, on `develop` and `unified`. Not yet deployed to production. |
+| A2 Deployability | ✅ Done, on `develop` and `unified`. The dev site on the CI server runs the new image; production not yet deployed (runbook: `PRODUCTION_DEPLOY.md` in `ci_setup`). |
 | A3–A8 | Not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
-| B2–B5 | Not started. Bridge until B2: the Jenkinsfiles build the image from this repo's Dockerfile and pass the env file at run time (`ci_setup` branch `feat/repo-dockerfile`, not merged). |
+| B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). |
 | C1, C2 | Not started; waiting for a maintenance window. |
 
-Outside this plan: Dwenguino V3 (ESP32-S3) support on `feat/dwenguino-v3`. The image also compiles for the V3, which makes it
+Outside this plan: Dwenguino V3 (ESP32-S3) support, on `develop` and `unified`. The image also compiles for the V3, which makes it
 4.5 GB instead of 2.5 GB.
 
 ---
@@ -58,7 +58,7 @@ Outside this plan: Dwenguino V3 (ESP32-S3) support on `feat/dwenguino-v3`. The i
 
 All findings below were confirmed in the code.
 
-> **Status:** done, merged into `develop` (not yet on `unified`). Deviations from the table:
+> **Status:** done, on `develop` and `unified`; production not yet deployed. Deviations from the table:
 > - **A1.2:** compiling stays anonymous, as in the IDE today, with per-IP rate limits.
 > - **A1.7:** uses a deny-list (`backend/middleware/static_file_guard.ts`); the allow-list comes with A3.
 > - **A1.9:** one high advisory remains, a dompurify copy inside `monaco-editor`; the Monaco upgrade (0.55 → 0.58) is left for Renovate.
@@ -80,11 +80,11 @@ Changing the JWT and cookie secrets after A1.1 is deployed is part of Window 2 (
 
 ## A2. Make the app deployable *(M)*
 
-> **Status:** done on branch `feat/a2-deployability`, merged with `feat/dwenguino-v3` (not yet on `develop`). Deviations from the list below:
+> **Status:** done, on `develop` and `unified`; production not yet deployed. Deviations from the list below:
 > - **Web server user:** it still runs as root, so it can start the compiler as the unprivileged user `compiler` (`COMPILE_UID`). Running the web server itself as non-root comes with the separate compile container (A5.4).
 > - **`COMPILE_TMP_DIR`:** dropped. The Dwenguino Makefile needs each compile's folder inside `backend/compilation`.
 > - **Logger:** a small leveled logger (`LOG_LEVEL`) replaces `pino`, so no new dependency.
-> - **`deploy/docker_deploy.sh`:** kept until Jenkins is retired (B5), because the current pipeline still uses it. It is no longer needed once the `ci_setup` branch `feat/repo-dockerfile` is merged.
+> - **`deploy/docker_deploy.sh`:** kept until Jenkins is retired (B5), because the current pipeline still uses it. The Jenkinsfiles no longer use it since 11 December; delete it in B5.
 > - **Toolchains:** the image also installs the Dwenguino V3 toolchain (`dwengo:esp32`) with `deploy/install_compilation_toolchains.sh`. The image build needs the Adafruit and dwengo ESP32 board indexes to be reachable.
 > - **Image size:** the final `chmod -R` on `backend/compilation` copies 362 MB into a second layer; use `COPY --chmod` or set the permissions in the build stage.
 
