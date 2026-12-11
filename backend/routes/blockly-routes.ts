@@ -4,6 +4,7 @@ import express from 'express';
 import querystring from "querystring"
 import crypto from "crypto"
 import { jsonForInlineScript } from "../utils/safe_json.js"
+import { safeFileName } from "../../shared/constants/file_names.js"
 let router = express.Router();
 
 
@@ -63,7 +64,8 @@ router.post("/openTextualProgram", [checkIfUserIsLoggedIn], function(req, res) {
         if (requestBody.code){
             editorState = {
                 view: "text",
-                cppCode: [{cppCode: requestBody.code, filename: requestBody.filename || "program.cpp"}],
+                // Any site can post here: the IDE shows the file name in the page.
+                cppCode: [{cppCode: requestBody.code, filename: safeFileName(requestBody.filename)}],
                 blocklyXml: "",
             }
             return processStartBlocks({

@@ -11,6 +11,7 @@ import {
 } from "../../shared/types/saved_state.types.js";
 
 import { BOARDS, DEFAULT_BOARD } from "../../shared/types/boards.js";
+import { DEFAULT_FILE_NAME, safeFileName } from "../../shared/constants/file_names.js";
 
 import { IUser } from "./user.model.js";
 
@@ -28,7 +29,8 @@ const SavedTextualProgramFieldsSchema = new Schema<ISavedTextualProgram>({
   filename: {
     type: String,
     required: true,
-    default: "program.cpp"
+    default: DEFAULT_FILE_NAME,
+    set: safeFileName // shown in the page when the program is opened
   },
   cppCode: {
     type: String,

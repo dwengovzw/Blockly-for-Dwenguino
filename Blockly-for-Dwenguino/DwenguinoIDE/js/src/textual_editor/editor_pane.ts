@@ -128,7 +128,7 @@ class EditorPane{
     addTabHeader(tabInfo:TabInfo){
         let tabHtml = $("<span>").attr("id", tabInfo.getTabId()).attr("class", "tablinks")
         let tabSavedIndicator = $("<span>").attr("class", this._tabSavedIndicatorId).prop("display", false).text("*");
-        let tabText = $("<span>").html(tabInfo.getTitle());
+        let tabText = $("<span>").text(tabInfo.getTitle()); // a file name from outside: text, never HTML
         let tabTextEditField = $("<textarea>").attr("rows", 1).attr("cols", 20);
         let tabCloseButton = $("<img>");
 
@@ -161,7 +161,7 @@ class EditorPane{
             let newText = tabTextEditField.val();
             if (newText !== undefined){
                 tabInfo.setTitle(newText as string);
-                tabText.text(newText as string);
+                tabText.text(tabInfo.getTitle());
                 tabText.css({display: "inline"});
                 tabTextEditField.css({display: "none"});
                 this.handleTabSavedStateChanged(false);
