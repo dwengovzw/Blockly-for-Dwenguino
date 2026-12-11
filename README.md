@@ -7,7 +7,7 @@ The application has the following features:
 * Using the blocks editor to create arduino/dwenguino c++ code.
 * Live translation of blocks to code.
 * In browser simulation environment with different scenarios.
-* Predefined tutorials to be used in a classroom.
+* Example programs for classroom workshops.
 * Multiple language support (English, Dutch, French, German, Greek, Italian, Malay)
 * Direct compilation and upload to the Dwenguino board through nodejs application.
 * Textual editor based on the [vscode monaco editor](https://github.com/microsoft/monaco-editor)
