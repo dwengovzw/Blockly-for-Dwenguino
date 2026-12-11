@@ -187,5 +187,10 @@ test("the code editor (Monaco) is loaded only when the code view is opened", asy
     assert.deepEqual(files, [["blocks.cpp", true]]);
     assert.ok(new Set(ideScripts).size > 1, "switching to code loaded no editor chunk");
     assert.equal(await monacoStyles(), true);
+    // Back to blocks: nothing of the code view may stay in front of Blockly.
+    await page.click("#code_checkbox");
+    const shown = await page.evaluate(() => [...document.querySelectorAll("#db_code_pane *")]
+        .filter((el) => getComputedStyle(el).visibility === "visible" && el.getBoundingClientRect().width > 0).length);
+    assert.equal(shown, 0, "the code view stays visible in block mode");
     assert.deepEqual(problems, []);
 });
