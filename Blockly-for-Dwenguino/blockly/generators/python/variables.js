@@ -24,34 +24,32 @@
  */
  'use strict';
 
- goog.provide('Blockly.Python.variables');
- 
- goog.require('Blockly.Python');
  
  
- Blockly.Python['variables_get'] = function(block) {
+ 
+ Blockly.Python.forBlock['variables_get'] = function(block) {
    // Variable getter.
-   var code = Blockly.Python.variableDB_.getName(block.getFieldValue('VAR'),
-       Blockly.Variables.NAME_TYPE);
+   var code = Blockly.Python.nameDB_.getName(block.getFieldValue('VAR'),
+       Blockly.Names.NameType.VARIABLE);
    return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['variables_set'] = function(block) {
+ Blockly.Python.forBlock['variables_set'] = function(block) {
    // Variable setter.
    var argument0 = Blockly.Python.valueToCode(block, 'VALUE',
        Blockly.Python.ORDER_NONE) || '0';
-   var varName = Blockly.Python.variableDB_.getName(block.getFieldValue('VAR'),
-       Blockly.Variables.NAME_TYPE);
+   var varName = Blockly.Python.nameDB_.getName(block.getFieldValue('VAR'),
+       Blockly.Names.NameType.VARIABLE);
    return varName + ' = ' + argument0 + '\n';
  };
  
  
- Blockly.Python.variables_declare_set = function() {
+ Blockly.Python.forBlock['variables_declare_set'] = function() {
    // Variable setter.
    var varValue = Blockly.Python.valueToCode(this, 'VALUE',
        Blockly.Python.ORDER_ASSIGNMENT) || '0';
-   var varName = Blockly.Python.variableDB_.getName(this.getFieldValue('VAR'),
-       Blockly.Variables.NAME_TYPE);
+   var varName = Blockly.Python.nameDB_.getName(this.getFieldValue('VAR'),
+       Blockly.Names.NameType.VARIABLE);
    //Blockly.JavaScript.definitions_[varName] = 'var ' + varName + ';\n';
  
    return varName + ' = ' + varValue + '\n';

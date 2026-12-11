@@ -202,6 +202,7 @@ Blockly.defineBlocksWithJsonArray([  // BEGIN JSON EXTRACT
     }],
     "previousStatement": null,
     "colour": Blockly.Msg.LOOPS_HUE,
+    "suppressPrefixSuffix": true,
     "extensions": [
       "controls_flow_tooltip",
       "controls_flow_in_loop_check"
@@ -259,7 +260,7 @@ Blockly.Constants.Loops.CUSTOM_CONTEXT_MENU_CREATE_VARIABLES_GET_MIXIN = {
       return;
     }
     var variable = this.getField('VAR').getVariable();
-    var varName = variable.name;
+    var varName = variable.getName();
     if (!this.isCollapsed() && varName != null) {
       var option = {enabled: true};
       option.text =
@@ -307,11 +308,6 @@ Blockly.Constants.Loops.CONTROL_FLOW_IN_LOOP_CHECK_MIXIN = {
     'controls_whileUntil'
   ],
 
-  /**
-   * Don't automatically add STATEMENT_PREFIX and STATEMENT_SUFFIX to generated
-   * code.  These will be handled manually in this block's generators.
-   */
-  suppressPrefixSuffix: true,
 
   /**
    * Is the given block enclosed (at any level) by a loop?

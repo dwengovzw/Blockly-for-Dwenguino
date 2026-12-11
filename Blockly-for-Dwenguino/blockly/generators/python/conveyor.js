@@ -7,17 +7,15 @@
  'use strict';
  var machine = "DwenguinoSimulation.";
  
- goog.provide('Blockly.Python.conveyor');
- 
- goog.require('Blockly.Python');
  
  
- Blockly.Python['initdwenguino'] = function (block) {
+ 
+ Blockly.Python.forBlock['initdwenguino'] = function (block) {
      return "";
  };
  
  
- Blockly.Python['conveyor_ledstrip'] = function (block) {
+ Blockly.Python.forBlock['conveyor_ledstrip'] = function (block) {
      var code = machine + "ledStrip([";
      for (let i = 1; i < 6; i++) {
  
@@ -29,7 +27,7 @@
      return code;
  };
  
- Blockly.Python['conveyor_rgb_color'] = function (block) {
+ Blockly.Python.forBlock['conveyor_rgb_color'] = function (block) {
      var r = parseInt(block.getFieldValue('RED'));
      var g = parseInt(block.getFieldValue('GREEN'));
      var b = parseInt(block.getFieldValue('BLUE'));
@@ -38,7 +36,7 @@
      return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['conveyor_rgb_color_with_numbers'] = function (block) {
+ Blockly.Python.forBlock['conveyor_rgb_color_with_numbers'] = function (block) {
      var r = parseInt(Blockly.Python.valueToCode(block, 'RED', Blockly.Python.ORDER_NONE) || '0');
      var g = parseInt(Blockly.Python.valueToCode(block, 'GREEN', Blockly.Python.ORDER_NONE) || '0');
      var b = parseInt(Blockly.Python.valueToCode(block, 'BLUE', Blockly.Python.ORDER_NONE) || '0');
@@ -48,7 +46,7 @@
      return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['conveyor_color'] = function (block) {
+ Blockly.Python.forBlock['conveyor_color'] = function (block) {
      let conv_colors = {
          noColor: "-1",
          black: "855309",
@@ -69,27 +67,27 @@
      return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['conveyor_color_sensor'] = function (block) {
+ Blockly.Python.forBlock['conveyor_color_sensor'] = function (block) {
      var pin = Blockly.Python.valueToCode(block, 'pin', Blockly.Python.ORDER_NONE) || '0';
      var code = machine + 'rgbColorSensor(' + pin + ')';
      return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
  
- Blockly.Python['conveyor_belt'] = function (block) {
+ Blockly.Python.forBlock['conveyor_belt'] = function (block) {
      var speed = Blockly.Python.valueToCode(block, 'speed', Blockly.Python.ORDER_NONE) || '0';
      var code = machine + 'startDcMotor(1, ' + speed + ')\n';
      return code;
  };
  
- Blockly.Python['conveyor_button'] = function (block) {
+ Blockly.Python.forBlock['conveyor_button'] = function (block) {
      var pin = Blockly.Python.valueToCode(block, 'pin', Blockly.Python.ORDER_NONE) || '0';
      var code = machine + 'readButtonValue(' + pin + ')';
      return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
  
- Blockly.Python['similar_color'] = function (block) {
+ Blockly.Python.forBlock['similar_color'] = function (block) {
      var colA = Blockly.Python.valueToCode(block, 'colorA', Blockly.Python.ORDER_NONE) || '0';
      var colB = Blockly.Python.valueToCode(block, 'colorB', Blockly.Python.ORDER_NONE) || '0';
      var diff = block.getFieldValue("diff");

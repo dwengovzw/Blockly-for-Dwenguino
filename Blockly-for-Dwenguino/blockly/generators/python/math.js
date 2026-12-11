@@ -24,15 +24,13 @@
  */
  'use strict';
 
- goog.provide('Blockly.Python.math');
  
- goog.require('Blockly.Python');
  
  
  // If any new block imports any library, add that library name here.
  Blockly.Python.addReservedWords('math,random,Number');
  
- Blockly.Python['math_number'] = function(block) {
+ Blockly.Python.forBlock['math_number'] = function(block) {
    // Numeric value.
    var code = parseFloat(block.getFieldValue('NUM'));
    var order;
@@ -49,7 +47,7 @@
    return [code, order];
  };
  
- Blockly.Python['math_arithmetic'] = function(block) {
+ Blockly.Python.forBlock['math_arithmetic'] = function(block) {
    // Basic arithmetic operators, and power.
    var OPERATORS = {
      'ADD': [' + ', Blockly.Python.ORDER_ADDITIVE],
@@ -72,7 +70,7 @@
    // legibility of the generated code.
  };
  
- Blockly.Python['math_single'] = function(block) {
+ Blockly.Python.forBlock['math_single'] = function(block) {
    // Math operators with single operand.
    var operator = block.getFieldValue('OP');
    var code;
@@ -152,7 +150,7 @@
    return [code, Blockly.Python.ORDER_MULTIPLICATIVE];
  };
  
- Blockly.Python['math_constant'] = function(block) {
+ Blockly.Python.forBlock['math_constant'] = function(block) {
    // Constants: PI, E, the Golden Ratio, sqrt(2), 1/sqrt(2), INFINITY.
    var CONSTANTS = {
      'PI': ['math.pi', Blockly.Python.ORDER_MEMBER],
@@ -170,7 +168,7 @@
    return CONSTANTS[constant];
  };
  
- Blockly.Python['math_number_property'] = function(block) {
+ Blockly.Python.forBlock['math_number_property'] = function(block) {
    // Check if a number is even, odd, prime, whole, positive, or negative
    // or if it is divisible by certain number. Returns true or false.
    var number_to_check = Blockly.Python.valueToCode(block, 'NUMBER_TO_CHECK',
@@ -234,24 +232,24 @@
    return [code, Blockly.Python.ORDER_RELATIONAL];
  };
  
- Blockly.Python['math_change'] = function(block) {
+ Blockly.Python.forBlock['math_change'] = function(block) {
    // Add to a variable in place.
    Blockly.Python.definitions_['from_numbers_import_Number'] =
        'from numbers import Number';
    var argument0 = Blockly.Python.valueToCode(block, 'DELTA',
        Blockly.Python.ORDER_ADDITIVE) || '0';
-   var varName = Blockly.Python.variableDB_.getName(block.getFieldValue('VAR'),
-       Blockly.Variables.NAME_TYPE);
+   var varName = Blockly.Python.nameDB_.getName(block.getFieldValue('VAR'),
+       Blockly.Names.NameType.VARIABLE);
    return varName + ' = (' + varName + ' if isinstance(' + varName +
        ', Number) else 0) + ' + argument0 + '\n';
  };
  
  // Rounding functions have a single operand.
- Blockly.Python['math_round'] = Blockly.Python['math_single'];
+ Blockly.Python.forBlock['math_round'] = Blockly.Python.forBlock['math_single'];
  // Trigonometry functions have a single operand.
- Blockly.Python['math_trig'] = Blockly.Python['math_single'];
+ Blockly.Python.forBlock['math_trig'] = Blockly.Python.forBlock['math_single'];
  
- Blockly.Python['math_on_list'] = function(block) {
+ Blockly.Python.forBlock['math_on_list'] = function(block) {
    // Math functions for lists.
    var func = block.getFieldValue('OP');
    var list = Blockly.Python.valueToCode(block, 'LIST',
@@ -347,7 +345,7 @@
    return [code, Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['math_modulo'] = function(block) {
+ Blockly.Python.forBlock['math_modulo'] = function(block) {
    // Remainder computation.
    var argument0 = Blockly.Python.valueToCode(block, 'DIVIDEND',
        Blockly.Python.ORDER_MULTIPLICATIVE) || '0';
@@ -357,7 +355,7 @@
    return [code, Blockly.Python.ORDER_MULTIPLICATIVE];
  };
  
- Blockly.Python['math_constrain'] = function(block) {
+ Blockly.Python.forBlock['math_constrain'] = function(block) {
    // Constrain a number between two limits.
    var argument0 = Blockly.Python.valueToCode(block, 'VALUE',
        Blockly.Python.ORDER_NONE) || '0';
@@ -370,7 +368,7 @@
    return [code, Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['math_random_int'] = function(block) {
+ Blockly.Python.forBlock['math_random_int'] = function(block) {
    // Random integer between [X] and [Y].
    Blockly.Python.definitions_['import_random'] = 'import random';
    var argument0 = Blockly.Python.valueToCode(block, 'FROM',
@@ -381,13 +379,13 @@
    return [code, Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['math_random_float'] = function(block) {
+ Blockly.Python.forBlock['math_random_float'] = function(block) {
    // Random fraction between 0 and 1.
    Blockly.Python.definitions_['import_random'] = 'import random';
    return ['random.random()', Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['char_type'] = function (block) {
+ Blockly.Python.forBlock['char_type'] = function (block) {
      var text_bitmask = block.getFieldValue('BITMASK');
      var code = null;
      if (text_bitmask.startsWith("0b")){

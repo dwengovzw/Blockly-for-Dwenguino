@@ -4,13 +4,11 @@
  */
 'use strict';
 
-goog.provide('Blockly.Arduino.dwenguino');
 
-goog.require('Blockly.Arduino');
 
 
 // This is now integrated in the setup loop structure so children don't have to know about the initialisation step and can just start coding
-Blockly.Arduino['initdwenguino'] = function (block) {
+Blockly.Arduino.forBlock['initdwenguino'] = function (block) {
 
 //    Blockly.Arduino.definitions_['define_wire_h'] = '#include <Wire.h>\n';
 //    Blockly.Arduino.definitions_['define_dwenguino_h'] = '#include <Dwenguino.h>\n';
@@ -21,7 +19,7 @@ Blockly.Arduino['initdwenguino'] = function (block) {
     return code;
 };
 
-Blockly.Arduino['setup_loop_structure'] = function (block) {
+Blockly.Arduino.forBlock['setup_loop_structure'] = function (block) {
     Blockly.Arduino.definitions_['define_wire_h'] = '#include <Wire.h>\n';
     Blockly.Arduino.definitions_['define_dwenguino_h'] = '#include <Dwenguino.h>\n';
     Blockly.Arduino.definitions_['define_lcd_h'] = '#include <LiquidCrystal.h>\n';
@@ -35,13 +33,13 @@ Blockly.Arduino['setup_loop_structure'] = function (block) {
     return statements_loop;
 };
 
-Blockly.Arduino['set_leds'] = function (block) {
+Blockly.Arduino.forBlock['set_leds'] = function (block) {
     var value_register_value = Blockly.Arduino.valueToCode(block, 'register value', Blockly.Arduino.ORDER_ATOMIC);
     var code = 'LEDS = ' + value_register_value + ';\n';
     return code;
 };
 
-Blockly.Arduino['dc_motor'] = function (block) {
+Blockly.Arduino.forBlock['dc_motor'] = function (block) {
     var value_channel = Blockly.Arduino.valueToCode(block, 'channel', Blockly.Arduino.ORDER_ATOMIC);
     var value_speed = Blockly.Arduino.valueToCode(block, 'speed', Blockly.Arduino.ORDER_ATOMIC);
     //import dwenguino motors
@@ -53,13 +51,13 @@ Blockly.Arduino['dc_motor'] = function (block) {
     return code;
 };
 
-Blockly.Arduino.dwenguino_delay = function() {
+Blockly.Arduino.forBlock['dwenguino_delay'] = function() {
   var delay_time = Blockly.Arduino.valueToCode(this, 'DELAY_TIME', Blockly.Arduino.ORDER_ATOMIC) || '1000'
   var code = 'delay(' + delay_time + ');\n';
   return code;
 };
 
-Blockly.Arduino['dwenguino_lcd'] = function (block) {
+Blockly.Arduino.forBlock['dwenguino_lcd'] = function (block) {
     var value_text = Blockly.Arduino.valueToCode(block, 'text', Blockly.Arduino.ORDER_ATOMIC);
     var value_line_number = Blockly.Arduino.valueToCode(block, 'line_number', Blockly.Arduino.ORDER_ATOMIC);
     var value_character_number = Blockly.Arduino.valueToCode(block, 'character_number', Blockly.Arduino.ORDER_ATOMIC);
@@ -71,13 +69,13 @@ Blockly.Arduino['dwenguino_lcd'] = function (block) {
     return code;
 };
 
-Blockly.Arduino['clear_lcd'] = function (block) {
+Blockly.Arduino.forBlock['clear_lcd'] = function (block) {
     //  Assemble JavaScript into code variable.
     var code = 'dwenguinoLCD.clear();\n';
     return code;
 };
 
-Blockly.Arduino['sonar_sensor'] = function (block) {
+Blockly.Arduino.forBlock['sonar_sensor'] = function (block) {
     var value_trig = Blockly.Arduino.valueToCode(block, 'trig', Blockly.Arduino.ORDER_NONE);
     var value_echo = Blockly.Arduino.valueToCode(block, 'echo', Blockly.Arduino.ORDER_NONE);
     //define sonar settings
@@ -94,7 +92,7 @@ Blockly.Arduino['sonar_sensor'] = function (block) {
     return [code, Blockly.Arduino.ORDER_NONE];
 };
 
-Blockly.Arduino['dwenguino_servo'] = function (block) {
+Blockly.Arduino.forBlock['dwenguino_servo'] = function (block) {
     var value_pin = Blockly.Arduino.valueToCode(block, 'pin', Blockly.Arduino.ORDER_ATOMIC);
     var value_angle = Blockly.Arduino.valueToCode(block, 'angle', Blockly.Arduino.ORDER_ATOMIC);
 
@@ -110,7 +108,7 @@ Blockly.Arduino['dwenguino_servo'] = function (block) {
     return code;
 };
 
-Blockly.Arduino['dwenguino_continuous_servo'] = function (block) {
+Blockly.Arduino.forBlock['dwenguino_continuous_servo'] = function (block) {
   var value_pin = Blockly.Arduino.valueToCode(block, 'pin', Blockly.Arduino.ORDER_ATOMIC);
   var value_speed = Blockly.Arduino.valueToCode(block, 'speed', Blockly.Arduino.ORDER_ATOMIC);
 
@@ -133,13 +131,13 @@ Blockly.Arduino['dwenguino_continuous_servo'] = function (block) {
   return code;
 };
 
-Blockly.Arduino.dwenguino_servo_dropdown = function() {
+Blockly.Arduino.forBlock['dwenguino_servo_dropdown'] = function() {
   // Boolean values HIGH and LOW.
   var code = (this.getFieldValue('SERVO_DROPDOWN') == 'SERVO1') ? 'SERVO_1' : 'SERVO_2';
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino['dwenguino_controls_while'] = function (block) {
+Blockly.Arduino.forBlock['dwenguino_controls_while'] = function (block) {
     var value_condition = Blockly.Arduino.valueToCode(block, 'CONDITION', Blockly.Arduino.ORDER_ATOMIC);
     var statements_looped_code = Blockly.Arduino.statementToCode(block, 'LOOPED_CODE');
     //  Assemble Arduino into code variable.
@@ -149,19 +147,19 @@ Blockly.Arduino['dwenguino_controls_while'] = function (block) {
 };
 
 
-/*Blockly.Arduino['dwenguino_constants'] = function (block) {
+/*Blockly.Arduino.forBlock['dwenguino_constants'] = function (block) {
     var constant_value = block.getFieldValue('DWENGUINO_CONSTANT');
     return [constant_value, Blockly.Arduino.ORDER_ATOMIC];
 };*/
 
-Blockly.Arduino.dwenguino_pins = function() {
+Blockly.Arduino.forBlock['dwenguino_pins'] = function() {
   // Pin names are defined by every board's C++ core (see dwenguino_pins.js).
   var dropdown_value = DwenguinoPins.cppName(this.getFieldValue('PIN'));
   return [dropdown_value, Blockly.Arduino.ORDER_ATOMIC];
 };
 
 
-Blockly.Arduino.dwenguino_tone_on_pin = function() {
+Blockly.Arduino.forBlock['dwenguino_tone_on_pin'] = function() {
   var value_pin = Blockly.Arduino.valueToCode(this, "PIN", Blockly.Arduino.ORDER_ATOMIC);
   var value_num = Blockly.Arduino.valueToCode(this, "NUM", Blockly.Arduino.ORDER_ATOMIC);
   //Blockly.Arduino.setups_['setup_output_'+value_pin] = 'pinMode('+value_pin+', OUTPUT);';
@@ -170,7 +168,7 @@ Blockly.Arduino.dwenguino_tone_on_pin = function() {
   return code;
 };
 
-Blockly.Arduino.dwenguino_no_tone_on_pin = function() {
+Blockly.Arduino.forBlock['dwenguino_no_tone_on_pin'] = function() {
   var dropdown_pin = Blockly.Arduino.valueToCode(this, "PIN", Blockly.Arduino.ORDER_ATOMIC);
   //Blockly.Arduino.setups_['setup_output_'+dropdown_pin] = 'pinMode('+dropdown_pin+', OUTPUT);';
   let code = 'pinMode('+dropdown_pin+', OUTPUT);\n'
@@ -178,7 +176,7 @@ Blockly.Arduino.dwenguino_no_tone_on_pin = function() {
   return code;
 };
 
-Blockly.Arduino.dwenguino_digital_read = function() {
+Blockly.Arduino.forBlock['dwenguino_digital_read'] = function() {
   var dropdown_pin = Blockly.Arduino.valueToCode(this, "PIN", Blockly.Arduino.ORDER_ATOMIC);
   //Blockly.Arduino.setups_['setup_input_' + dropdown_pin] = 'pinMode(' + dropdown_pin + ', INPUT);';
   let code = 'pinMode(' + dropdown_pin + ', INPUT);\n'
@@ -186,7 +184,7 @@ Blockly.Arduino.dwenguino_digital_read = function() {
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.dwenguino_digital_write = function() {
+Blockly.Arduino.forBlock['dwenguino_digital_write'] = function() {
   var value_pin = Blockly.Arduino.valueToCode(this, "PIN", Blockly.Arduino.ORDER_ATOMIC);
   var value_num = Blockly.Arduino.valueToCode(this, "NUM", Blockly.Arduino.ORDER_ATOMIC);
   //Blockly.Arduino.setups_['setup_output_'+value_pin] = 'pinMode('+value_pin+', OUTPUT);';
@@ -196,31 +194,31 @@ Blockly.Arduino.dwenguino_digital_write = function() {
 };
 
 
-Blockly.Arduino.dwenguino_highlow = function() {
+Blockly.Arduino.forBlock['dwenguino_highlow'] = function() {
   // Boolean values HIGH and LOW.
   var code = (this.getFieldValue('BOOL') == 'HIGH') ? 'HIGH' : 'LOW';
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.dwenguino_pressed = function() {
+Blockly.Arduino.forBlock['dwenguino_pressed'] = function() {
   // Boolean values PRESSED and NOT PRESSED.
   var code = (this.getFieldValue('BOOL') == 'PRESSED') ? 'PRESSED' : '!PRESSED';
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.dwenguino_on_off = function() {
+Blockly.Arduino.forBlock['dwenguino_on_off'] = function() {
   // Boolean values HIGH and LOW.
   var code = (this.getFieldValue('LED_ON_OFF') == 'ON') ? 'HIGH' : 'LOW';
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.dwenguino_led_pins = function() {
+Blockly.Arduino.forBlock['dwenguino_led_pins'] = function() {
   // LED0 to LED7 and LED13
   var dropdown_value = 'LED' + this.getFieldValue('LED_NUMBER');
   return [dropdown_value, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.dwenguino_set_led = function(){
+Blockly.Arduino.forBlock['dwenguino_set_led'] = function(){
     var pin_number = Blockly.Arduino.valueToCode(this, "LED", Blockly.Arduino.ORDER_ATOMIC);
     var led_state = Blockly.Arduino.valueToCode(this, "LED_STATE", Blockly.Arduino.ORDER_ATOMIC);
     //All led pins are set to output in the initDwenguino method
@@ -230,7 +228,7 @@ Blockly.Arduino.dwenguino_set_led = function(){
     return code;
 };
 
-Blockly.Arduino.dwenguino_analog_write = function(){
+Blockly.Arduino.forBlock['dwenguino_analog_write'] = function(){
     var pin_number = Blockly.Arduino.valueToCode(this, "PIN", Blockly.Arduino.ORDER_ATOMIC);
     var pin_value = Blockly.Arduino.valueToCode(this, "VAL", Blockly.Arduino.ORDER_ATOMIC);
     //Blockly.Arduino.setups_['setup_output_' + pin_number] = 'pinMode(' + pin_number + ', OUTPUT);';
@@ -239,7 +237,7 @@ Blockly.Arduino.dwenguino_analog_write = function(){
     return code;
 };
 
-Blockly.Arduino.dwenguino_analog_read = function(){
+Blockly.Arduino.forBlock['dwenguino_analog_read'] = function(){
     var pin_number = Blockly.Arduino.valueToCode(this, "PIN", Blockly.Arduino.ORDER_ATOMIC);
     //Blockly.Arduino.setups_['setup_input_' + pin_number] = 'pinMode(' + pin_number + ', INPUT);';
     let code = 'pinMode(' + pin_number + ', INPUT);\n'
@@ -247,14 +245,14 @@ Blockly.Arduino.dwenguino_analog_read = function(){
     return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.dwenguino_digital_read_switch = function(){
+Blockly.Arduino.forBlock['dwenguino_digital_read_switch'] = function(){
     var switch_number = this.getFieldValue('SWITCH');
     var code = 'digitalRead(' + switch_number + ')';
 
     return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
-Blockly.Arduino.dwenguino_leds_reg = function(){
+Blockly.Arduino.forBlock['dwenguino_leds_reg'] = function(){
     var bitmask = Blockly.Arduino.valueToCode(this, "MASK", Blockly.Arduino.ORDER_ATOMIC);
     var code = 'LEDS = ' + bitmask + ';\n';
 
@@ -262,7 +260,7 @@ Blockly.Arduino.dwenguino_leds_reg = function(){
 };
 
 
-Blockly.Arduino.dwenguino_wait_for_switch = function(){
+Blockly.Arduino.forBlock['dwenguino_wait_for_switch'] = function(){
     var switch_number = this.getFieldValue('SWITCH');
     var code = 'while(digitalRead(' + switch_number + ')){}\n';
 

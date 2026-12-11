@@ -7,17 +7,15 @@
  'use strict';
  var machine = "DwenguinoSimulation.";
  
- goog.provide('Blockly.Python.drawingrobot');
- 
- goog.require('Blockly.Python');
  
  
- Blockly.Python['initdwenguino'] = function (block) {
+ 
+ Blockly.Python.forBlock['initdwenguino'] = function (block) {
      return "";
  };
  
  
- Blockly.Python['drawingrobot_stepper_motor'] = function(block) {
+ Blockly.Python.forBlock['drawingrobot_stepper_motor'] = function(block) {
    var value_channel = Blockly.Python.valueToCode(block, 'channel', Blockly.Python.ORDER_ATOMIC);
    var value_step = Blockly.Python.valueToCode(block, 'step', Blockly.Python.ORDER_ATOMIC);
    
@@ -27,7 +25,7 @@
    return code;
  }
  
- Blockly.Python['drawingrobot_move'] = function(block) {
+ Blockly.Python.forBlock['drawingrobot_move'] = function(block) {
    var amount = Blockly.Python.valueToCode(block, 'amount', Blockly.Python.ORDER_ATOMIC);
    var direction = parseInt(block.getFieldValue('direction'));
  
@@ -44,7 +42,7 @@
    return code;
  }
  
- Blockly.Python['drawingrobot_move_direction'] = function(block) {
+ Blockly.Python.forBlock['drawingrobot_move_direction'] = function(block) {
    var amount = Blockly.Python.valueToCode(block, 'amount', Blockly.Python.ORDER_ATOMIC);
    var angle = Blockly.Python.valueToCode(block, 'angle', Blockly.Python.ORDER_ATOMIC);
  
@@ -59,7 +57,7 @@
  };
  
  
- Blockly.Python['drawingrobot_move_direction_x_y'] = function(block) {
+ Blockly.Python.forBlock['drawingrobot_move_direction_x_y'] = function(block) {
    var x = Blockly.Python.valueToCode(block, 'xValue', Blockly.Python.ORDER_ATOMIC);
    var y = Blockly.Python.valueToCode(block, 'yValue', Blockly.Python.ORDER_ATOMIC);
  
@@ -81,7 +79,7 @@
    return code;
  };
  
- Blockly.Python['drawingrobot_line'] = function(block) {
+ Blockly.Python.forBlock['drawingrobot_line'] = function(block) {
    var x = Blockly.Python.valueToCode(block, 'x', Blockly.Python.ORDER_ATOMIC);
    var y = Blockly.Python.valueToCode(block, 'y', Blockly.Python.ORDER_ATOMIC);
    
@@ -89,7 +87,7 @@
    return code;
  }
  
- Blockly.Python['drawingrobot_circle'] = function(block) {
+ Blockly.Python.forBlock['drawingrobot_circle'] = function(block) {
    var radius = Blockly.Python.valueToCode(block, 'radius', Blockly.Python.ORDER_ATOMIC);
    let code = "";
    for (let i = 1 ; i < 360 ; ++i){
@@ -104,7 +102,7 @@
  
  
  
- Blockly.Python['drawingrobot_rectangle'] = function(block) {
+ Blockly.Python.forBlock['drawingrobot_rectangle'] = function(block) {
    var width = Blockly.Python.valueToCode(block, 'width', Blockly.Python.ORDER_ATOMIC);
    var height = Blockly.Python.valueToCode(block, 'height', Blockly.Python.ORDER_ATOMIC);
    
@@ -116,23 +114,23 @@
    return code;
  }
  
- Blockly.Python['drawingrobot_lower_stylus'] = function(block) {  
+ Blockly.Python.forBlock['drawingrobot_lower_stylus'] = function(block) {  
    var code = machine + 'drawRobotLowerStylus()\n';
    return code;
  }
  
- Blockly.Python['drawingrobot_lift_stylus'] = function(block) {  
+ Blockly.Python.forBlock['drawingrobot_lift_stylus'] = function(block) {  
    var code = machine + 'drawRobotLiftStylus()\n';
    return code;
  }
  
- Blockly.Python['drawingrobot_color'] = function(block) {
+ Blockly.Python.forBlock['drawingrobot_color'] = function(block) {
    var color = Blockly.Python.quote_(block.getFieldValue('col'));
    var code = machine + 'changeColor(' + color + ')\n';
    return code;
  }
  
- Blockly.Python['drawingrobot_motor_number'] = function() {
+ Blockly.Python.forBlock['drawingrobot_motor_number'] = function() {
    // Boolean values HIGH and LOW.
    var code = parseInt(this.getFieldValue('NUMBER'));
    return [code, Blockly.Python.ORDER_ATOMIC];

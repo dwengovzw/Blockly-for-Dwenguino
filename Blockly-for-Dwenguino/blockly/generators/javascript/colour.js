@@ -21,18 +21,16 @@
  */
 'use strict';
 
-goog.provide('Blockly.JavaScript.colour');
-
-goog.require('Blockly.JavaScript');
 
 
-Blockly.JavaScript['colour_picker'] = function(block) {
+
+Blockly.JavaScript.forBlock['colour_picker'] = function(block) {
   // Colour picker.
   var code = Blockly.JavaScript.quote_(block.getFieldValue('COLOUR'));
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['colour_random'] = function(block) {
+Blockly.JavaScript.forBlock['colour_random'] = function(block) {
   // Generate a random colour.
   var functionName = Blockly.JavaScript.provideFunction_(
       'colourRandom',
@@ -44,7 +42,7 @@ Blockly.JavaScript['colour_random'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['colour_rgb'] = function(block) {
+Blockly.JavaScript.forBlock['colour_rgb'] = function(block) {
   // Compose a colour from RGB components expressed as percentages.
   var red = Blockly.JavaScript.valueToCode(block, 'RED',
       Blockly.JavaScript.ORDER_COMMA) || 0;
@@ -68,7 +66,7 @@ Blockly.JavaScript['colour_rgb'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_FUNCTION_CALL];
 };
 
-Blockly.JavaScript['colour_blend'] = function(block) {
+Blockly.JavaScript.forBlock['colour_blend'] = function(block) {
   // Blend two colours together.
   var c1 = Blockly.JavaScript.valueToCode(block, 'COLOUR1',
       Blockly.JavaScript.ORDER_COMMA) || '\'#000000\'';

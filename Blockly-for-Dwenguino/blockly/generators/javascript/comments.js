@@ -6,11 +6,9 @@
  */
 'use strict';
 
-goog.provide('Blockly.JavaScript.comments');
 
-goog.require('Blockly.JavaScript');
 
-Blockly.JavaScript['line_comment'] = function(block) {
+Blockly.JavaScript.forBlock['line_comment'] = function(block) {
     // Text value.
     var code = '// ' + block.getFieldValue('TEXT') + '\n';
     return code;

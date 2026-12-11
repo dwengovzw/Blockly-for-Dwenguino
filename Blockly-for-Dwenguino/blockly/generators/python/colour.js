@@ -24,25 +24,23 @@
  */
  'use strict';
 
- goog.provide('Blockly.Python.colour');
- 
- goog.require('Blockly.Python');
  
  
- Blockly.Python['colour_picker'] = function(block) {
+ 
+ Blockly.Python.forBlock['colour_picker'] = function(block) {
    // Colour picker.
    var code = '\'' + block.getFieldValue('COLOUR') + '\'';
    return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['colour_random'] = function(block) {
+ Blockly.Python.forBlock['colour_random'] = function(block) {
    // Generate a random colour.
    Blockly.Python.definitions_['import_random'] = 'import random';
    var code = '\'#%06x\' % random.randint(0, 2**24 - 1)';
    return [code, Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['colour_rgb'] = function(block) {
+ Blockly.Python.forBlock['colour_rgb'] = function(block) {
    // Compose a colour from RGB components expressed as percentages.
    var functionName = Blockly.Python.provideFunction_(
        'colour_rgb',
@@ -61,7 +59,7 @@
    return [code, Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['colour_blend'] = function(block) {
+ Blockly.Python.forBlock['colour_blend'] = function(block) {
    // Blend two colours together.
    var functionName = Blockly.Python.provideFunction_(
        'colour_blend',

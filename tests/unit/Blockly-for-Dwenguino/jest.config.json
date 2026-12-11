@@ -1,7 +1,9 @@
 {
   "testEnvironment": "jsdom",
   "moduleNameMapper": {
-    "@exmpl/(.*)": "<rootDir>/src/$1"
+    "@exmpl/(.*)": "<rootDir>/src/$1",
+    "^blockly/core$": "<rootDir>/../../../node_modules/blockly/blockly_compressed.js",
+    "^blockly$": "<rootDir>/../../../node_modules/blockly/index.js"
   },
   "transform": {},
   "verbose": true,

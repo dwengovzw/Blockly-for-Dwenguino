@@ -8,16 +8,14 @@
 'use strict';
 var machine = "DwenguinoSimulation.";
 
-goog.provide('Blockly.JavaScript.dwenguino');
-
-goog.require('Blockly.JavaScript');
 
 
-Blockly.JavaScript['initdwenguino'] = function (block) {
+
+Blockly.JavaScript.forBlock['initdwenguino'] = function (block) {
     return "";
 };
 
-Blockly.JavaScript['setup_loop_structure'] = function (block) {
+Blockly.JavaScript.forBlock['setup_loop_structure'] = function (block) {
     var statements_setup = Blockly.JavaScript.statementToCode(block, 'SETUP');
     var statements_loop = Blockly.JavaScript.statementToCode(block, 'LOOP');
     // Assemble JavaScript into code variable.
@@ -27,7 +25,7 @@ Blockly.JavaScript['setup_loop_structure'] = function (block) {
     return statements_loop;
 };
 
-Blockly.JavaScript['set_leds'] = function (block) {
+Blockly.JavaScript.forBlock['set_leds'] = function (block) {
     var value_register_value = Blockly.JavaScript.valueToCode(block, 'register value', Blockly.JavaScript.ORDER_ATOMIC);
     var code = machine + 'setLeds(' + value_register_value + ');\n';
     return code;
@@ -35,7 +33,7 @@ Blockly.JavaScript['set_leds'] = function (block) {
 
 
 
-Blockly.JavaScript['dc_motor'] = function (block) {
+Blockly.JavaScript.forBlock['dc_motor'] = function (block) {
     var value_channel = Blockly.JavaScript.valueToCode(block, 'channel', Blockly.JavaScript.ORDER_ATOMIC);
     var value_speed = Blockly.JavaScript.valueToCode(block, 'speed', Blockly.JavaScript.ORDER_ATOMIC);
     //start motor
@@ -43,13 +41,13 @@ Blockly.JavaScript['dc_motor'] = function (block) {
     return code;
 };
 
-Blockly.JavaScript.dwenguino_delay = function() {
+Blockly.JavaScript.forBlock['dwenguino_delay'] = function() {
   var delay_time = Blockly.JavaScript.valueToCode(this, 'DELAY_TIME', Blockly.JavaScript.ORDER_ATOMIC) || '1000';
   var code = machine + 'sleep(' + delay_time + ');\n';
   return code;
 };
 
-Blockly.JavaScript['dwenguino_lcd'] = function (block) {
+Blockly.JavaScript.forBlock['dwenguino_lcd'] = function (block) {
     var value_text = Blockly.JavaScript.valueToCode(block, 'text', Blockly.JavaScript.ORDER_ATOMIC);
     var value_line_number = Blockly.JavaScript.valueToCode(block, 'line_number', Blockly.JavaScript.ORDER_ATOMIC);
     var value_character_number = Blockly.JavaScript.valueToCode(block, 'character_number', Blockly.JavaScript.ORDER_ATOMIC);
@@ -58,13 +56,13 @@ Blockly.JavaScript['dwenguino_lcd'] = function (block) {
     return code;
 };
 
-Blockly.JavaScript['clear_lcd'] = function (block) {
+Blockly.JavaScript.forBlock['clear_lcd'] = function (block) {
     //  Assemble JavaScript into code variable.
     var code = machine + 'clearLcd();\n';
     return code;
 };
 
-Blockly.JavaScript['sonar_sensor'] = function (block) {
+Blockly.JavaScript.forBlock['sonar_sensor'] = function (block) {
     var value_trig = Blockly.JavaScript.valueToCode(block, 'trig', Blockly.JavaScript.ORDER_NONE);
     var value_echo = Blockly.JavaScript.valueToCode(block, 'echo', Blockly.JavaScript.ORDER_NONE);
     //define sonar settings
@@ -75,7 +73,7 @@ Blockly.JavaScript['sonar_sensor'] = function (block) {
     return [code, Blockly.JavaScript.ORDER_NONE];
 };
 
-Blockly.JavaScript['dwenguino_servo'] = function (block) {
+Blockly.JavaScript.forBlock['dwenguino_servo'] = function (block) {
     var value_pin = Blockly.JavaScript.valueToCode(block, 'pin', Blockly.JavaScript.ORDER_ATOMIC);
     var value_angle = Blockly.JavaScript.valueToCode(block, 'angle', Blockly.JavaScript.ORDER_ATOMIC);
     if (value_angle > 180){
@@ -89,7 +87,7 @@ Blockly.JavaScript['dwenguino_servo'] = function (block) {
 };
 
 
-Blockly.JavaScript['dwenguino_continuous_servo'] = function (block) {
+Blockly.JavaScript.forBlock['dwenguino_continuous_servo'] = function (block) {
   var value_pin = Blockly.JavaScript.valueToCode(block, 'pin', Blockly.JavaScript.ORDER_ATOMIC);
   var value_speed = Blockly.JavaScript.valueToCode(block, 'speed', Blockly.JavaScript.ORDER_ATOMIC);
   if (value_speed > 255){
@@ -102,13 +100,13 @@ Blockly.JavaScript['dwenguino_continuous_servo'] = function (block) {
   return code;
 };
 
-Blockly.JavaScript.dwenguino_servo_dropdown = function() {
+Blockly.JavaScript.forBlock['dwenguino_servo_dropdown'] = function() {
   // Boolean values HIGH and LOW.
   var code = (this.getFieldValue('SERVO_DROPDOWN') === 'SERVO1') ? 40 : 41;
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['dwenguino_controls_while'] = function (block) {
+Blockly.JavaScript.forBlock['dwenguino_controls_while'] = function (block) {
     var value_condition = Blockly.JavaScript.valueToCode(block, 'CONDITION', Blockly.JavaScript.ORDER_ATOMIC);
     var statements_looped_code = Blockly.JavaScript.statementToCode(block, 'LOOPED_CODE');
     //  Assemble JavaScript into code variable.
@@ -118,18 +116,18 @@ Blockly.JavaScript['dwenguino_controls_while'] = function (block) {
 };
 
 
-/*Blockly.JavaScript['dwenguino_constants'] = function (block) {
+/*Blockly.JavaScript.forBlock['dwenguino_constants'] = function (block) {
     var constant_value = block.getFieldValue('DWENGUINO_CONSTANT');
     return [constant_value, Blockly.JavaScript.ORDER_ATOMIC];
 };*/
 
-Blockly.JavaScript.dwenguino_pins = function() {
+Blockly.JavaScript.forBlock['dwenguino_pins'] = function() {
   var dropdown_value = profile.dwenguino.mapPinAliasToNumber(this.getFieldValue('PIN'));
   //var dropdown_value = '"' + this.getFieldValue('PIN') + '"';
   return [dropdown_value, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript.dwenguino_tone_on_pin = function() {
+Blockly.JavaScript.forBlock['dwenguino_tone_on_pin'] = function() {
   var value_pin = Blockly.JavaScript.valueToCode(this, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
   var value_num = Blockly.JavaScript.valueToCode(this, "NUM", Blockly.JavaScript.ORDER_ATOMIC);
   //Blockly.JavaScript.setups_['setup_output'+value_pin] = 'pinMode('+value_pin+', OUTPUT);\n';
@@ -137,21 +135,21 @@ Blockly.JavaScript.dwenguino_tone_on_pin = function() {
   return code;
 };
 
-Blockly.JavaScript.dwenguino_no_tone_on_pin = function() {
+Blockly.JavaScript.forBlock['dwenguino_no_tone_on_pin'] = function() {
   var dropdown_pin = Blockly.JavaScript.valueToCode(this, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
   //Blockly.JavaScript.setups_['setup_output'+dropdown_pin] = 'pinMode('+dropdown_pin+', OUTPUT);\n';
   var code = machine + "noTone(" + dropdown_pin + ");\n";
   return code;
 };
 
-Blockly.JavaScript.dwenguino_digital_read = function() {
+Blockly.JavaScript.forBlock['dwenguino_digital_read'] = function() {
   var dropdown_pin = Blockly.JavaScript.valueToCode(this, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
   Blockly.JavaScript.setups_['setup_input_' + dropdown_pin] = 'pinMode(' + dropdown_pin + ', INPUT);\n';
   var code = machine + 'digitalRead("' + dropdown_pin + '")';
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript.dwenguino_digital_write = function() {
+Blockly.JavaScript.forBlock['dwenguino_digital_write'] = function() {
   var value_pin = Blockly.JavaScript.valueToCode(this, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
   var value_num = Blockly.JavaScript.valueToCode(this, "NUM", Blockly.JavaScript.ORDER_ATOMIC);
   Blockly.JavaScript.setups_['setup_output'+value_pin] = 'pinMode('+value_pin+', OUTPUT);\n';
@@ -159,25 +157,25 @@ Blockly.JavaScript.dwenguino_digital_write = function() {
   return code;
 };
 
-Blockly.JavaScript.dwenguino_highlow = function() {
+Blockly.JavaScript.forBlock['dwenguino_highlow'] = function() {
   // Boolean values HIGH and LOW.
   var code = (this.getFieldValue('BOOL') === 'HIGH') ? 1 : 0;
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript.dwenguino_pressed = function() {
+Blockly.JavaScript.forBlock['dwenguino_pressed'] = function() {
   // Boolean values PRESSED and NOT PRESSED.
   var code = (this.getFieldValue('BOOL') === 'PRESSED') ? 0 : 1;
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript.dwenguino_on_off = function() {
+Blockly.JavaScript.forBlock['dwenguino_on_off'] = function() {
   // Boolean values HIGH and LOW.
   var code = (this.getFieldValue('LED_ON_OFF') === 'ON') ? 1 : 0;
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript.dwenguino_led_pins = function() {
+Blockly.JavaScript.forBlock['dwenguino_led_pins'] = function() {
   var dropdown_value = this.getFieldValue('LED_NUMBER');
   if (dropdown_value !== '13'){
       dropdown_value = parseInt(dropdown_value) + 32;
@@ -185,7 +183,7 @@ Blockly.JavaScript.dwenguino_led_pins = function() {
   return [dropdown_value, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript.dwenguino_set_led = function(){
+Blockly.JavaScript.forBlock['dwenguino_set_led'] = function(){
     var pin_number = Blockly.JavaScript.valueToCode(this, "LED", Blockly.JavaScript.ORDER_ATOMIC);
     var led_state = Blockly.JavaScript.valueToCode(this, "LED_STATE", Blockly.JavaScript.ORDER_ATOMIC);
     //Blockly.JavaScript.setups_['setup_output_'+pin_number] = 'pinMode('+pin_number+', OUTPUT);';
@@ -194,7 +192,7 @@ Blockly.JavaScript.dwenguino_set_led = function(){
     return code;
 };
 
-Blockly.JavaScript.dwenguino_analog_write = function(){
+Blockly.JavaScript.forBlock['dwenguino_analog_write'] = function(){
     var pin_number = Blockly.JavaScript.valueToCode(this, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
     var pin_value = Blockly.JavaScript.valueToCode(this, "VAL", Blockly.JavaScript.ORDER_ATOMIC);
     //Blockly.JavaScript.setups_['setup_output_' + pin_number] = 'pinMode(' + pin_number + ', OUTPUT);';
@@ -203,7 +201,7 @@ Blockly.JavaScript.dwenguino_analog_write = function(){
     return code;
 };
 
-Blockly.JavaScript.dwenguino_analog_read = function(){
+Blockly.JavaScript.forBlock['dwenguino_analog_read'] = function(){
     var pin_number = Blockly.JavaScript.valueToCode(this, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
     //Blockly.JavaScript.setups_['setup_input_' + pin_number] = 'pinMode(' + pin_number + ', INPUT);';
 
@@ -212,7 +210,7 @@ Blockly.JavaScript.dwenguino_analog_read = function(){
 };
 
 
-Blockly.JavaScript.dwenguino_digital_read_switch = function(){
+Blockly.JavaScript.forBlock['dwenguino_digital_read_switch'] = function(){
     var switch_number = this.getFieldValue('SWITCH');
     var code = machine + 'digitalRead("' + switch_number + '")';
 
@@ -220,7 +218,7 @@ Blockly.JavaScript.dwenguino_digital_read_switch = function(){
 };
 
 
-Blockly.JavaScript.dwenguino_wait_for_switch = function(){
+Blockly.JavaScript.forBlock['dwenguino_wait_for_switch'] = function(){
     var switch_number = this.getFieldValue('SWITCH');
     var code = 'while(' + machine + 'digitalRead("' + switch_number + '")){}\n';
 
@@ -228,7 +226,7 @@ Blockly.JavaScript.dwenguino_wait_for_switch = function(){
 };
 
 
-Blockly.JavaScript.dwenguino_leds_reg = function(){
+Blockly.JavaScript.forBlock['dwenguino_leds_reg'] = function(){
     var bitmask = Blockly.JavaScript.valueToCode(this, "MASK", Blockly.JavaScript.ORDER_ATOMIC);
     var code = "";
     code = machine + 'setLeds(' + bitmask + ');\n';

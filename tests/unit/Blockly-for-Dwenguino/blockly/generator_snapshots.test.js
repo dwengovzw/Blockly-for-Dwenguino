@@ -35,7 +35,7 @@ const PROGRAMS = [
 const TOOLBOXES = xmlFiles("Blockly-for-Dwenguino/DwenguinoIDE/levels");
 
 // Loaded before the tests are collected: the block cases below depend on the defined block types.
-loadBlockly();
+await loadBlockly();
 
 let workspace;
 
@@ -43,7 +43,7 @@ beforeEach(() => {
     DwenguinoPins.setBoard("dwenguino");
     // New variables get random ids, which some generators print: make them predictable.
     let uid = 0;
-    Blockly.utils.genUid = () => "uid" + uid++;
+    Blockly.utils.idGenerator.TEST_ONLY.genUid = () => "uid" + uid++;
     workspace = new Blockly.Workspace();
 });
 
@@ -57,7 +57,7 @@ describe("example programs", () => {
     });
 
     test.each(PROGRAMS)("%s", (file) => {
-        Blockly.Xml.domToWorkspace(Blockly.Xml.textToDom(read(file)), workspace);
+        Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(read(file)), workspace);
         expect(workspace.getAllBlocks().length).toBeGreaterThan(0);
         expect(Blockly.Arduino.workspaceToCode(workspace)).toMatchSnapshot("arduino");
         expect(Blockly.JavaScript.workspaceToCode(workspace)).toMatchSnapshot("javascript");
@@ -104,7 +104,7 @@ function blockCases() {
         }
     }
     for (const type of Object.keys(Blockly.Blocks).sort()) {
-        if (!covered.has(type) && typeof Blockly.Arduino[type] === "function") {
+        if (!covered.has(type) && typeof Blockly.Arduino.forBlock[type] === "function") {
             cases.push([`bare ${type}`, `<block type="${type}"></block>`]);
         }
     }
@@ -116,9 +116,9 @@ function blockCases() {
  * Blocks that cannot be generated today are snapshotted as such, so a change shows up too.
  */
 function generate(generator, block) {
-    if (typeof generator[block.type] !== "function") return `(no ${generator.name_} generator)`;
+    if (typeof generator.forBlock[block.type] !== "function") return `(no ${generator.name_} generator)`;
     generator.init(workspace);
-    const result = generator[block.type].call(block, block);
+    const result = generator.forBlock[block.type].call(block, block, generator);
     const code = Array.isArray(result) ? result[0] : result;
     return generator.finish(code === undefined || code === null ? "" : String(code));
 }
@@ -137,7 +137,7 @@ describe("blocks", () => {
     test.each(cases)("%s", (name, xml) => {
         let block;
         try {
-            block = Blockly.Xml.domToBlock(Blockly.Xml.textToDom(xml), workspace);
+            block = Blockly.Xml.domToBlock(Blockly.utils.xml.textToDom(xml), workspace);
         } catch (e) {
             expect(`(cannot be created: ${e.message})`).toMatchSnapshot("block");
             return;

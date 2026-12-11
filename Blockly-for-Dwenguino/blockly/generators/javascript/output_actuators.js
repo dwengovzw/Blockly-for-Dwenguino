@@ -6,11 +6,9 @@
  'use strict';
  var machine = "DwenguinoSimulation.";
  
- goog.provide('Blockly.JavaScript.output');
  
- goog.require('Blockly.JavaScript');
  
- Blockly.JavaScript.output.pinMappings = {
+ Blockly.JavaScript.outputPinMappings = {
   "RGBLED1": 
       {
          "red": 11,
@@ -104,11 +102,11 @@
    [ 0, 32, 80, 112, 112, 80, 32, 0],  // 57 - 'Peering 4'
  ];
 
-Blockly.JavaScript['initdwenguino'] = function (block) {
+Blockly.JavaScript.forBlock['initdwenguino'] = function (block) {
   return "";
 };
 
-Blockly.JavaScript['output_show_ledmatrix_image'] = function(block) {
+Blockly.JavaScript.forBlock['output_show_ledmatrix_image'] = function(block) {
   let segment = block.getFieldValue('NUMBERDISPLAY');
   let matrix = '[';
   for (var row = 0; row < 8; row++) {
@@ -133,7 +131,7 @@ Blockly.JavaScript['output_show_ledmatrix_image'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['output_show_ledmatrix_eye_pattern'] = function(block) {
+Blockly.JavaScript.forBlock['output_show_ledmatrix_eye_pattern'] = function(block) {
   let segment = block.getFieldValue('NUMBERDISPLAY');
   let eyePatternIndex = block.getFieldValue('EYEPATTERN');
   let eyePattern = eyePatterns[eyePatternIndex];
@@ -160,29 +158,29 @@ Blockly.JavaScript['output_show_ledmatrix_eye_pattern'] = function(block) {
   return code;
 }
 
-Blockly.JavaScript['output_clear_ledmatrix_segment'] = function(block) {
+Blockly.JavaScript.forBlock['output_clear_ledmatrix_segment'] = function(block) {
   let segment = block.getFieldValue('NUMBERDISPLAY');
 
   let code = machine + 'clearLedmatrixDisplaySegment(' + segment + ');\n';
   return code;
 }
 
-Blockly.JavaScript['output_clear_ledmatrix'] = function(block) {
+Blockly.JavaScript.forBlock['output_clear_ledmatrix'] = function(block) {
   let code = machine + 'clearLedmatrixDisplay();\n';
   return code;
 }
 
-Blockly.JavaScript['output_rgbled_select'] = function(block) {
+Blockly.JavaScript.forBlock['output_rgbled_select'] = function(block) {
   var number = this.getFieldValue('number');
-  var pin_red = Blockly.JavaScript.output.pinMappings[number]["red"];
-  var pin_green = Blockly.JavaScript.output.pinMappings[number]["green"]; 
-  var pin_blue = Blockly.JavaScript.output.pinMappings[number]["blue"]; 
+  var pin_red = Blockly.JavaScript.outputPinMappings[number]["red"];
+  var pin_green = Blockly.JavaScript.outputPinMappings[number]["green"]; 
+  var pin_blue = Blockly.JavaScript.outputPinMappings[number]["blue"]; 
   var color = Blockly.JavaScript.valueToCode(block, 'color', Blockly.JavaScript.ORDER_NONE);
    var code = machine + 'rgbLed([' + pin_red + ', ' + pin_green + ', ' + pin_blue + '],' + color + ');\n';
    return code;
 }
  
- Blockly.JavaScript['output_rgbled'] = function(block){
+ Blockly.JavaScript.forBlock['output_rgbled'] = function(block){
    var pin_red = Blockly.JavaScript.valueToCode(block, 'pin_red', Blockly.JavaScript.ORDER_NONE);
    var pin_green = Blockly.JavaScript.valueToCode(block, 'pin_green', Blockly.JavaScript.ORDER_NONE);
    var pin_blue = Blockly.JavaScript.valueToCode(block, 'pin_blue', Blockly.JavaScript.ORDER_NONE);
@@ -191,16 +189,16 @@ Blockly.JavaScript['output_rgbled_select'] = function(block) {
    return code;
  };
 
- Blockly.JavaScript['output_rgbled_select_off'] = function(block) {
+ Blockly.JavaScript.forBlock['output_rgbled_select_off'] = function(block) {
   var number = this.getFieldValue('number');
-  var pin_red = Blockly.JavaScript.output.pinMappings[number]["red"];
-  var pin_green = Blockly.JavaScript.output.pinMappings[number]["green"]; 
-  var pin_blue = Blockly.JavaScript.output.pinMappings[number]["blue"]; 
+  var pin_red = Blockly.JavaScript.outputPinMappings[number]["red"];
+  var pin_green = Blockly.JavaScript.outputPinMappings[number]["green"]; 
+  var pin_blue = Blockly.JavaScript.outputPinMappings[number]["blue"]; 
   var code = machine + 'rgbLed([' + pin_red + ', ' + pin_green + ', ' + pin_blue + '],' + '[0,0,0]);\n';
   return code;
 }
  
- Blockly.JavaScript['output_rgbled_off'] = function(block) {
+ Blockly.JavaScript.forBlock['output_rgbled_off'] = function(block) {
    var pin_red = Blockly.JavaScript.valueToCode(block, 'pin_red', Blockly.JavaScript.ORDER_NONE);
    var pin_green = Blockly.JavaScript.valueToCode(block, 'pin_green', Blockly.JavaScript.ORDER_NONE);
    var pin_blue = Blockly.JavaScript.valueToCode(block, 'pin_blue', Blockly.JavaScript.ORDER_NONE);
@@ -208,7 +206,7 @@ Blockly.JavaScript['output_rgbled_select'] = function(block) {
    return code;
  };
  
- Blockly.JavaScript['output_rgb_color'] = function(block){
+ Blockly.JavaScript.forBlock['output_rgb_color'] = function(block){
    var redComponent = block.getFieldValue('RED');
    var greenComponent = block.getFieldValue('GREEN');
    var blueComponent = block.getFieldValue('BLUE');
@@ -217,7 +215,7 @@ Blockly.JavaScript['output_rgbled_select'] = function(block) {
    return [code, Blockly.JavaScript.ORDER_ATOMIC];
  };
  
- Blockly.JavaScript['output_rgb_color_with_numbers'] = function(block){
+ Blockly.JavaScript.forBlock['output_rgb_color_with_numbers'] = function(block){
    var redComponent = Blockly.JavaScript.valueToCode(block, 'RED', Blockly.JavaScript.ORDER_NONE);
    var greenComponent = Blockly.JavaScript.valueToCode(block, 'GREEN', Blockly.JavaScript.ORDER_NONE);
    var blueComponent = Blockly.JavaScript.valueToCode(block, 'BLUE', Blockly.JavaScript.ORDER_NONE);
@@ -226,7 +224,7 @@ Blockly.JavaScript['output_rgbled_select'] = function(block) {
    return code;
  };
 
- Blockly.JavaScript['output_servo_with_dropdown'] = function (block) {
+ Blockly.JavaScript.forBlock['output_servo_with_dropdown'] = function (block) {
   let value_pin = Blockly.JavaScript.valueToCode(block, 'pin', Blockly.Arduino.ORDER_ATOMIC);
   let value_angle = Blockly.JavaScript.valueToCode(block, 'angle', Blockly.Arduino.ORDER_ATOMIC);
 
@@ -234,15 +232,15 @@ Blockly.JavaScript['output_rgbled_select'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['output_servo_dropdown'] = function(block){
+Blockly.JavaScript.forBlock['output_servo_dropdown'] = function(block){
   var servo = this.getFieldValue('SERVO_DROPDOWN');
-  var pin_servo = Blockly.JavaScript.output.pinMappings[servo]["pin"];
+  var pin_servo = Blockly.JavaScript.outputPinMappings[servo]["pin"];
 
   var code = pin_servo;
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 }
  
- Blockly.JavaScript['output_servo'] = function (block) {
+ Blockly.JavaScript.forBlock['output_servo'] = function (block) {
    var value_pin = Blockly.JavaScript.valueToCode(block, 'pin', Blockly.JavaScript.ORDER_ATOMIC);
    var value_angle = Blockly.JavaScript.valueToCode(block, 'angle', Blockly.JavaScript.ORDER_ATOMIC);
 
@@ -250,7 +248,7 @@ Blockly.JavaScript['output_servo_dropdown'] = function(block){
    return code;
  };
  
- Blockly.JavaScript['output_arms_down'] = function(block) {
+ Blockly.JavaScript.forBlock['output_arms_down'] = function(block) {
    var value_servo_right_hand = Blockly.JavaScript.valueToCode(block, 'servo_right_hand1', Blockly.JavaScript.ORDER_ATOMIC);
    var value_servo_left_hand = Blockly.JavaScript.valueToCode(block, 'servo_left_hand1', Blockly.JavaScript.ORDER_ATOMIC);
    
@@ -261,7 +259,7 @@ Blockly.JavaScript['output_servo_dropdown'] = function(block){
  };
  
  
- Blockly.JavaScript['output_arms_up'] = function(block) {
+ Blockly.JavaScript.forBlock['output_arms_up'] = function(block) {
    var value_servo_right_hand = Blockly.JavaScript.valueToCode(block, 'servo_right_hand2', Blockly.JavaScript.ORDER_ATOMIC);
    var value_servo_left_hand = Blockly.JavaScript.valueToCode(block, 'servo_left_hand2', Blockly.JavaScript.ORDER_ATOMIC);
    
@@ -271,7 +269,7 @@ Blockly.JavaScript['output_servo_dropdown'] = function(block){
    return code;
  };
  
- Blockly.JavaScript['output_wave_arms'] = function(block) {
+ Blockly.JavaScript.forBlock['output_wave_arms'] = function(block) {
    var value_servo_right_hand = Blockly.JavaScript.valueToCode(block, 'servo_right_hand', Blockly.JavaScript.ORDER_ATOMIC);
    var value_servo_left_hand = Blockly.JavaScript.valueToCode(block, 'servo_left_hand', Blockly.JavaScript.ORDER_ATOMIC);
    
@@ -285,7 +283,7 @@ Blockly.JavaScript['output_servo_dropdown'] = function(block){
    return code;
  };
  
- Blockly.JavaScript['output_eyes_left'] = function(block) {
+ Blockly.JavaScript.forBlock['output_eyes_left'] = function(block) {
    var value_servo_right_eye = Blockly.JavaScript.valueToCode(block, 'servo_right_eye', Blockly.JavaScript.ORDER_ATOMIC);
    var value_servo_left_eye = Blockly.JavaScript.valueToCode(block, 'servo_left_eye', Blockly.JavaScript.ORDER_ATOMIC);
    
@@ -296,7 +294,7 @@ Blockly.JavaScript['output_servo_dropdown'] = function(block){
    return code;
  };
  
- Blockly.JavaScript['output_eyes_right'] = function(block) {
+ Blockly.JavaScript.forBlock['output_eyes_right'] = function(block) {
    var value_servo_right_eye = Blockly.JavaScript.valueToCode(block, 'servo_right_eye1', Blockly.JavaScript.ORDER_ATOMIC);
    var value_servo_left_eye = Blockly.JavaScript.valueToCode(block, 'servo_left_eye1', Blockly.JavaScript.ORDER_ATOMIC);
    
@@ -307,7 +305,7 @@ Blockly.JavaScript['output_servo_dropdown'] = function(block){
    return code;
  };
 
- Blockly.JavaScript['output_set_pin'] = function(block){
+ Blockly.JavaScript.forBlock['output_set_pin'] = function(block){
    var pin_number = Blockly.JavaScript.valueToCode(block, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
    var pin_state = Blockly.JavaScript.valueToCode(block, "PIN_STATE", Blockly.JavaScript.ORDER_ATOMIC);
  

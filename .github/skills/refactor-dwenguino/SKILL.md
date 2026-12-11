@@ -109,7 +109,7 @@ verified, and deferred follow-ups. Persist durable structural findings to
 |---------|---------|
 | Backend build | `npm run build-dev-backend` |
 | Backend tests | `npm run test-backend` |
-| Frontend dev build (2 bundles) | `npm run build-dev-frontend` |
+| Frontend dev build (3 bundles) | `npm run build-dev-frontend` |
 | Frontend unit tests | `npm run test-frontend` |
 | Full dev build (build both sides — run regularly) | `npm run build-dev` |
 | Per-file TS errors | use `get_errors` on changed files |
@@ -117,7 +117,7 @@ verified, and deferred follow-ups. Persist durable structural findings to
 ## Anti-patterns to avoid
 - Rewriting a whole legacy file in one pass instead of incremental extraction.
 - Mixing a behavior change into a "pure refactor" commit.
-- Editing vendored Blockly or `dist/` build outputs.
+- Editing `node_modules/` (Blockly comes from npm) or `dist/` build outputs.
 - Removing jQuery/globals that inline HTML handlers still depend on.
 - Deleting `.bak`/design-note files without asking.
 - Silently changing REST paths, block IDs, generated C++, or i18n keys.

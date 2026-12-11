@@ -24,17 +24,15 @@
  */
  'use strict';
 
- goog.provide('Blockly.Python.lists');
- 
- goog.require('Blockly.Python');
  
  
- Blockly.Python['lists_create_empty'] = function(block) {
+ 
+ Blockly.Python.forBlock['lists_create_empty'] = function(block) {
    // Create an empty list.
    return ['[]', Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['lists_create_with'] = function(block) {
+ Blockly.Python.forBlock['lists_create_with'] = function(block) {
    // Create a list with any number of elements of any type.
    var elements = new Array(block.itemCount_);
    for (var i = 0; i < block.itemCount_; i++) {
@@ -45,7 +43,7 @@
    return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['lists_repeat'] = function(block) {
+ Blockly.Python.forBlock['lists_repeat'] = function(block) {
    // Create a list with one element repeated.
    var item = Blockly.Python.valueToCode(block, 'ITEM',
        Blockly.Python.ORDER_NONE) || 'None';
@@ -55,14 +53,14 @@
    return [code, Blockly.Python.ORDER_MULTIPLICATIVE];
  };
  
- Blockly.Python['lists_length'] = function(block) {
+ Blockly.Python.forBlock['lists_length'] = function(block) {
    // String or array length.
    var list = Blockly.Python.valueToCode(block, 'VALUE',
        Blockly.Python.ORDER_NONE) || '[]';
    return ['len(' + list + ')', Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['lists_isEmpty'] = function(block) {
+ Blockly.Python.forBlock['lists_isEmpty'] = function(block) {
    // Is the string null or array empty?
    var list = Blockly.Python.valueToCode(block, 'VALUE',
        Blockly.Python.ORDER_NONE) || '[]';
@@ -70,7 +68,7 @@
    return [code, Blockly.Python.ORDER_LOGICAL_NOT];
  };
  
- Blockly.Python['lists_indexOf'] = function(block) {
+ Blockly.Python.forBlock['lists_indexOf'] = function(block) {
    // Find an item in the list.
    var item = Blockly.Python.valueToCode(block, 'FIND',
        Blockly.Python.ORDER_NONE) || '[]';
@@ -107,7 +105,7 @@
    return [code, Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['lists_getIndex'] = function(block) {
+ Blockly.Python.forBlock['lists_getIndex'] = function(block) {
    // Get element at index.
    // Note: Until January 2013 this block did not have MODE or WHERE inputs.
    var mode = block.getFieldValue('MODE') || 'GET';
@@ -186,7 +184,7 @@
    throw 'Unhandled combination (lists_getIndex).';
  };
  
- Blockly.Python['lists_setIndex'] = function(block) {
+ Blockly.Python.forBlock['lists_setIndex'] = function(block) {
    // Set element at index.
    // Note: Until February 2013 this block did not have MODE or WHERE inputs.
    var list = Blockly.Python.valueToCode(block, 'LIST',
@@ -201,8 +199,8 @@
      if (list.match(/^\w+$/)) {
        return '';
      }
-     var listVar = Blockly.Python.variableDB_.getDistinctName(
-         'tmp_list', Blockly.Variables.NAME_TYPE);
+     var listVar = Blockly.Python.nameDB_.getDistinctName(
+         'tmp_list', Blockly.Names.NameType.VARIABLE);
      var code = listVar + ' = ' + list + '\n';
      list = listVar;
      return code;
@@ -242,8 +240,8 @@
      case 'RANDOM':
          Blockly.Python.definitions_['import_random'] = 'import random';
          var code = cacheList();
-         var xVar = Blockly.Python.variableDB_.getDistinctName(
-             'tmp_x', Blockly.Variables.NAME_TYPE);
+         var xVar = Blockly.Python.nameDB_.getDistinctName(
+             'tmp_x', Blockly.Names.NameType.VARIABLE);
          code += xVar + ' = int(random.random() * len(' + list + '))\n';
          if (mode == 'SET') {
            code += list + '[' + xVar + '] = ' + value + '\n';
@@ -257,7 +255,7 @@
    throw 'Unhandled combination (lists_setIndex).';
  };
  
- Blockly.Python['lists_getSublist'] = function(block) {
+ Blockly.Python.forBlock['lists_getSublist'] = function(block) {
    // Get sublist.
    var list = Blockly.Python.valueToCode(block, 'LIST',
        Blockly.Python.ORDER_MEMBER) || '[]';
@@ -287,7 +285,7 @@
        var at2 = Blockly.Python.getAdjustedInt(block, 'AT2', 0, true);
        // Ensure that if the result calculated is 0 that sub-sequence will
        // include all elements as expected.
-       if (!Blockly.isNumber(String(at2))) {
+       if (!Blockly.utils.string.isNumber(String(at2))) {
          Blockly.Python.definitions_['import_sys'] = 'import sys';
          at2 += ' or sys.maxsize';
        } else if (at2 == '0') {
@@ -304,7 +302,7 @@
    return [code, Blockly.Python.ORDER_MEMBER];
  };
  
- Blockly.Python['lists_sort'] = function(block) {
+ Blockly.Python.forBlock['lists_sort'] = function(block) {
    // Block for sorting a list.
    var list = (Blockly.Python.valueToCode(block, 'LIST',
        Blockly.Python.ORDER_NONE) || '[]');
@@ -333,7 +331,7 @@
    return [code, Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['lists_split'] = function(block) {
+ Blockly.Python.forBlock['lists_split'] = function(block) {
    // Block for splitting text into a list, or joining a list into text.
    var mode = block.getFieldValue('MODE');
    if (mode == 'SPLIT') {

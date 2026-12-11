@@ -24,18 +24,16 @@
  */
  'use strict';
 
- goog.provide('Blockly.Python.texts');
- 
- goog.require('Blockly.Python');
  
  
- Blockly.Python['text'] = function(block) {
+ 
+ Blockly.Python.forBlock['text'] = function(block) {
    // Text value.
    var code = Blockly.Python.quote_(block.getFieldValue('TEXT'));
    return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['text_join'] = function(block) {
+ Blockly.Python.forBlock['text_join'] = function(block) {
    // Create a string made up of any number of elements of any type.
    //Should we allow joining by '-' or ',' or any other characters?
    switch (block.itemCount_) {
@@ -62,31 +60,31 @@
          elements[i] = Blockly.Python.valueToCode(block, 'ADD' + i,
                  Blockly.Python.ORDER_NONE) || '\'\'';
        }
-       var tempVar = Blockly.Python.variableDB_.getDistinctName('x',
-           Blockly.Variables.NAME_TYPE);
+       var tempVar = Blockly.Python.nameDB_.getDistinctName('x',
+           Blockly.Names.NameType.VARIABLE);
        var code = '\'\'.join([str(' + tempVar + ') for ' + tempVar + ' in [' +
            elements.join(', ') + ']])';
        return [code, Blockly.Python.ORDER_FUNCTION_CALL];
    }
  };
  
- Blockly.Python['text_append'] = function(block) {
+ Blockly.Python.forBlock['text_append'] = function(block) {
    // Append to a variable in place.
-   var varName = Blockly.Python.variableDB_.getName(block.getFieldValue('VAR'),
-       Blockly.Variables.NAME_TYPE);
+   var varName = Blockly.Python.nameDB_.getName(block.getFieldValue('VAR'),
+       Blockly.Names.NameType.VARIABLE);
    var value = Blockly.Python.valueToCode(block, 'TEXT',
        Blockly.Python.ORDER_NONE) || '\'\'';
    return varName + ' = str(' + varName + ') + str(' + value + ')\n';
  };
  
- Blockly.Python['text_length'] = function(block) {
+ Blockly.Python.forBlock['text_length'] = function(block) {
    // Is the string null or array empty?
    var text = Blockly.Python.valueToCode(block, 'VALUE',
        Blockly.Python.ORDER_NONE) || '\'\'';
    return ['len(' + text + ')', Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['text_isEmpty'] = function(block) {
+ Blockly.Python.forBlock['text_isEmpty'] = function(block) {
    // Is the string null or array empty?
    var text = Blockly.Python.valueToCode(block, 'VALUE',
        Blockly.Python.ORDER_NONE) || '\'\'';
@@ -94,7 +92,7 @@
    return [code, Blockly.Python.ORDER_LOGICAL_NOT];
  };
  
- Blockly.Python['text_indexOf'] = function(block) {
+ Blockly.Python.forBlock['text_indexOf'] = function(block) {
    // Search the text for a substring.
    // Should we allow for non-case sensitive???
    var operator = block.getFieldValue('END') == 'FIRST' ? 'find' : 'rfind';
@@ -109,7 +107,7 @@
    return [code, Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['text_charAt'] = function(block) {
+ Blockly.Python.forBlock['text_charAt'] = function(block) {
    // Get letter at index.
    // Note: Until January 2013 this block did not have the WHERE input.
    var where = block.getFieldValue('WHERE') || 'FROM_START';
@@ -143,7 +141,7 @@
    throw 'Unhandled option (text_charAt).';
  };
  
- Blockly.Python['text_getSubstring'] = function(block) {
+ Blockly.Python.forBlock['text_getSubstring'] = function(block) {
    // Get substring.
    var where1 = block.getFieldValue('WHERE1');
    var where2 = block.getFieldValue('WHERE2');
@@ -173,7 +171,7 @@
        var at2 = Blockly.Python.getAdjustedInt(block, 'AT2', 0, true);
        // Ensure that if the result calculated is 0 that sub-sequence will
        // include all elements as expected.
-       if (!Blockly.isNumber(String(at2))) {
+       if (!Blockly.utils.string.isNumber(String(at2))) {
          Blockly.Python.definitions_['import_sys'] = 'import sys';
          at2 += ' or sys.maxsize';
        } else if (at2 == '0') {
@@ -190,7 +188,7 @@
    return [code, Blockly.Python.ORDER_MEMBER];
  };
  
- Blockly.Python['text_changeCase'] = function(block) {
+ Blockly.Python.forBlock['text_changeCase'] = function(block) {
    // Change capitalization.
    var OPERATORS = {
      'UPPERCASE': '.upper()',
@@ -204,7 +202,7 @@
    return [code, Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['text_trim'] = function(block) {
+ Blockly.Python.forBlock['text_trim'] = function(block) {
    // Trim spaces.
    var OPERATORS = {
      'LEFT': '.lstrip()',
@@ -218,14 +216,14 @@
    return [code, Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['text_print'] = function(block) {
+ Blockly.Python.forBlock['text_print'] = function(block) {
    // Print statement.
    var msg = Blockly.Python.valueToCode(block, 'TEXT',
        Blockly.Python.ORDER_NONE) || '\'\'';
    return 'print(' + msg + ')\n';
  };
  
- Blockly.Python['text_prompt_ext'] = function(block) {
+ Blockly.Python.forBlock['text_prompt_ext'] = function(block) {
    // Prompt function.
    var functionName = Blockly.Python.provideFunction_(
        'text_prompt',
@@ -250,5 +248,5 @@
    return [code, Blockly.Python.ORDER_FUNCTION_CALL];
  };
  
- Blockly.Python['text_prompt'] = Blockly.Python['text_prompt_ext'];
+ Blockly.Python.forBlock['text_prompt'] = Blockly.Python.forBlock['text_prompt_ext'];
  

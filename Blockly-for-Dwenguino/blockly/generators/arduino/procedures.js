@@ -23,15 +23,13 @@
  */
 'use strict';
 
-goog.provide('Blockly.Arduino.procedures');
-
-goog.require('Blockly.Arduino');
 
 
-Blockly.Arduino.procedures_defreturn = function() {
+
+Blockly.Arduino.forBlock['procedures_defreturn'] = function() {
   // Define a procedure with a return value.
-  var funcName = Blockly.Arduino.variableDB_.getName(this.getFieldValue('NAME'),
-      Blockly.Procedures.NAME_TYPE);
+  var funcName = Blockly.Arduino.nameDB_.getName(this.getFieldValue('NAME'),
+      Blockly.Names.NameType.PROCEDURE);
       console.log("function def");
       console.log(this);
       for (var i = 0 ; i < this.inputList.length ; i++){
@@ -59,8 +57,8 @@ Blockly.Arduino.procedures_defreturn = function() {
     }
   var args = [];
   for (var x = 0; x < this.arguments_.length; x++) {
-    args[x] = 'int ' + Blockly.Arduino.variableDB_.getName(this.arguments_[x],
-        Blockly.Variables.NAME_TYPE);
+    args[x] = 'int ' + Blockly.Arduino.nameDB_.getName(this.arguments_[x],
+        Blockly.Names.NameType.VARIABLE);
   }
   var code = returnType + ' ' + funcName + '(' + args.join(', ') + ') {\n' +
       branch + returnValue + '}\n';
@@ -69,10 +67,10 @@ Blockly.Arduino.procedures_defreturn = function() {
   return null;
 };
 
-Blockly.Arduino.procedures_defreturn_typed_params = function() {
+Blockly.Arduino.forBlock['procedures_defreturn_typed_params'] = function() {
   // Define a procedure with a return value.
-  var funcName = Blockly.Arduino.variableDB_.getName(this.getFieldValue('NAME'),
-      Blockly.Procedures.NAME_TYPE);
+  var funcName = Blockly.Arduino.nameDB_.getName(this.getFieldValue('NAME'),
+      Blockly.Names.NameType.PROCEDURE);
   console.log("function def");
   console.log(this);
   for (var i = 0 ; i < this.inputList.length ; i++){
@@ -102,8 +100,8 @@ Blockly.Arduino.procedures_defreturn_typed_params = function() {
     }
   var args = [];
   for (var x = 0; x < this.arguments_.length; x++) {
-    args[x] = 'int ' + Blockly.Arduino.variableDB_.getName(this.arguments_[x],
-        Blockly.Variables.NAME_TYPE);
+    args[x] = 'int ' + Blockly.Arduino.nameDB_.getName(this.arguments_[x],
+        Blockly.Names.NameType.VARIABLE);
   }
   var code = returnType + ' ' + funcName + '(' + args.join(', ') + ') {\n' +
       branch + returnValue + '}\n';
@@ -114,12 +112,12 @@ Blockly.Arduino.procedures_defreturn_typed_params = function() {
 
 // Defining a procedure without a return value uses the same generator as
 // a procedure with a return value.
-Blockly.Arduino.procedures_defnoreturn = Blockly.Arduino.procedures_defreturn;
+Blockly.Arduino.forBlock['procedures_defnoreturn'] = Blockly.Arduino.forBlock['procedures_defreturn'];
 
-Blockly.Arduino.procedures_callreturn = function() {
+Blockly.Arduino.forBlock['procedures_callreturn'] = function() {
   // Call a procedure with a return value.
-  var funcName = Blockly.Arduino.variableDB_.getName(this.getFieldValue('NAME'),
-      Blockly.Procedures.NAME_TYPE);
+  var funcName = Blockly.Arduino.nameDB_.getName(this.getFieldValue('NAME'),
+      Blockly.Names.NameType.PROCEDURE);
   var args = [];
   for (var x = 0; x < this.arguments_.length; x++) {
     args[x] = Blockly.Arduino.valueToCode(this, 'ARG' + x,
@@ -129,10 +127,10 @@ Blockly.Arduino.procedures_callreturn = function() {
   return [code, Blockly.Arduino.ORDER_UNARY_POSTFIX];
 };
 
-Blockly.Arduino.procedures_callnoreturn = function() {
+Blockly.Arduino.forBlock['procedures_callnoreturn'] = function() {
   // Call a procedure with no return value.
-  var funcName = Blockly.Arduino.variableDB_.getName(this.getFieldValue('NAME'),
-      Blockly.Procedures.NAME_TYPE);
+  var funcName = Blockly.Arduino.nameDB_.getName(this.getFieldValue('NAME'),
+      Blockly.Names.NameType.PROCEDURE);
   var args = [];
   for (var x = 0; x < this.arguments_.length; x++) {
     args[x] = Blockly.Arduino.valueToCode(this, 'ARG' + x,
@@ -142,7 +140,7 @@ Blockly.Arduino.procedures_callnoreturn = function() {
   return code;
 };
 
-Blockly.Arduino.procedures_ifreturn = function() {
+Blockly.Arduino.forBlock['procedures_ifreturn'] = function() {
   // Conditionally return value from a procedure.
   var condition = Blockly.Arduino.valueToCode(this, 'CONDITION',
       Blockly.Arduino.ORDER_NONE) || 'false';

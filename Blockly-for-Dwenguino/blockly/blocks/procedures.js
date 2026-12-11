@@ -29,7 +29,6 @@ goog.require('Blockly.Comment');
 goog.require('Blockly.FieldCheckbox');
 goog.require('Blockly.FieldLabel');
 goog.require('Blockly.FieldTextInput');
-goog.require('Blockly.Mutator');
 
 
 Blockly.Blocks['procedures_defnoreturn'] = {
@@ -45,7 +44,7 @@ Blockly.Blocks['procedures_defnoreturn'] = {
         .appendField(Blockly.Msg['PROCEDURES_DEFNORETURN_TITLE'])
         .appendField(nameField, 'NAME')
         .appendField('', 'PARAMS');
-    this.setMutator(new Blockly.Mutator(['procedures_mutatorarg']));
+    this.setMutator(new Blockly.icons.MutatorIcon(['procedures_mutatorarg'], this));
     if ((this.workspace.options.comments ||
          (this.workspace.options.parentWorkspace &&
           this.workspace.options.parentWorkspace.options.comments)) &&
@@ -225,7 +224,7 @@ Blockly.Blocks['procedures_defnoreturn'] = {
     while (paramBlock) {
       var varName = paramBlock.getFieldValue('NAME');
       this.arguments_.push(varName);
-      var variable = this.workspace.getVariable(varName, '');
+      var variable = this.workspace.getVariableMap().getVariable(varName, '');
       this.argumentVarModels_.push(variable);
 
       this.paramIds_.push(paramBlock.id);
@@ -243,7 +242,7 @@ Blockly.Blocks['procedures_defnoreturn'] = {
         if (hasStatements) {
           this.setStatements_(true);
           // Restore the stack, if one was saved.
-          Blockly.Mutator.reconnect(this.statementConnection_, this, 'STACK');
+          this.statementConnection_?.reconnect(this, 'STACK');
           this.statementConnection_ = null;
         } else {
           // Save the stack, then disconnect it.
@@ -297,24 +296,24 @@ Blockly.Blocks['procedures_defnoreturn'] = {
    * @this {Blockly.Block}
    */
   renameVarById: function(oldId, newId) {
-    var oldVariable = this.workspace.getVariableById(oldId);
+    var oldVariable = this.workspace.getVariableMap().getVariableById(oldId);
     if (oldVariable.type != '') {
       // Procedure arguments always have the empty type.
       return;
     }
     var oldName = oldVariable.name;
-    var newVar = this.workspace.getVariableById(newId);
+    var newVar = this.workspace.getVariableMap().getVariableById(newId);
 
     var change = false;
     for (var i = 0; i < this.argumentVarModels_.length; i++) {
       if (this.argumentVarModels_[i].getId() == oldId) {
-        this.arguments_[i] = newVar.name;
+        this.arguments_[i] = newVar.getName();
         this.argumentVarModels_[i] = newVar;
         change = true;
       }
     }
     if (change) {
-      this.displayRenamedVar_(oldName, newVar.name);
+      this.displayRenamedVar_(oldName, newVar.getName());
       Blockly.Procedures.mutateCallers(this);
     }
   },
@@ -327,7 +326,7 @@ Blockly.Blocks['procedures_defnoreturn'] = {
    * @this {Blockly.Block}
    */
   updateVarName: function(variable) {
-    var newName = variable.name;
+    var newName = variable.getName();
     var change = false;
     for (var i = 0; i < this.argumentVarModels_.length; i++) {
       if (this.argumentVarModels_[i].getId() == variable.getId()) {
@@ -351,8 +350,9 @@ Blockly.Blocks['procedures_defnoreturn'] = {
   displayRenamedVar_: function(oldName, newName) {
     this.updateParams_();
     // Update the mutator's variables if the mutator is open.
-    if (this.mutator && this.mutator.isVisible()) {
-      var blocks = this.mutator.workspace_.getAllBlocks(false);
+    var mutatorIcon = this.getIcon(Blockly.icons.MutatorIcon.TYPE);
+    if (mutatorIcon && mutatorIcon.bubbleIsVisible()) {
+      var blocks = mutatorIcon.getWorkspace().getAllBlocks(false);
       for (var i = 0, block; block = blocks[i]; i++) {
         if (block.type == 'procedures_mutatorarg' &&
             Blockly.Names.equals(oldName, block.getFieldValue('NAME'))) {
@@ -393,7 +393,7 @@ Blockly.Blocks['procedures_defnoreturn'] = {
         var argOption = {enabled: true};
         var argVar = this.argumentVarModels_[i];
         argOption.text = Blockly.Msg['VARIABLES_SET_CREATE_GET']
-            .replace('%1', argVar.name);
+            .replace('%1', argVar.getName());
 
         var argXmlField = Blockly.Variables.generateVariableFieldDom(argVar);
         var argXmlBlock = Blockly.utils.xml.createElement('block');
@@ -427,14 +427,14 @@ Blockly.Blocks['procedures_defreturn_typed_params'] = {
         .setAlign(Blockly.ALIGN_RIGHT)
         .appendField(new Blockly.FieldDropdown(Blockly.Arduino.TYPES), 'RETURN_TYPE')
         .appendField(Blockly.Msg.PROCEDURES_DEFRETURN_RETURN);
-    this.setMutator(new Blockly.Mutator(['procedures_mutatorarg_typed_params']));
+    this.setMutator(new Blockly.icons.MutatorIcon(['procedures_mutatorarg_typed_params'], this));
     if ((this.workspace.options.comments ||
          (this.workspace.options.parentWorkspace &&
           this.workspace.options.parentWorkspace.options.comments)) &&
         Blockly.Msg.PROCEDURES_DEFRETURN_COMMENT) {
       this.setCommentText(Blockly.Msg.PROCEDURES_DEFRETURN_COMMENT);
     }
-    this.setColour(Blockly.Blocks.procedures.HUE);
+    this.setColour(Blockly.Msg.PROCEDURES_HUE);
     this.setTooltip(Blockly.Msg.PROCEDURES_DEFRETURN_TOOLTIP);
     this.arguments_ = [];
     this.setStatements_(true);
@@ -580,7 +580,7 @@ Blockly.Blocks['procedures_defreturn_typed_params'] = {
         if (hasStatements) {
           this.setStatements_(true);
           // Restore the stack, if one was saved.
-          Blockly.Mutator.reconnect(this.statementConnection_, this, 'STACK');
+          this.statementConnection_?.reconnect(this, 'STACK');
           this.statementConnection_ = null;
         } else {
           // Save the stack, then disconnect it.
@@ -589,7 +589,7 @@ Blockly.Blocks['procedures_defreturn_typed_params'] = {
           if (this.statementConnection_) {
             var stackBlock = stackConnection.targetBlock();
             stackBlock.unplug();
-            stackBlock.bumpNeighbours_();
+            stackBlock.bumpNeighbours();
           }
           this.setStatements_(false);
         }
@@ -630,14 +630,14 @@ Blockly.Blocks['procedures_defnoreturn_typed_params'] = {
         .appendField(Blockly.Msg.PROCEDURES_DEFNORETURN_TITLE)
         .appendField(nameField, 'NAME')
         .appendField('', 'PARAMS');
-    this.setMutator(new Blockly.Mutator(['procedures_mutatorarg_typed_params']));
+    this.setMutator(new Blockly.icons.MutatorIcon(['procedures_mutatorarg_typed_params'], this));
     if ((this.workspace.options.comments ||
          (this.workspace.options.parentWorkspace &&
           this.workspace.options.parentWorkspace.options.comments)) &&
         Blockly.Msg.PROCEDURES_DEFNORETURN_COMMENT) {
       this.setCommentText(Blockly.Msg.PROCEDURES_DEFNORETURN_COMMENT);
     }
-    this.setColour(Blockly.Blocks.procedures.HUE);
+    this.setColour(Blockly.Msg.PROCEDURES_HUE);
     this.setTooltip(Blockly.Msg.PROCEDURES_DEFNORETURN_TOOLTIP);
     this.arguments_ = [];
     this.setStatements_(true);
@@ -734,7 +734,7 @@ Blockly.Blocks['procedures_defreturn'] = {
     this.appendValueInput('RETURN')
         .setAlign(Blockly.ALIGN_RIGHT)
         .appendField(Blockly.Msg['PROCEDURES_DEFRETURN_RETURN']);
-    this.setMutator(new Blockly.Mutator(['procedures_mutatorarg']));
+    this.setMutator(new Blockly.icons.MutatorIcon(['procedures_mutatorarg'], this));
     if ((this.workspace.options.comments ||
          (this.workspace.options.parentWorkspace &&
           this.workspace.options.parentWorkspace.options.comments)) &&
@@ -806,7 +806,7 @@ Blockly.Blocks['procedures_mutatorcontainer'] = {
       return;
     }
     var blocks = this.workspace.getAllBlocks();
-    var allVariables = this.workspace.getAllVariables();
+    var allVariables = this.workspace.getVariableMap().getAllVariables();
     if (event.type == Blockly.Events.BLOCK_DELETE) {
       var variableNamesToKeep = [];
       for (var i = 0; i < blocks.length; i += 1) {
@@ -816,7 +816,7 @@ Blockly.Blocks['procedures_mutatorcontainer'] = {
       }
       for (var k = 0; k < allVariables.length; k += 1) {
         if (variableNamesToKeep.indexOf(allVariables[k].name) == -1) {
-          this.workspace.deleteVariableById(allVariables[k].getId());
+          Blockly.Variables.deleteVariable(this.workspace, allVariables[k]);
         }
       }
       return;
@@ -833,11 +833,11 @@ Blockly.Blocks['procedures_mutatorcontainer'] = {
       return;
     }
     var varName = block.getFieldValue('NAME');
-    var variable = this.workspace.getVariable(varName);
+    var variable = this.workspace.getVariableMap().getVariable(varName);
 
     if (!variable) {
       // This means the parameter name is not in use and we can create the variable.
-      variable = this.workspace.createVariable(varName);
+      variable = this.workspace.getVariableMap().createVariable(varName);
     }
     // If the blocks are connected we don't have to check duplicate variables
     // This only happens if the dialog box is open
@@ -847,11 +847,11 @@ Blockly.Blocks['procedures_mutatorcontainer'] = {
 
     for (var j = 0; j < blocks.length; j += 1) {
       // filter block that was created
-      if (block.id != blocks[j].id && blocks[j].getFieldValue('NAME') == variable.name) {
+      if (block.id != blocks[j].id && blocks[j].getFieldValue('NAME') == variable.getName()) {
         // generate new name and set name field
         varName = Blockly.Variables.generateUniqueName(this.workspace);
-        variable = this.workspace.createVariable(varName);
-        block.setFieldValue(variable.name, 'NAME');
+        variable = this.workspace.getVariableMap().createVariable(varName);
+        block.setFieldValue(variable.getName(), 'NAME');
         return;
       }
     }
@@ -905,7 +905,7 @@ Blockly.Blocks['procedures_mutatorarg'] = {
    */
   validator_: function(varName) {
     var sourceBlock = this.getSourceBlock();
-    var outerWs = Blockly.Mutator.findParentWs(sourceBlock.workspace);
+    var outerWs = sourceBlock.workspace.getRootWorkspace();
     varName = varName.replace(/[\s\xa0]+/g, ' ').replace(/^ | $/g, '');
     if (!varName) {
       return null;
@@ -922,13 +922,13 @@ Blockly.Blocks['procedures_mutatorarg'] = {
       }
     }
 
-    var model = outerWs.getVariable(varName, '');
-    if (model && model.name != varName) {
+    var model = outerWs.getVariableMap().getVariable(varName, '');
+    if (model && model.getName() != varName) {
       // Rename the variable (case change)
-      outerWs.renameVariableById(model.getId(), varName);
+      outerWs.getVariableMap().renameVariable(model, varName);
     }
     if (!model) {
-      model = outerWs.createVariable(varName, '');
+      model = outerWs.getVariableMap().createVariable(varName, '');
       if (model && this.createdVariables_) {
         this.createdVariables_.push(model);
       }
@@ -944,14 +944,14 @@ Blockly.Blocks['procedures_mutatorarg'] = {
    * @this Blockly.FieldTextInput
    */
   deleteIntermediateVars_: function(newText) {
-    var outerWs = Blockly.Mutator.findParentWs(this.getSourceBlock().workspace);
+    var outerWs = this.getSourceBlock().workspace.getRootWorkspace();
     if (!outerWs) {
       return;
     }
     for (var i = 0; i < this.createdVariables_.length; i++) {
       var model = this.createdVariables_[i];
-      if (model.name != newText) {
-        outerWs.deleteVariableById(model.getId());
+      if (model.getName() != newText) {
+        Blockly.Variables.deleteVariable(outerWs, model);
       }
     }
   }
@@ -972,7 +972,7 @@ Blockly.Blocks['procedures_mutatorarg_typed_params'] = {
                      'TYPE');
     this.setPreviousStatement(true);
     this.setNextStatement(true);
-    this.setColour(Blockly.Blocks.procedures.HUE);
+    this.setColour(Blockly.Msg.PROCEDURES_HUE);
     this.setTooltip(Blockly.Msg.PROCEDURES_MUTATORARG_TOOLTIP);
     this.contextMenu = false;
 
@@ -1005,7 +1005,7 @@ Blockly.Blocks['procedures_mutatorarg_typed_params'] = {
     var source = this.sourceBlock_;
     if (source && source.workspace && source.workspace.options
         && source.workspace.options.parentWorkspace) {
-      source.workspace.options.parentWorkspace.createVariable(newText);
+      source.workspace.options.parentWorkspace.getVariableMap().createVariable(newText);
     }
   }
 };
@@ -1080,8 +1080,8 @@ Blockly.Blocks['procedures_callnoreturn'] = {
     // which might reappear if a param is reattached in the mutator.
     var defBlock = Blockly.Procedures.getDefinition(this.getProcedureCall(),
         this.workspace);
-    var mutatorOpen = defBlock && defBlock.mutator &&
-        defBlock.mutator.isVisible();
+    var defMutator = defBlock && defBlock.getIcon(Blockly.icons.MutatorIcon.TYPE);
+    var mutatorOpen = !!defMutator && defMutator.bubbleIsVisible();
     if (!mutatorOpen) {
       this.quarkConnections_ = {};
       this.quarkIds_ = null;
@@ -1141,7 +1141,7 @@ Blockly.Blocks['procedures_callnoreturn'] = {
         var quarkId = this.quarkIds_[i];
         if (quarkId in this.quarkConnections_) {
           var connection = this.quarkConnections_[quarkId];
-          if (!Blockly.Mutator.reconnect(connection, this, 'ARG' + i)) {
+          if (!connection?.reconnect(this, 'ARG' + i)) {
             // Block no longer exists or has been attached elsewhere.
             delete this.quarkConnections_[quarkId];
           }
@@ -1178,7 +1178,7 @@ Blockly.Blocks['procedures_callnoreturn'] = {
         var input = this.appendValueInput('ARG' + i)
             .setAlign(Blockly.ALIGN_RIGHT)
             .appendField(field, 'ARGNAME' + i);
-        input.init();
+        if (this.workspace.rendered) input.init();
       }
     }
     // Remove deleted inputs.
@@ -1192,7 +1192,7 @@ Blockly.Blocks['procedures_callnoreturn'] = {
       if (this.arguments_.length) {
         if (!this.getField('WITH')) {
           topRow.appendField(Blockly.Msg['PROCEDURES_CALL_BEFORE_PARAMS'], 'WITH');
-          topRow.init();
+          if (this.workspace.rendered) topRow.init();
         }
       } else {
         if (this.getField('WITH')) {
@@ -1492,4 +1492,60 @@ Blockly.Blocks['procedures_ifreturn'] = {
    * Blockly.Blocks['procedures_ifreturn'].FUNCTION_TYPES.push('custom_func');
    */
   FUNCTION_TYPES: ['procedures_defnoreturn', 'procedures_defreturn']
+};
+
+Blockly.Constants.Procedures = Blockly.Constants.Procedures || {};
+
+/**
+ * The flyout of the Functions category (custom="PROCEDURE"), built as Blockly 3 built it: block
+ * XML with a <mutation> for each caller. Blockly 12 and later build it from JSON with an
+ * `extraState` object, which these procedure blocks cannot read (they only have
+ * mutationToDom/domToMutation). The IDE registers this under the name PROCEDURE.
+ * @param {!Blockly.Workspace} workspace The workspace this flyout is for.
+ * @return {!Array<!Element>} Block XML elements.
+ */
+Blockly.Constants.Procedures.flyoutCategory = function(workspace) {
+  var xmlList = [];
+  function definition(type, defaultName) {
+    if (!Blockly.Blocks[type]) {
+      return;
+    }
+    var block = Blockly.utils.xml.createElement('block');
+    block.setAttribute('type', type);
+    block.setAttribute('gap', 16);
+    if (defaultName) {
+      var nameField = Blockly.utils.xml.createElement('field');
+      nameField.setAttribute('name', 'NAME');
+      nameField.appendChild(Blockly.utils.xml.createTextNode(defaultName));
+      block.appendChild(nameField);
+    }
+    xmlList.push(block);
+  }
+  definition('procedures_defnoreturn', Blockly.Msg['PROCEDURES_DEFNORETURN_PROCEDURE']);
+  definition('procedures_defreturn', Blockly.Msg['PROCEDURES_DEFRETURN_PROCEDURE']);
+  definition('procedures_ifreturn');
+  if (xmlList.length) {
+    // A slightly larger gap between the definitions and the callers.
+    xmlList[xmlList.length - 1].setAttribute('gap', 24);
+  }
+  function callers(procedureList, type) {
+    procedureList.forEach(function(procedure) {
+      var block = Blockly.utils.xml.createElement('block');
+      block.setAttribute('type', type);
+      block.setAttribute('gap', 16);
+      var mutation = Blockly.utils.xml.createElement('mutation');
+      mutation.setAttribute('name', procedure[0]);
+      block.appendChild(mutation);
+      procedure[1].forEach(function(argName) {
+        var arg = Blockly.utils.xml.createElement('arg');
+        arg.setAttribute('name', argName);
+        mutation.appendChild(arg);
+      });
+      xmlList.push(block);
+    });
+  }
+  var procedures = Blockly.Procedures.allProcedures(workspace);
+  callers(procedures[0], 'procedures_callnoreturn');
+  callers(procedures[1], 'procedures_callreturn');
+  return xmlList;
 };

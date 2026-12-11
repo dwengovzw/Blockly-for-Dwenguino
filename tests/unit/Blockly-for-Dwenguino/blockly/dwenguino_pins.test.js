@@ -1,71 +1,11 @@
 /**
- * Tests for blockly/blocks/dwenguino_pins.js with the real (vendored) Blockly
+ * Tests for blockly/blocks/dwenguino_pins.js with the real Blockly
  * and the IDE's own block definitions and generators.
  */
 import { expect, beforeAll, beforeEach, describe, test } from "@jest/globals";
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
+import { loadBlockly } from "./load_blockly.js";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const FRONTEND = path.resolve(here, "../../../../Blockly-for-Dwenguino");
-const BLOCKLY = path.join(FRONTEND, "blockly");
-
-function load(file) {
-    // Indirect eval runs the script in the global scope, like a <script> tag.
-    try {
-        // In a browser a script's top-level vars are global even in strict
-        // mode; in a strict indirect eval they are not, so drop the directive.
-        const source = fs.readFileSync(path.join(FRONTEND, file), "utf8").replace(/^\s*(['"])use strict\1;/m, "");
-        (0, eval)(source);
-    } catch (e) {
-        e.message = file + ": " + e.message;
-        throw e;
-    }
-}
-
-beforeAll(() => {
-    // blockly_compressed.js is strict code: its `var Blockly` stays local.
-    const core = fs.readFileSync(path.join(BLOCKLY, "blockly_compressed.js"), "utf8");
-    globalThis.Blockly = new Function(core + ";return Blockly;")();
-    // The block files declare their namespaces with Closure's goog.provide.
-    globalThis.goog = {
-        provide: (ns) => ns.split(".").reduce((o, part) => (o[part] = o[part] || {}), globalThis),
-        require: () => {},
-    };
-    load("blockly/msg/js/en.js");
-    load("blockly/msg/messages.js");
-    load("DwenguinoIDE/msg/fallback.js");
-    globalThis.MSG = globalThis.MSG_FALLBACK;
-    globalThis.settings = { basepath: "", hostname: "" };
-    globalThis.DwenguinoBlocklyLanguageSettings = {
-        translate: (keys) => MSG_FALLBACK[keys[0]] || "No translation",
-        translateFrom: (section, keys) => (MSG_FALLBACK[section] || {})[keys[0]] || "No translation",
-    };
-    [
-        "blockly/generators/arduino.js",
-        "blockly/generators/javascript.js",
-        "blockly/blocks/logic.js",
-        "blockly/blocks/loops.js",
-        "blockly/blocks/math.js",
-        "blockly/blocks/text.js",
-        "blockly/blocks/variables.js",
-        "blockly/blocks/procedures.js",
-        "blockly/blocks/dwenguino_new.js",
-        "blockly/blocks/input.js",
-        "blockly/blocks/output_actuators.js",
-        "blockly/blocks/arduino.js",
-        "blockly/blocks/conveyor.js",
-        "blockly/blocks/dwenguino_pins.js",
-        "blockly/generators/arduino/math.js",
-        "blockly/generators/arduino/variables.js",
-        "blockly/generators/arduino/dwenguino.js",
-        "blockly/generators/arduino/input.js",
-        "blockly/generators/arduino/output_actuators.js",
-        "blockly/generators/arduino/base.js",
-        "blockly/generators/javascript/dwenguino.js",
-    ].forEach(load);
-});
+beforeAll(loadBlockly);
 
 let workspace;
 beforeEach(() => {
@@ -74,7 +14,7 @@ beforeEach(() => {
 });
 
 function loadXml(xmlText) {
-    Blockly.Xml.domToWorkspace(Blockly.Xml.textToDom(xmlText), workspace);
+    Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xmlText), workspace);
     return workspace;
 }
 
@@ -85,7 +25,7 @@ function pinInput(type, input, inner) {
 function arduinoCode(block) {
     // blockToCode skips loose top-level blocks, so call the block's generator.
     Blockly.Arduino.init(workspace);
-    const result = Blockly.Arduino[block.type].call(block, block);
+    const result = Blockly.Arduino.forBlock[block.type].call(block, block, Blockly.Arduino);
     return Array.isArray(result) ? result[0] : result;
 }
 
@@ -131,18 +71,21 @@ describe("pin inputs", () => {
             for (const name of Object.keys(inputs)) {
                 const input = block.getInput(name);
                 expect({ type, name, exists: !!input }).toEqual({ type, name, exists: true });
-                expect(input.connection.check_).toEqual(["Pin"]);
+                expect(input.connection.getCheck()).toEqual(["Pin"]);
             }
         }
     });
 
     test("pin blocks fit pin inputs and number inputs", () => {
         for (const type of ["dwenguino_pins", "dwenguino_led_pins", "dwenguino_servo_dropdown"]) {
-            expect(workspace.newBlock(type).outputConnection.check_).toEqual(["Pin", "Number"]);
+            expect(workspace.newBlock(type).outputConnection.getCheck()).toEqual(["Pin", "Number"]);
         }
         const write = workspace.newBlock("dwenguino_digital_write");
         const number = workspace.newBlock("math_number");
-        expect(() => write.getInput("PIN").connection.connect(number.outputConnection)).toThrow();
+        const pinInput = write.getInput("PIN").connection;
+        expect(workspace.connectionChecker.canConnect(pinInput, number.outputConnection, false)).toBe(false);
+        expect(pinInput.connect(number.outputConnection)).toBe(false);
+        expect(number.getParent()).toBeNull();
     });
 });
 
@@ -248,7 +191,7 @@ describe("generated code", () => {
     });
 
     test("the simulator keeps using its pin numbers", () => {
-        const code = (b) => Blockly.JavaScript[b.type].call(b, b)[0];
+        const code = (b) => Blockly.JavaScript.forBlock[b.type].call(b, b, Blockly.JavaScript)[0];
         Blockly.JavaScript.init(workspace);
         expect(code(pinBlock("D13"))).toBe("13");
         expect(code(pinBlock("D0"))).toBe("0");

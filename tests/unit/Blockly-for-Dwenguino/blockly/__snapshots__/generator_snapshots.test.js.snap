@@ -202,7 +202,7 @@ void setup()
 
 void loop() 
 {
-  uid2 += ;
+  uid3 += ;
 
 }"
 `;
@@ -492,7 +492,22 @@ uid1();
 }"
 `;
 
-exports[`blocks bare procedures_defreturn_typed_params: block 1`] = `"(cannot be created: Invalid colour: "undefined")"`;
+exports[`blocks bare procedures_defreturn_typed_params: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  
+}"
+`;
+
+exports[`blocks bare procedures_defreturn_typed_params: javascript 1`] = `"(no JavaScript generator)"`;
 
 exports[`blocks bare procedures_ifreturn: arduino 1`] = `
 "

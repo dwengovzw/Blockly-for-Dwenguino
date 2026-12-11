@@ -23,12 +23,10 @@
  */
 'use strict';
 
-goog.provide('Blockly.Arduino.math');
-
-goog.require('Blockly.Arduino');
 
 
-Blockly.Arduino.math_number = function() {
+
+Blockly.Arduino.forBlock['math_number'] = function() {
   // Numeric value.
   var code = window.parseFloat(this.getFieldValue('NUM'));
   // -4.abs() returns -4 in Dart due to strange order of operation choices.
@@ -38,10 +36,10 @@ Blockly.Arduino.math_number = function() {
   return [code, order];
 };
 
-Blockly.Arduino.math_arithmetic = function() {
+Blockly.Arduino.forBlock['math_arithmetic'] = function() {
   // Basic arithmetic operators, and power.
   var mode = this.getFieldValue('OP');
-  var tuple = Blockly.Arduino.math_arithmetic.OPERATORS[mode];
+  var tuple = Blockly.Arduino.forBlock['math_arithmetic'].OPERATORS[mode];
   var operator = tuple[0];
   var order = tuple[1];
   var argument0 = Blockly.Arduino.valueToCode(this, 'A', order) || '0';
@@ -56,7 +54,7 @@ Blockly.Arduino.math_arithmetic = function() {
   return [code, order];
 };
 
-Blockly.Arduino.math_arithmetic.OPERATORS = {
+Blockly.Arduino.forBlock['math_arithmetic'].OPERATORS = {
   ADD: [' + ', Blockly.Arduino.ORDER_ADDITIVE],
   MINUS: [' - ', Blockly.Arduino.ORDER_ADDITIVE],
   MULTIPLY: [' * ', Blockly.Arduino.ORDER_MULTIPLICATIVE],
@@ -66,7 +64,7 @@ Blockly.Arduino.math_arithmetic.OPERATORS = {
   POWER: [null, Blockly.Arduino.ORDER_NONE]  // Handle power separately.
 };
 
-Blockly.Arduino.math_number_property = function(block){
+Blockly.Arduino.forBlock['math_number_property'] = function(block){
   var property = block.getFieldValue('PROPERTY');
   var number = Blockly.Arduino.valueToCode(block, 'NUMBER_TO_CHECK', Blockly.Arduino.ORDER_ATOMIC);
   console.log(property);
@@ -88,13 +86,13 @@ Blockly.Arduino.math_number_property = function(block){
   }
 };
 
-Blockly.Arduino.math_change = function(block){
+Blockly.Arduino.forBlock['math_change'] = function(block){
   var varName = block.getFieldValue("VAR");
   var delta = Blockly.Arduino.valueToCode(block, 'DELTA', Blockly.Arduino.ORDER_ATOMIC);
   return varName + " += " + delta + ";\n"
 };
 
-Blockly.Arduino.math_round = function(block){
+Blockly.Arduino.forBlock['math_round'] = function(block){
     Blockly.Arduino.definitions_['define_math_h'] = '#include <math.h>\n';
 
     var roundType = block.getFieldValue('OP');
@@ -111,7 +109,7 @@ Blockly.Arduino.math_round = function(block){
     }
 };
 
-Blockly.Arduino.math_map = function(block){
+Blockly.Arduino.forBlock['math_map'] = function(block){
     //Blockly.Arduino.definitions_['define_math_h'] = '#include <math.h>\n';
 
     //var value = block.getFieldValue('VALUE');
@@ -124,25 +122,25 @@ Blockly.Arduino.math_map = function(block){
      return ["map(" + value + ", " + fromLow + ", " + fromHigh + ", " + toLow + ", " + toHigh + ")", Blockly.Arduino.ORDER_NONE];
 };
 
-Blockly.Arduino.math_modulo = function(block){
+Blockly.Arduino.forBlock['math_modulo'] = function(block){
      var dividend = Blockly.Arduino.valueToCode(block, 'DIVIDEND', Blockly.Arduino.ORDER_ATOMIC);
      var divisor = Blockly.Arduino.valueToCode(block, 'DIVISOR', Blockly.Arduino.ORDER_ATOMIC);
      return [dividend + ' % ' + divisor,  Blockly.Arduino.ORDER_MULTIPLICATIVE];
 };
 
-Blockly.Arduino.math_random_int = function(block){
+Blockly.Arduino.forBlock['math_random_int'] = function(block){
     var lower = Blockly.Arduino.valueToCode(block, 'FROM', Blockly.Arduino.ORDER_ATOMIC);
     var upper = Blockly.Arduino.valueToCode(block, 'TO', Blockly.Arduino.ORDER_ATOMIC);
     return ["random(" + lower + ', ' + upper + ')', Blockly.Arduino.ORDER_NONE];
 };
 
-Blockly.Arduino['random_seed'] = function(block) {
+Blockly.Arduino.forBlock['random_seed'] = function(block) {
     var seed = Blockly.Arduino.valueToCode(block, 'SEED',
         Blockly.Arduino.ORDER_ATOMIC) || '0';
     return 'randomSeed(' + seed + ');\n';
 };
 
-Blockly.Arduino['char_type'] = function (block) {
+Blockly.Arduino.forBlock['char_type'] = function (block) {
     var text_bitmask = block.getFieldValue('BITMASK');
     var code = text_bitmask;
     return [code, Blockly.Arduino.ORDER_ATOMIC];

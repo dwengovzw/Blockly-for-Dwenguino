@@ -45,8 +45,9 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A3 Dead weight | ✅ Done, on `develop` (merged 11 December). Dev build #177 passed and the dev site works at first glance; not yet on `unified` or production. |
 | A4 Tests | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. |
 | A5 Compile service | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. The worker (A5.4) is ready but no deployment uses it yet: that needs the compose files in `ci_setup`. |
-| A6 Privacy | ✅ Done on branch `feat/a6-privacy`; not yet merged. |
-| A7–A8 | Not started. |
+| A6 Privacy | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. |
+| A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
+| A8 | Not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -218,7 +219,7 @@ At 46k compiler invocations a week, compiling is the scalability bottleneck and 
 
 ## A6. Privacy (GDPR, minors) *(S–M)*
 
-> **Status:** done on branch `feat/a6-privacy`, not yet merged. Decisions and deviations from the list below:
+> **Status:** done, on `develop` since 11 December; not yet on `unified`. Decisions and deviations from the list below:
 > - **Export and deletion:** `GET /user/export` (a JSON file with the profile, programs, portfolios and their
 >   items, class groups, teams and the user's logs) and `DELETE /user/account` (body `{"confirm": "DELETE"}`),
 >   with a "Your data" section on the dashboard profile page. Deletion removes the user's programs, logs and own
@@ -247,6 +248,44 @@ At 46k compiler invocations a week, compiling is the scalability bottleneck and 
 
 ## A7. Upgrade Blockly to v12 *(L, the single big investment)*
 
+> **Status:** done, on `develop` since 11 December; not yet on `unified`. Decisions and deviations from the list below:
+> - **Blockly 13.5, not 12.** Blockly 13 is the current major version, and the current colour and multiline-text
+>   field plugins (`@blockly/field-colour`, `@blockly/field-multilineinput`) need it.
+> - **A bridge instead of ES modules everywhere.** `DwenguinoIDE/js/src/blockly/blockly_global.js` imports
+>   Blockly from npm, registers the two field plugins and sets `window.Blockly`; webpack builds it as a third
+>   bundle (`webpack.blockly.cjs` → `DwenguinoIDE/js/dist/blockly/`, with Blockly's language files and media).
+>   Dwengo's block and generator files are still loaded with `<script>` tags, and `goog_shim.js` stays because the
+>   block files still call `goog.provide`. Turning them into ES modules is follow-up A7.1.
+> - **Generators ported in place** (not one PR per file): `Blockly.Arduino['x']` → `Blockly.Arduino.forBlock['x']`
+>   (same for JavaScript and Python), `variableDB_` → `nameDB_`, and the other renamed APIs. The `goog.*` lines are
+>   gone from the generators. A missing input still generates an empty string, as in Blockly 3.
+> - **Blocks:** mutators use `Blockly.icons.MutatorIcon`; variables use the workspace's variable map (Blockly 13
+>   removed the workspace variable methods). The Functions category uses a Dwengo flyout that builds XML, because
+>   Blockly 13's own flyout produces JSON state, which Dwengo's XML-only procedure blocks cannot read.
+> - **Messages:** Blockly's own texts come from npm (`dist/blockly/msg/<lang>.js`; the IDE's `my` is Malay, so it
+>   loads Blockly's `ms.js`). Dwengo's extra keys and category colours are in `DwenguinoIDE/msg/blockly_dwengo.js`.
+> - **Local core patches (step 4):** neither is needed. Blockly 13 hides the Help item when a block has no help
+>   URL (no Dwengo block has one), and its block menus no longer scroll.
+> - **Event logging:** create/delete events no longer carry XML, so the IDE rebuilds the block XML for the log;
+>   UI events are mapped to the old `{element, oldValue, newValue}` shape, so the logs keep the same format.
+> - **Deleted:** everything in `Blockly-for-Dwenguino/blockly/` except `blocks/`, `generators/` and `LICENSE`
+>   (11 MB → 0.8 MB), Blockly 3's media in `DwenguinoIDE/img/`, and the unused dashboard `blockly_editor.ts`.
+>   `closure-library/` was already gone (A3).
+> - **Checks:** the generator snapshots are identical except for two expected changes: `procedures_defreturn_typed_params`
+>   can now be created (it threw in Blockly 3), and `math_change` prints a different test id (see below). The
+>   smoke test passes. Also checked in the browser: all languages, loading programs, mutators, the Functions and
+>   Variables categories, renaming a function and adding a parameter, and the read-only page.
+> - **Not done:** step 5 with a real database dump (only the test programs in `tests/fixtures` and
+>   `tests/integration` were loaded). Zelos, themes and keyboard navigation are now possible but not switched on
+>   (A8). `debugjs` is still there.
+>
+> Found on the way, not fixed (they behave as before):
+> - The Arduino generator for `math_change` prints the variable's id instead of its name. The block is in no toolbox.
+> - The typed procedure blocks (`procedures_defreturn_typed*`) could not be created in Blockly 3 (an undefined
+>   colour); they now work but have no Arduino code.
+> - The Python generator's `init` passed variable objects where it needed ids, so Python output with variables was broken.
+> - The `drawingrobot_color` block in the toolbox sets a field named `color` that the block does not have.
+
 The biggest improvement in how the IDE looks and how students use it:
 - Modern themes and the Zelos renderer.
 - Keyboard navigation and accessibility plugins.
@@ -263,6 +302,21 @@ The biggest improvement in how the IDE looks and how students use it:
 6. Delete `Blockly-for-Dwenguino/blockly/` and `closure-library/`.
 
 *Done when:* all A4.1 snapshots are identical and the Playwright smoke test passes.
+
+**Follow-up A7.1: turn the block and generator files into ES modules** *(M, mechanical, one folder per PR)*.
+After A7 the IDE page still loads 55 files from `Blockly-for-Dwenguino/blockly/blocks/` and `generators/`
+with `<script>` tags, in a fixed order, and `goog_shim.js` only exists so the block files can call `goog.provide`.
+1. Per file: drop `goog.provide`/`goog.require`, `import * as Blockly from "blockly/core"` and the generator it
+   extends, and export nothing (the files register blocks and generator functions as side effects).
+2. Import them from the blockly bundle (`DwenguinoIDE/js/src/blockly/`) in the order the pages load them today, so
+   `index.ejs`, `readonly.ejs` and the test loader `tests/unit/Blockly-for-Dwenguino/blockly/load_blockly.js` need
+   only the bundle instead of the list.
+3. Delete `goog_shim.js` and the script lists; remove `/blockly/blocks/` and `/blockly/generators/` from the static
+   file allow-list.
+4. Messages: the block files read `Blockly.Msg` and `DwenguinoBlocklyLanguageSettings` when they are defined, so the
+   language files must still load first (or the blocks must read the texts lazily, through `%{BKY_...}`).
+
+*Done when:* the snapshots are identical, the smoke test passes, and no page loads a file from `blockly/`.
 
 **Optional, only if a strict CSP becomes important:** replace `debugjs` (unmaintained, needs `unsafe-eval`) with JS-Interpreter or a Web Worker runner.
 

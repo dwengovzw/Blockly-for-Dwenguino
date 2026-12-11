@@ -3,11 +3,9 @@
  */
  'use strict';
 
- goog.provide('Blockly.Arduino.output');
  
- goog.require('Blockly.Arduino');
 
- Blockly.Arduino.output.pinMappings = {
+ Blockly.Arduino.outputPinMappings = {
   "RGBLED1": 
       {
          "red": "RGB_1_R",
@@ -41,7 +39,7 @@
 };
  
  // This is now integrated in the setup loop structure so children don't have to know about the initialisation step and can just start coding
- Blockly.Arduino['initdwenguino'] = function (block) {
+ Blockly.Arduino.forBlock['initdwenguino'] = function (block) {
     return code;
  };
 
@@ -106,7 +104,7 @@ var eyePatterns = [
   [ 0, 32, 80, 112, 112, 80, 32, 0],  // 57 - 'Peering 4'
 ];
 
-Blockly.Arduino['output_show_ledmatrix_image'] = function(block) {
+Blockly.Arduino.forBlock['output_show_ledmatrix_image'] = function(block) {
       Blockly.Arduino.definitions_['define_ledcontroller'] = '#include <LedController.hpp>';
       Blockly.Arduino.definitions_['define_ledcontroller_object'] = 'auto led_matrix = LedController<4,1>();';
       Blockly.Arduino.definitions_['define_ledcontroller_byteblock'] = 'ByteBlock pattern = {};';
@@ -150,7 +148,7 @@ Blockly.Arduino['output_show_ledmatrix_image'] = function(block) {
       return code;
     }
     
-Blockly.Arduino['output_show_ledmatrix_eye_pattern'] = function(block) {
+Blockly.Arduino.forBlock['output_show_ledmatrix_eye_pattern'] = function(block) {
       Blockly.Arduino.definitions_['define_ledcontroller'] = '#include <LedController.hpp>';
       Blockly.Arduino.definitions_['define_ledcontroller_object'] = 'auto led_matrix = LedController<4,1>();';
       Blockly.Arduino.definitions_['define_ledcontroller_byteblock'] = 'ByteBlock pattern = {};';
@@ -203,7 +201,7 @@ Blockly.Arduino['output_show_ledmatrix_eye_pattern'] = function(block) {
       return code;
     }
     
-Blockly.Arduino['output_clear_ledmatrix_segment'] = function(block) {
+Blockly.Arduino.forBlock['output_clear_ledmatrix_segment'] = function(block) {
       Blockly.Arduino.definitions_['define_ledcontroller'] = '#include <LedController.hpp>';
       Blockly.Arduino.definitions_['define_ledcontroller_object'] = 'auto led_matrix = LedController<4,1>();';
       Blockly.Arduino.definitions_['define_ledcontroller_byteblock'] = 'ByteBlock pattern = {};';
@@ -228,7 +226,7 @@ Blockly.Arduino['output_clear_ledmatrix_segment'] = function(block) {
       return code;
     }
     
-Blockly.Arduino['output_clear_ledmatrix'] = function(block) {
+Blockly.Arduino.forBlock['output_clear_ledmatrix'] = function(block) {
       Blockly.Arduino.definitions_['define_ledcontroller'] = '#include <LedController.hpp>';
       Blockly.Arduino.definitions_['define_ledcontroller_object'] = 'auto led_matrix = LedController<4,1>();';
       Blockly.Arduino.definitions_['define_ledcontroller_byteblock'] = 'ByteBlock pattern = {};';
@@ -250,11 +248,11 @@ Blockly.Arduino['output_clear_ledmatrix'] = function(block) {
       return code;
 };
 
-Blockly.Arduino['output_rgbled_select'] = function(block) {
+Blockly.Arduino.forBlock['output_rgbled_select'] = function(block) {
   var number = this.getFieldValue('number');
-  var pin_red = Blockly.Arduino.output.pinMappings[number]["red"];
-  var pin_green = Blockly.Arduino.output.pinMappings[number]["green"]; 
-  var pin_blue = Blockly.Arduino.output.pinMappings[number]["blue"]; 
+  var pin_red = Blockly.Arduino.outputPinMappings[number]["red"];
+  var pin_green = Blockly.Arduino.outputPinMappings[number]["green"]; 
+  var pin_blue = Blockly.Arduino.outputPinMappings[number]["blue"]; 
   var color = Blockly.Arduino.valueToCode(block, 'color', Blockly.Arduino.ORDER_NONE);
 
   //Blockly.Arduino.setups_['setup_output_' + pin_red] = 'pinMode(' + pin_red + ', OUTPUT);';
@@ -272,7 +270,7 @@ Blockly.Arduino['output_rgbled_select'] = function(block) {
   return code;
 }
 
-Blockly.Arduino['output_rgbled'] = function(block) {
+Blockly.Arduino.forBlock['output_rgbled'] = function(block) {
   var pin_red = Blockly.Arduino.valueToCode(block, 'pin_red', Blockly.Arduino.ORDER_NONE);
   var pin_green = Blockly.Arduino.valueToCode(block, 'pin_green', Blockly.Arduino.ORDER_NONE);
   var pin_blue = Blockly.Arduino.valueToCode(block, 'pin_blue', Blockly.Arduino.ORDER_NONE);
@@ -293,11 +291,11 @@ Blockly.Arduino['output_rgbled'] = function(block) {
   return code;
 }
 
-Blockly.Arduino['output_rgbled_select_off'] = function(block) {
+Blockly.Arduino.forBlock['output_rgbled_select_off'] = function(block) {
   var number = this.getFieldValue('number');
-  var pin_red = Blockly.Arduino.output.pinMappings[number]["red"];
-  var pin_green = Blockly.Arduino.output.pinMappings[number]["green"]; 
-  var pin_blue = Blockly.Arduino.output.pinMappings[number]["blue"]; 
+  var pin_red = Blockly.Arduino.outputPinMappings[number]["red"];
+  var pin_green = Blockly.Arduino.outputPinMappings[number]["green"]; 
+  var pin_blue = Blockly.Arduino.outputPinMappings[number]["blue"]; 
   
   //Blockly.Arduino.setups_['setup_output_' + pin_red] = 'pinMode(' + pin_red + ', OUTPUT);';
   //Blockly.Arduino.setups_['setup_output_' + pin_green] = 'pinMode(' + pin_green + ', OUTPUT);';
@@ -313,7 +311,7 @@ Blockly.Arduino['output_rgbled_select_off'] = function(block) {
   return code;
 }
 
-Blockly.Arduino['output_rgbled_off'] = function(block) {
+Blockly.Arduino.forBlock['output_rgbled_off'] = function(block) {
   var pin_red = Blockly.Arduino.valueToCode(block, 'pin_red', Blockly.Arduino.ORDER_NONE);
   var pin_green = Blockly.Arduino.valueToCode(block, 'pin_green', Blockly.Arduino.ORDER_NONE);
   var pin_blue = Blockly.Arduino.valueToCode(block, 'pin_blue', Blockly.Arduino.ORDER_NONE);
@@ -332,7 +330,7 @@ Blockly.Arduino['output_rgbled_off'] = function(block) {
   return code;
 }
 
-Blockly.Arduino['output_rgb_color'] = function(block) {
+Blockly.Arduino.forBlock['output_rgb_color'] = function(block) {
   Blockly.Arduino.definitions_['define_rgb_color'] = "int red_value;\n int green_value;\n int blue_value;\n";
   var redComponent = block.getFieldValue('RED');
   var greenComponent = block.getFieldValue('GREEN');
@@ -346,7 +344,7 @@ Blockly.Arduino['output_rgb_color'] = function(block) {
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 }
 
-Blockly.Arduino['output_rgb_color_with_numbers'] = function(block) {
+Blockly.Arduino.forBlock['output_rgb_color_with_numbers'] = function(block) {
   Blockly.Arduino.definitions_['define_rgb_color'] = "int red_value;\n int green_value;\n int blue_value;\n";
 
   var redComponent = Blockly.Arduino.valueToCode(block, 'RED', Blockly.Arduino.ORDER_NONE);
@@ -361,7 +359,7 @@ Blockly.Arduino['output_rgb_color_with_numbers'] = function(block) {
   return code;
 }
 
-Blockly.Arduino['output_servo_with_dropdown'] = function (block) {
+Blockly.Arduino.forBlock['output_servo_with_dropdown'] = function (block) {
   let value_pin = Blockly.Arduino.valueToCode(block, 'pin', Blockly.Arduino.ORDER_ATOMIC);
   let value_angle = Blockly.Arduino.valueToCode(block, 'angle', Blockly.Arduino.ORDER_ATOMIC);
 
@@ -377,15 +375,15 @@ Blockly.Arduino['output_servo_with_dropdown'] = function (block) {
   return code;
 };
 
-Blockly.Arduino['output_servo_dropdown'] = function(block){
+Blockly.Arduino.forBlock['output_servo_dropdown'] = function(block){
   var servo = this.getFieldValue('SERVO_DROPDOWN');
-  var pin_servo = Blockly.Arduino.output.pinMappings[servo]["pin"];
+  var pin_servo = Blockly.Arduino.outputPinMappings[servo]["pin"];
 
   var code = pin_servo;
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 }
 
-Blockly.Arduino['output_servo'] = function (block) {
+Blockly.Arduino.forBlock['output_servo'] = function (block) {
   let value_pin = Blockly.Arduino.valueToCode(block, 'pin', Blockly.Arduino.ORDER_ATOMIC);
   let value_angle = Blockly.Arduino.valueToCode(block, 'angle', Blockly.Arduino.ORDER_ATOMIC);
 
@@ -402,7 +400,7 @@ Blockly.Arduino['output_servo'] = function (block) {
   return code;
 };
 
-Blockly.Arduino['output_arms_down'] = function(block) {
+Blockly.Arduino.forBlock['output_arms_down'] = function(block) {
   var value_servo_right_hand = Blockly.Arduino.valueToCode(block, 'servo_right_hand1', Blockly.Arduino.ORDER_ATOMIC);
   var value_servo_left_hand = Blockly.Arduino.valueToCode(block, 'servo_left_hand1', Blockly.Arduino.ORDER_ATOMIC);
   
@@ -423,7 +421,7 @@ Blockly.Arduino['output_arms_down'] = function(block) {
   return code;
 };
 
-Blockly.Arduino['output_arms_up'] = function(block) {
+Blockly.Arduino.forBlock['output_arms_up'] = function(block) {
   var value_servo_right_hand = Blockly.Arduino.valueToCode(block, 'servo_right_hand2', Blockly.Arduino.ORDER_ATOMIC);
   var value_servo_left_hand = Blockly.Arduino.valueToCode(block, 'servo_left_hand2', Blockly.Arduino.ORDER_ATOMIC);
   
@@ -444,7 +442,7 @@ Blockly.Arduino['output_arms_up'] = function(block) {
   return code;
 };
 
-Blockly.Arduino['output_wave_arms'] = function(block) {
+Blockly.Arduino.forBlock['output_wave_arms'] = function(block) {
   var value_servo_right_hand = Blockly.Arduino.valueToCode(block, 'servo_right_hand', Blockly.Arduino.ORDER_ATOMIC);
   var value_servo_left_hand = Blockly.Arduino.valueToCode(block, 'servo_left_hand', Blockly.Arduino.ORDER_ATOMIC);
 
@@ -473,7 +471,7 @@ Blockly.Arduino['output_wave_arms'] = function(block) {
   return code;
 };
 
-Blockly.Arduino['output_eyes_left'] = function(block) {
+Blockly.Arduino.forBlock['output_eyes_left'] = function(block) {
   var value_servo_right_eye = Blockly.Arduino.valueToCode(block, 'servo_right_eye', Blockly.Arduino.ORDER_ATOMIC);
   var value_servo_left_eye = Blockly.Arduino.valueToCode(block, 'servo_left_eye', Blockly.Arduino.ORDER_ATOMIC);
   
@@ -494,7 +492,7 @@ Blockly.Arduino['output_eyes_left'] = function(block) {
   return code;
 };
 
-Blockly.Arduino['output_eyes_right'] = function(block) {
+Blockly.Arduino.forBlock['output_eyes_right'] = function(block) {
   var value_servo_right_eye = Blockly.Arduino.valueToCode(block, 'servo_right_eye1', Blockly.Arduino.ORDER_ATOMIC);
   var value_servo_left_eye = Blockly.Arduino.valueToCode(block, 'servo_left_eye1', Blockly.Arduino.ORDER_ATOMIC);
   
@@ -515,7 +513,7 @@ Blockly.Arduino['output_eyes_right'] = function(block) {
   return code;
 };
 
-Blockly.Arduino['output_set_pin'] = function(block){
+Blockly.Arduino.forBlock['output_set_pin'] = function(block){
   var pin_number = Blockly.Arduino.valueToCode(block, "PIN", Blockly.Arduino.ORDER_ATOMIC);
   var led_state = Blockly.Arduino.valueToCode(block, "PIN_STATE", Blockly.Arduino.ORDER_ATOMIC);
 

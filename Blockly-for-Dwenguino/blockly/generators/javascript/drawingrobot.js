@@ -7,17 +7,15 @@
 'use strict';
 var machine = "DwenguinoSimulation.";
 
-goog.provide('Blockly.JavaScript.drawingrobot');
-
-goog.require('Blockly.JavaScript');
 
 
-Blockly.JavaScript['initdwenguino'] = function (block) {
+
+Blockly.JavaScript.forBlock['initdwenguino'] = function (block) {
     return "";
 };
 
 
-Blockly.JavaScript['drawingrobot_stepper_motor'] = function(block) {
+Blockly.JavaScript.forBlock['drawingrobot_stepper_motor'] = function(block) {
   var value_channel = Blockly.JavaScript.valueToCode(block, 'channel', Blockly.JavaScript.ORDER_ATOMIC);
   var value_step = Blockly.JavaScript.valueToCode(block, 'step', Blockly.JavaScript.ORDER_ATOMIC);
   
@@ -28,7 +26,7 @@ Blockly.JavaScript['drawingrobot_stepper_motor'] = function(block) {
   return code;
 }
 
-Blockly.JavaScript['drawingrobot_move'] = function(block) {
+Blockly.JavaScript.forBlock['drawingrobot_move'] = function(block) {
   var amount = Blockly.JavaScript.valueToCode(block, 'amount', Blockly.JavaScript.ORDER_ATOMIC);
   var direction = parseInt(block.getFieldValue('direction'));
 
@@ -45,7 +43,7 @@ Blockly.JavaScript['drawingrobot_move'] = function(block) {
   return code;
 }
 
-Blockly.JavaScript['drawingrobot_move_direction'] = function(block) {
+Blockly.JavaScript.forBlock['drawingrobot_move_direction'] = function(block) {
   var amount = Blockly.JavaScript.valueToCode(block, 'amount', Blockly.JavaScript.ORDER_ATOMIC);
   var angle = Blockly.JavaScript.valueToCode(block, 'angle', Blockly.JavaScript.ORDER_ATOMIC);
 
@@ -60,7 +58,7 @@ Blockly.JavaScript['drawingrobot_move_direction'] = function(block) {
 };
 
 
-Blockly.JavaScript['drawingrobot_move_direction_x_y'] = function(block) {
+Blockly.JavaScript.forBlock['drawingrobot_move_direction_x_y'] = function(block) {
   var x = Blockly.JavaScript.valueToCode(block, 'xValue', Blockly.JavaScript.ORDER_ATOMIC);
   var y = Blockly.JavaScript.valueToCode(block, 'yValue', Blockly.JavaScript.ORDER_ATOMIC);
 
@@ -83,7 +81,7 @@ function generateCodeForLineInDirection(amount, xIncrement, yIncrement){
   return code;
 };
 
-Blockly.JavaScript['drawingrobot_line'] = function(block) {
+Blockly.JavaScript.forBlock['drawingrobot_line'] = function(block) {
   var x = Blockly.JavaScript.valueToCode(block, 'x', Blockly.JavaScript.ORDER_ATOMIC);
   var y = Blockly.JavaScript.valueToCode(block, 'y', Blockly.JavaScript.ORDER_ATOMIC);
   
@@ -91,7 +89,7 @@ Blockly.JavaScript['drawingrobot_line'] = function(block) {
   return code;
 }
 
-Blockly.JavaScript['drawingrobot_circle'] = function(block) {
+Blockly.JavaScript.forBlock['drawingrobot_circle'] = function(block) {
   var radius = Blockly.JavaScript.valueToCode(block, 'radius', Blockly.JavaScript.ORDER_ATOMIC);
   let code = "";
   for (let i = 1 ; i < 360 ; ++i){
@@ -106,7 +104,7 @@ Blockly.JavaScript['drawingrobot_circle'] = function(block) {
 
 
 
-Blockly.JavaScript['drawingrobot_rectangle'] = function(block) {
+Blockly.JavaScript.forBlock['drawingrobot_rectangle'] = function(block) {
   var width = Blockly.JavaScript.valueToCode(block, 'width', Blockly.JavaScript.ORDER_ATOMIC);
   var height = Blockly.JavaScript.valueToCode(block, 'height', Blockly.JavaScript.ORDER_ATOMIC);
   
@@ -118,23 +116,23 @@ Blockly.JavaScript['drawingrobot_rectangle'] = function(block) {
   return code;
 }
 
-Blockly.JavaScript['drawingrobot_lower_stylus'] = function(block) {  
+Blockly.JavaScript.forBlock['drawingrobot_lower_stylus'] = function(block) {  
   var code = machine + 'drawRobotLowerStylus();\n';
   return code;
 }
 
-Blockly.JavaScript['drawingrobot_lift_stylus'] = function(block) {  
+Blockly.JavaScript.forBlock['drawingrobot_lift_stylus'] = function(block) {  
   var code = machine + 'drawRobotLiftStylus();\n';
   return code;
 }
 
-Blockly.JavaScript['drawingrobot_color'] = function(block) {
+Blockly.JavaScript.forBlock['drawingrobot_color'] = function(block) {
   var color = Blockly.JavaScript.quote_(block.getFieldValue('col'));
   var code = machine + 'changeColor(' + color + ');\n';
   return code;
 }
 
-Blockly.JavaScript['drawingrobot_motor_number'] = function() {
+Blockly.JavaScript.forBlock['drawingrobot_motor_number'] = function() {
   // Boolean values HIGH and LOW.
   var code = parseInt(this.getFieldValue('NUMBER'));
   return [code, Blockly.JavaScript.ORDER_ATOMIC];

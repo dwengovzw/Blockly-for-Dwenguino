@@ -24,12 +24,10 @@
  */
  'use strict';
 
- goog.provide('Blockly.Python.logic');
- 
- goog.require('Blockly.Python');
  
  
- Blockly.Python['controls_if'] = function(block) {
+ 
+ Blockly.Python.forBlock['controls_if'] = function(block) {
    // If/elseif/else condition.
    var n = 0;
    var argument = Blockly.Python.valueToCode(block, 'IF' + n,
@@ -52,7 +50,7 @@
    return code;
  };
  
- Blockly.Python['logic_compare'] = function(block) {
+ Blockly.Python.forBlock['logic_compare'] = function(block) {
    // Comparison operator.
    var OPERATORS = {
      'EQ': '==',
@@ -70,7 +68,7 @@
    return [code, order];
  };
  
- Blockly.Python['logic_operation'] = function(block) {
+ Blockly.Python.forBlock['logic_operation'] = function(block) {
    // Operations 'and', 'or'.
    var operator = (block.getFieldValue('OP') == 'AND') ? 'and' : 'or';
    var order = (operator == 'and') ? Blockly.Python.ORDER_LOGICAL_AND :
@@ -95,7 +93,7 @@
    return [code, order];
  };
  
- Blockly.Python['logic_negate'] = function(block) {
+ Blockly.Python.forBlock['logic_negate'] = function(block) {
    // Negation.
    var argument0 = Blockly.Python.valueToCode(block, 'BOOL',
        Blockly.Python.ORDER_LOGICAL_NOT) || 'True';
@@ -103,18 +101,18 @@
    return [code, Blockly.Python.ORDER_LOGICAL_NOT];
  };
  
- Blockly.Python['logic_boolean'] = function(block) {
+ Blockly.Python.forBlock['logic_boolean'] = function(block) {
    // Boolean values true and false.
    var code = (block.getFieldValue('BOOL') == 'TRUE') ? 'True' : 'False';
    return [code, Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['logic_null'] = function(block) {
+ Blockly.Python.forBlock['logic_null'] = function(block) {
    // Null data type.
    return ['None', Blockly.Python.ORDER_ATOMIC];
  };
  
- Blockly.Python['logic_ternary'] = function(block) {
+ Blockly.Python.forBlock['logic_ternary'] = function(block) {
    // Ternary operator.
    var value_if = Blockly.Python.valueToCode(block, 'IF',
        Blockly.Python.ORDER_CONDITIONAL) || 'False';

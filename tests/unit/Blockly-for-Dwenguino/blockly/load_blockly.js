@@ -1,5 +1,5 @@
 /**
- * Loads the vendored Blockly with the IDE's own blocks and generators into the test's global
+ * Loads Blockly with the IDE's own blocks and generators into the test's global
  * scope, in the order index.ejs loads them, so tests see what the IDE page sees.
  */
 import fs from "fs";
@@ -34,21 +34,20 @@ export function pageBlocklyScripts() {
 let loaded = false;
 
 /** Load Blockly, English messages and every block and generator script of the IDE page. */
-export function loadBlockly() {
+export async function loadBlockly() {
     if (loaded) return;
     loaded = true;
-    // blockly_compressed.js is strict code: its `var Blockly` stays local.
-    const core = fs.readFileSync(path.join(FRONTEND, "blockly", "blockly_compressed.js"), "utf8");
-    globalThis.Blockly = new Function(core + ";return Blockly;")();
+    // Sets the global Blockly, as blockly.bundle.js does on the page.
+    await import("../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/blockly/blockly_global.js");
     load("DwenguinoIDE/js/src/goog_shim.js");
-    load("blockly/msg/js/en.js");
-    load("blockly/msg/messages.js");
     load("DwenguinoIDE/msg/fallback.js");
     load("DwenguinoIDE/msg/en.js");
     globalThis.settings = { basepath: "", hostname: "" };
     globalThis.DwenguinoBlocklyLanguageSettings = {
+        getLang: () => "en",
         translate: (keys) => MSG[keys[0]] || MSG_FALLBACK[keys[0]] || "No translation",
         translateFrom: (section, keys) => (MSG[section] || MSG_FALLBACK[section] || {})[keys[0]] || "No translation",
     };
+    load("DwenguinoIDE/msg/blockly_dwengo.js");
     pageBlocklyScripts().forEach(load);
 }

@@ -177,7 +177,7 @@ let DwenguinoBlockly = {
         (result) => {
           if (DwenguinoBlockly.currentProgrammingContext === "blocks") {
             DwenguinoBlockly.restoreFromXml(
-              Blockly.Xml.textToDom(result.content)
+              Blockly.utils.xml.textToDom(result.content)
             );
             //if (globalSettings.savedProgramUUID !== "") {
               // If we are editing a saved program and uploaded code, changes are not saved in the cloud yet.
@@ -263,7 +263,7 @@ let DwenguinoBlockly = {
       }
 
       if (event.type == "create") {
-        var xmlCodeChanged = Blockly.Xml.domToText(event.xml);
+        var xmlCodeChanged = DwenguinoBlockly.eventBlockXml(event.json, event.blockId);
         var data = {
           xmlCodeChanged: xmlCodeChanged,
           ids: event.ids,
@@ -276,7 +276,7 @@ let DwenguinoBlockly = {
         );
         DwenguinoBlockly.logger.recordEvent(eventToRecord);
       } else if (event.type == "delete") {
-        var xmlCodeChanged = Blockly.Xml.domToText(event.oldXml);
+        var xmlCodeChanged = DwenguinoBlockly.eventBlockXml(event.oldJson);
         var data = {
           xmlCodeChanged: xmlCodeChanged,
           ids: event.ids,
@@ -343,19 +343,22 @@ let DwenguinoBlockly = {
           data
         );
         DwenguinoBlockly.logger.recordEvent(eventToRecord);
-      } else if (event.type == Blockly.Events.UI) {
-        var data = {
-          element: event.element,
-          oldValue: event.oldValue,
-          newValue: event.newValue,
-          javascriptCode: javascriptCode,
-          pythonCode: pythonCode,
-        };
-        eventToRecord = DwenguinoBlockly.logger.createEvent(
-          EVENT_NAMES.blocklyUI,
-          data
-        );
-        DwenguinoBlockly.logger.recordEvent(eventToRecord);
+      } else if (event.isUiEvent) {
+        var ui = DwenguinoBlockly.uiEventData(event);
+        if (ui) {
+          var data = {
+            element: ui.element,
+            oldValue: ui.oldValue,
+            newValue: ui.newValue,
+            javascriptCode: javascriptCode,
+            pythonCode: pythonCode,
+          };
+          eventToRecord = DwenguinoBlockly.logger.createEvent(
+            EVENT_NAMES.blocklyUI,
+            data
+          );
+          DwenguinoBlockly.logger.recordEvent(eventToRecord);
+        }
       } else if (event.type == Blockly.Events.CHANGE) {
         var data = {
           element: event.element,
@@ -692,7 +695,7 @@ let DwenguinoBlockly = {
     } else {
       DwenguinoBlockly.restoreBoardSelectionFromLocalStorage();
     }
-    let xml = state.blocklyXml ? Blockly.Xml.textToDom(state.blocklyXml) : Blockly.Xml.textToDom(`<xml xmlns="https://developers.google.com/blockly/xml"><block type="setup_loop_structure" id="{qm%,~{T;Qd1nDUTjZWn" x="100" y="100"/></xml>`);
+    let xml = state.blocklyXml ? Blockly.utils.xml.textToDom(state.blocklyXml) : Blockly.utils.xml.textToDom(`<xml xmlns="https://developers.google.com/blockly/xml"><block type="setup_loop_structure" id="{qm%,~{T;Qd1nDUTjZWn" x="100" y="100"/></xml>`);
     DwenguinoBlockly.restoreFromXml(xml);
     if (state.view === "blocks") {
       DwenguinoBlockly.switchToBlockly({saveState: false});
@@ -1138,7 +1141,7 @@ let DwenguinoBlockly = {
     // Files saved with a board switch to that board (before loading, so the
     // pin warnings are for the right board).
     try {
-      const board = Blockly.Xml.textToDom(xml_content).getAttribute("board");
+      const board = Blockly.utils.xml.textToDom(xml_content).getAttribute("board");
       if (isBoardKey(board)) {
         DwenguinoBlockly.setCurrentBoard(board, true);
       }
@@ -1172,7 +1175,7 @@ let DwenguinoBlockly = {
     var blocklyDiv = document.getElementById("blocklyDiv");
     let workspace = Blockly.inject(blocklyDiv, {
       toolbox: document.getElementById("toolbox"),
-      media: DwenguinoBlockly.basepath + "DwenguinoIDE/img/",
+      media: DwenguinoBlockly.basepath + "DwenguinoIDE/js/dist/blockly/media/",
       zoom: { controls: true, wheel: true },
       undo: true,
     });
@@ -1191,7 +1194,7 @@ let DwenguinoBlockly = {
      * @return {!Array.<!Element>} Array of XML block elements.
      */
     var variablesFlyoutCallback = function () {
-      var variables = workspace.getAllVariables();
+      var variables = workspace.getVariableMap().getAllVariables();
       var block_texts = [];
       //block_texts.push('<button text="' + MSG['createVar'] + '" callbackKey="createVariableCallback"></button>')
       block_texts.push('<block type="variables_declare_set_int"></block>');
@@ -1201,9 +1204,9 @@ let DwenguinoBlockly = {
 
       for (var i = 0; i < variables.length; i++) {
         var type = "_int";
-        if (variables[i]["type"] == "Number") {
+        if (variables[i].getType() == "Number") {
           type = "_int";
-        } else if (variables[i]["type"] == "String") {
+        } else if (variables[i].getType() == "String") {
           type = "_string";
         } else {
           type = "";
@@ -1211,14 +1214,14 @@ let DwenguinoBlockly = {
 
         var blockXml =
           '<block type="variables_get' + type + '"><field name="VAR" id="';
-        blockXml = blockXml + variables[i]["id_"] + '" variabletype="';
-        blockXml = blockXml + variables[i]["type"] + '">';
-        blockXml = blockXml + variables[i]["name"] + "</field></block>";
+        blockXml = blockXml + variables[i].getId() + '" variabletype="';
+        blockXml = blockXml + variables[i].getType() + '">';
+        blockXml = blockXml + variables[i].getName() + "</field></block>";
         block_texts.push(blockXml);
       }
       var blocks = [];
       for (var i = 0; i < block_texts.length; i++) {
-        blocks.push(Blockly.Xml.textToDom(block_texts[i]));
+        blocks.push(Blockly.utils.xml.textToDom(block_texts[i]));
       }
       return blocks;
     };
@@ -1237,8 +1240,15 @@ let DwenguinoBlockly = {
       variablesFlyoutCallback
     );
 
+    // Blockly's own Functions flyout gives the callers as JSON, which Dwengo's procedure blocks
+    // cannot read; this one gives XML, as Blockly 3 did (blockly/blocks/procedures.js).
+    workspace.registerToolboxCategoryCallback(
+      "PROCEDURE",
+      Blockly.Constants.Procedures.flyoutCategory
+    );
+
     var arraysFlyoutCallback = function () {
-      var variables = workspace.getAllVariables();
+      var variables = workspace.getVariableMap().getAllVariables();
       var block_texts = [];
       block_texts.push('<block type="array_create"><value name="SIZE"><block type="char_type"><field name="BITMASK">5</field></block></value></block>');
       block_texts.push('<block type="array_set_index"><value name="INDEX"><block type="char_type"><field name="BITMASK">0</field></block></value></block>');
@@ -1246,17 +1256,17 @@ let DwenguinoBlockly = {
       block_texts.push('<block type="array_length"></block>');
 
       for (var i = 0; i < variables.length; i++) {
-        if (variables[i]["type"] == "Array") {
+        if (variables[i].getType() == "Array") {
           var blockXml = '<block type="array_get_index"><field name="VAR" id="'
-            + variables[i]["id_"] + '" variabletype="Array">'
-            + variables[i]["name"] + '</field>'
+            + variables[i].getId() + '" variabletype="Array">'
+            + variables[i].getName() + '</field>'
             + '<value name="INDEX"><block type="char_type"><field name="BITMASK">0</field></block></value></block>';
           block_texts.push(blockXml);
         }
       }
       var blocks = [];
       for (var i = 0; i < block_texts.length; i++) {
-        blocks.push(Blockly.Xml.textToDom(block_texts[i]));
+        blocks.push(Blockly.utils.xml.textToDom(block_texts[i]));
       }
       return blocks;
     };
@@ -1390,6 +1400,54 @@ let DwenguinoBlockly = {
     );
   },
 
+  /**
+   * The XML of the blocks a create or delete event is about, for the log. Blockly 3 put that XML
+   * in the event; Blockly 12 and later give JSON. A created block is still on the workspace; a
+   * deleted one is rebuilt from its JSON on a scratch workspace. If that fails, the JSON is logged.
+   */
+  eventBlockXml: function (json, blockId) {
+    var live = blockId && DwenguinoBlockly.workspace.getBlockById(blockId);
+    if (live) {
+      return Blockly.Xml.domToText(Blockly.Xml.blockToDomWithXY(live));
+    }
+    var scratch = new Blockly.Workspace();
+    try {
+      DwenguinoBlockly.workspace.getVariableMap().getAllVariables().forEach(function (variable) {
+        scratch.getVariableMap().createVariable(variable.getName(), variable.getType(), variable.getId());
+      });
+      var block = Blockly.serialization.blocks.append(json, scratch, { recordUndo: false });
+      return Blockly.Xml.domToText(Blockly.Xml.blockToDomWithXY(block));
+    } catch (error) {
+      return JSON.stringify(json);
+    } finally {
+      scratch.dispose();
+    }
+  },
+
+  /**
+   * The element, old and new value that Blockly 3's single UI event had, for the log
+   * (EVENT_NAMES.blocklyUI). Blockly 12 and later have a type per UI event. Returns null for UI
+   * events Blockly 3 did not have, such as scrolling, which would flood the log.
+   */
+  uiEventData: function (event) {
+    switch (event.type) {
+      case Blockly.Events.SELECTED:
+        return { element: "selected", oldValue: event.oldElementId, newValue: event.newElementId };
+      case Blockly.Events.CLICK:
+        return { element: "click", oldValue: null, newValue: event.targetType };
+      case Blockly.Events.TOOLBOX_ITEM_SELECT:
+        return { element: "category", oldValue: event.oldItem, newValue: event.newItem };
+      case Blockly.Events.BUBBLE_OPEN:
+        return { element: event.bubbleType + "Open", oldValue: !event.isOpen, newValue: event.isOpen };
+      case Blockly.Events.TRASHCAN_OPEN:
+        return { element: "trashcanOpen", oldValue: !event.isOpen, newValue: event.isOpen };
+      case Blockly.Events.BLOCK_DRAG:
+        return { element: event.isStart ? "dragStart" : "dragStop", oldValue: null, newValue: event.blockId };
+      default:
+        return null;
+    }
+  },
+
   doTranslation: function () {
     // Inject language strings.
     document.title +=
@@ -1470,11 +1528,11 @@ let DwenguinoBlockly = {
     } else if (loadOnce) {
       // Language switching stores the blocks during the reload.
       delete window.sessionStorage.loadOnceBlocks;
-      var xml = Blockly.Xml.textToDom(loadOnce);
+      var xml = Blockly.utils.xml.textToDom(loadOnce);
       Blockly.Xml.domToWorkspace(xml, DwenguinoBlockly.workspace);
     } else if (defaultXml) {
       // Load the editor with default starting blocks.
-      var xml = Blockly.Xml.textToDom(defaultXml);
+      var xml = Blockly.utils.xml.textToDom(defaultXml);
       Blockly.Xml.domToWorkspace(xml, DwenguinoBlockly.workspace);
       // Set empty recording
       DwenguinoBlockly.recording = "";
@@ -1488,7 +1546,7 @@ let DwenguinoBlockly = {
   setWorkspaceBlockFromXml: function (xml) {
     DwenguinoBlockly.workspace.clear();
     try {
-      var xmlDom = Blockly.Xml.textToDom(xml);
+      var xmlDom = Blockly.utils.xml.textToDom(xml);
     } catch (e) {
       console.error("invalid xml");
       return;

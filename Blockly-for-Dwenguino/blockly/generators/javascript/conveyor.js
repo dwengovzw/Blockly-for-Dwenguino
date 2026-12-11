@@ -7,17 +7,15 @@
 'use strict';
 var machine = "DwenguinoSimulation.";
 
-goog.provide('Blockly.JavaScript.conveyor');
-
-goog.require('Blockly.JavaScript');
 
 
-Blockly.JavaScript['initdwenguino'] = function (block) {
+
+Blockly.JavaScript.forBlock['initdwenguino'] = function (block) {
     return "";
 };
 
 
-Blockly.JavaScript['conveyor_ledstrip'] = function (block) {
+Blockly.JavaScript.forBlock['conveyor_ledstrip'] = function (block) {
     var code = machine + "ledStrip([";
     for (let i = 1; i < 6; i++) {
 
@@ -29,7 +27,7 @@ Blockly.JavaScript['conveyor_ledstrip'] = function (block) {
     return code;
 };
 
-Blockly.JavaScript['conveyor_rgb_color'] = function (block) {
+Blockly.JavaScript.forBlock['conveyor_rgb_color'] = function (block) {
     var r = parseInt(block.getFieldValue('RED'));
     var g = parseInt(block.getFieldValue('GREEN'));
     var b = parseInt(block.getFieldValue('BLUE'));
@@ -38,7 +36,7 @@ Blockly.JavaScript['conveyor_rgb_color'] = function (block) {
     return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['conveyor_rgb_color_with_numbers'] = function (block) {
+Blockly.JavaScript.forBlock['conveyor_rgb_color_with_numbers'] = function (block) {
     var r = parseInt(Blockly.JavaScript.valueToCode(block, 'RED', Blockly.JavaScript.ORDER_NONE) || '0');
     var g = parseInt(Blockly.JavaScript.valueToCode(block, 'GREEN', Blockly.JavaScript.ORDER_NONE) || '0');
     var b = parseInt(Blockly.JavaScript.valueToCode(block, 'BLUE', Blockly.JavaScript.ORDER_NONE) || '0');
@@ -48,7 +46,7 @@ Blockly.JavaScript['conveyor_rgb_color_with_numbers'] = function (block) {
     return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['conveyor_color'] = function (block) {
+Blockly.JavaScript.forBlock['conveyor_color'] = function (block) {
     let conv_colors = {
         noColor: "0",
         black: "855309",
@@ -69,27 +67,27 @@ Blockly.JavaScript['conveyor_color'] = function (block) {
     return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['conveyor_color_sensor'] = function (block) {
+Blockly.JavaScript.forBlock['conveyor_color_sensor'] = function (block) {
     var pin = Blockly.JavaScript.valueToCode(block, 'pin', Blockly.JavaScript.ORDER_NONE) || '0';
     var code = machine + 'rgbColorSensor(' + pin + ')';
     return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
 
-Blockly.JavaScript['conveyor_belt'] = function (block) {
+Blockly.JavaScript.forBlock['conveyor_belt'] = function (block) {
     var speed = Blockly.JavaScript.valueToCode(block, 'speed', Blockly.JavaScript.ORDER_NONE) || '0';
     var code = machine + 'startDcMotor(1, ' + speed + ');\n';
     return code;
 };
 
-Blockly.JavaScript['conveyor_button'] = function (block) {
+Blockly.JavaScript.forBlock['conveyor_button'] = function (block) {
     var pin = Blockly.JavaScript.valueToCode(block, 'pin', Blockly.JavaScript.ORDER_NONE) || '0';
     var code = machine + 'readButtonValue(' + pin + ')';
     return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
 
-Blockly.JavaScript['similar_color'] = function (block) {
+Blockly.JavaScript.forBlock['similar_color'] = function (block) {
     var colA = Blockly.JavaScript.valueToCode(block, 'colorA', Blockly.JavaScript.ORDER_NONE) || '0';
     var colB = Blockly.JavaScript.valueToCode(block, 'colorB', Blockly.JavaScript.ORDER_NONE) || '0';
     var diff = block.getFieldValue("diff");

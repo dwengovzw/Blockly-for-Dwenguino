@@ -31,7 +31,6 @@ goog.require('Blockly.FieldImage');
 goog.require('Blockly.FieldMultilineInput');
 goog.require('Blockly.FieldTextInput');
 goog.require('Blockly.FieldVariable');
-goog.require('Blockly.Mutator');
 
 
 /**
@@ -733,7 +732,7 @@ Blockly.Constants.Text.TEXT_JOIN_MUTATOR_MIXIN = {
     this.updateShape_();
     // Reconnect any child blocks.
     for (var i = 0; i < this.itemCount_; i++) {
-      Blockly.Mutator.reconnect(connections[i], this, 'ADD' + i);
+      connections[i]?.reconnect(this, 'ADD' + i);
     }
   },
   /**
@@ -793,7 +792,7 @@ Blockly.Constants.Text.TEXT_JOIN_EXTENSION = function() {
   this.itemCount_ = 2;
   this.updateShape_();
   // Configure the mutator UI.
-  this.setMutator(new Blockly.Mutator(['text_create_join_item']));
+  this.setMutator(new Blockly.icons.MutatorIcon(['text_create_join_item'], this));
 };
 
 // Update the tooltip of 'text_append' block to reference the variable.

@@ -37,7 +37,7 @@ flowchart LR
     subgraph Browser["Browser (3 webpack bundles)"]
         IDE["DwenguinoIDE\n(legacy JS + jQuery)\nBlockly + Simulation + Monaco"]
         DASH["Dashboards\n(Lit + Redux Toolkit, TS)"]
-        ED["Editor shell\n(Lit, TS, WIP)"]
+        BLK["Blockly 13\n(npm, sets window.Blockly)"]
     end
 
     subgraph Server["Node.js backend (Express + Mongoose, TS/ESM)"]
@@ -89,14 +89,14 @@ Blockly-for-Dwenguino/                 ← git root / workspace
 ├── Blockly-for-Dwenguino/             ← FRONTEND (nested)
 │   ├── DwenguinoIDE/js/src/           ← main IDE (legacy JS)
 │   ├── dashboards/js/src/             ← Lit + RTK dashboards (TS)
-│   ├── blockly/                       ← vendored Blockly 3 + custom blocks/generators
+│   ├── blockly/                       ← Dwengo's blocks/generators (Blockly 13 from npm)
 │   └── *.ejs / *.html                 ← page templates
 ├── shared/                            ← types & constants shared FE↔BE
 ├── msg/                               ← top-level i18n
 ├── tests/                             ← unit (jest) + end_to_end (puppeteer)
 ├── deploy/                            ← deploy.sh, docker_deploy.sh
 ├── documentation/                    ← design notes (JSDoc: npm run docs → docs/)
-├── webpack.config.cjs / .dev.cjs      ← 2-bundle build
+├── webpack.config.cjs / .dev.cjs      ← 3-bundle build (+ webpack.blockly.cjs)
 └── package.json                       ← scripts, deps
 ```
 
@@ -178,7 +178,12 @@ A minimal Lit editor shell lived in `editor/js/src/`; it was removed in REFACTOR
 because its bundle was no longer built.
 
 ### 5d. Blockly integration (`Blockly-for-Dwenguino/blockly/`)
-A **vendored copy of Google Blockly** (Closure-based) with project-specific additions:
+**Google Blockly 13** comes from npm. `DwenguinoIDE/js/src/blockly/blockly_global.js` (webpack config
+`webpack.blockly.cjs`) bundles it with the colour and multiline-text field plugins into
+`DwenguinoIDE/js/dist/blockly/blockly.bundle.js` and sets `window.Blockly`; the same build copies
+Blockly's language files and media next to it. Dwengo's own message keys and category colours are in
+`DwenguinoIDE/msg/blockly_dwengo.js`. The pages then load Dwengo's block and generator files with
+`<script>` tags (`goog_shim.js` still provides `goog.provide`). This folder holds only those files:
 - **`blocks/`** — custom block definitions: `dwenguino_new.js`, `drawingrobot.js`, `conveyor.js`,
   `arduino.js`, `output_actuators.js`, `input.js`, plus standard categories.
 - **`generators/arduino/`** — **C++ code generation**. `dwenguino.js` maps blocks to Dwenguino/
@@ -201,8 +206,8 @@ A **vendored copy of Google Blockly** (Closure-based) with project-specific addi
 ## 7. Build, run & test
 
 - **Module system:** ESM (`"type": "module"`), Node ≥ 16.
-- **Frontend build:** webpack produces **two bundles** — `simulator` (DwenguinoIDE)
-  and `dashboards` — via babel + `ts-loader` (`webpack.config.cjs` prod,
+- **Frontend build:** webpack produces **three bundles** — `blockly` (Blockly from npm,
+  `webpack.blockly.cjs`), `simulator` (DwenguinoIDE) and `dashboards` — via babel + `ts-loader` (`webpack.config.cjs` prod,
   `webpack.config.dev.cjs` dev). Monaco is bundled via `monaco-editor-webpack-plugin`.
 - **Backend build:** `tsc --project backend/tsconfig.json` → `backend/dist/`.
 - **Scripts:** `npm run build` / `build-dev`; `npm start` runs `backend/dist/backend/index.js`.
