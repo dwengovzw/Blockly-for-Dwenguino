@@ -68,6 +68,7 @@ const PortfolioItemFields: Record<keyof IPortfolioItem, any> = {
     },
 }
 const PortfolioItemSchema = new Schema<IPortfolioItem>(PortfolioItemFields)
+PortfolioItemSchema.index({ uuid: 1 })
 const PortfolioItem = model<IPortfolioItem>(ITEMTYPES.PortfolioItem, PortfolioItemSchema)
 
 export {

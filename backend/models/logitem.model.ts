@@ -50,6 +50,10 @@ const LogSchemaFields: Record<keyof ILogItem, any> = {
 
 // Setup schema
 const LogItemSchema = new Schema<ILogItem>(LogSchemaFields);
+// For queries by time and, when a TTL is chosen (REFACTORING_PLAN.md A6), for removing old logs.
+LogItemSchema.index({ timestamp: 1 });
+// For exporting and deleting a user's logs.
+LogItemSchema.index({ userId: 1 });
 const LogItem = model<ILogItem>('loggings', LogItemSchema);
 
 let getLogItem = function (callback, limit) {

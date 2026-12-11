@@ -27,6 +27,7 @@ const StudentTeamFields: Record<keyof IStudentTeam, any> = {
     }
 }
 const StudentTeamSchema = new Schema<IStudentTeam>(StudentTeamFields)
+StudentTeamSchema.index({ uuid: 1 })
 
 /**
  * When a student team is deleted the corresponding portfolio is attached to each student in the team.
