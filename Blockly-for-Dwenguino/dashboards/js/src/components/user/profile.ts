@@ -8,7 +8,7 @@ import { store } from "../../state/store"
 import { localized, msg } from '@lit/localize';
 import { connect } from "pwa-helpers"
 import { getGoogleMateriaIconsLinkTag } from "../../util"
-import { UserInfo, initialUserState, putUserInfo } from "../../state/features/user_slice"
+import { UserInfo, initialUserState, putUserInfo, deleteAccount, exportUserDataUrl } from "../../state/features/user_slice"
 
 
 import "@material/mwc-textfield"
@@ -29,6 +29,8 @@ class Profile extends connect(store)(LitElement) {
     userInfo: UserInfo = store.getState().user
 
     @state() checkboxFocussed: boolean = false;
+    /** The user ticked that they understand deleting cannot be undone. */
+    @state() deleteConfirmed: boolean = false;
 
     handleSave(){
         console.log(this.userInfo)
@@ -38,6 +40,12 @@ class Profile extends connect(store)(LitElement) {
     addRole(role:string){
         if ((role === "student" || role === "teacher") && !this.userInfo.roles.includes(role)){
             this.userInfo.roles.push(role);
+        }
+    }
+
+    handleDeleteAccount(){
+        if (this.deleteConfirmed) {
+            store.dispatch(deleteAccount())
         }
     }
 
@@ -57,6 +65,17 @@ class Profile extends connect(store)(LitElement) {
                 <div><vaadin-date-picker @change=${(e) => this.userInfo.birthdate = new Date(e.target.value).toISOString()} outlined label="${msg("Birthdate")}" value="${this.userInfo?.birthdate ? `${new Date(this.userInfo?.birthdate as string).toISOString().split('T')[0]}`: ""}"></vaadin-date-picker></div>
                 <div><mwc-textfield outlined label="${msg("You are logged in with")}" type="text" disabled="true" value= "${this.userInfo?.platform}"></mwc-textfield></div>
                 <mwc-button @click=${this.handleSave} raised>${msg("Save")}</mwc-button>
+            </div>
+            <div class="your-data">
+                <h2>${msg("Your data")}</h2>
+                <p>${msg("Download everything we store about you: your profile, programs, portfolios, classes and activity logs.")}</p>
+                <a href="${exportUserDataUrl()}" download><mwc-button outlined>${msg("Download my data")}</mwc-button></a>
+                <h3>${msg("Delete my account")}</h3>
+                <p>${msg("This deletes your account with your programs, portfolios and activity logs. Classes you created alone are deleted too. This cannot be undone.")}</p>
+                <mwc-formfield label="${msg("I understand that my account and data will be deleted for good.")}">
+                    <mwc-checkbox @change=${(e) => this.deleteConfirmed = e.target.checked}></mwc-checkbox>
+                </mwc-formfield>
+                <mwc-button class="danger" raised ?disabled=${!this.deleteConfirmed} @click=${this.handleDeleteAccount}>${msg("Delete my account")}</mwc-button>
             </div>
         `
     }
@@ -89,6 +108,13 @@ class Profile extends connect(store)(LitElement) {
         }
         .profile-info div {
             margin: 1rem 0;
+        }
+        .your-data {
+            margin-top: 3rem;
+            max-width: 40rem;
+        }
+        mwc-button.danger {
+            --mdc-theme-primary: #b00020;
         }
         mwc-formfield {
             display: block;

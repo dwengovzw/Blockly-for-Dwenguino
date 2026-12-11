@@ -550,10 +550,6 @@
   <source>Confirm</source>
   <target>Bestätigen</target>
 </trans-unit>
-<trans-unit id="s56f373497ddf0503">
-  <source>Type: <x id="0" equiv-text="${itemType}"/></source>
-  <target>Type: <x id="0" equiv-text="${itemType}"/></target>
-</trans-unit>
 <trans-unit id="sefcf950b3cc4fc3b">
   <source>Language</source>
   <target>Sprache</target>
@@ -565,6 +561,46 @@
 <trans-unit id="sce07f1ad70ec5bba">
   <source>logo</source>
   <target>logo</target>
+</trans-unit>
+<trans-unit id="saf63d34c8601dd41">
+  <source><x id="0" equiv-text="${itemType}"/></source>
+  <target><x id="0" equiv-text="${itemType}"/></target>
+</trans-unit>
+<trans-unit id="se93335b0bf0218fe">
+  <source>Your data</source>
+  <target>Deine Daten</target>
+</trans-unit>
+<trans-unit id="s53bcb4482e60f6f0">
+  <source>Download everything we store about you: your profile, programs, portfolios, classes and activity logs.</source>
+  <target>Lade alles herunter, was wir über dich speichern: dein Profil, deine Programme, Portfolios, Klassen und Aktivitätsprotokolle.</target>
+</trans-unit>
+<trans-unit id="sdc0ecd74db17bcbb">
+  <source>Download my data</source>
+  <target>Meine Daten herunterladen</target>
+</trans-unit>
+<trans-unit id="s860389c1d6db5d6f">
+  <source>Delete my account</source>
+  <target>Mein Konto löschen</target>
+</trans-unit>
+<trans-unit id="s6fb3d366051525a9">
+  <source>This deletes your account with your programs, portfolios and activity logs. Classes you created alone are deleted too. This cannot be undone.</source>
+  <target>Damit löschst du dein Konto mit deinen Programmen, Portfolios und Aktivitätsprotokollen. Klassen, die du allein erstellt hast, werden ebenfalls gelöscht. Das kann nicht rückgängig gemacht werden.</target>
+</trans-unit>
+<trans-unit id="s37440b6c8fa08b8d">
+  <source>I understand that my account and data will be deleted for good.</source>
+  <target>Ich verstehe, dass mein Konto und meine Daten endgültig gelöscht werden.</target>
+</trans-unit>
+<trans-unit id="s08b8ae428ea5e63f">
+  <source>Rendering preview…</source>
+  <target>Vorschau wird erstellt…</target>
+</trans-unit>
+<trans-unit id="s604c6f4bd1e9aaee">
+  <source>Your account has been deleted.</source>
+  <target>Dein Konto wurde gelöscht.</target>
+</trans-unit>
+<trans-unit id="sf9589e777b4320ee">
+  <source>Your account could not be deleted. Try again later.</source>
+  <target>Dein Konto konnte nicht gelöscht werden. Versuche es später erneut.</target>
 </trans-unit>
 </body>
 </file>

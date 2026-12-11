@@ -302,10 +302,6 @@
   <source>Approve</source>
   <target>Goedkeuren</target>
 </trans-unit>
-<trans-unit id="s56f373497ddf0503">
-  <source>Type: <x id="0" equiv-text="${itemType}"/></source>
-  <target>Type: <x id="0" equiv-text="${itemType}"/></target>
-</trans-unit>
 <trans-unit id="sf98094b10cb007d1">
   <source>Are you sure you want to remove this </source>
   <target>Weet je zeker dat je dit wilt verwijderen?</target>
@@ -566,6 +562,46 @@
 <trans-unit id="sce07f1ad70ec5bba">
   <source>logo</source>
   <target>logo</target>
+</trans-unit>
+<trans-unit id="saf63d34c8601dd41">
+  <source><x id="0" equiv-text="${itemType}"/></source>
+  <target><x id="0" equiv-text="${itemType}"/></target>
+</trans-unit>
+<trans-unit id="se93335b0bf0218fe">
+  <source>Your data</source>
+  <target>Jouw gegevens</target>
+</trans-unit>
+<trans-unit id="s53bcb4482e60f6f0">
+  <source>Download everything we store about you: your profile, programs, portfolios, classes and activity logs.</source>
+  <target>Download alles wat we over jou bewaren: je profiel, programma's, portfolio's, klassen en activiteitslogs.</target>
+</trans-unit>
+<trans-unit id="sdc0ecd74db17bcbb">
+  <source>Download my data</source>
+  <target>Download mijn gegevens</target>
+</trans-unit>
+<trans-unit id="s860389c1d6db5d6f">
+  <source>Delete my account</source>
+  <target>Verwijder mijn account</target>
+</trans-unit>
+<trans-unit id="s6fb3d366051525a9">
+  <source>This deletes your account with your programs, portfolios and activity logs. Classes you created alone are deleted too. This cannot be undone.</source>
+  <target>Hiermee verwijder je je account met je programma's, portfolio's en activiteitslogs. Klassen die je alleen hebt aangemaakt, worden ook verwijderd. Dit kan niet ongedaan worden gemaakt.</target>
+</trans-unit>
+<trans-unit id="s37440b6c8fa08b8d">
+  <source>I understand that my account and data will be deleted for good.</source>
+  <target>Ik begrijp dat mijn account en gegevens definitief worden verwijderd.</target>
+</trans-unit>
+<trans-unit id="s08b8ae428ea5e63f">
+  <source>Rendering preview…</source>
+  <target>Voorbeeld wordt gemaakt…</target>
+</trans-unit>
+<trans-unit id="s604c6f4bd1e9aaee">
+  <source>Your account has been deleted.</source>
+  <target>Je account is verwijderd.</target>
+</trans-unit>
+<trans-unit id="sf9589e777b4320ee">
+  <source>Your account could not be deleted. Try again later.</source>
+  <target>Je account kon niet worden verwijderd. Probeer het later opnieuw.</target>
 </trans-unit>
 </body>
 </file>

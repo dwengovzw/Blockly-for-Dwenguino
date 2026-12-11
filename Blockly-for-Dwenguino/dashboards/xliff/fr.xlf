@@ -551,10 +551,6 @@
     <source>Confirm</source>
     <target>Confirmer</target>
   </trans-unit>
-<trans-unit id="s56f373497ddf0503">
-  <source>Type: <x id="0" equiv-text="${itemType}"/></source>
-  <target>Type: <x id="0" equiv-text="${itemType}"/></target>
-</trans-unit>
 <trans-unit id="sefcf950b3cc4fc3b">
   <source>Language</source>
   <target>Langue</target>
@@ -566,6 +562,46 @@
 <trans-unit id="sce07f1ad70ec5bba">
   <source>logo</source>
   <target>logo</target>
+</trans-unit>
+<trans-unit id="saf63d34c8601dd41">
+  <source><x id="0" equiv-text="${itemType}"/></source>
+  <target><x id="0" equiv-text="${itemType}"/></target>
+</trans-unit>
+<trans-unit id="se93335b0bf0218fe">
+  <source>Your data</source>
+  <target>Vos données</target>
+</trans-unit>
+<trans-unit id="s53bcb4482e60f6f0">
+  <source>Download everything we store about you: your profile, programs, portfolios, classes and activity logs.</source>
+  <target>Téléchargez tout ce que nous conservons à votre sujet : votre profil, vos programmes, vos portfolios, vos classes et vos journaux d'activité.</target>
+</trans-unit>
+<trans-unit id="sdc0ecd74db17bcbb">
+  <source>Download my data</source>
+  <target>Télécharger mes données</target>
+</trans-unit>
+<trans-unit id="s860389c1d6db5d6f">
+  <source>Delete my account</source>
+  <target>Supprimer mon compte</target>
+</trans-unit>
+<trans-unit id="s6fb3d366051525a9">
+  <source>This deletes your account with your programs, portfolios and activity logs. Classes you created alone are deleted too. This cannot be undone.</source>
+  <target>Cela supprime votre compte avec vos programmes, portfolios et journaux d'activité. Les classes que vous avez créées seul(e) sont également supprimées. Cette action est irréversible.</target>
+</trans-unit>
+<trans-unit id="s37440b6c8fa08b8d">
+  <source>I understand that my account and data will be deleted for good.</source>
+  <target>Je comprends que mon compte et mes données seront définitivement supprimés.</target>
+</trans-unit>
+<trans-unit id="s08b8ae428ea5e63f">
+  <source>Rendering preview…</source>
+  <target>Création de l'aperçu…</target>
+</trans-unit>
+<trans-unit id="s604c6f4bd1e9aaee">
+  <source>Your account has been deleted.</source>
+  <target>Votre compte a été supprimé.</target>
+</trans-unit>
+<trans-unit id="sf9589e777b4320ee">
+  <source>Your account could not be deleted. Try again later.</source>
+  <target>Votre compte n'a pas pu être supprimé. Réessayez plus tard.</target>
 </trans-unit>
 </body>
 </file>
