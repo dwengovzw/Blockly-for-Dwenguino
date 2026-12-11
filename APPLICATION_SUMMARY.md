@@ -161,7 +161,7 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
     area** — see `documentation/gripper/` (`KINEMATICS_DESCRIPTOR_GUIDE.md`, `PER_ENTITY_WEIGHTS_*`,
     `ROTATION_GAIN_TUNING.md`) and the many markdown notes inside `gripper/`.
   - `ridingrobot/`, `spyrograph/`, `plotter/`, `conveyor/` — additional 2D scenarios.
-- **`textual_editor/`** — a Monaco wrapper: `editor_pane.ts`, `tab_info.ts`, `error_log.ts`,
+- **`textual_editor/`** — a Monaco wrapper with one editor and a text model per tab: `editor_pane.ts`, `tab_info.ts`, `error_log.ts`,
   `layout_config.ts`, `dwenguino_code_samples.ts`, `cpp_completions.ts` (the completion list). Monaco is
   loaded the first time the code view opens (`monaco_loader.ts` → `monaco_setup.ts`, which picks Monaco's
   features and the C++ language). Emits "has become unsaved" events back to the IDE.

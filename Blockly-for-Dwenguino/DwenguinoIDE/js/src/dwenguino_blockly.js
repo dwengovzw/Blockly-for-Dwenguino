@@ -725,6 +725,10 @@ let DwenguinoBlockly = {
       });
       DwenguinoBlockly.setTextualCodeToggle(true);
     }
+    // A tab whose code is what the loaded blocks generate is reused when the student switches to code.
+    DwenguinoBlockly.textualEditor
+      .getEditorPane()
+      .markGeneratedCode(Blockly.Arduino.workspaceToCode(DwenguinoBlockly.workspace));
     if (state.scenario) {
       DwenguinoBlockly.simulationEnvironment.setCurrentScenario(
         state.scenario
@@ -1581,7 +1585,8 @@ let DwenguinoBlockly = {
   },
 
   // TODO add param for code to load
-  switchToTextualEditor({openTabsCode = [], closeCurrentTabs = false}) {
+  // generatedCode: the code of the blocks, shown in the "blocks.cpp" tab (see EditorPane.openGeneratedCode).
+  switchToTextualEditor({openTabsCode = [], closeCurrentTabs = false, generatedCode = null}) {
     // Ensure simulator is turned off and disable toggle while in textual editor
     if (DwenguinoBlockly.simulatorState !== "off") {
       DwenguinoBlockly.toggleSimulator();
@@ -1594,6 +1599,9 @@ let DwenguinoBlockly = {
       DwenguinoBlockly.textualEditor.getEditorPane().closeTabs(false);
     }
     DwenguinoBlockly.setOpenTextualEditorTabs(openTabsCode);
+    if (generatedCode !== null) {
+      DwenguinoBlockly.textualEditor.getEditorPane().openGeneratedCode(generatedCode);
+    }
     // Monaco is loaded the first time the code view is shown (A9.2).
     DwenguinoBlockly.textualEditor.show().catch((err) => console.error("Could not load the code editor", err));
     DwenguinoBlockly.saveState();
@@ -1609,7 +1617,6 @@ let DwenguinoBlockly = {
     DwenguinoBlockly.currentProgrammingContext = "blocks";
     document.getElementById("blocklyDiv").style.visibility = "visible";
     document.getElementById("db_code_pane").style.visibility = "hidden";
-    DwenguinoBlockly.textualEditor.looseFocus();
     // Ensure simulator is enabled for blockly view
     if (DwenguinoBlockly.simulatorState === "off") {
       DwenguinoBlockly.toggleSimulator();
@@ -1654,14 +1661,8 @@ let DwenguinoBlockly = {
         // Removed notification for now
         //if (confirm("Opgepast! Wanneer je naar tekstuele code overstapt dan kan je je programma niet meer simuleren in de browser. Je kan de code dan enkel nog uitvoeren op het Dwenguino bord.")){
         DwenguinoBlockly.switchToTextualEditor({
-          openTabsCode: [
-          {
-            cppCode: Blockly.Arduino.workspaceToCode(
-              DwenguinoBlockly.workspace
-            ),
-            filename: "blocks.cpp",
-          },
-        ]});
+          generatedCode: Blockly.Arduino.workspaceToCode(DwenguinoBlockly.workspace),
+        });
       } else {
         DwenguinoBlockly.switchToBlockly({saveState: true});
       }

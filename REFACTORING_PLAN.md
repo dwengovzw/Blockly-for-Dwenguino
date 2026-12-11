@@ -48,7 +48,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A6 Privacy | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. |
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
-| A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3–A9.7 not started. |
+| A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on branch `feat/a9.3-one-editor`. A9.4–A9.7 not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -427,7 +427,7 @@ left out of A8. It is still jQuery with inline styles, and the editor itself is 
 |---|------|-----------|
 | A9.1 | ✅ **Fix the file-name injection** *(S, before B)*. Set tab titles with `textContent`, never `.html()`. In addition, `/openTextualProgram`, saved programs and the IDE keep only letters (any script), digits, spaces and `._-()` of a file name, at most 64 characters; if nothing is left, the name is `program.cpp` (`shared/constants/file_names.ts`). | The cross-site form post shows the name as text and runs nothing; unit tests for the route, the saved-state check and the tab header. |
 | A9.2 | ✅ **Monaco current and smaller.** Upgrade `monaco-editor` (0.58 now) and its webpack plugin. If the plugin does not support the new version, use Monaco's own worker setup. Build only `cpp` and the features in use. Load Monaco with a dynamic `import()` the first time the code view opens, or when a program opens in text mode. | `npm audit` shows no Monaco/dompurify advisory; `dist` has one worker and no other language chunks; the IDE in blocks mode loads no Monaco code (bytes before and after in the PR); smoke test passes. |
-| A9.3 | **One editor with a model per tab.** One Monaco editor, one text model per tab, and each tab's cursor and scroll position kept when switching. Models are disposed on close. The editor follows its container (a `ResizeObserver` calling `editor.layout()`, as Blockly does since A8.4), and `fixedOverflowWidgets` keeps suggestions from being clipped. Blocks → Code reuses `blocks.cpp` while the student hasn't changed it, otherwise opens `blocks (2).cpp`. Remove the dead code and the broken copy fallback (the clipboard API works on https in every supported browser). The saved-state schema stays the same. | Unit tests for opening, renaming, closing and saving tabs and for a save/load round trip; in the browser check the editor always has its pane's size. |
+| A9.3 | ✅ **One editor with a model per tab.** One Monaco editor, one text model per tab, and each tab's cursor and scroll position kept when switching. Models are disposed on close. The editor follows its container (a `ResizeObserver` calling `editor.layout()`, as Blockly does since A8.4), and `fixedOverflowWidgets` keeps suggestions from being clipped. Blocks → Code reuses `blocks.cpp` while the student hasn't changed it, otherwise opens `blocks (2).cpp`. Remove the dead code and the broken copy fallback (the clipboard API works on https in every supported browser). The saved-state schema stays the same. | Unit tests for opening, renaming, closing and saving tabs and for a save/load round trip; in the browser check the editor always has its pane's size. |
 | A9.4 | **The code view in Lit + Vaadin, for every screen size.** A `dwengo-code-view` component with: a toolbar (copy, examples, font size − / +); file tabs (`vaadin-tabs`, keyboard-reachable, a labelled close button, rename in a text field, an unsaved marker); the editor; and below it an Output / Serial monitor panel (`vaadin-tabsheet`), resizable with the A8.4 split handle. Below 768 px the panel becomes a tab next to the editor, and Monaco drops the minimap and uses a larger font. A Monaco theme from the A8.2 tokens; the unsaved-tab question uses the A8.3 dialog. Document Monaco's Ctrl+M (Tab moves focus) next to the editor, so keyboard users are not trapped. All texts through `msg()`. | Usable at 360, 768 and 1024 px and on desktop (screenshots in the PR); the code view works with the keyboard alone; smoke test passes. |
 | A9.5 | **IntelliSense from a board catalog.** A typed catalog per board: functions, constants, classes with their public methods, signatures and a one-line description. A script generates a first version once from the board's headers (`backend/compilation/hardware/dwengo/<arch>/`, `board_libraries/`, the Arduino core), then it is curated by hand. Descriptions go through `msg()`, English and Dutch first. Providers: completion (global names; after `x.` the methods of `x`'s class, found by a simple scan for declarations such as `Servo x;` plus the library objects such as `dwenguinoLCD`), signature help on `(` and `,`, and hover. Keep the snippets (setup/loop skeleton, control structures). The catalog follows the board selector. Replaces the 199-item list. | Unit tests for the declaration scan and the providers; after `Servo s;`, typing `s.` lists only Servo's methods; `SW_N` and `LEDS` are suggested; V3-only libraries appear only for the V3. |
 | A9.6 | **Compile errors in the editor.** After a compile, turn the parsed errors (`explainCompileErrors`) into Monaco markers on the right tab: a squiggle on the line, with the student-friendly text on hover. Clicking an error in Output moves the cursor to its line. Markers clear at the next compile. Check that the line numbers match on all boards (arduino-cli adds `#line` directives when it preprocesses `.ino` files). | Unit tests for the mapping; a wrong program shows a squiggle on the right line for all three boards. |
@@ -469,6 +469,30 @@ one editor that resizes. A9.5 and A9.6 are independent of A9.4.
 >     saves before `loadState` has set the scenario (`getCurrentScenario()` is still null). It was like this before A9.2.
 >   - `npm audit --omit=dev` still lists jQuery (≤ 3.4.1, moderate), `glob` and `source-map-js` (high), which are
 >     unrelated to the editor.
+
+> **How A9.3 was done (11 December):**
+> - **One editor.** `EditorPane` creates one Monaco editor (`automaticLayout`, `fixedOverflowWidgets`) in a box
+>   that gets its size from the layout, not from the editor, so the editor follows the pane both ways. Each
+>   `TabInfo` has a text model, created when the tab is first shown, and keeps its cursor and scroll position
+>   (`saveViewState`/`restoreViewState`). Closing a tab disposes its model.
+> - **Blocks → Code:** `EditorPane.openGeneratedCode` reuses the tab with generated code while the student has not
+>   changed it, and otherwise opens `blocks (2).cpp`, … Saved programs do not record which tab was generated
+>   (the schema is unchanged), so after loading, `loadState` marks the tabs whose code equals what the blocks
+>   generate.
+> - **Fixed on the way:** `openTab` matched tabs on code alone, so two files with the same text became one tab; it
+>   now matches title and code (the same example or file opened twice is still one tab). `closeTabs` forgot every
+>   tab, even the unsaved ones the student chose to keep. Copying showed no confirmation, because
+>   `#notification-copy` did not exist; the code view's toolbar now has a `role="status"` line. The broken copy
+>   fallback, `looseFocus`, `setTabId`, `setEditorContainerId` and the per-tab editor containers are gone.
+> - The root `tsconfig.json` (used only by the editor's type checking) now resolves modules like webpack
+>   (`"moduleResolution": "bundler"`), so `monaco-editor/editor` has types there.
+> - **Checks:** unit tests for opening, renaming, closing (with the question), view state, generated code, unsaved
+>   state, and a save/load round trip. In the browser, with live window resizes from 1400 to 1000 to 390 px and
+>   back, the editor always has exactly its box's size and stays inside the window (before: 699 px wide in a
+>   500 px column). At 390 px the code column is still only half the screen: that is A9.4.
+> - **Found on the way, not fixed:** `ScenarioNames.SPYROGRAPH` in `simulation/dwenguino_simulation.js` reads
+>   `SCENARIO.SPYROGRAPH`, but the key is `spyrograph`, so it is `undefined`. The IDE then warns "Scenario
+>   'undefined' not found" and falls back to the spyrograph, and states saved with that default have no scenario.
 
 ## What we are deliberately **not** doing
 - No new editor shell or framework rewrite. No microservices beyond the compile worker. No Kubernetes.

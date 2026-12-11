@@ -3,7 +3,7 @@
       "outDir": "./Blockly-for-Dwenguino/DwenguinoIDE/js/dist",
       "typeRoots": ["./node_modules/@types"],
       "noImplicitAny": true,
-      "module": "es6",
+      "module": "esnext",
       "target": "es6",
       "experimentalDecorators": true,
       "esModuleInterop": true,
@@ -11,7 +11,7 @@
       "importHelpers": false,
       "jsx": "react",
       "allowJs": true,
-      "moduleResolution": "node",
+      "moduleResolution": "bundler", // as webpack resolves: reads package "exports" (e.g. monaco-editor/editor)
       "types": ["jquery", "node"],
       "lib": [
         "DOM",
