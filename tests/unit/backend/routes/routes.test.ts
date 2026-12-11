@@ -123,3 +123,32 @@ describe('logging', () => {
         expect(res.text).toMatch(/^[0-9a-f-]{36}$/);
     });
 });
+
+// A9.1: the IDE shows these file names in the page. Any site can post to /openTextualProgram.
+describe('file names of the code view', () => {
+    const htmlName = '<img src=x onerror="alert(1)">a.cpp';
+    const cleanName = 'img srcx onerroralert(1)a.cpp';
+    const editorStateIn = (page: string) => JSON.parse(page.match(/editorState: (.*)\r?\n/)![1].replace(/,\s*$/, ''));
+
+    it('/openTextualProgram keeps only the safe characters of the file name', async () => {
+        const res = await request(app()).post('/openTextualProgram').type('form')
+            .send({ state: JSON.stringify({ code: 'void setup(){}\nvoid loop(){}', filename: htmlName }) });
+        expect(res.status).toBe(200);
+        expect(editorStateIn(res.text).cppCode).toEqual([{ cppCode: 'void setup(){}\nvoid loop(){}', filename: cleanName }]);
+    });
+
+    it('/openTextualProgram names a program without a file name program.cpp', async () => {
+        const res = await request(app()).post('/openTextualProgram').type('form')
+            .send({ state: JSON.stringify({ code: 'int x;' }) });
+        expect(editorStateIn(res.text).cppCode[0].filename).toBe('program.cpp');
+    });
+
+    it('a saved program keeps only the safe characters of its file names', async () => {
+        const alice = await createUser('alice', ['user', 'student']);
+        const save = await request(app()).post('/savedstates/save').set('Cookie', loginCookie(alice))
+            .send({ ...program('Text program'), view: 'text', cppCode: [{ filename: htmlName, cppCode: 'int x;' }] });
+        expect(save.status).toBe(302);
+        const uuid = new URL(save.body.redirectUrl).searchParams.get('uuid');
+        expect((await ctx.SavedState.findOne({ uuid })).cppCode[0].filename).toBe(cleanName);
+    });
+});

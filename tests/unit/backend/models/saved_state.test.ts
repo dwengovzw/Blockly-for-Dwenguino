@@ -24,3 +24,14 @@ describe("SavedState board", () => {
         expect(savedState({ board: "arduino_uno" }).validateSync()).toBeDefined()
     })
 })
+
+describe("SavedState file names", () => {
+    it("keeps only the characters a file name may have", () => {
+        const state = savedState({ cppCode: [{ filename: "<b onclick=x>Mijn programma (2).cpp</b>", cppCode: "" }] })
+        expect(state.cppCode[0].filename).toBe("b onclickxMijn programma (2).cppb")
+    })
+    it("names a text program without a file name program.cpp", () => {
+        expect(savedState({ cppCode: [{ cppCode: "" }] }).cppCode[0].filename).toBe("program.cpp")
+        expect(savedState({ cppCode: [{ filename: "<>", cppCode: "" }] }).cppCode[0].filename).toBe("program.cpp")
+    })
+})
