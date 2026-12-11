@@ -166,8 +166,8 @@ Blockly.Blocks['dwenguino_pins'] = {
     this.setColour(Blockly.Msg.DWENGUINO_HUE);
     this.appendDummyInput()
         .appendField(DwenguinoBlocklyLanguageSettings.translate(['pin']))
-        .appendField(new Blockly.FieldDropdown(profile.dwenguino.digital), 'PIN')
-    this.setOutput(true, 'Number');
+        .appendField(new DwenguinoPins.FieldPinDropdown(), 'PIN')
+    this.setOutput(true, ['Pin', 'Number']);
     this.setTooltip('');
   }
 };

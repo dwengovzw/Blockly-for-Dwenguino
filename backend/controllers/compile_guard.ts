@@ -29,6 +29,10 @@ export function buildCompilerEnv(
             env[name] = source[name] as string;
         }
     }
+    // The compile user (COMPILE_UID) needs a home folder it can write to, e.g. for caches.
+    if (source.COMPILE_HOME) {
+        env.HOME = source.COMPILE_HOME;
+    }
     return { ...env, ...extra };
 }
 

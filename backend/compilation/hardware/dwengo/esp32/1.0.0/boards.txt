@@ -1,0 +1,174 @@
+# Dwengo ESP32 Boards
+#
+# This file replaces the boards.txt of the upstream arduino-esp32 platform that
+# scripts/build_release.py packages; everything else comes from upstream.
+
+menu.UploadSpeed=Upload Speed
+menu.USBMode=USB Mode
+menu.CDCOnBoot=USB CDC On Boot
+menu.MSCOnBoot=USB Firmware MSC On Boot
+menu.DFUOnBoot=USB DFU On Boot
+menu.UploadMode=Upload Mode
+menu.CPUFreq=CPU Frequency
+menu.FlashMode=Flash Mode
+menu.PartitionScheme=Partition Scheme
+menu.DebugLevel=Core Debug Level
+menu.LoopCore=Arduino Runs On
+menu.EventsCore=Events Run On
+menu.EraseFlash=Erase All Flash Before Sketch Upload
+
+##############################################################
+# Dwenguino v3 (ESP32-S3-MINI-1-N8: 8 MB quad flash, no PSRAM)
+# with the TinyUF2 bootloader (ports/espressif/boards/dwenguino_v3)
+
+dwenguino_v3.name=Dwenguino v3
+
+# TODO: placeholder USB IDs, keep them equal to the TinyUF2 board.h and the
+# variant's pins_arduino.h until a PID is allocated.
+dwenguino_v3.vid.0=0x303A
+dwenguino_v3.pid.0=0x7002
+dwenguino_v3.upload_port.0.vid=0x303A
+dwenguino_v3.upload_port.0.pid=0x7002
+
+dwenguino_v3.bootloader.tool=esptool_py
+dwenguino_v3.bootloader.tool.default=esptool_py
+
+dwenguino_v3.upload.tool=esptool_py
+dwenguino_v3.upload.tool.default=esptool_py
+dwenguino_v3.upload.tool.network=esp_ota
+
+dwenguino_v3.upload.maximum_size=2097152
+dwenguino_v3.upload.maximum_data_size=327680
+dwenguino_v3.upload.flags=
+dwenguino_v3.upload.erase_cmd=
+dwenguino_v3.upload.extra_flags=0x410000 "{runtime.platform.path}/variants/{build.variant}/tinyuf2.bin"
+dwenguino_v3.upload.use_1200bps_touch=true
+dwenguino_v3.upload.wait_for_upload_port=true
+
+dwenguino_v3.serial.disableDTR=false
+dwenguino_v3.serial.disableRTS=false
+
+dwenguino_v3.build.tarch=xtensa
+dwenguino_v3.build.bootloader_addr=0x0
+dwenguino_v3.build.target=esp32s3
+dwenguino_v3.build.mcu=esp32s3
+dwenguino_v3.build.core=esp32
+dwenguino_v3.build.variant=dwenguino_v3
+dwenguino_v3.build.board=DWENGUINO_V3
+
+dwenguino_v3.build.usb_mode=0
+dwenguino_v3.build.cdc_on_boot=1
+dwenguino_v3.build.msc_on_boot=0
+dwenguino_v3.build.dfu_on_boot=0
+dwenguino_v3.build.f_cpu=240000000L
+dwenguino_v3.build.flash_size=8MB
+dwenguino_v3.build.flash_freq=80m
+dwenguino_v3.build.flash_mode=dio
+dwenguino_v3.build.boot=qio
+dwenguino_v3.build.boot_freq=80m
+dwenguino_v3.build.custom_bootloader=bootloader-tinyuf2
+dwenguino_v3.build.partitions=tinyuf2-partitions-8MB
+dwenguino_v3.build.defines=-DBOARD_DWENGUINO_V3
+dwenguino_v3.build.loop_core=
+dwenguino_v3.build.event_core=
+dwenguino_v3.build.flash_type=qio
+dwenguino_v3.build.psram_type=qspi
+dwenguino_v3.build.memory_type={build.flash_type}_{build.psram_type}
+
+# Sketch as a UF2 file for the TinyUF2 drive (DWENGUINO3): app image at offset 0
+# of the ota_0 partition, ESP32-S3 family ID. TinyUF2's ESP32 flash cache needs
+# 256-byte blocks, which never cross a 4 KB sector.
+dwenguino_v3.recipe.hooks.objcopy.postobjcopy.9.pattern="{tools.esptool_py.path}/{tools.esptool_py.cmd}" --chip {build.mcu} merge-bin --format uf2 --chunk-size 256 --md5-disable -o "{build.path}/{build.project_name}.uf2" 0x0 "{build.path}/{build.project_name}.bin"
+
+dwenguino_v3.menu.USBMode.default=USB-OTG (TinyUSB)
+dwenguino_v3.menu.USBMode.default.build.usb_mode=0
+dwenguino_v3.menu.USBMode.hwcdc=Hardware CDC and JTAG
+dwenguino_v3.menu.USBMode.hwcdc.build.usb_mode=1
+
+dwenguino_v3.menu.CDCOnBoot.cdc=Enabled
+dwenguino_v3.menu.CDCOnBoot.cdc.build.cdc_on_boot=1
+dwenguino_v3.menu.CDCOnBoot.default=Disabled
+dwenguino_v3.menu.CDCOnBoot.default.build.cdc_on_boot=0
+
+dwenguino_v3.menu.MSCOnBoot.default=Disabled
+dwenguino_v3.menu.MSCOnBoot.default.build.msc_on_boot=0
+dwenguino_v3.menu.MSCOnBoot.msc=Enabled (Requires USB-OTG Mode)
+dwenguino_v3.menu.MSCOnBoot.msc.build.msc_on_boot=1
+
+dwenguino_v3.menu.DFUOnBoot.default=Disabled
+dwenguino_v3.menu.DFUOnBoot.default.build.dfu_on_boot=0
+dwenguino_v3.menu.DFUOnBoot.dfu=Enabled (Requires USB-OTG Mode)
+dwenguino_v3.menu.DFUOnBoot.dfu.build.dfu_on_boot=1
+
+dwenguino_v3.menu.UploadMode.cdc=USB-OTG CDC (TinyUSB)
+dwenguino_v3.menu.UploadMode.cdc.upload.use_1200bps_touch=true
+dwenguino_v3.menu.UploadMode.cdc.upload.wait_for_upload_port=true
+dwenguino_v3.menu.UploadMode.default=UART0 / Hardware CDC
+dwenguino_v3.menu.UploadMode.default.upload.use_1200bps_touch=false
+dwenguino_v3.menu.UploadMode.default.upload.wait_for_upload_port=false
+
+dwenguino_v3.menu.PartitionScheme.tinyuf2=TinyUF2 8MB (2MB APP/3.7MB FATFS)
+dwenguino_v3.menu.PartitionScheme.tinyuf2.build.partitions=tinyuf2-partitions-8MB
+dwenguino_v3.menu.PartitionScheme.tinyuf2.upload.maximum_size=2097152
+dwenguino_v3.menu.PartitionScheme.tinyuf2_noota=TinyUF2 8MB No OTA (4MB APP/3.7MB FATFS)
+dwenguino_v3.menu.PartitionScheme.tinyuf2_noota.build.partitions=tinyuf2-partitions-8MB-noota
+dwenguino_v3.menu.PartitionScheme.tinyuf2_noota.upload.maximum_size=4194304
+
+dwenguino_v3.menu.CPUFreq.240=240MHz (WiFi)
+dwenguino_v3.menu.CPUFreq.240.build.f_cpu=240000000L
+dwenguino_v3.menu.CPUFreq.160=160MHz (WiFi)
+dwenguino_v3.menu.CPUFreq.160.build.f_cpu=160000000L
+dwenguino_v3.menu.CPUFreq.80=80MHz (WiFi)
+dwenguino_v3.menu.CPUFreq.80.build.f_cpu=80000000L
+dwenguino_v3.menu.CPUFreq.40=40MHz
+dwenguino_v3.menu.CPUFreq.40.build.f_cpu=40000000L
+dwenguino_v3.menu.CPUFreq.20=20MHz
+dwenguino_v3.menu.CPUFreq.20.build.f_cpu=20000000L
+dwenguino_v3.menu.CPUFreq.10=10MHz
+dwenguino_v3.menu.CPUFreq.10.build.f_cpu=10000000L
+
+dwenguino_v3.menu.FlashMode.qio=QIO 80MHz
+dwenguino_v3.menu.FlashMode.qio.build.flash_mode=dio
+dwenguino_v3.menu.FlashMode.qio.build.boot=qio
+dwenguino_v3.menu.FlashMode.qio.build.boot_freq=80m
+dwenguino_v3.menu.FlashMode.qio.build.flash_freq=80m
+dwenguino_v3.menu.FlashMode.dio=DIO 80MHz
+dwenguino_v3.menu.FlashMode.dio.build.flash_mode=dio
+dwenguino_v3.menu.FlashMode.dio.build.boot=dio
+dwenguino_v3.menu.FlashMode.dio.build.boot_freq=80m
+dwenguino_v3.menu.FlashMode.dio.build.flash_freq=80m
+
+dwenguino_v3.menu.LoopCore.1=Core 1
+dwenguino_v3.menu.LoopCore.1.build.loop_core=-DARDUINO_RUNNING_CORE=1
+dwenguino_v3.menu.LoopCore.0=Core 0
+dwenguino_v3.menu.LoopCore.0.build.loop_core=-DARDUINO_RUNNING_CORE=0
+
+dwenguino_v3.menu.EventsCore.1=Core 1
+dwenguino_v3.menu.EventsCore.1.build.event_core=-DARDUINO_EVENT_RUNNING_CORE=1
+dwenguino_v3.menu.EventsCore.0=Core 0
+dwenguino_v3.menu.EventsCore.0.build.event_core=-DARDUINO_EVENT_RUNNING_CORE=0
+
+dwenguino_v3.menu.UploadSpeed.921600=921600
+dwenguino_v3.menu.UploadSpeed.921600.upload.speed=921600
+dwenguino_v3.menu.UploadSpeed.115200=115200
+dwenguino_v3.menu.UploadSpeed.115200.upload.speed=115200
+dwenguino_v3.menu.UploadSpeed.460800.linux=460800
+dwenguino_v3.menu.UploadSpeed.460800.macosx=460800
+dwenguino_v3.menu.UploadSpeed.460800.upload.speed=460800
+
+dwenguino_v3.menu.DebugLevel.none=None
+dwenguino_v3.menu.DebugLevel.none.build.code_debug=0
+dwenguino_v3.menu.DebugLevel.error=Error
+dwenguino_v3.menu.DebugLevel.error.build.code_debug=1
+dwenguino_v3.menu.DebugLevel.warn=Warn
+dwenguino_v3.menu.DebugLevel.warn.build.code_debug=2
+dwenguino_v3.menu.DebugLevel.info=Info
+dwenguino_v3.menu.DebugLevel.info.build.code_debug=3
+dwenguino_v3.menu.DebugLevel.debug=Debug
+dwenguino_v3.menu.DebugLevel.debug.build.code_debug=4
+dwenguino_v3.menu.DebugLevel.verbose=Verbose
+dwenguino_v3.menu.DebugLevel.verbose.build.code_debug=5
+
+dwenguino_v3.menu.EraseFlash.none=Disabled
+dwenguino_v3.menu.EraseFlash.all=Enabled
+dwenguino_v3.menu.EraseFlash.all.upload.erase_cmd=-e

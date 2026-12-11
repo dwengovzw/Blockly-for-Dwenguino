@@ -94,7 +94,7 @@
     </block>
 
     <block type="dwenguino_pins"> 
-        <field name="PIN">0</field>
+        <field name="PIN">D0</field>
     </block>
 
 </category>
@@ -136,7 +136,7 @@
     <block type="input_read_pin">
         <value name="PIN">
             <block type="dwenguino_pins"> 
-                <field name="PIN">12</field>
+                <field name="PIN">D12</field>
             </block>    
         </value>
     </block>
@@ -148,7 +148,7 @@
     <block type="input_touch_sensor">
         <value name="pin">
             <block type="dwenguino_pins" id="touch_sensor_pin"> 
-                <field name="PIN">12</field>
+                <field name="PIN">D12</field>
             </block>
         </value>
     </block>
@@ -156,7 +156,7 @@
      <block type="input_pir_sensor">
         <value name="trig">
             <block type="dwenguino_pins" id="pir_sensor_pin"> 
-                <field name="PIN">12</field>
+                <field name="PIN">D12</field>
             </block>
         </value>
     </block>    
@@ -164,7 +164,7 @@
     <block type="input_light_sensor">
         <value name="pin">
             <block type="dwenguino_pins" id="touch_sensor_pin"> 
-                <field name="PIN">7</field>
+                <field name="PIN">D7</field>
             </block>
         </value>
     </block>
@@ -282,7 +282,7 @@
     <block type="output_set_pin">
         <value name="PIN">
             <block type="dwenguino_pins"> 
-            <field name="PIN">0</field>
+            <field name="PIN">D0</field>
             </block>
         </value>
         <value name="PIN_STATE">

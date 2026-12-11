@@ -128,7 +128,7 @@
     </block>
     <block type="dwenguino_servo_dropdown"></block>
     <block type="dwenguino_pins">
-        <field name="PIN">0</field>
+        <field name="PIN">D0</field>
     </block>
     <block type="dwenguino_tone_on_pin">
         <value name="PIN">
@@ -155,19 +155,19 @@
     <block type="input_read_pin">
         <value name="PIN">
             <block type="dwenguino_pins"> 
-                <field name="PIN">12</field>
+                <field name="PIN">D12</field>
             </block>    
         </value>
     </block>
     <block type="sonar_sensor">
         <value name="trig">
-            <block type="char_type" id="72">
-                <field name="BITMASK">11</field>
+            <block type="dwenguino_pins" id="72">
+                <field name="PIN">D11</field>
             </block>
         </value>
         <value name="echo">
-            <block type="char_type" id="77">
-                <field name="BITMASK">12</field>
+            <block type="dwenguino_pins" id="77">
+                <field name="PIN">D12</field>
             </block>
         </value>
     </block>
@@ -208,12 +208,12 @@
     <block type="conveyor_ledstrip">
         <value name="clockPin">
             <block type="dwenguino_pins">
-                <field name="PIN">10</field>
+                <field name="PIN">D10</field>
             </block>
         </value>
         <value name="dataPin">
             <block type="dwenguino_pins">
-                <field name="PIN">11</field>
+                <field name="PIN">D11</field>
             </block>
         </value>
         <value name="color1">
@@ -274,7 +274,7 @@
     <block type="conveyor_color_sensor">
         <value name="pin">
             <block type="dwenguino_pins">
-                <field name="PIN">0</field>
+                <field name="PIN">D0</field>
             </block>
         </value>
     </block>
@@ -282,7 +282,7 @@
     <block type="conveyor_button">
         <value name="pin">
             <block type="dwenguino_pins">
-                <field name="PIN">5</field>
+                <field name="PIN">D5</field>
             </block>
         </value>
     </block>

@@ -95,7 +95,7 @@ let roleCheck = (role) => {
             platform: req.platform})
         .exec().then((user) => {
             if (!user){
-                res.status(500).send({message: "User does not exist"})
+                return res.status(500).send({message: "User does not exist"})
             }
             for (let i = 0; i < user.roles.length; i++) {
                 if (user.roles[i].name === role) {

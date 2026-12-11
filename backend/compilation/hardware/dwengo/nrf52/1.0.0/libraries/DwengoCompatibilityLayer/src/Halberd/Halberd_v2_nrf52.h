@@ -10,7 +10,10 @@
  */
 
 // Digital pin aliases for compatibility with Dwenguino code.
-// SERVO_1 to SERVO_4 correspond to actual servo connectors on Halberd board.
+// The Halberd variant names its four servo connectors SERVO_0 to SERVO_3.
+// SERVO_4 makes the fourth connector (D0) reachable with Dwenguino names, so
+// SERVO_1 to SERVO_4 cover all four connectors.
+#define SERVO_4 D0
 #define SERVO_5 D4 // No actual servo connector on this pin on Halberd
 #define SERVO_6 D5 // No actual servo connector on this pin on Halberd
 
@@ -43,23 +46,35 @@
 #define SONAR_2_ECHO A2
 
 // Map sound sensor pin to Halberd pin even though there is no sound sensor on Halberd board.
-#define SOUND_SENSOR A4
+#define SOUND_1 A4
+#define SOUND_SENSOR SOUND_1 // Old name, kept for existing programs.
 
 // Map all led pins to the built-in led on Halberd board.
-#define LED_0   LED_BUILTIN
-#define LED_1   LED_BUILTIN
-#define LED_2   LED_BUILTIN
-#define LED_3   LED_BUILTIN
-#define LED_4   LED_BUILTIN
-#define LED_5   LED_BUILTIN
-#define LED_6   LED_BUILTIN
-#define LED_7   LED_BUILTIN
+#define LED0    LED_BUILTIN
+#define LED1    LED_BUILTIN
+#define LED2    LED_BUILTIN
+#define LED3    LED_BUILTIN
+#define LED4    LED_BUILTIN
+#define LED5    LED_BUILTIN
+#define LED6    LED_BUILTIN
+#define LED7    LED_BUILTIN
+#define LED13   LED_BUILTIN
+// Old names, kept for existing programs.
+#define LED_0   LED0
+#define LED_1   LED1
+#define LED_2   LED2
+#define LED_3   LED3
+#define LED_4   LED4
+#define LED_5   LED5
+#define LED_6   LED6
+#define LED_7   LED7
 
 // Map DC-motor pins to Halberd pins even though there are no DC-motor connectors on Halberd board.
-#define MOTOR_0_0 A5 // PWM pin to set speed
-#define MOTOR_0_1 D8 // Direction pin
-#define MOTOR_1_0 A6 // PWM pin to set speed
-#define MOTOR_1_1 D7 // Direction pin
+// Numbered like the Dwenguino: MOTOR_1_x and MOTOR_2_x.
+#define MOTOR_1_0 A5 // PWM pin to set speed
+#define MOTOR_1_1 D8 // Direction pin
+#define MOTOR_2_0 A6 // PWM pin to set speed
+#define MOTOR_2_1 D7 // Direction pin
 
 
 // Halberd-specific features

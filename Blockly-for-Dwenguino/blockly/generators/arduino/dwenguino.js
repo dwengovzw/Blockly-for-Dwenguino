@@ -135,7 +135,7 @@ Blockly.Arduino['dwenguino_continuous_servo'] = function (block) {
 
 Blockly.Arduino.dwenguino_servo_dropdown = function() {
   // Boolean values HIGH and LOW.
-  var code = (this.getFieldValue('SERVO_DROPDOWN') == 'SERVO1') ? 40 : 41;
+  var code = (this.getFieldValue('SERVO_DROPDOWN') == 'SERVO1') ? 'SERVO_1' : 'SERVO_2';
   return [code, Blockly.Arduino.ORDER_ATOMIC];
 };
 
@@ -155,7 +155,8 @@ Blockly.Arduino['dwenguino_controls_while'] = function (block) {
 };*/
 
 Blockly.Arduino.dwenguino_pins = function() {
-  var dropdown_value = profile.dwenguino.mapPinAliasToNumber(this.getFieldValue('PIN'));
+  // Pin names are defined by every board's C++ core (see dwenguino_pins.js).
+  var dropdown_value = DwenguinoPins.cppName(this.getFieldValue('PIN'));
   return [dropdown_value, Blockly.Arduino.ORDER_ATOMIC];
 };
 
@@ -214,10 +215,8 @@ Blockly.Arduino.dwenguino_on_off = function() {
 };
 
 Blockly.Arduino.dwenguino_led_pins = function() {
-  var dropdown_value = this.getFieldValue('LED_NUMBER');
-  if (dropdown_value != '13'){
-      dropdown_value = parseInt(dropdown_value) + 32;
-  }
+  // LED0 to LED7 and LED13
+  var dropdown_value = 'LED' + this.getFieldValue('LED_NUMBER');
   return [dropdown_value, Blockly.Arduino.ORDER_ATOMIC];
 };
 

@@ -1,0 +1,4 @@
+repository: https://github.com/dwengovzw/dwengo_esp32_core.git
+commit: 39bca8e6fa2391f37de63ef5de0169782f07259c
+branch: feat/blockly-integration
+vendored: 2026-12-10T15:35:12Z

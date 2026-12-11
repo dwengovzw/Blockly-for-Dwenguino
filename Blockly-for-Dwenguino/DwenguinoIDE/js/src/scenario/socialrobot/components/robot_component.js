@@ -301,7 +301,9 @@ class RobotComponent extends AbstractRobotComponent {
 
         let possiblePins = this.getAllPossiblePins();
         for(let pin = 0; pin < possiblePins.length; pin++){
-            $('#pins_' + pinName).append('<button type="button" id=pin' + pinName + possiblePins[pin]+' name='+possiblePins[pin]+' class="col-md-auto ml-2 mb-2 pinButton option_button_enabled">'+possiblePins[pin]+'</button>');
+            // Pins are stored as simulator numbers; show them as the D pins the blocks use.
+            let pinLabel = /^\d+$/.test(String(possiblePins[pin])) ? 'D' + possiblePins[pin] : possiblePins[pin];
+            $('#pins_' + pinName).append('<button type="button" id=pin' + pinName + possiblePins[pin]+' name='+possiblePins[pin]+' class="col-md-auto ml-2 mb-2 pinButton option_button_enabled">'+pinLabel+'</button>');
             if(this.getPin(pinName) == possiblePins[pin]){
                 $('#pin' + pinName + possiblePins[pin]).addClass('option_button_selected');
             }else if(Object.values(this.getPins()).includes(possiblePins[pin])){

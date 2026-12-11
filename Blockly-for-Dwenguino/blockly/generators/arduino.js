@@ -170,6 +170,10 @@ var profile = {
           "LED7": "LED7",
           "LED13": "LED13",
         }
+        // D0 to D23 are pins 0 to 23 in the simulator.
+        if (/^D([0-9]|1[0-9]|2[0-3])$/.test(pinAlias)){
+          return pinAlias.substring(1);
+        }
         if (knownPins.includes(pinAlias)){
           return pinAlias;
         }else if (Object.keys(pinMapping).includes(pinAlias)){
