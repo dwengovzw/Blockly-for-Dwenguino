@@ -42,7 +42,7 @@ state over mutable globals — but do it **incrementally and safely**.
 - **DO NOT** commit, push, force-push, reset --hard, or run destructive git commands without
   explicit user confirmation. Local edits, builds, and tests are fine to run freely.
 - **DO NOT** weaken security: never bypass auth middleware, never disable Helmet/CSP, and flag (do
-  not "simplify" away) the `child_process.exec` paths in `backend/controllers/util.controller.ts`.
+  not "simplify" away) the safeguards around compiling in `backend/compile/` and `compile_guard.ts`.
 - **PRESERVE** the public contract: REST route paths, Blockly block IDs, generated C++ output,
   saved-state schema (`shared/types/saved_state.types.ts`), and i18n message keys — unless the task
   is specifically to change them.
@@ -77,7 +77,7 @@ For any refactoring task, follow the **refactor-dwenguino** skill workflow. In s
 3. **Type migration** — convert legacy `.js` to `.ts`, consume `shared/types/` instead of duplicating
    shapes; keep FE and BE types in one place.
 4. **Backend hygiene** — DRY the Dwenguino/Halberd compilation variants, resolve commented-out
-   middleware in `server.ts`, and harden `util.controller.ts` (path traversal / command injection).
+   middleware in `server.ts`, and keep compiling (`backend/compile/`) hardened.
 5. **Build/config consolidation** — reconcile the multiple tsconfigs and remove `tsconfigold.json.txt`
    only with user sign-off.
 6. **Housekeeping** — organize root-level design `.md` notes and `.bak` files (propose, don't

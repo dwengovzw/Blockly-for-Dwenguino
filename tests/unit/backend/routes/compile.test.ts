@@ -20,6 +20,7 @@ import fs from 'fs';
 import path from 'path';
 import request from 'supertest';
 import { ctx, useApp } from './route_helpers';
+import { getCompiler } from '../../../../backend/compile/compiler';
 
 useApp('production');
 jest.setTimeout(10 * 60 * 1000);
@@ -100,14 +101,16 @@ dwenguino('compiling for the Dwenguino', () => {
         expect(report).toMatchObject({ status: 'error', info: 'An error occured during compilation' });
         expect(report.trace).toMatch(/error/i);
         expect(report.trace).not.toContain(path.resolve('backend/compilation'));
+        expect(report.trace).not.toContain(getCompiler().config.workDir);
     });
 
-    it('leaves no build folders behind', async () => {
-        const sketches = () => fs.readdirSync('backend/compilation').filter((f) => f.startsWith('sketch'));
-        const before = sketches();
+    it('builds in the work folder, leaves no build folders behind and never writes to the toolchain', async () => {
+        const sketches = (dir: string) => fs.readdirSync(dir).filter((f) => f.startsWith('sketch'));
+        const toolchainBefore = sketches('backend/compilation');
         await compile('getDwenguinoBinary', BLINK);
         await compile('getDwenguinoBinary', BROKEN);
-        expect(sketches()).toEqual(before);
+        expect(sketches('backend/compilation')).toEqual(toolchainBefore);
+        expect(sketches(getCompiler().config.workDir)).toEqual([]);
     });
 });
 
@@ -129,5 +132,6 @@ arduinoCli.each([
         const report = errorReport((await compile(route, BROKEN)).body);
         expect(report).toMatchObject({ status: 'error', info: 'An error occured during compilation' });
         expect(report.trace).not.toContain(path.resolve('backend/compilation'));
+        expect(report.trace).not.toContain(getCompiler().config.workDir);
     });
 });

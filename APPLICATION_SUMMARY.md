@@ -119,12 +119,14 @@ Blockly-for-Dwenguino/                 ← git root / workspace
     `student_team`, `portfolio` (+ `portfolio_items/`), `saved_state`, `logitem`.
 - **Auth & security** — `middleware/authJwt.ts`, `middleware.ts`
   (`verifyTokenAjax`, `verifyUserExists`, `roleCheck("teacher")`). `security/` holds TLS cert/key.
-- **Compilation service** — `controllers/util.controller.ts` is the heart of hardware support:
-  1. Receives generated C++ (`getDwenguinoBinary` / `getHalberdBinary`).
-  2. Writes it to `compilation/sketch-<random-id>/`.
-  3. Invokes the Arduino toolchain (`arduino-cli` / `make`) via `child_process.exec` using bundled
-     binaries in `compilation/bin/{linux,windows}` and libraries in `compilation/libraries`.
-  4. Returns a board-flashable binary (`.hex` for the Dwenguino USB bootloader, `.uf2` for Halberd).
+- **Compilation service** — `compile/` is the heart of hardware support (`controllers/util.controller.ts`
+  only turns its result into a response; details in `backend/README.md`):
+  1. Receives generated C++ (`getDwenguinoBinary` / `getHalberdBinary` / `getDwenguinoV3Binary`) and
+     checks it (`controllers/compile_guard.ts`).
+  2. Queues it: a limited number of compiles run at once.
+  3. Builds it in a work folder with the toolchain in `compilation/` (`make` for the Dwenguino,
+     `arduino-cli` for Halberd and V3), without a shell and with a minimal environment.
+  4. Returns a board-flashable file (`.dw` for the Dwenguino USB bootloader, `.uf2` for Halberd and V3).
 - **Views** — EJS templates (`index.ejs`, `dashboard.ejs`, `readonly.ejs`)
   are served for the SPA entry points.
 
@@ -260,9 +262,8 @@ These are candidate areas for the later cleanup/DRY/readability and UI-revamp ph
   cleaner base-class contract.
 
 **Backend**
-- `util.controller.ts` uses `child_process.exec` on paths derived from request data, manual random
-  IDs, and hand-rolled fs handling — **review for command-injection/path-traversal safety**, and DRY
-  up the Dwenguino/Halberd variants.
+- Compiling (`backend/compile/`) runs user code through the toolchain: keep the checks in
+  `controllers/compile_guard.ts` and the minimal compiler environment when changing it.
 - Commented-out middleware (mongo-sanitize) and code blocks in `server.ts` should be resolved.
 
 **Housekeeping**
@@ -288,7 +289,7 @@ These are candidate areas for the later cleanup/DRY/readability and UI-revamp ph
 | Teacher/student dashboards | `dashboards/js/src/` (components + `state/features`) |
 | Backend API endpoint | `backend/routes/` → `backend/controllers/` → `backend/models/` |
 | Auth / roles | `backend/middleware/`, `backend/controllers/oauth.*` |
-| Compilation / upload | `backend/controllers/util.controller.ts`, `backend/compilation/` |
+| Compilation / upload | `backend/compile/`, `backend/compilation/` (toolchain) |
 | Shared types | `shared/types/` |
 | Translations | `msg/`, per-app `msg/`, dashboards XLIFF |
 ```

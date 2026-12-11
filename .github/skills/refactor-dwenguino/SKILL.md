@@ -88,9 +88,9 @@ verified, and deferred follow-ups. Persist durable structural findings to
 - [ ] Keep the routes → controllers → models MVC separation.
 - [ ] Preserve route paths and auth middleware chains (`verifyTokenAjax`, `verifyUserExists`,
       `roleCheck`).
-- [ ] DRY the Dwenguino vs Halberd compilation variants in `util.controller.ts`.
-- [ ] **Security**: `util.controller.ts` runs user-derived paths through `child_process.exec` — check
-      for path traversal / command injection; validate/sanitize inputs; don't remove safeguards.
+- [ ] **Security**: `backend/compile/` runs the toolchain on user code — keep the checks in
+      `controllers/compile_guard.ts`, the minimal compiler environment and the shell-free commands;
+      don't remove safeguards.
 - [ ] Verify: `build-dev-backend` + `test-backend`.
 
 ### Type migration & shared types (`shared/types/`)
