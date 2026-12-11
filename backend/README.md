@@ -32,3 +32,19 @@ removed at start.
 | `COMPILE_CACHE_MB` | 256 | Size of the cache of compiled programs; 0 turns it off |
 | `COMPILE_WORK_DIR` | `<tmp>/dwenguino-compile` | Where programs are built |
 | `COMPILE_UID`, `COMPILE_GID`, `COMPILE_HOME` | unset | Run the toolchain as this user (set in the Docker image) |
+| `COMPILER_URL` | unset | Compile in the compile worker at this URL instead of in the web app |
+| `COMPILER_TIMEOUT_MS` | 600000 | How long the web app waits for the worker, queue included |
+| `COMPILER_PORT` | 12033 | The worker's port |
+
+### The compile worker
+
+`compile_worker.ts` runs the same compiler as a small HTTP service, from the same image with
+another command (`node backend/dist/backend/compile_worker.js`). With `COMPILER_URL` set, the web
+app sends programs there (`compile/remote_compiler.ts`); without it, the web app compiles itself,
+which keeps local development simple. The web app keeps the rate limits and checks programs
+before sending them; the worker checks them again.
+
+The worker needs no secrets, database or internet. `deploy/compose.compile-worker.yml` shows how
+to run it: read-only, as the image's `compiler` user, writing only to a tmpfs `/tmp`, with CPU and
+memory limits, on an internal network that only the web app can reach. Never publish its port: it
+has no login or rate limits.

@@ -5,9 +5,10 @@
 // binary or into the error messages that are sent back. The checks below block those routes
 // and keep server secrets out of the compiler's environment.
 //
-// This is defence in the application. The stronger fix is to compile in a separate container
-// without secrets (REFACTORING_PLAN.md, A5.4). Until then, COMPILE_UID / COMPILE_GID can be
-// set to run the compiler as a user that cannot read the .env files.
+// This is defence in the application. The stronger fix is the compile worker
+// (backend/compile_worker.ts, REFACTORING_PLAN.md A5.4): a container without secrets. When the
+// web app compiles itself, COMPILE_UID / COMPILE_GID run the compiler as a user that cannot read
+// the .env files.
 
 /** Largest program we accept, in characters. Generated programs are a few KB. */
 export const MAX_SOURCE_LENGTH = 512 * 1024;

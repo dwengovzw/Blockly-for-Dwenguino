@@ -2,11 +2,13 @@
 // Compiling itself happens in backend/compile/; this file turns its result into a response.
 
 import { getCompiler, type BoardKey, type CompileResult } from '../compile/compiler.js';
+import { getRemoteCompiler } from '../compile/remote_compiler.js';
 
 class UtilController{
 
+    /** Compiles in the compile worker when COMPILER_URL is set, otherwise in this process. */
     static compiler() {
-        return getCompiler();
+        return getRemoteCompiler() ?? getCompiler();
     }
 
     static async compileAndSend(req, res, board: BoardKey) {
