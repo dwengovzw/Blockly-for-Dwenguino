@@ -16,7 +16,13 @@ compiler output. The work happens in `backend/compile/`:
 - `run_command.ts`: runs one toolchain program without a shell, with a minimal environment and
   as `COMPILE_UID`/`COMPILE_GID` when set. On timeout its whole process group is killed.
 
-The toolchain in `backend/compilation/` is only read. Programs are built in `COMPILE_WORK_DIR`.
+The toolchain in `backend/compilation/` is only read. Programs are built in `COMPILE_WORK_DIR`,
+in build folders ("slots") that are kept between compiles: the core and the libraries are built
+once per slot, after that only the program is (Dwenguino 4 s → 0.6 s, Halberd 7.5 s → 2.5 s,
+V3 23 s → 9 s on a developer laptop). A board gets at most `COMPILE_CONCURRENCY` slots, of about
+5 MB (Dwenguino), 70 MB (Halberd) and 95 MB (V3). Before each build the slot's previous output is
+removed; a slot whose compiler was killed is thrown away; slots of an earlier process are
+removed at start.
 
 | Variable | Default | Meaning |
 |----------|---------|---------|

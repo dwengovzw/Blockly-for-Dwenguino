@@ -7,9 +7,11 @@
 //   compilationDir  the toolchain (backend/compilation), only read.
 //   workDir         where programs are built. It links to the toolchain files, so the
 //                   Makefile's relative paths (../Arduino.mk, ../hardware) work from a
-//                   build folder inside it.
+//                   build folder inside it. Build folders ("slots", sketch-<board><n>) are
+//                   kept between compiles: the core and libraries are built once per slot,
+//                   after that only the program is. At most `concurrency` slots per board.
+//                   workDir/cache holds the compiled programs (compile_cache.ts).
 
-import crypto from "crypto";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -68,12 +70,19 @@ interface ArduinoCliBoard {
     convert?: (buildDir: string, sketchName: string) => { file: string; args: string[] };
 }
 
-/** A folder for one build: dir holds the sources, objDir (inside dir) the build output. */
-interface BuildDir {
+/**
+ * A build slot: a folder that is kept between compiles, so the next compile only rebuilds
+ * the program and not the core and libraries. dir holds the sources, objDir (inside dir) the
+ * build output. One compile at a time uses a slot.
+ */
+interface BuildSlot {
     name: string;
     dir: string;
     objDir: string;
 }
+
+/** Part of a slot's folder name; letters and digits only (see hideServerPaths). */
+const SLOT_TAG: Record<BoardKey, string> = { dwenguino: "dwenguino", halberd: "halberd", dwenguino_v3: "dwenguinov3" };
 
 export class Compiler {
     readonly queue: CompileQueue;
@@ -83,6 +92,8 @@ export class Compiler {
     private readonly binDir: string;
     private readonly arduinoCliBoards: Record<"halberd" | "dwenguino_v3", ArduinoCliBoard>;
     private workDirReady: Promise<void> | null = null;
+    private readonly freeSlots: Record<BoardKey, BuildSlot[]> = { dwenguino: [], halberd: [], dwenguino_v3: [] };
+    private slotsMade = 0;
 
     constructor(readonly config: CompilerConfig) {
         this.queue = new CompileQueue(config.concurrency, config.maxWaiting);
@@ -154,26 +165,46 @@ export class Compiler {
 
     private async build(board: BoardKey, code: string): Promise<CompileResult> {
         await this.prepareWorkDir();
-        const build = await this.newBuildDir();
+        const slot = this.freeSlots[board].pop() ?? await this.newSlot(board);
+        // A slot is used again only when its build output can be trusted.
+        let reusable = false;
         try {
+            await this.removeOutputs(slot);
             const result = board === "dwenguino"
-                ? await this.buildDwenguino(build, code)
-                : await this.buildArduinoCli(board, build, code);
+                ? await this.buildDwenguino(slot, code)
+                : await this.buildArduinoCli(board, slot, code);
             if (result.ok === false) {
                 result.trace = hideServerPaths(result.trace, [this.config.compilationDir, this.config.workDir]);
+                // A killed compiler (timeout, too much output) can leave half-written objects
+                // that look up to date. A compile error leaves the core and libraries intact.
+                reusable = !result.message.killed;
+            } else {
+                reusable = true;
             }
             return result;
         } finally {
-            await fs.promises.rm(build.dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
-                .catch((error) => logger.warn("Unable to remove the build folder", build.dir, error));
+            if (reusable) {
+                this.freeSlots[board].push(slot);
+            } else {
+                await fs.promises.rm(slot.dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+                    .catch((error) => logger.warn("Unable to remove the build folder", slot.dir, error));
+            }
         }
     }
 
-    /** Links the toolchain files into the work folder, once. */
+    /**
+     * Links the toolchain files into the work folder, once, and removes build slots of an
+     * earlier process: they may have been built with another toolchain.
+     */
     private prepareWorkDir(): Promise<void> {
         this.workDirReady ??= (async () => {
             const { compilationDir, workDir } = this.config;
             await fs.promises.mkdir(workDir, { recursive: true });
+            for (const entry of await fs.promises.readdir(workDir)) {
+                if (entry.startsWith("sketch-")) {
+                    await fs.promises.rm(path.join(workDir, entry), { recursive: true, force: true });
+                }
+            }
             for (const entry of await fs.promises.readdir(compilationDir)) {
                 if (entry.startsWith("sketch-") || entry.startsWith(".")) continue;
                 const link = path.join(workDir, entry);
@@ -190,16 +221,32 @@ export class Compiler {
         return this.workDirReady;
     }
 
-    private async newBuildDir(): Promise<BuildDir> {
-        const id = crypto.randomBytes(10).toString("hex");
+    private async newSlot(board: BoardKey): Promise<BuildSlot> {
+        const id = SLOT_TAG[board] + this.slotsMade++;
         const name = "sketch-" + id;
         const dir = path.join(this.config.workDir, name);
+        await fs.promises.rm(dir, { recursive: true, force: true });
         await fs.promises.mkdir(dir);
         await this.giveToCompiler(dir);
         // Like the toolchain links in workDir: arduino-cli looks for hardware/ in its user
-        // folder, which is the build folder.
+        // folder, which is the slot's folder.
         await fs.promises.symlink(path.join(this.config.compilationDir, "hardware"), path.join(dir, "hardware"));
+        if (board === "dwenguino") {
+            const makefile = path.join(dir, "Makefile");
+            await fs.promises.copyFile(path.join(this.config.compilationDir, "Makefile"), makefile);
+            await this.giveToCompiler(makefile);
+        }
         return { name, dir, objDir: path.join(dir, "build-" + id) };
+    }
+
+    /**
+     * Removes the previous program's output files (all named after the slot), so a build
+     * that fails can never send the previous user's program.
+     */
+    private async removeOutputs(slot: BuildSlot) {
+        const files = await fs.promises.readdir(slot.objDir).catch(() => [] as string[]);
+        await Promise.all(files.filter((file) => file.startsWith(slot.name + "."))
+            .map((file) => fs.promises.rm(path.join(slot.objDir, file), { force: true })));
     }
 
     /** The compiler may run as another user (COMPILE_UID), which must own what it writes to. */
@@ -220,10 +267,9 @@ export class Compiler {
     }
 
     /** Dwenguino (ATmega32U4): the Makefile, then the signature the USB bootloader expects. */
-    private async buildDwenguino(build: BuildDir, code: string): Promise<CompileResult> {
+    private async buildDwenguino(build: BuildSlot, code: string): Promise<CompileResult> {
+        // A newer sketch.cpp makes make rebuild the program; the core and libraries are up to date.
         await this.writeSource(path.join(build.dir, "sketch.cpp"), code);
-        await fs.promises.copyFile(path.join(this.config.compilationDir, "Makefile"), path.join(build.dir, "Makefile"));
-        await this.giveToCompiler(path.join(build.dir, "Makefile"));
 
         const make = await this.run("dwenguino", path.join(this.binDir, "make"),
             ["-C", build.dir, "OBJDIR=" + path.basename(build.objDir)]);
@@ -253,7 +299,7 @@ export class Compiler {
      * compilation/hardware/. ARDUINO_DIRECTORIES_USER points at the build folder, which links
      * to it. The toolchains are installed by deploy/install_compilation_toolchains.sh.
      */
-    private async buildArduinoCli(boardKey: "halberd" | "dwenguino_v3", build: BuildDir, code: string): Promise<CompileResult> {
+    private async buildArduinoCli(boardKey: "halberd" | "dwenguino_v3", build: BuildSlot, code: string): Promise<CompileResult> {
         const board = this.arduinoCliBoards[boardKey];
         // arduino-cli wants the sketch file named after its folder.
         await this.writeSource(path.join(build.dir, build.name + ".ino"), code);
