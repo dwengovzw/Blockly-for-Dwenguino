@@ -120,10 +120,6 @@
             hostname: "<%- base_url %>"
         }
         let settings = globalSettings // Mismatch between global settings var in dashboard and dwenguinoIDE
-        // Define blockly as a global dummy to make translations play nice with dashboards
-        let Blockly = {
-            Msg: {}
-        }
     </script>
     <!-- Import translation fallback file, needs to be loaded before Blockly and DwenguinoBlockly -->
     <script src="<%- base_url -%>/dwenguinoblockly/DwenguinoIDE/msg/fallback.js"></script>
@@ -223,8 +219,6 @@
         // Load the Code demo's language strings.
         let scriptCloseTag = "</" + "script" + ">"
         document.write(`<script src="<%- base_url -%>/dwenguinoblockly/DwenguinoIDE/msg/${DwenguinoBlocklyLanguageSettings.getLang()}.js">${scriptCloseTag}\n`);
-        // Load Blockly's language strings.
-        document.write(`<script src="<%- base_url -%>/dwenguinoblockly/blockly/msg/js/${DwenguinoBlocklyLanguageSettings.getLang()}.js">${scriptCloseTag}\n`);
     </script>
     <script src="<%- base_url -%>/dwenguinoblockly/DwenguinoIDE/js/lib/ResizeSensor.js"></script>
     <script type="text/javascript" src="<%- base_url %>/dwenguinoblockly/dashboards/js/dist/dashboards.bundle.js"></script>

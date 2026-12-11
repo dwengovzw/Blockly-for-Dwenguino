@@ -7,27 +7,24 @@ import { Request, Response, NextFunction } from "express";
 
 /** Folders the browser loads from (matched against the start of the path). */
 const ALLOWED_FOLDERS = [
-    "/DwenguinoIDE/js/dist/",       // simulator bundle and its chunks
+    "/DwenguinoIDE/js/dist/",       // simulator bundle and its chunks, Blockly with its texts and media
     "/DwenguinoIDE/js/lib/",        // jQuery, jQuery UI, JsDiff, debugjs, ResizeSensor, ElementQueries
     "/DwenguinoIDE/css/",
-    "/DwenguinoIDE/img/",           // also Blockly's media folder
+    "/DwenguinoIDE/img/",
     "/DwenguinoIDE/fonts/",
     "/DwenguinoIDE/webfonts/",
     "/DwenguinoIDE/msg/",           // IDE translations
     "/DwenguinoIDE/levels/",        // toolbox per scenario
     "/DwenguinoIDE/exercise_templates/",
     "/dashboards/js/dist/",
-    // Blockly 3 is loaded as separate scripts until the upgrade (REFACTORING_PLAN.md, A7)
+    // Dwengo's block and generator scripts; Blockly itself is in /DwenguinoIDE/js/dist/blockly/
     "/blockly/blocks/",
     "/blockly/generators/",
-    "/blockly/msg/",
-    "/blockly/media/",
 ];
 
 /** Single files the pages load from folders that are otherwise private. */
 const ALLOWED_FILES = [
     "/", "/index.html",             // redirects old /dwenguinoblockly/ links to the IDE
-    "/blockly/blockly_compressed.js",
     "/DwenguinoIDE/js/src/settings.js",
     "/DwenguinoIDE/js/src/language_select.js",
     "/DwenguinoIDE/js/src/goog_shim.js",
