@@ -7,19 +7,6 @@ let utilitiesRouter = express.Router();
 // Compiling is anonymous (it works without logging in) but rate-limited per IP address.
 utilitiesRouter.use(compileRateLimit);
 
-// utilitiesRouter.route('/clean')
-// .get(UtilController.clean);
-
-// utilitiesRouter.route('/compile')
-// .get(UtilController.compile);
-
-// utilitiesRouter.route('/upload')
-// .get(UtilController.upload);
-
-// utilitiesRouter.route('/run')
-// .post(UtilController.run);
-
-
 // Handle get and post of compilation in the same way
 utilitiesRouter.route('/getDwenguinoBinary')
 .get((req, res) => {
