@@ -42,10 +42,10 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 |------|--------|
 | A1 Security fixes | ✅ Done, on `develop` and `unified`. Not yet deployed to production. |
 | A2 Deployability | ✅ Done, on `develop` and `unified`. The dev site on the CI server runs the new image; production not yet deployed (runbook: `PRODUCTION_DEPLOY.md` in `ci_setup`). |
-| A3 Dead weight | ✅ Done on branch `feat/a3-dead-weight`, not yet merged into `develop`. |
+| A3 Dead weight | ✅ Done, on `develop` (merged 11 December). Dev build #177 passed and the dev site works at first glance; not yet on `unified` or production. |
 | A4–A8 | Not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
-| B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). |
+| B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
 
 Outside this plan: Dwenguino V3 (ESP32-S3) support, on `develop` and `unified`. The image also compiles for the V3, which makes it
@@ -118,7 +118,7 @@ Goal: one image, configured only through environment variables, that starts the 
 
 Delete in small PRs and smoke-test the IDE after each one.
 
-> **Status:** done on `feat/a3-dead-weight` (one commit per group), not yet merged. Deviations from the list below:
+> **Status:** done, on `develop` since 11 December (one commit per group); not yet on `unified`. The dev site runs it; a first manual check found no problems. Deviations from the list below:
 > - **Compressed Blockly:** the pages load `blockly_compressed.js` plus a small `goog_shim.js`, but still load the block and generator files one by one instead of `blocks_compressed.js`. Same files as before, so less risk; A7 replaces all of it.
 > - **Also removed:** `jquery.contextMenu`, hopscotch and the old step-by-step tours (`DwenguinoIDE/tutorials`; nothing started a tour any more), `socialroboteditor.ejs` (no route), the unused log statistics handlers, 17 more npm packages nothing imports (among them `bcrypt`, so the image build no longer runs `npm rebuild`), and stray root files.
 > - **Kept:** `debugjs` (until A7), the `@material/mwc-*` packages (the dashboards still use them), `ElementQueries`, `diff.js`, `exercise_templates/`.
