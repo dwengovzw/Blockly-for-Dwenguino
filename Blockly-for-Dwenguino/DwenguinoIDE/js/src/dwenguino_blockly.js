@@ -1220,7 +1220,8 @@ let DwenguinoBlockly = {
       ...Blockly.dwengoInjectOptions,
       toolbox: document.getElementById("toolbox"),
       media: DwenguinoBlockly.basepath + "DwenguinoIDE/js/dist/blockly/media/",
-      zoom: { controls: true, wheel: true },
+      // A little smaller on phones, so more of the program fits.
+      zoom: { controls: true, wheel: true, startScale: window.innerWidth < 600 ? 0.8 : 1 },
       undo: true,
     });
     if (window.DwenguinoPins) {
