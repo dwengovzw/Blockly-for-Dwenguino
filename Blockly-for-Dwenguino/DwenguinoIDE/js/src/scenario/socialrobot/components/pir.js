@@ -26,8 +26,8 @@ class SocialRobotPir extends BinaryInputRobotComponent{
         let inactiveImage = `${settings.basepath}DwenguinoIDE/img/socialrobot/pir_off.png`;
         
         super.initComponent(TypesEnum.PIR, 
-            ['simulator', 'pir'], 
-            ['pirOptions'], 
+            'simulator.pir', 
+            'pirOptions', 
             "pir", 
             activeImage, 
             inactiveImage, 
@@ -49,8 +49,8 @@ class SocialRobotPir extends BinaryInputRobotComponent{
         let inactiveImage = `${settings.basepath}DwenguinoIDE/img/socialrobot/pir_off.png`;
         super.initComponentFromXml(eventBus,
             TypesEnum.PIR,
-            ['simulator', 'pir'], 
-            ['pirOptions'],
+            'simulator.pir', 
+            'pirOptions',
             activeImage,
             inactiveImage,
             id,

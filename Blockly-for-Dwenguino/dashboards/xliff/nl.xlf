@@ -615,6 +615,1704 @@
   <source>Close</source>
   <target>Sluiten</target>
 </trans-unit>
+<trans-unit id="uf2HelpTitle">
+  <source>Put the program on your board</source>
+  <target>Zet het programma op je bord</target>
+</trans-unit>
+<trans-unit id="uf2StepConnect">
+  <source>Connect the %1 to your computer with a USB cable.</source>
+  <target>Verbind de %1 met een USB-kabel met je computer.</target>
+</trans-unit>
+<trans-unit id="uf2StepBootDwenguinoV3">
+  <source>Press RESET, then press S within half a second.</source>
+  <target>Druk op RESET en druk binnen een halve seconde op S.</target>
+</trans-unit>
+<trans-unit id="uf2StepBootHalberd">
+  <source>Press the reset button twice, quickly.</source>
+  <target>Druk twee keer snel na elkaar op de resetknop.</target>
+</trans-unit>
+<trans-unit id="uf2StepDrive">
+  <source>A USB drive called %1 appears.</source>
+  <target>Er verschijnt een USB-schijf met de naam %1.</target>
+</trans-unit>
+<trans-unit id="uf2StepCopy">
+  <source>Copy %1 onto that drive. The board restarts and runs your program.</source>
+  <target>Kopieer %1 naar die schijf. Het bord herstart en voert je programma uit.</target>
+</trans-unit>
+<trans-unit id="uf2HelpDontShowAgain">
+  <source>Don't show this again</source>
+  <target>Niet meer tonen</target>
+</trans-unit>
+<trans-unit id="pinNotOnBoardWarning">
+  <source>The %2 board has no pin %1. Choose another pin or another board.</source>
+  <target>Het %2-bord heeft geen pin %1. Kies een andere pin of een ander bord.</target>
+</trans-unit>
+<trans-unit id="pinNoPwmWarning">
+  <source>Pin %1 of the %2 board has no PWM, so it cannot output values between 0 and 255. Choose another pin.</source>
+  <target>Pin %1 van het %2-bord heeft geen PWM en kan dus geen waarden tussen 0 en 255 uitsturen. Kies een andere pin.</target>
+</trans-unit>
+<trans-unit id="pinNoAnalogWarning">
+  <source>Pin %1 of the %2 board cannot read analog values. Choose an A pin.</source>
+  <target>Pin %1 van het %2-bord kan geen analoge waarden lezen. Kies een A-pin.</target>
+</trans-unit>
+<trans-unit id="pinNoServoWarning">
+  <source>Pin %1 of the %2 board cannot drive a servo. Choose another pin.</source>
+  <target>Pin %1 van het %2-bord kan geen servo aansturen. Kies een andere pin.</target>
+</trans-unit>
+<trans-unit id="pinNoToneWarning">
+  <source>Pin %1 of the %2 board cannot play a tone. Choose another pin.</source>
+  <target>Pin %1 van het %2-bord kan geen toon spelen. Kies een andere pin.</target>
+</trans-unit>
+<trans-unit id="arduinoCodeCopied">
+  <source>Arduino code copied to clipboard</source>
+  <target>Arduino-code werd gekopieerd naar het klembord</target>
+</trans-unit>
+<trans-unit id="title">
+  <source>DwenguinoBlockly</source>
+</trans-unit>
+<trans-unit id="blocks">
+  <source>Blocks</source>
+  <target>Blokken</target>
+</trans-unit>
+<trans-unit id="loadBlocksFileTooltip">
+  <source>Load a blocks file you saved before</source>
+  <target>Laad een block bestand in dat je eerder hebt opgeslagen.</target>
+</trans-unit>
+<trans-unit id="saveBlocksFileTooltip">
+  <source>Save the blocks to a local file</source>
+  <target>Sla de blokken op naar een lokaal bestand.</target>
+</trans-unit>
+<trans-unit id="toggleSimulator">
+  <source>Toggle simulator view.</source>
+  <target>Open of sluit het simulatorvenster.</target>
+</trans-unit>
+<trans-unit id="compileAndDownload">
+  <source>Compile and download the code to transfer it to the Dwenguino.</source>
+  <target>Compileer en download je code om het over te zetten naar de Dwenguino</target>
+</trans-unit>
+<trans-unit id="compileEmptyProgram">
+  <source>Download an empty program.</source>
+  <target>Download een leeg programma.</target>
+</trans-unit>
+<trans-unit id="compileButton">
+  <source>Compile</source>
+  <target>Compileer</target>
+</trans-unit>
+<trans-unit id="moreActions">
+  <source>More actions</source>
+  <target>Meer acties</target>
+</trans-unit>
+<trans-unit id="boardSelection">
+  <source>Board</source>
+  <target>Bord</target>
+</trans-unit>
+<trans-unit id="languageSelection">
+  <source>Language</source>
+  <target>Taal</target>
+</trans-unit>
+<trans-unit id="resizePanes">
+  <source>Drag to resize the editor and the simulator</source>
+  <target>Sleep om de editor en de simulator groter of kleiner te maken</target>
+</trans-unit>
+<trans-unit id="editorMode">
+  <source>Switch between blocks and code</source>
+  <target>Wissel tussen blokken en code</target>
+</trans-unit>
+<trans-unit id="simulatorTab">
+  <source>Simulator</source>
+</trans-unit>
+<trans-unit id="catLogic">
+  <source>Logic</source>
+  <target>Logica</target>
+</trans-unit>
+<trans-unit id="catLoops">
+  <source>Loops</source>
+  <target>Lussen</target>
+</trans-unit>
+<trans-unit id="catMath">
+  <source>Math</source>
+  <target>Formules</target>
+</trans-unit>
+<trans-unit id="catText">
+  <source>Text</source>
+  <target>Tekst</target>
+</trans-unit>
+<trans-unit id="catLists">
+  <source>Lists</source>
+  <target>Lijsten</target>
+</trans-unit>
+<trans-unit id="catArrays">
+  <source>Arrays</source>
+</trans-unit>
+<trans-unit id="catColour">
+  <source>Colour</source>
+  <target>Kleur</target>
+</trans-unit>
+<trans-unit id="catArduino">
+  <source>Arduino</source>
+</trans-unit>
+<trans-unit id="catVariables">
+  <source>Variables</source>
+  <target>Variabelen</target>
+</trans-unit>
+<trans-unit id="catFunctions">
+  <source>Functions</source>
+  <target>Functies</target>
+</trans-unit>
+<trans-unit id="catDwenguino">
+  <source>Dwenguino</source>
+</trans-unit>
+<trans-unit id="catSocialRobot">
+  <source>Social robot</source>
+  <target>Sociale robot</target>
+</trans-unit>
+<trans-unit id="catInput">
+  <source>Input</source>
+  <target>Invoer</target>
+</trans-unit>
+<trans-unit id="catOutput">
+  <source>Output</source>
+  <target>Uitvoer</target>
+</trans-unit>
+<trans-unit id="catConveyor">
+  <source>Conveyor</source>
+  <target>Transportband</target>
+</trans-unit>
+<trans-unit id="catComments">
+  <source>Comments</source>
+  <target>Commentaar</target>
+</trans-unit>
+<trans-unit id="catBoardIO">
+  <source>IO</source>
+</trans-unit>
+<trans-unit id="copy">
+  <source>Copy</source>
+  <target>Kopiëren</target>
+</trans-unit>
+<trans-unit id="createVar">
+  <source>Create variable</source>
+  <target>Maak nieuwe variabele</target>
+</trans-unit>
+<trans-unit id="examples">
+  <source>Examples</source>
+  <target>Voorbeelden</target>
+</trans-unit>
+<trans-unit id="listVariable">
+  <source>list</source>
+  <target>lijst</target>
+</trans-unit>
+<trans-unit id="textVariable">
+  <source>text</source>
+  <target>tekst</target>
+</trans-unit>
+<trans-unit id="setup">
+  <source>setup</source>
+  <target>zet klaar</target>
+</trans-unit>
+<trans-unit id="loop">
+  <source>loop</source>
+  <target>herhaal</target>
+</trans-unit>
+<trans-unit id="dwenguino_main_program_structure">
+  <source>The code in the setup block is executed once at the start of the program. The code in the loop is repeated until the program stops.</source>
+  <target>Het eerste stukje code wordt maar een keer uitgevoerd bij het starten van het programma. De code in de 'herhaal' wordt steeds opnieuw herhaald tot het programma stopt (bv. wanneer je de stekker uit het bordje trekt).</target>
+</trans-unit>
+<trans-unit id="delay_help">
+  <source>Wait a specified amount of milliseconds (1 second = 1000 milliseconds)</source>
+  <target>Wacht een opgegeven aantal miliseconden. (1 seconde = 1000 miliseconden)</target>
+</trans-unit>
+<trans-unit id="delay">
+  <source>delay</source>
+  <target>wacht</target>
+</trans-unit>
+<trans-unit id="clearLCD">
+  <source>Clear LCD</source>
+  <target>maak lcd-scherm leeg</target>
+</trans-unit>
+<trans-unit id="dwenguinoLCD">
+  <source>Dwenguino LCD %1 %2 %3 Write text: %4 On row: %5 Starting from column: %6</source>
+  <target>lcd-scherm %1 %2 %3 schrijf tekst: %4 op rij %5 vanaf kolom %6</target>
+</trans-unit>
+<trans-unit id="pin">
+  <source>pin</source>
+</trans-unit>
+<trans-unit id="toneOnPin">
+  <source>Play tone on </source>
+  <target>speel toon af op </target>
+</trans-unit>
+<trans-unit id="frequency">
+  <source>with frequency</source>
+  <target>met frequentie</target>
+</trans-unit>
+<trans-unit id="noToneOnPin">
+  <source>Stop tone on</source>
+  <target>stop toon op</target>
+</trans-unit>
+<trans-unit id="toneOnPinTooltip">
+  <source>Play tone with specific frequency on specified pin</source>
+  <target>Speel een toon met een specifieke frequentie af op een pin</target>
+</trans-unit>
+<trans-unit id="noToneOnPinTooltip">
+  <source>Stop tone on pin</source>
+  <target>stop toon op bepaalde pin</target>
+</trans-unit>
+<trans-unit id="sonarTooltip">
+  <source>This sensor reads the distance from a sonar sensor</source>
+  <target>Deze blok leest de afstand in van een sonar sensor</target>
+</trans-unit>
+<trans-unit id="miliseconds">
+  <source>ms</source>
+</trans-unit>
+<trans-unit id="digitalRead">
+  <source>Read digital value from</source>
+  <target>lees digitale waarde van</target>
+</trans-unit>
+<trans-unit id="digitalWriteToPin">
+  <source>Write on</source>
+  <target>schrijf op</target>
+</trans-unit>
+<trans-unit id="digitalWriteValue">
+  <source>digital value</source>
+  <target>de digitale waarde</target>
+</trans-unit>
+<trans-unit id="digitalWriteTooltip">
+  <source>Write high or low value to a digital pin of the Dwenguino board</source>
+  <target>schrijf hoog of laag naar een pin van de Dwenguino</target>
+</trans-unit>
+<trans-unit id="digitalReadTooltip">
+  <source>Read a digital value (1/high or 0/low) from a specified pin</source>
+  <target>lees een digitale waarde (1/hoog of 0/laag) vanaf een bepaalde pin</target>
+</trans-unit>
+<trans-unit id="high">
+  <source>HIGH</source>
+  <target>HOOG</target>
+</trans-unit>
+<trans-unit id="low">
+  <source>LOW</source>
+  <target>LAAG</target>
+</trans-unit>
+<trans-unit id="highLowTooltip">
+  <source>Represents a high (1) or low (0) value on a pin.</source>
+  <target>Komt overeen met een hoge (1) of lage (0) waarde op een pin.</target>
+</trans-unit>
+<trans-unit id="simulator.start">
+  <source>Start</source>
+</trans-unit>
+<trans-unit id="simulator.stop">
+  <source>Stop</source>
+</trans-unit>
+<trans-unit id="simulator.pause">
+  <source>Pause</source>
+  <target>Pauze</target>
+</trans-unit>
+<trans-unit id="simulator.step">
+  <source>Step</source>
+  <target>1 Stap</target>
+</trans-unit>
+<trans-unit id="simulator.speed">
+  <source>Speed</source>
+  <target>Snelheid</target>
+</trans-unit>
+<trans-unit id="simulator.speedVerySlow">
+  <source>40 times as slow</source>
+  <target>40 keer trager</target>
+</trans-unit>
+<trans-unit id="simulator.speedSlow">
+  <source>20 times as slow</source>
+  <target>20 keer trager</target>
+</trans-unit>
+<trans-unit id="simulator.speedMedium">
+  <source>10 times as slow</source>
+  <target>10 keer trager</target>
+</trans-unit>
+<trans-unit id="simulator.speedFast">
+  <source>5 times as slow</source>
+  <target>5 keer trager</target>
+</trans-unit>
+<trans-unit id="simulator.speedVeryFast">
+  <source>2 times as slow</source>
+  <target>2 keer trager</target>
+</trans-unit>
+<trans-unit id="simulator.speedRealTime">
+  <source>Real-time</source>
+</trans-unit>
+<trans-unit id="simulator.components">
+  <source>Select components</source>
+  <target>Selecteer onderdelen</target>
+</trans-unit>
+<trans-unit id="simulator.servo">
+  <source>Servo</source>
+</trans-unit>
+<trans-unit id="simulator.servoDescription">
+  <source>A servo motor is an actuator that can &lt;b&gt;rotate an object over a certain angle&lt;/b&gt;. In the simulator servo motors can be rotated over an angle of 0 to 180 degrees. Servo motors can easily be decorated and are thus ideal to make periodically moving components. With plain servo motor blocks the rotation angle needs to be specified. If you use other predefined blocks such as "wave hands" or "turn eyes" you don't have to specify the angle because it is preprogrammed.</source>
+  <target>Een servomotor kan draaien over een bepaalde hoek tussen 0 en 180 graden. Bij gebruik van het servomotor-blok geef je de gewenste hoek mee in je programma. Er zijn in de toolbox ook blokken voorzien om bv. handjes te laten zwaaien; in deze blokken is de hoek reeds ingesteld.</target>
+</trans-unit>
+<trans-unit id="simulator.motor">
+  <source>Motor</source>
+</trans-unit>
+<trans-unit id="simulator.dcmotor">
+  <source>DC Motor</source>
+</trans-unit>
+<trans-unit id="simulator.DCMotorDescription">
+  <source>A DC motor rotates completely. You can use it for instance to make your robot drive around on wheels. You have to specify the rotation speed of the motor and the direction of rotation in your program by using numbers between -255 and 255.</source>
+  <target>Een gelijkstroommotor of dc-motor draait helemaal rond. Je kan zo’n motor gebruiken om de robot te laten rijden. De snelheid en de draaizin van de motor geef je mee in je programma als een getal van -255 t.e.m. 255.</target>
+</trans-unit>
+<trans-unit id="simulator.scope">
+  <source>Variables</source>
+  <target>Waarden</target>
+</trans-unit>
+<trans-unit id="simulator.alertDebug">
+  <source>The simulation stops when you resume programming.</source>
+  <target>Stop de simulatie voordat je terug kan programmeren</target>
+</trans-unit>
+<trans-unit id="simulator.distance">
+  <source>distance</source>
+  <target>afstand</target>
+</trans-unit>
+<trans-unit id="simulator.scenario">
+  <source>Scenario</source>
+</trans-unit>
+<trans-unit id="simulator.scenario_spyrograph">
+  <source>Spirograph</source>
+  <target>Spirograaf</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_moving">
+  <source>Moving robot</source>
+  <target>Bewegende robot</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_wall">
+  <source>Moving robot with wall</source>
+  <target>Bewegende robot met muur</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_socialrobot">
+  <source>Social robot</source>
+  <target>Sociale robot</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_conveyor">
+  <source>Conveyor belt</source>
+  <target>Transportband</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_gripper">
+  <source>Gripper</source>
+  <target>Grijper</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_default">
+  <source>Normal board</source>
+  <target>Normale bord</target>
+</trans-unit>
+<trans-unit id="simulator.code">
+  <source>Code</source>
+</trans-unit>
+<trans-unit id="simulator.pir">
+  <source>PIR sensor</source>
+  <target>Bewegingssensor</target>
+</trans-unit>
+<trans-unit id="simulator.pirDescription">
+  <source>A passif infrared (PIR) sensor allows you to &lt;b&gt;sense motion&lt;/b&gt;, because it detects changes of infrared radiation in its environment. In the simulator you will find a button to simulate these changes of infrared radiation. By pushing the button, you simulate that there is movement, so the PIR sensor will receive the value 1. By releasing the button, the PIR sensor will receive its default value 0.</source>
+  <target>Gebruik deze sensor om beweging te detecteren. In de simulator is een knop voorzien om beweging te simuleren door de knop in te drukken. Bij detectie geeft de sensor een 1 terug, anders een 0.</target>
+</trans-unit>
+<trans-unit id="simulator.sonar">
+  <source>Sonar</source>
+  <target>Sonarsensor</target>
+</trans-unit>
+<trans-unit id="simulator.sonarDescription">
+  <source>Use this sensor to detect the presence of a person or object and to estimate how far that person or object is from the sensor. In the simulator you will find a slider to simulate the distance between the object and the sensor. The sensor will output the distance in centimeters.</source>
+  <target>Gebruik deze sensor om een persoon of object te detecteren en om te bepalen hoe ver van de sensor de persoon of het object zich bevindt. In de simulator is een schuifbalk voorzien om de afstand tussen het object en de sensor te simuleren. De sensor geeft de afstand terug in centimeter.</target>
+</trans-unit>
+<trans-unit id="simulator.led">
+  <source>LED</source>
+  <target>Led</target>
+</trans-unit>
+<trans-unit id="simulator.ledDescription">
+  <source>A light-emitting diode (LED) is a semiconductor device that &lt;b&gt;emits light&lt;/b&gt; when an electric current passes through it. Different semiconductor materials produce &lt;b&gt;different colors of light&lt;/b&gt;. If the pin is in state HIGHT, the LED will emit light. If the corresponding pin is in state LOW, the LED will be turned off.</source>
+  <target>In de simulator beschik je over leds in vier kleuren. Een led wordt aangestuurd door een pin die je zelf aanduidt. Als de pin in toestand HOOG verkeert, dan brandt de led. Bij status LAAG is de led gedoofd.</target>
+</trans-unit>
+<trans-unit id="simulator.rgbled">
+  <source>RGB LED</source>
+  <target>Rgb-led</target>
+</trans-unit>
+<trans-unit id="simulator.ledmatrix">
+  <source>LED matrix</source>
+  <target>ledmatrix</target>
+</trans-unit>
+<trans-unit id="simulator.ledmatrixsegment">
+  <source>LED matrix</source>
+  <target>ledmatrix</target>
+</trans-unit>
+<trans-unit id="simulator.touch">
+  <source>Touch sensor</source>
+  <target>Aanraaksensor</target>
+</trans-unit>
+<trans-unit id="simulator.touchDescription">
+  <source>Use the touch sensor to detect if the robot is being touched. In the simulator you will find a button to simulate touching the robot. When the robot is being touched, the touch sensor will output the value '1', otherwise the value '0'.</source>
+  <target>Gebruik deze sensor om te detecteren of de robot wordt aangeraakt. In de simulator is een knopvvoorzien om aanraking te simuleren door de knop in te drukken. Bij aanraking geeft de sensor een 1 terug, anders een 0.</target>
+</trans-unit>
+<trans-unit id="simulator.lcd">
+  <source>LCD screen</source>
+  <target>Lcd-scherm</target>
+</trans-unit>
+<trans-unit id="simulator.lcdDescription">
+  <source>The LCD display on the Dwengo board is a 16x2 character display with backlight. The text to be displayed should be specified in your program.</source>
+  <target>Het lcd-scherm bevat twee lijnen met elk 16 karakters. De gewenste tekst geef je mee in je programma.</target>
+</trans-unit>
+<trans-unit id="simulator.button">
+  <source>Button</source>
+  <target>Knop</target>
+</trans-unit>
+<trans-unit id="simulator.sound">
+  <source>Sound sensor</source>
+  <target>Geluidssensor</target>
+</trans-unit>
+<trans-unit id="simulator.soundDescription">
+  <source>Use the sound sensor to &lt;b&gt;detect sound&lt;/b&gt;. In the simulator you will find a button to simulate the presence of sound. When the sound sensor detects sound it will output the value 1, otherwise it will output the value 0.</source>
+  <target>Gebruik deze sensor om geluid te detecteren. In de simulator is een knop voorzien om geluid te simuleren. Bij geluid geeft de sensor 1 terug, bij stilte 0.</target>
+</trans-unit>
+<trans-unit id="simulator.light">
+  <source>Light sensor</source>
+  <target>Lichtsensor</target>
+</trans-unit>
+<trans-unit id="simulator.buzzer">
+  <source>Buzzer</source>
+  <target>Zoemer</target>
+</trans-unit>
+<trans-unit id="simulator.buzzerDescription">
+  <source>The buzzer on the Dwengo board can be used to &lt;b&gt;play a series of tones&lt;/b&gt; or short sound fragments. The height of each tone is controlled by defining the &lt;b&gt;frequency&lt;/b&gt; of the buzzer. Use a delay block to change the length of a tone.</source>
+  <target>Met de zoemer kan je geluid laten afspelen met een frequentie die je zelf kiest. De gewenste frequentie (in Hz) geef je mee in je programma. Met een wacht-blok bepaal je hoelang het geluid wordt afgespeeld.</target>
+</trans-unit>
+<trans-unit id="simulator.decoration">
+  <source>Decoration</source>
+  <target>Decoratie</target>
+</trans-unit>
+<trans-unit id="setLedState">
+  <source>Turn %1 %2</source>
+  <target>zet %1 %2</target>
+</trans-unit>
+<trans-unit id="setLedStateTooltip">
+  <source>Turn an LED on the Dwenguino board on or off</source>
+  <target>Zet een LEdwenguinoDCMotorBlock op het arduino bord aan of uit</target>
+</trans-unit>
+<trans-unit id="ledPinsTooltip">
+  <source>Pick a LED you want to control</source>
+  <target>Kies een LED die je aan of af wil zetten</target>
+</trans-unit>
+<trans-unit id="dwenguinoOn">
+  <source>ON</source>
+  <target>AAN</target>
+</trans-unit>
+<trans-unit id="dwenguinoOff">
+  <source>OFF</source>
+  <target>UIT</target>
+</trans-unit>
+<trans-unit id="dwenguinoOnOffTooltip">
+  <source>Select a value to turn an LED ON or OFF</source>
+  <target>Selecteer AAN of UIT</target>
+</trans-unit>
+<trans-unit id="dwenguinoLedBlock">
+  <source>LED</source>
+  <target>led</target>
+</trans-unit>
+<trans-unit id="dwenguinoSonarBlock">
+  <source>sonar %1 %2 %3 trig pin number %4 echo pin number %5</source>
+  <target>sonar %1 %2 %3 trig pin nummer %4 echo pin nummer %5</target>
+</trans-unit>
+<trans-unit id="dwenguinoServoBlock">
+  <source>Servo motor %1 %2 %3 pin %4 angle %5</source>
+  <target>servomotor %1 %2 %3 pin %4 hoek %5</target>
+</trans-unit>
+<trans-unit id="dwenguinoServoDropdownBlock">
+  <source>Servo motor %1</source>
+  <target>Servomotor %1</target>
+</trans-unit>
+<trans-unit id="dwenguinoServoBlockTooltip">
+  <source>Set one of the servos connected to the Dwenguino to a specified angle between 0 and 180 degrees</source>
+  <target>Stel servo 1 of 2 in op een door jou gekozen hoek tussen 0 en 180 graden</target>
+</trans-unit>
+<trans-unit id="dwenguinoServoDropdownTooltip">
+  <source>Select one of the two internal servo motors</source>
+</trans-unit>
+<trans-unit id="dwenguinoDCMotorBlock">
+  <source>DC Motor %1 %2 %3 channel %4 speed %5</source>
+  <target>dc-motor %1 %2 %3 nummer %4 snelheid %5</target>
+</trans-unit>
+<trans-unit id="dwenguinoDCMotorBlockTooltip">
+  <source>Set the speed of one of the two Dwenguino motors. Speed = value between -255 (full speed backwards) and 255 (full speed forwards)</source>
+  <target>Stel de snelheid in van een van de twee motoren aangesloten op de Dwenguino. De snelheid is een waarde tussen -255 (volledige snelheid achteruit) en 255 (volledige snelheid vooruit)</target>
+</trans-unit>
+<trans-unit id="dwenguinoAnalogWrite">
+  <source>Write to %1 analog value %2</source>
+  <target>schrijf naar %1 de analoge waarde %2</target>
+</trans-unit>
+<trans-unit id="dwenguinoAnalogWriteTooltip">
+  <source>Read a value between 0 and 255 from the specified pin</source>
+  <target>Lees een analoge waarde tussen 0 en 255 van de opgegeven pin</target>
+</trans-unit>
+<trans-unit id="dwenguinoAnalogRead">
+  <source>Read analog value from %1</source>
+  <target>lees analoge waarde van %1</target>
+</trans-unit>
+<trans-unit id="digitalReadSwitch">
+  <source>Read switch %1</source>
+  <target>lees waarde knop %1</target>
+</trans-unit>
+<trans-unit id="digitalReadSwitchTooltip">
+  <source>Read value from one of the Dwenguino switches</source>
+  <target>lees de waarde van een van de dwenguino knoppen</target>
+</trans-unit>
+<trans-unit id="waitForSwitch">
+  <source>wait until button %1 is pressed</source>
+  <target>wacht tot knop %1 wordt ingedrukt</target>
+</trans-unit>
+<trans-unit id="north">
+  <source>North</source>
+  <target>NOORD</target>
+</trans-unit>
+<trans-unit id="east">
+  <source>East</source>
+  <target>OOST</target>
+</trans-unit>
+<trans-unit id="south">
+  <source>South</source>
+  <target>ZUID</target>
+</trans-unit>
+<trans-unit id="west">
+  <source>West</source>
+  <target>WEST</target>
+</trans-unit>
+<trans-unit id="center">
+  <source>Center</source>
+  <target>MIDDEN</target>
+</trans-unit>
+<trans-unit id="ledsReg">
+  <source>LEDS</source>
+  <target>leds</target>
+</trans-unit>
+<trans-unit id="dwenguinoLedsRegTooltip">
+  <source>You can turn leds 0 to 7 on using a binary number. For example 0b00001111 will turn leds 0 to 3 on and the rest off</source>
+  <target>Met deze blok kan je leds 0 tot 7 met één binair getal aan of af zetten. Bijvoorbeeld: 0b00001111 zal leds 0 tot 3 aanzetten en de rest uit.</target>
+</trans-unit>
+<trans-unit id="pressed">
+  <source>PRESSED</source>
+  <target>INGEDRUKT</target>
+</trans-unit>
+<trans-unit id="notPressed">
+  <source>NOT PRESSED</source>
+  <target>NIET INGEDRUKT</target>
+</trans-unit>
+<trans-unit id="pressedTooltip">
+  <source>Represents the state of a button. Use these values to compare to the actual button state</source>
+  <target>Stelt de waarde van de knop voor. Vergelijk deze waarde met de waarde die je leest van een bepaalde knop.</target>
+</trans-unit>
+<trans-unit id="create">
+  <source>Create</source>
+  <target>Maak</target>
+</trans-unit>
+<trans-unit id="socialRobotRgbLedBlock">
+  <source>RGB LED</source>
+  <target>rgb-led</target>
+</trans-unit>
+<trans-unit id="socialRobotPinRed">
+  <source>pin red</source>
+  <target>pin rood</target>
+</trans-unit>
+<trans-unit id="socialRobotPinGreen">
+  <source>pin green</source>
+  <target>pin groen</target>
+</trans-unit>
+<trans-unit id="socialRobotPinBlue">
+  <source>pin blue</source>
+  <target>pin blauw</target>
+</trans-unit>
+<trans-unit id="socialRobotRgbLedOffBlock">
+  <source>Turn the RGB LED off with</source>
+  <target>zet de rgb-led uit met</target>
+</trans-unit>
+<trans-unit id="socialRobotRgbColorBlock">
+  <source>RGB color %1</source>
+  <target>rgb-kleur %1</target>
+</trans-unit>
+<trans-unit id="socialRobotRgbColor">
+  <source>red %1 green %2 blue %3</source>
+  <target>rood %1 groen %2 blauw %3</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixImageBlock">
+  <source>Display pattern on LED matrix</source>
+  <target>Toon patroon op de ledmatrix</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixImageBlockTooltip">
+  <source>Show the given led pattern on the LED matrix display.</source>
+  <target>Toon het gekozen patroon op het gekozen ledmatrix-segment.</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixEyePatternBlock">
+  <source>Display eye pattern</source>
+  <target>Toon oogpatroon</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixEyePatternBlockTooltip">
+  <source>Show the given eye pattern on the LED matrix display.</source>
+  <target>Toon het gekozen oogpatroon op het gekozen ledmatrix-segment.</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixEyePatternSegmentBlock">
+  <source>on LED matrix</source>
+  <target>op ledmatrix</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixClearSegmentBlock">
+  <source>Clear LED matrix</source>
+  <target>Maak de ledmatrix leeg</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixClearSegmentBlockTooltip">
+  <source>Clear a segment of the LED matrix display.</source>
+  <target>Maak het gekozen ledmatrix-segment leeg.</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixClearDisplayBlock">
+  <source>Clear LED matrix</source>
+  <target>Maak de ledmatrix leeg</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixClearDisplayBlockTooltip">
+  <source>Clear the complete LED matrix display.</source>
+  <target>Maak de volledige ledmatrix leeg.</target>
+</trans-unit>
+<trans-unit id="socialrobotSetPinState">
+  <source>Set %1 %2</source>
+  <target>zet %1 %2</target>
+</trans-unit>
+<trans-unit id="socialrobotServoBlock">
+  <source>Servo motor %1 %2 %3 pin %4 angle %5</source>
+  <target>servomotor %1 %2 %3 pin %4 hoek %5</target>
+</trans-unit>
+<trans-unit id="socialrobotWaveArmesBlock">
+  <source>Wave arms %1 %2 Servo pin right arm %3 %4 Servo left arm %5 %6</source>
+  <target>zwaai armen %1 %2 servo pin rechterarm %3 %4 servo pin linkerarm %5 %6</target>
+</trans-unit>
+<trans-unit id="socialRobotArmsDownBlock">
+  <source>Put arms down %1 %2 %3 Servo pin right arm %4 %5 Servo pin left arm %6 %7</source>
+  <target>doe armen naar beneden %1 %2 %3 servo pin rechterarm %4 %5 servo pin linkerarm %6 %7</target>
+</trans-unit>
+<trans-unit id="socialRobotArmsUpBlock">
+  <source>Put arms up %1 %2 %3 Servo pin right arm %4 %5 Servo pin left arm %6 %7</source>
+  <target>doe armen naar boven %1 %2 %3 servo rechterarm %4 %5 servo pin linkerarm %6 %7</target>
+</trans-unit>
+<trans-unit id="socialRobotEyesLeftBlock">
+  <source>Turn eyes left %1 %2 %3 Servo pin left eye %4 %5 Servo pin right eye %6 %7</source>
+  <target>draai ogen naar links %1 %2 %3 servo pin linkeroog %4 %5 servo pin rechteroog %6 %7</target>
+</trans-unit>
+<trans-unit id="socialRobotEyesRightBlock">
+  <source>Turn eyes right %1 %2 %3 Servo pin left eye %4 %5 Servo pin right eye %6 %7</source>
+  <target>draai ogen naar rechts %1 %2 %3 servo pin linkeroog %4 %5 servo pin rechteroog %6 %7</target>
+</trans-unit>
+<trans-unit id="sonarSliderLabel">
+  <source>Sonar distance</source>
+  <target>Afstand sonar</target>
+</trans-unit>
+<trans-unit id="soundButtonLabel">
+  <source>Sound button</source>
+  <target>Geluidssensorknop</target>
+</trans-unit>
+<trans-unit id="touchButtonLabel">
+  <source>Touch button</source>
+  <target>Aanraaksensorknop</target>
+</trans-unit>
+<trans-unit id="lightSensorSliderLabel">
+  <source>Light sensor slider</source>
+</trans-unit>
+<trans-unit id="options">
+  <source>Options</source>
+  <target>Opties</target>
+</trans-unit>
+<trans-unit id="servoCostume">
+  <source>Costume</source>
+  <target>Uiterlijk</target>
+</trans-unit>
+<trans-unit id="servoOptions">
+  <source>Servo motor options</source>
+  <target>Opties van de servomotor</target>
+</trans-unit>
+<trans-unit id="sonarOptions">
+  <source>Sonar sensor options</source>
+  <target>Opties van de sonarsensor</target>
+</trans-unit>
+<trans-unit id="pirOptions">
+  <source>PIR sensor options</source>
+  <target>Opties van de bewegingssensor</target>
+</trans-unit>
+<trans-unit id="soundOptions">
+  <source>Sound sensor options</source>
+  <target>Opties van de geluidssensor</target>
+</trans-unit>
+<trans-unit id="touchOptions">
+  <source>Touch sensor options</source>
+  <target>Opties van de aanraaksensor</target>
+</trans-unit>
+<trans-unit id="buttonOptions">
+  <source>Button options</source>
+  <target>Opties van de knop</target>
+</trans-unit>
+<trans-unit id="rgbLedOptions">
+  <source>RGB LED options</source>
+  <target>Opties van de rgb-led</target>
+</trans-unit>
+<trans-unit id="ledmatrixOptions">
+  <source>Led  Matrix Options</source>
+  <target>Opties van de ledmatrix</target>
+</trans-unit>
+<trans-unit id="ledOptions">
+  <source>LED options</source>
+  <target>Opties van de led</target>
+</trans-unit>
+<trans-unit id="buzzerOptions">
+  <source>Buzzer options</source>
+  <target>Opties van de zoemer</target>
+</trans-unit>
+<trans-unit id="colorOptions">
+  <source>Color</source>
+  <target>Kleur</target>
+</trans-unit>
+<trans-unit id="downloadError">
+  <source>&lt;h3&gt;Sorry, I was unable to download your code&lt;/h3&gt;</source>
+  <target>&lt;h3&gt;Sorry, het is niet gelukt om je code te downloaden&lt;/h3&gt;</target>
+</trans-unit>
+<trans-unit id="compileError">
+  <source>The code could not be compiled.
+You should check your code, did you forget a block somewhere?</source>
+  <target>Het is niet gelukt om de code te compileren.
+Controleer of er een fout zit in je programma, is er ergens een blok tekort?</target>
+</trans-unit>
+<trans-unit id="compileErrors.title">
+  <source>Your program has an error</source>
+  <target>Er zit een fout in je programma</target>
+</trans-unit>
+<trans-unit id="compileErrors.line">
+  <source>Line %1</source>
+  <target>Regel %1</target>
+</trans-unit>
+<trans-unit id="compileErrors.fixFirst">
+  <source>Start with the first error: the others are often caused by it.</source>
+  <target>Begin bij de eerste fout: de andere zijn vaak een gevolg ervan.</target>
+</trans-unit>
+<trans-unit id="compileErrors.showOutput">
+  <source>Show the compiler output</source>
+  <target>Toon de uitvoer van de compiler</target>
+</trans-unit>
+<trans-unit id="compileErrors.missingSemicolon">
+  <source>A semicolon (;) is missing. Look at the end of the line before this one.</source>
+  <target>Er ontbreekt een puntkomma (;). Kijk naar het einde van de regel hiervoor.</target>
+</trans-unit>
+<trans-unit id="compileErrors.notDeclared">
+  <source>The computer does not know '%1'. Check the spelling (capital letters count) and that you declared it before you use it here.</source>
+  <target>De computer kent '%1' niet. Controleer de schrijfwijze (hoofdletters tellen mee) en of je het declareert voor je het hier gebruikt.</target>
+</trans-unit>
+<trans-unit id="compileErrors.notAType">
+  <source>'%1' is not a known type here. Check the spelling, and check that this code is inside a function such as setup() or loop().</source>
+  <target>'%1' is hier geen bekend type. Controleer de schrijfwijze, en of deze code in een functie staat, zoals setup() of loop().</target>
+</trans-unit>
+<trans-unit id="compileErrors.missingCloseBrace">
+  <source>A closing brace } is missing. Every { needs a matching }.</source>
+  <target>Er ontbreekt een sluitende accolade }. Elke { heeft een } nodig.</target>
+</trans-unit>
+<trans-unit id="compileErrors.extraCloseBrace">
+  <source>There is one } too many, or a { is missing before it.</source>
+  <target>Er staat een } te veel, of er ontbreekt een { ervoor.</target>
+</trans-unit>
+<trans-unit id="compileErrors.functionInFunction">
+  <source>A function starts inside another function. Probably a } is missing at the end of the function above.</source>
+  <target>Er begint een functie binnen een andere functie. Waarschijnlijk ontbreekt een } aan het einde van de functie erboven.</target>
+</trans-unit>
+<trans-unit id="compileErrors.missingParenthesis">
+  <source>A closing parenthesis ) is missing. Every ( needs a matching ).</source>
+  <target>Er ontbreekt een sluitend haakje ). Elk ( heeft een ) nodig.</target>
+</trans-unit>
+<trans-unit id="compileErrors.unclosedText">
+  <source>Text that starts with %1 must also end with %1, on the same line.</source>
+  <target>Tekst die begint met %1 moet ook eindigen met %1, op dezelfde regel.</target>
+</trans-unit>
+<trans-unit id="compileErrors.strayCharacter">
+  <source>This line contains a character that is not allowed in code, often a curly quote or another special character from copied text. Type it again yourself.</source>
+  <target>Deze regel bevat een teken dat niet in code mag, vaak een krul-aanhalingsteken of een ander speciaal teken uit gekopieerde tekst. Typ het zelf opnieuw.</target>
+</trans-unit>
+<trans-unit id="compileErrors.declaredTwice">
+  <source>'%1' is declared twice. Give the second one another name, or leave out its type to use the first one.</source>
+  <target>'%1' wordt twee keer gedeclareerd. Geef de tweede een andere naam, of laat het type weg om de eerste te gebruiken.</target>
+</trans-unit>
+<trans-unit id="compileErrors.wrongType">
+  <source>A value of type '%1' cannot be used where a '%2' is needed.</source>
+  <target>Een waarde van het type '%1' kan niet gebruikt worden waar een '%2' nodig is.</target>
+</trans-unit>
+<trans-unit id="compileErrors.tooManyArguments">
+  <source>The function '%1' gets more values than it expects.</source>
+  <target>De functie '%1' krijgt meer waarden dan ze verwacht.</target>
+</trans-unit>
+<trans-unit id="compileErrors.tooFewArguments">
+  <source>The function '%1' gets fewer values than it expects.</source>
+  <target>De functie '%1' krijgt minder waarden dan ze verwacht.</target>
+</trans-unit>
+<trans-unit id="compileErrors.returnWithoutValue">
+  <source>This function must give back a value: write a value after return.</source>
+  <target>Deze functie moet een waarde teruggeven: schrijf een waarde na return.</target>
+</trans-unit>
+<trans-unit id="compileErrors.returnValueFromVoid">
+  <source>A void function cannot give back a value. Remove the value after return, or change void into the right type.</source>
+  <target>Een void-functie kan geen waarde teruggeven. Verwijder de waarde na return, of vervang void door het juiste type.</target>
+</trans-unit>
+<trans-unit id="compileErrors.elseWithoutIf">
+  <source>This else has no if right before it. Check the braces { } around the if.</source>
+  <target>Deze else heeft geen if er vlak voor. Controleer de accolades { } rond de if.</target>
+</trans-unit>
+<trans-unit id="compileErrors.notAssignable">
+  <source>Only a variable can store a value: the left side of = must be a variable.</source>
+  <target>Alleen een variabele kan een waarde bewaren: links van = moet een variabele staan.</target>
+</trans-unit>
+<trans-unit id="compileErrors.breakOutsideLoop">
+  <source>break and continue can only be used inside a loop.</source>
+  <target>break en continue kun je alleen in een lus gebruiken.</target>
+</trans-unit>
+<trans-unit id="compileErrors.missingValue">
+  <source>A value is missing before '%1'.</source>
+  <target>Er ontbreekt een waarde voor '%1'.</target>
+</trans-unit>
+<trans-unit id="compileErrors.missingFile">
+  <source>The library '%1' does not exist. Check the name after #include.</source>
+  <target>De bibliotheek '%1' bestaat niet. Controleer de naam na #include.</target>
+</trans-unit>
+<trans-unit id="compileErrors.undefinedFunction">
+  <source>The function '%1' is used, but it is not written anywhere. Check the spelling, or add the function. Every program needs setup() and loop().</source>
+  <target>De functie '%1' wordt gebruikt, maar staat nergens. Controleer de schrijfwijze, of voeg de functie toe. Elk programma heeft setup() en loop() nodig.</target>
+</trans-unit>
+<trans-unit id="clear">
+  <source>Clear</source>
+  <target>Wissen</target>
+</trans-unit>
+<trans-unit id="save">
+  <source>Save</source>
+  <target>Opslaan</target>
+</trans-unit>
+<trans-unit id="cancel">
+  <source>Cancel</source>
+  <target>Annuleren</target>
+</trans-unit>
+<trans-unit id="delete">
+  <source>Delete</source>
+  <target>Verwijder</target>
+</trans-unit>
+<trans-unit id="open">
+  <source>Open</source>
+</trans-unit>
+<trans-unit id="confirm_close">
+  <source>Are you sure you want to leave the page?
+Your current program will be lost.</source>
+  <target>Ben je zeker dat je de pagina wil verlaten?
+Je code in de editor zal verloren gaan.</target>
+</trans-unit>
+<trans-unit id="dwenguinoStepperMotorBlock">
+  <source>stepper-motor %1 %2 %3 nummer %4 aantal stappen %5</source>
+</trans-unit>
+<trans-unit id="drawingrobotMove">
+  <source>Verplaats de stift onder een van hoek %1 graden met %2 stappen</source>
+  <target>verplaats de stift onder een van hoek %1 graden met %2 stappen</target>
+</trans-unit>
+<trans-unit id="drawingrobotMoveXY">
+  <source>Verplaats de stift %1 naar rechts en %2 naar links</source>
+  <target>verplaats de stift %1 naar rechts en %2 naar links</target>
+</trans-unit>
+<trans-unit id="drawingrobotLine">
+  <source>Teken een lijn naar x: %1 y: %2</source>
+  <target>teken een lijn naar x: %1 y: %2</target>
+</trans-unit>
+<trans-unit id="drawingrobotCircle">
+  <source>Teken een cirkel met straal: %1</source>
+  <target>teken een cirkel met straal: %1</target>
+</trans-unit>
+<trans-unit id="drawingrobotRectangle">
+  <source>Teken een rechthoek met breedte: %1 en hoogte: %2</source>
+  <target>teken een rechthoek met breedte: %1 en hoogte: %2</target>
+</trans-unit>
+<trans-unit id="drawingrobotLiftStylus">
+  <source>Stift opheffen</source>
+  <target>stift opheffen</target>
+</trans-unit>
+<trans-unit id="drawingrobotLowerStylus">
+  <source>Stift neerzetten</source>
+  <target>stift neerzetten</target>
+</trans-unit>
+<trans-unit id="drawingrobotChangeColor">
+  <source>Kleur %1</source>
+  <target>kleur %1</target>
+</trans-unit>
+<trans-unit id="up">
+  <source>omhoog</source>
+</trans-unit>
+<trans-unit id="down">
+  <source>omlaag</source>
+</trans-unit>
+<trans-unit id="left">
+  <source>links</source>
+</trans-unit>
+<trans-unit id="right">
+  <source>rechts</source>
+</trans-unit>
+<trans-unit id="bounds">
+  <source>Opgelet
+Je probeert buiten het papier te tekenen</source>
+</trans-unit>
+<trans-unit id="drawingrobotgrid">
+  <source>raster</source>
+</trans-unit>
+<trans-unit id="colorpicker">
+  <source>Kleur</source>
+</trans-unit>
+<trans-unit id="drawingrobotSaveImage">
+  <source>Tekening opslaan</source>
+</trans-unit>
+<trans-unit id="drawingrobotDrawing">
+  <source>Tekening</source>
+</trans-unit>
+<trans-unit id="stepperMotorOne">
+  <source>STEPPER1</source>
+  <target>STAPPENMOTOR1</target>
+</trans-unit>
+<trans-unit id="stepperMotorTwo">
+  <source>STEPPER2</source>
+  <target>STAPPENMOTOR2</target>
+</trans-unit>
+<trans-unit id="stepperMotorTooltip">
+  <source>Select which stepper motor from the plotter robot you want to use.</source>
+  <target>Kies welke van de twee motoren van de tekenrobot dat je wil aansturen.</target>
+</trans-unit>
+<trans-unit id="triggerPin">
+  <source>Trigger pin</source>
+</trans-unit>
+<trans-unit id="echoPin">
+  <source>Echo pin</source>
+</trans-unit>
+<trans-unit id="defaultTabTitle">
+  <source>New tab</source>
+  <target>Nieuw tabblad</target>
+</trans-unit>
+<trans-unit id="send">
+  <source>Send</source>
+  <target>Verzenden</target>
+</trans-unit>
+<trans-unit id="cookieConsent.close">
+  <source>Close</source>
+  <target>Sluiten</target>
+</trans-unit>
+<trans-unit id="cookieConsent.cookieConsent">
+  <source>We use cookies that the simulator needs. With your permission we also use Google Analytics to see how the site is used. </source>
+  <target>We gebruiken cookies die de simulator nodig heeft. Met jouw toestemming gebruiken we ook Google Analytics om te zien hoe de site gebruikt wordt. </target>
+</trans-unit>
+<trans-unit id="cookieConsent.cookieInfo">
+  <source>More information</source>
+  <target>Meer informatie</target>
+</trans-unit>
+<trans-unit id="cookieConsent.accept">
+  <source>Allow Google Analytics</source>
+  <target>Google Analytics toestaan</target>
+</trans-unit>
+<trans-unit id="cookieConsent.refuse">
+  <source>Only necessary cookies</source>
+  <target>Alleen noodzakelijke cookies</target>
+</trans-unit>
+<trans-unit id="cookieConsent.whatAreCookiesTitle">
+  <source>Cookies on this site</source>
+  <target>Cookies op deze site</target>
+</trans-unit>
+<trans-unit id="cookieConsent.whatAreCookiesDescription1">
+  <source>Cookies are small text files that a website stores on your computer, for example to remember that you are logged in or which language you chose.</source>
+  <target>Cookies zijn kleine tekstbestanden die een website op je computer bewaart, bijvoorbeeld om te onthouden dat je bent aangemeld of welke taal je koos.</target>
+</trans-unit>
+<trans-unit id="cookieConsent.whatAreCookiesDescription2">
+  <source>We use cookies only for what is described below. We do not sell data and do not use cookies for advertising.</source>
+  <target>We gebruiken cookies alleen waarvoor hieronder staat beschreven. We verkopen geen gegevens en gebruiken geen cookies voor reclame.</target>
+</trans-unit>
+<trans-unit id="cookieConsent.whichCookiesTitle">
+  <source>Which cookies does this site use?</source>
+  <target>Welke cookies gebruikt deze site?</target>
+</trans-unit>
+<trans-unit id="cookieConsent.whatAreNecessaryCookiesTitle">
+  <source>Necessary cookies</source>
+  <target>Noodzakelijke cookies</target>
+</trans-unit>
+<trans-unit id="cookieConsent.whatAreNecessaryCookiesDescription">
+  <source>These cookies are needed for the site to work. They do not need your permission.</source>
+  <target>Deze cookies zijn nodig om de site te laten werken. Daarvoor is geen toestemming nodig.</target>
+</trans-unit>
+<trans-unit id="cookieConsent.dwengoCookieTitle">
+  <source>Login (Dwengo cookie)</source>
+  <target>Aanmelden (Dwengo cookie)</target>
+</trans-unit>
+<trans-unit id="cookieConsent.dwengoCookieDescription">
+  <source>When you log in, a cookie remembers that you are logged in, so you can save your programs. It is made by Dwengo vzw, only used by this site, and expires after 24 hours. Your language and the settings of the simulator are stored in your browser.</source>
+  <target>Als je je aanmeldt, onthoudt een cookie dat je bent aangemeld, zodat je je programma's kunt bewaren. De cookie is gemaakt door Dwengo vzw, wordt alleen door deze site gebruikt en vervalt na 24 uur. Je taal en de instellingen van de simulator worden in je browser bewaard.</target>
+</trans-unit>
+<trans-unit id="cookieConsent.analyticsCookieTitle">
+  <source>Usage statistics (Google Analytics, only with your permission)</source>
+  <target>Gebruiksstatistieken (Google Analytics, alleen met jouw toestemming)</target>
+</trans-unit>
+<trans-unit id="cookieConsent.analyticsCookieDescription">
+  <source>If you allow it, Google Analytics stores cookies (_ga) to count visits and to show us which parts of the site are used. The data is processed by Google. Without your permission Google Analytics is not loaded. You can change your choice here at any time.</source>
+  <target>Als je het toestaat, bewaart Google Analytics cookies (_ga) om bezoeken te tellen en ons te tonen welke delen van de site gebruikt worden. Google verwerkt die gegevens. Zonder jouw toestemming wordt Google Analytics niet geladen. Je kunt je keuze hier altijd wijzigen.</target>
+</trans-unit>
+<trans-unit id="cookieConsent.analyticsGranted">
+  <source>You allowed Google Analytics.</source>
+  <target>Je hebt Google Analytics toegestaan.</target>
+</trans-unit>
+<trans-unit id="cookieConsent.analyticsDenied">
+  <source>Google Analytics is off.</source>
+  <target>Google Analytics staat uit.</target>
+</trans-unit>
+<trans-unit id="dropzone.dictSelectFile">
+  <source>Select a file.</source>
+  <target>Selecteer een bestand.</target>
+</trans-unit>
+<trans-unit id="dropzone.dictChooseFile">
+  <source>Choose file</source>
+  <target>Kies bestand</target>
+</trans-unit>
+<trans-unit id="dropzone.dictDefaultMessage">
+  <source>Drop files here to upload</source>
+  <target>Of zet ze hier neer</target>
+</trans-unit>
+<trans-unit id="dropzone.dictFallbackMessage">
+  <source>Your browser does not support drag'n'drop file uploads.</source>
+  <target>Je browser ondersteunt geen drop down uploads</target>
+</trans-unit>
+<trans-unit id="dropzone.dictFileTooBig">
+  <source>File is too big ({{filesize}}MiB). Max filesize: {{maxFilesize}}MiB.</source>
+  <target>Je bestand is te groot ({{filesize}}MiB). Maximum bestandsgrootte: {{maxFilesize}}MiB.</target>
+</trans-unit>
+<trans-unit id="dropzone.dictFallbackText">
+  <source>Please use the fallback form below to upload your files like in the olden days.</source>
+</trans-unit>
+<trans-unit id="dropzone.dictInvalidFileType">
+  <source>You can't upload files of this type.</source>
+  <target>Je kan geen bestanden van dit type uploaden.</target>
+</trans-unit>
+<trans-unit id="dropzone.dictResponseError">
+  <source>Server responded with {{statusCode}} code.</source>
+  <target>De server reageerde met code {{statusCode}}.</target>
+</trans-unit>
+<trans-unit id="dropzone.dictCancelUpload">
+  <source>Cancel upload</source>
+  <target>Annuleer upload</target>
+</trans-unit>
+<trans-unit id="dropzone.dictCancelUploadConfirmation">
+  <source>Are you sure you want to cancel this upload?</source>
+  <target>Ben je zeker dat je deze upload wil annuleren?</target>
+</trans-unit>
+<trans-unit id="dropzone.dictRemoveFile">
+  <source>Remove file</source>
+  <target>Verwijder bestand</target>
+</trans-unit>
+<trans-unit id="dropzone.dictMaxFilesExceeded">
+  <source>You can not upload any more files.</source>
+  <target>Je kan niet meer bestanden uploaden.</target>
+</trans-unit>
+<trans-unit id="dropzone.dictUploadBlocks">
+  <source>Upload blocks</source>
+</trans-unit>
+<trans-unit id="dropzone.dictFileNotSupported">
+  <source>This file is not supported.</source>
+</trans-unit>
+<trans-unit id="ledmatrix.restPosition">
+  <source>Rest position</source>
+  <target>Ruststand</target>
+</trans-unit>
+<trans-unit id="ledmatrix.blink1">
+  <source>Blink 1</source>
+  <target>Knipper 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.blink2">
+  <source>Blink 2</source>
+  <target>Knipper 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.blink3">
+  <source>Blink 3</source>
+  <target>Knipper 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.blink4">
+  <source>Blink 4</source>
+  <target>Knipper 4</target>
+</trans-unit>
+<trans-unit id="ledmatrix.blink5">
+  <source>Blink 5</source>
+  <target>Knipper 5</target>
+</trans-unit>
+<trans-unit id="ledmatrix.right1">
+  <source>Right 1</source>
+  <target>Rechts 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.right2">
+  <source>Right 2</source>
+  <target>Rechts 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.left1">
+  <source>Left 1</source>
+  <target>Links 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.left2">
+  <source>Left 2</source>
+  <target>Links 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.up1">
+  <source>Up 1</source>
+  <target>Boven 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.up2">
+  <source>Up 2</source>
+  <target>Boven 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.up3">
+  <source>Up 3</source>
+  <target>Boven 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.down1">
+  <source>Down 1</source>
+  <target>Beneden 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.down2">
+  <source>Down 2</source>
+  <target>Beneden 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.down3">
+  <source>Down 3</source>
+  <target>Beneden 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryLeft1">
+  <source>Angry left 1</source>
+  <target>Boos links 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryLeft2">
+  <source>Angry left 2</source>
+  <target>Boos links 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryLeft3">
+  <source>Angry left 3</source>
+  <target>Boos links 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryLeft4">
+  <source>Angry left 4</source>
+  <target>Boos links 4</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryRight1">
+  <source>Angry right 1</source>
+  <target>Boos rechts 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryRight2">
+  <source>Angry right 2</source>
+  <target>Boos rechts 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryRight3">
+  <source>Angry right 3</source>
+  <target>Boos rechts 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryRight4">
+  <source>Angry right 4</source>
+  <target>Boos rechts 4</target>
+</trans-unit>
+<trans-unit id="ledmatrix.sadLeft1">
+  <source>Sad left 1</source>
+  <target>Verdrietig links 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.sadLeft2">
+  <source>Sad left 2</source>
+  <target>Verdrietig links 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.sadLeft3">
+  <source>Sad left 3</source>
+  <target>Verdrietig links 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.sadRight1">
+  <source>Sad right 1</source>
+  <target>Verdrietig rechts 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.sadRight2">
+  <source>Sad right 2</source>
+  <target>Verdrietig rechts 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.sadRight3">
+  <source>Sad right 3</source>
+  <target>Verdrietig rechts 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.evilLeft1">
+  <source>Evil left 1</source>
+  <target>Kwaadaardig links 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.evilLeft2">
+  <source>Evil left 2</source>
+  <target>Kwaadaardig links 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.evilRight1">
+  <source>Evil right 1</source>
+  <target>Kwaadaardig rechts 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.evilRight2">
+  <source>Evil right 2</source>
+  <target>Kwaadaardig rechts 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanHorizontal1">
+  <source>Scan horizontal 1</source>
+  <target>Scan horizontaal 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanHorizontal2">
+  <source>Scan horizontal 2</source>
+  <target>Scan horizontaal 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanHorizontal3">
+  <source>Scan horizontal 3</source>
+  <target>Scan horizontaal 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanHorizontal4">
+  <source>Scan horizontal 4</source>
+  <target>Scan horizontaal 4</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanVertical1">
+  <source>Scan vertical 1</source>
+  <target>Scan verticaal 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanVertical2">
+  <source>Scan vertical 2</source>
+  <target>Scan verticaal 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanVertical3">
+  <source>Scan vertical 3</source>
+  <target>Scan verticaal 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanVertical4">
+  <source>Scan vertical 4</source>
+  <target>Scan verticaal 4</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanVertical5">
+  <source>Scan vertical 5</source>
+  <target>Scan verticaal 5</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanVertical6">
+  <source>Scan vertical 6</source>
+  <target>Scan verticaal 6</target>
+</trans-unit>
+<trans-unit id="ledmatrix.rip1">
+  <source>RIP 1</source>
+</trans-unit>
+<trans-unit id="ledmatrix.rip2">
+  <source>RIP 2</source>
+</trans-unit>
+<trans-unit id="ledmatrix.peering1">
+  <source>Peering 1</source>
+  <target>Turen 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.peering2">
+  <source>Peering 2</source>
+  <target>Turen 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.peering3">
+  <source>Peering 3</source>
+  <target>Turen 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.peering4">
+  <source>Peering 4</source>
+  <target>Turen 4</target>
+</trans-unit>
+<trans-unit id="socialrobot.plain">
+  <source>Default</source>
+  <target>Lege servo</target>
+</trans-unit>
+<trans-unit id="socialrobot.eye">
+  <source>Eye</source>
+  <target>Oog</target>
+</trans-unit>
+<trans-unit id="socialrobot.righthand">
+  <source>Right hand</source>
+  <target>Rechterhand</target>
+</trans-unit>
+<trans-unit id="socialrobot.lefthand">
+  <source>Left hand</source>
+  <target>Linkerhand</target>
+</trans-unit>
+<trans-unit id="pinNames.digitalPin">
+  <source>digital pin</source>
+  <target>digitale pin</target>
+</trans-unit>
+<trans-unit id="pinNames.analogPin">
+  <source>analog pin</source>
+  <target>analoge pin</target>
+</trans-unit>
+<trans-unit id="pinNames.redPin">
+  <source>red pin</source>
+  <target>rode pin</target>
+</trans-unit>
+<trans-unit id="pinNames.greenPin">
+  <source>green pin</source>
+  <target>groene pin</target>
+</trans-unit>
+<trans-unit id="pinNames.bluePin">
+  <source>blue pin</source>
+  <target>blauwe pin</target>
+</trans-unit>
+<trans-unit id="pinNames.triggerPin">
+  <source>trigger pin</source>
+</trans-unit>
+<trans-unit id="pinNames.echoPin">
+  <source>echo pin</source>
+</trans-unit>
+<trans-unit id="conveyor.chooseImage">
+  <source>Choose image</source>
+  <target>Kies afbeelding</target>
+</trans-unit>
+<trans-unit id="conveyor.importImage">
+  <source>Import image</source>
+  <target>Importeer afbeelding</target>
+</trans-unit>
+<trans-unit id="conveyor.clear">
+  <source>Clear</source>
+  <target>Wis</target>
+</trans-unit>
+<trans-unit id="conveyor.ready">
+  <source>Ready</source>
+  <target>Klaar</target>
+</trans-unit>
+<trans-unit id="conveyor.cancel">
+  <source>Cancel</source>
+  <target>Annuleer</target>
+</trans-unit>
+<trans-unit id="conveyor.preview">
+  <source>Preview</source>
+  <target>Voorbeeld</target>
+</trans-unit>
+<trans-unit id="conveyor.saveImage">
+  <source>Save image</source>
+  <target>Sla afbeelding op</target>
+</trans-unit>
+<trans-unit id="conveyor.imageDownloadName">
+  <source>MyDwenguinoConveyor</source>
+  <target>MijnDwenguinoBand</target>
+</trans-unit>
+<trans-unit id="conveyor.ledStripBlock">
+  <source>RGB-LED strip</source>
+  <target>RGB-led strip</target>
+</trans-unit>
+<trans-unit id="conveyor.red">
+  <source>Red</source>
+  <target>Rood</target>
+</trans-unit>
+<trans-unit id="conveyor.green">
+  <source>Green</source>
+  <target>Groen</target>
+</trans-unit>
+<trans-unit id="conveyor.blue">
+  <source>Blue</source>
+  <target>Blauw</target>
+</trans-unit>
+<trans-unit id="conveyor.pin">
+  <source>pin</source>
+</trans-unit>
+<trans-unit id="conveyor.dataPin">
+  <source>data pin</source>
+  <target>data-pin</target>
+</trans-unit>
+<trans-unit id="conveyor.clockPin">
+  <source>clock pin</source>
+  <target>klok-pin</target>
+</trans-unit>
+<trans-unit id="conveyor.colorBlock">
+  <source>color LED</source>
+  <target>kleur led</target>
+</trans-unit>
+<trans-unit id="conveyor.rgbSensorBlock">
+  <source>RGB color sensor</source>
+  <target>RGB kleurensensor</target>
+</trans-unit>
+<trans-unit id="conveyor.rgbSensorPin">
+  <source>output pin</source>
+  <target>uitvoer pin</target>
+</trans-unit>
+<trans-unit id="conveyor.buttonBlock">
+  <source>switch</source>
+  <target>knop</target>
+</trans-unit>
+<trans-unit id="conveyor.conveyorBlock">
+  <source>conveyor belt</source>
+  <target>transportband</target>
+</trans-unit>
+<trans-unit id="conveyor.conveyorSpeed">
+  <source>speed</source>
+  <target>snelheid</target>
+</trans-unit>
+<trans-unit id="conveyor.color">
+  <source>color</source>
+  <target>kleur</target>
+</trans-unit>
+<trans-unit id="conveyor.pinDistribution">
+  <source>Pin distribution</source>
+  <target>Pinverdeling</target>
+</trans-unit>
+<trans-unit id="conveyor.sensors">
+  <source>RGB color sensors</source>
+  <target>RGB kleurensensors</target>
+</trans-unit>
+<trans-unit id="conveyor.buttons">
+  <source>Buttons</source>
+  <target>Knoppen</target>
+</trans-unit>
+<trans-unit id="conveyor.black">
+  <source>Black</source>
+  <target>Zwart</target>
+</trans-unit>
+<trans-unit id="conveyor.white">
+  <source>White</source>
+  <target>Wit</target>
+</trans-unit>
+<trans-unit id="conveyor.gray">
+  <source>Gray</source>
+  <target>Grijs</target>
+</trans-unit>
+<trans-unit id="conveyor.orange">
+  <source>Orange</source>
+  <target>Oranje</target>
+</trans-unit>
+<trans-unit id="conveyor.yellow">
+  <source>Yellow</source>
+  <target>Geel</target>
+</trans-unit>
+<trans-unit id="conveyor.greenyellow">
+  <source>Light green</source>
+  <target>Lichtgroen</target>
+</trans-unit>
+<trans-unit id="conveyor.cyan">
+  <source>Cyan</source>
+  <target>Cyaan</target>
+</trans-unit>
+<trans-unit id="conveyor.purple">
+  <source>Purple</source>
+  <target>Paars</target>
+</trans-unit>
+<trans-unit id="conveyor.pink">
+  <source>Pink</source>
+  <target>Roze</target>
+</trans-unit>
+<trans-unit id="conveyor.magenta">
+  <source>Magenta</source>
+</trans-unit>
+<trans-unit id="conveyor.noColor">
+  <source>No color</source>
+  <target>Geen kleur</target>
+</trans-unit>
+<trans-unit id="conveyor.isSimilar">
+  <source>is similar to</source>
+  <target>lijkt op</target>
+</trans-unit>
+<trans-unit id="conveyor.withDifference">
+  <source>with a range of %3</source>
+  <target>met een speling van %3</target>
+</trans-unit>
+<trans-unit id="saveProjectToProfileTooltip">
+  <source>Save your project to your profile.</source>
+  <target>Sla je project op in je account.</target>
+</trans-unit>
+<trans-unit id="saveProjectToProfileFailed">
+  <source>Saving project to profile failed. Are you logged in?</source>
+  <target>Het opslaan van het project is mislukt. Ben je ingelogd?</target>
+</trans-unit>
+<trans-unit id="saveProjectToProfileFailedTitle">
+  <source>Saving failed</source>
+  <target>Opslaan mislukt</target>
+</trans-unit>
+<trans-unit id="confirmProjectSaved">
+  <source>Your project has been saved to your profile.</source>
+  <target>Je project is opgeslagen.</target>
+</trans-unit>
+<trans-unit id="confirmProjectSavedTitle">
+  <source>Saved to profile</source>
+  <target>Opgeslagen</target>
+</trans-unit>
+<trans-unit id="saveProjectNoLongerExists">
+  <source>This project no longer exists in your account. Did you delete it? Do you want to resave this project into your account?</source>
+  <target>Het opslaan van het project is mislukt. Het project bestaat niet meer in je account. Wil je het project opnieuw opslaan in je account?</target>
+</trans-unit>
+<trans-unit id="digitalPin">
+  <source>Digital pin</source>
+  <target>Digitale pin</target>
+</trans-unit>
+<trans-unit id="simulator.continuousservo">
+  <source>360° servo</source>
+</trans-unit>
+<trans-unit id="simulator.continuousservoDescription">
+  <source>This servo turns with a constant speed. -255 is max speed in one direction 255 max speed in the other direction. With a speed of 0, the motor stops.</source>
+  <target>Deze servo blijft draaien aan de snelheid die je kiest. -255 is maximale snelheid in de ene richting 255 is de maximale snelheid in de andere richting. Bij 0 staat de servo stil.</target>
+</trans-unit>
+<trans-unit id="simulator.on">
+  <source>on</source>
+  <target>op</target>
+</trans-unit>
+<trans-unit id="simulator.pin">
+  <source>pin</source>
+</trans-unit>
+<trans-unit id="simulator.pins">
+  <source>pins</source>
+  <target>pinnen</target>
+</trans-unit>
+<trans-unit id="dwenguinoContinuousServoBlock">
+  <source>360° Servo motor %1 %2 %3 pin %4 speed %5</source>
+  <target>360° servomotor %1 %2 %3 pin %4 snelheid %5</target>
+</trans-unit>
+<trans-unit id="dwenguinoContinuousServoBlockTooltip">
+  <source>Set one of the servos connected to the Dwenguino to a specified speed between -255 and 255</source>
+  <target>Stel een servo in op een door jou gekozen snelheid tussen -255 en 255</target>
+</trans-unit>
+<trans-unit id="inputPirBlock">
+  <source>Pir %1 %2 %3 trig pin number %4</source>
+  <target>bewegingssensor %1 %2 %3 trig pin nummer %4</target>
+</trans-unit>
+<trans-unit id="inputSonarSensorSelectBlock">
+  <source>sonar %1 %2 %3 of %4</source>
+  <target>sonar %1 %2 %3 op %4</target>
+</trans-unit>
+<trans-unit id="inputSonarDropdownBlock">
+  <source>sonar sensor</source>
+  <target>sonarsensor</target>
+</trans-unit>
+<trans-unit id="inputSoundSensorSelectBlock">
+  <source>sound %1 %2 %3 of %4</source>
+  <target>geluid %1 %2 %3 op %4</target>
+</trans-unit>
+<trans-unit id="inputSoundDropdownBlock">
+  <source>sound sensor</source>
+  <target>geluidssensor</target>
+</trans-unit>
+<trans-unit id="inputSoundSensorBlock">
+  <source>Sound sensor %1 %2 %3 pin %4</source>
+  <target>geluidssensor %1 %2 %3 pin %4</target>
+</trans-unit>
+<trans-unit id="inputTouchSensorBlock">
+  <source>Touch sensor %1 %2 %3 pin %4</source>
+  <target>aanraaksensor %1 %2 %3 pin %4</target>
+</trans-unit>
+<trans-unit id="inputLightSensorBlock">
+  <source>Light sensor %1 %2 %3 on pin %4</source>
+  <target>Lichtsensor %1 %2 %3 op pin %4</target>
+</trans-unit>
+<trans-unit id="inputLightSensorBlockTooltip">
+  <source>Light sensor</source>
+  <target>Lichtsensor</target>
+</trans-unit>
+<trans-unit id="inputButtonBlock">
+  <source>Button %1 %2 %3 pin %4</source>
+</trans-unit>
+<trans-unit id="outputRgbLedSelectBlock">
+  <source>RGB LED %1 %2 %3 %4 on %5</source>
+  <target>rgb-led %1 %2 %3 %4 op %5</target>
+</trans-unit>
+<trans-unit id="outputRgbLedSelectOffBlock">
+  <source>RGB LED %1 %2 %3 %4</source>
+  <target>zet de rgb-led uit %1 %2 %3 %4</target>
+</trans-unit>
+<trans-unit id="outputRgbLedDropdownBlock">
+  <source>RGB LED</source>
+  <target>rgb-led</target>
+</trans-unit>
+<trans-unit id="inputReadPinBlock">
+  <source>Read value of pin %1 %2</source>
+  <target>lees de waarde pin %1 %2</target>
+</trans-unit>
+<trans-unit id="lightSensorButtonLabel">
+  <source>Light sensor</source>
+  <target>Lichtsensor</target>
+</trans-unit>
+<trans-unit id="lightSensorOptionsLabel">
+  <source>Light sensor options</source>
+  <target>Lichtsensor opties</target>
+</trans-unit>
+<trans-unit id="saveToProfile">
+  <source>Save to profile</source>
+  <target>Opslaan in account</target>
+</trans-unit>
+<trans-unit id="nameProjectToSave">
+  <source>Give your project a name.</source>
+  <target>Geef je project een naam.</target>
+</trans-unit>
+<trans-unit id="allChangesSavedInCloud">
+  <source>All changes have been saved in the cloud</source>
+  <target>Alle wijzigingen werden opgeslagen in je account.</target>
+</trans-unit>
+<trans-unit id="unsavedChangesInCloud">
+  <source>There are unsaved changes in the cloud. Click the save button to save your changes.</source>
+  <target>Er zijn wijzigingen die nog niet opgeslagen zijn in je account.</target>
+</trans-unit>
+<trans-unit id="rotation">
+  <source>Rotation</source>
+  <target>Rotatie</target>
+</trans-unit>
+<trans-unit id="scale">
+  <source>Scale</source>
+  <target>Schaal</target>
+</trans-unit>
+<trans-unit id="blockly.MATH_RANDOM_SEED">
+  <source>set random seed to %1</source>
+  <target>stel willekeurige seed in op %1</target>
+</trans-unit>
+<trans-unit id="blockly.MATH_RANDOM_SEED_TOOLTIP">
+  <source>Set the seed for the random number generator. Using the same seed will produce the same sequence of random numbers.</source>
+  <target>Stel de seed in voor de willekeurige getallengenerator. Dezelfde seed levert dezelfde reeks willekeurige getallen op.</target>
+</trans-unit>
+<trans-unit id="blockly.VARIABLES_SET_INT">
+  <source>set %1 to number %2</source>
+  <target>stel %1 in op getal %2</target>
+</trans-unit>
+<trans-unit id="blockly.VARIABLES_SET_STRING">
+  <source>set %1 to text %2</source>
+  <target>stel %1 in op tekst %2</target>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_CREATE">
+  <source>create array %1 of type %2 with size %3</source>
+  <target>maak array %1 van type %2 met grootte %3</target>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_CREATE_TOOLTIP">
+  <source>Create a new array with the given name, type, and number of elements</source>
+  <target>Maak een nieuwe array aan met de opgegeven naam, type en aantal elementen</target>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_GET_INDEX">
+  <source>in array %1 get index %2</source>
+  <target>in array %1 haal index %2</target>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_GET_INDEX_TOOLTIP">
+  <source>Get the value from the array at the given index</source>
+  <target>Haal de waarde op uit de array op de opgegeven index</target>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_SET_INDEX">
+  <source>in array %1 set index %2 to %3</source>
+  <target>in array %1 zet index %2 op %3</target>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_SET_INDEX_TOOLTIP">
+  <source>Set the value of the array at the given index</source>
+  <target>Stel de waarde in van de array op de opgegeven index</target>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_LENGTH">
+  <source>length of array %1</source>
+  <target>lengte van array %1</target>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_LENGTH_TOOLTIP">
+  <source>Returns the number of elements in the array</source>
+  <target>Geeft het aantal elementen in de array terug</target>
+</trans-unit>
+<trans-unit id="blockly.CONTROLS_FOR_TITLE">
+  <source>count with %1 from %2 to %3 by %4</source>
+  <target>tellen met %1 van %2 tot %3 in stappen van %4</target>
+</trans-unit>
+<trans-unit id="blockly.PROCEDURES_MUTATORARG_TITLE">
+  <source>input name:</source>
+  <target>argument:</target>
+</trans-unit>
+<trans-unit id="blockly.CONTROLS_IF_MSG_THEN">
+  <source>do</source>
+  <target>dan</target>
+</trans-unit>
+<trans-unit id="blockly.DUPLICATE_BLOCK">
+  <source>Duplicate</source>
+  <target>Dupliceren</target>
+</trans-unit>
+<trans-unit id="sf8e5484560ac0c21">
+  <source>No insights yet</source>
+  <target>Nog geen inzichten</target>
+</trans-unit>
+<trans-unit id="s2d88f525a859c676">
+  <source>Welcome to Dwengo. Create an account or log in to make your own portfolio.</source>
+  <target>Welkom bij Dwengo. Maak een account of log in om een eigen portfolio te maken.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

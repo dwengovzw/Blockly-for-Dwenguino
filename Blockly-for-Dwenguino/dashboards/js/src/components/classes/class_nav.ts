@@ -39,7 +39,7 @@ class ClassNav extends connect(store)(LitElement) {
             },
             render: () => this.renderAssignments()
         },
-        {path: 'insights*', name: "insights", render: () => html`No insights yet`}
+        {path: 'insights*', name: "insights", render: () => html`${msg("No insights yet")}`}
     ])
 
     renderTabs(selectedIndex: number, uuid: string) {

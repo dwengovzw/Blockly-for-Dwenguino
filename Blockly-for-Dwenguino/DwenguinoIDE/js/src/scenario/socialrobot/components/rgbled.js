@@ -45,7 +45,7 @@ class SocialRobotRgbLed extends RobotComponent{
     }
 
     insertHtml(){
-        super.insertHtml(DwenguinoBlocklyLanguageSettings.translate(["rgbLedOptions"]));
+        super.insertHtml(DwengoUI.t("rgbLedOptions"));
     }
 
 

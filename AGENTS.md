@@ -40,7 +40,7 @@ Blockly-for-Dwenguino/        FRONTEND (nested)
                               webpack.blockly.cjs into DwenguinoIDE/js/dist/blockly/ (sets window.Blockly).
                               The block/generator files are still <script> tags (+ goog_shim.js)
 shared/types/                 types & constants shared FE↔BE (saved_state, user, portfolio, …)
-msg/  (+ per-app msg/)         i18n
+dashboards/xliff/             translations of the IDE and the dashboards (@lit/localize)
 tests/                        unit (jest + mongodb-memory-server) + end_to_end (puppeteer)
 webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 ```
@@ -83,6 +83,9 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 - Prefer **TypeScript** and small single-responsibility modules for new/refactored code.
 - Reuse **`shared/types/`** instead of duplicating data shapes across FE/BE.
 - In new frontend work, prefer **Lit components + Redux Toolkit** over jQuery/global state.
+- Texts: in Lit code `msg("...")`; in the legacy IDE and the block files `DwengoUI.t("id")` with the id
+  added to `dashboards/js/src/localization/ide_messages.ts`. Then, in `dashboards/`: `npx lit-localize extract`,
+  translate in `xliff/<lang>.xlf`, `npx lit-localize build` (the generated locales are committed).
 - Keep `.js` imports written with explicit extensions where the existing ESM/webpack setup requires it.
 - Add a new simulation by extending `DwenguinoSimulationScenario` and registering it in
   `DwenguinoIDE/js/src/simulation/dwenguino_simulation.js`.
@@ -105,7 +108,7 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 | Auth / OAuth | `backend/middleware/`, `backend/controllers/oauth.*` |
 | Compilation / upload | `backend/compile/` (see `backend/README.md`), `backend/compilation/` (toolchain) |
 | Shared types | `shared/types/` |
-| Translations | `msg/`, per-app `msg/`, dashboards XLIFF |
+| Translations | `dashboards/js/src/localization/` (IDE texts: `ide_messages.ts`, read with `DwengoUI.t(id)`), `dashboards/xliff/`, languages in `shared/constants/languages.ts` |
 
 For deep refactoring work, use the **Dwenguino Refactorer** agent
 (`.github/agents/refactor.agent.md`) and the **refactor-dwenguino** skill.

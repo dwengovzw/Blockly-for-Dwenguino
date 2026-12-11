@@ -109,7 +109,7 @@ class BaseSocialRobotServo extends RobotComponent{
 
 
     insertHtml(){
-        super.insertHtml(DwenguinoBlocklyLanguageSettings.translate(["servoOptions"]));
+        super.insertHtml(DwengoUI.t("servoOptions"));
     }
 
     toXml(additionalAttributes = ""){
@@ -136,7 +136,7 @@ class BaseSocialRobotServo extends RobotComponent{
 
     createCostumeOptionsDialog(){
         $('#componentOptionsModalBody').append('<div id="componentOptionsCostume" class="ui-widget row mb-4">');
-        $('#componentOptionsCostume').append('<div class="col-md-2">'+ DwenguinoBlocklyLanguageSettings.translate(['servoCostume']) +'</div>');
+        $('#componentOptionsCostume').append('<div class="col-md-2">'+ DwengoUI.t('servoCostume') +'</div>');
         $('#componentOptionsCostume').append('<div id="costume" class="col-md-10"></div>');
 
         

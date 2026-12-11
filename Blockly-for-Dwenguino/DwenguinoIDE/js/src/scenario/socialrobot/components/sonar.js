@@ -21,7 +21,7 @@ class SocialRobotSonar extends RobotComponent{
     }
 
     initComponent(eventBus, id, pins, state, visible, width, height, offsetLeft, offsetTop, htmlClasses){
-        let label = DwenguinoBlocklyLanguageSettings.translate(['sonarSliderLabel']) + " " + id;
+        let label = DwengoUI.t('sonarSliderLabel') + " " + id;
         let sliderId = '' + TypesEnum.SONAR + id;
         this._slider = new Slider(sliderId, 'sensor_options', 0, 200, 0, label, '' , ' cm', 'sonar_slider', true);
 
@@ -32,7 +32,7 @@ class SocialRobotSonar extends RobotComponent{
     }
 
     initComponentFromXml(eventBus, id, xml){
-        let label = DwenguinoBlocklyLanguageSettings.translate(['sonarSliderLabel']) + " " + id;
+        let label = DwengoUI.t('sonarSliderLabel') + " " + id;
         let sliderId = '' + TypesEnum.SONAR + id;
         this._slider = new Slider(sliderId, 'sensor_options', 0, 200, 0, label, '' , ' cm', 'sonar_slider', true);
 
@@ -44,7 +44,7 @@ class SocialRobotSonar extends RobotComponent{
 
     insertHtml(){
         this._slider.oncommit = (value) => this.changeSonarDistance(value);
-        super.insertHtml(DwenguinoBlocklyLanguageSettings.translate(['sonarOptions']));
+        super.insertHtml(DwengoUI.t('sonarOptions'));
     }
 
     changeSonarDistance(value) {

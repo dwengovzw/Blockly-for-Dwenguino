@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="<%= lang %>">
 <head>
     <%# Google Analytics only after consent %>
     <%- include('analytics.ejs') %>
@@ -38,16 +38,16 @@
 
     <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/lib/jquery/jquery-3.1.1.min.js"></script>
 
-    <!-- Import translation fallback file, needs to be loaded before Blockly and DwenguinoBlockly -->
-    <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/msg/fallback.js"></script>
-
     <!-- Blockly from npm (webpack.blockly.cjs), as the global Blockly -->
     <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/dist/blockly/blockly.bundle.js"></script>
     <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/src/goog_shim.js"></script>
 
-    <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/src/language_select.js"></script>
-    <!-- Dwengo's own Blockly texts and block colours, after Blockly's language file -->
-    <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/msg/blockly_dwengo.js"></script>
+    <script src="<%- base_url %>/dwenguinoblockly/DwenguinoIDE/js/dist/blockly/msg/<%= lang %>.js"></script>
+    <%# The block texts (@lit/localize): locale chunk first, then window.DwengoUI.t (ide_i18n_entry.ts) %>
+    <% if (lang !== "en") { %>
+    <script src="<%- base_url %>/dwenguinoblockly/dashboards/js/dist/locale-<%= lang %>.chunk.js"></script>
+    <% } %>
+    <script src="<%- base_url %>/dwenguinoblockly/dashboards/js/dist/ide_i18n.bundle.js"></script>
 
     <script src="<%- base_url %>/dwenguinoblockly/blockly/generators/arduino.js"></script>
     <script src="<%- base_url %>/dwenguinoblockly/blockly/generators/python.js"></script>

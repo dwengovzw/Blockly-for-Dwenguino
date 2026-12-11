@@ -32,7 +32,7 @@ Blockly.Blocks.drawingrobot.HUE = 330;
 
 var drawingrobot_stepper_motor_json = {
   "id": "drawingrobot_stepper_motor",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoStepperMotorBlock']),
+  "message0": DwengoUI.t('dwenguinoStepperMotorBlock'),
   "args0": [
     {
       "type": "input_dummy"
@@ -72,16 +72,16 @@ Blockly.Blocks['drawingrobot_stepper_motor'] = {
 
 var drawingrobot_move_json = {
   "id": "drawingrobot_move",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['drawingrobotMove']),
+  "message0": DwengoUI.t('drawingrobotMove'),
   "args0": [
     {
       "type": "field_dropdown",
       "name": "direction",
       "options": [
-        [DwenguinoBlocklyLanguageSettings.translate(['up']), "0"], 
-        [DwenguinoBlocklyLanguageSettings.translate(['down']), "1"], 
-        [DwenguinoBlocklyLanguageSettings.translate(['left']), "2"], 
-        [DwenguinoBlocklyLanguageSettings.translate(['right']), "3"]
+        [DwengoUI.t('up'), "0"], 
+        [DwengoUI.t('down'), "1"], 
+        [DwengoUI.t('left'), "2"], 
+        [DwengoUI.t('right'), "3"]
       ]
 
   },
@@ -106,7 +106,7 @@ Blockly.Blocks['drawingrobot_move'] = {
 
 var drawingrobot_move_direction_json = {
   "id": "drawingrobot_move_direction",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['drawingrobotMove']),
+  "message0": DwengoUI.t('drawingrobotMove'),
   "args0": [
     {
       "type": "input_value",
@@ -133,7 +133,7 @@ Blockly.Blocks['drawingrobot_move_direction'] = {
 
 var drawingrobot_move_direction_x_y_json = {
   "id": "drawingrobot_move_direction_x_y",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['drawingrobotMoveXY']),
+  "message0": DwengoUI.t('drawingrobotMoveXY'),
   "args0": [
     {
       "type": "input_value",
@@ -161,7 +161,7 @@ Blockly.Blocks['drawingrobot_move_direction_x_y'] = {
 
 var drawingrobot_line_json = {
   "id": "drawingrobot_line",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['drawingrobotLine']),
+  "message0": DwengoUI.t('drawingrobotLine'),
   "args0": [
     {
       "type": "input_value",
@@ -189,7 +189,7 @@ Blockly.Blocks['drawingrobot_line'] = {
 
 var drawingrobot_circle_json = {
   "id": "drawingrobot_circle",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['drawingrobotCircle']),
+  "message0": DwengoUI.t('drawingrobotCircle'),
   "args0": [
     {
       "type": "input_value",
@@ -212,7 +212,7 @@ Blockly.Blocks['drawingrobot_circle'] = {
 
 var drawingrobot_rectangle_json = {
   "id": "drawingrobot_rectangle",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['drawingrobotRectangle']),
+  "message0": DwengoUI.t('drawingrobotRectangle'),
   "args0": [
     {
       "type": "input_value",
@@ -240,7 +240,7 @@ Blockly.Blocks['drawingrobot_rectangle'] = {
 
 var drawingrobot_lift_stylus_json = {
   "id": "drawingrobot_lift_stylus",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['drawingrobotLiftStylus']),
+  "message0": DwengoUI.t('drawingrobotLiftStylus'),
   "previousStatement": null,
   "nextStatement": null,
   "colour": Blockly.Msg.DRAWINGROBOT_HUE,
@@ -255,7 +255,7 @@ Blockly.Blocks['drawingrobot_lift_stylus'] = {
 
 var drawingrobot_lower_stylus_json = {
   "id": "drawingrobot_lower_stylus",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['drawingrobotLowerStylus']),
+  "message0": DwengoUI.t('drawingrobotLowerStylus'),
   "previousStatement": null,
   "nextStatement": null,
   "colour": Blockly.Msg.DRAWINGROBOT_HUE,
@@ -271,7 +271,7 @@ Blockly.Blocks['drawingrobot_lower_stylus'] = {
 
 var drawingrobot_color_json = {
     "id": "drawingrobot_color",
-    "message0": DwenguinoBlocklyLanguageSettings.translate(['drawingrobotChangeColor']),
+    "message0": DwengoUI.t('drawingrobotChangeColor'),
     "args0": [
       {
         "type": "field_colour",
@@ -295,8 +295,8 @@ Blockly.Blocks['drawingrobot_motor_number'] = {
   init: function() {
     this.setColour(Blockly.Msg.DRAWINGROBOT_HUE);
     this.appendDummyInput()
-        .appendField(new Blockly.FieldDropdown([[DwenguinoBlocklyLanguageSettings.translate(['stepperMotorOne']), "33"], [DwenguinoBlocklyLanguageSettings.translate(['stepperMotorTwo']), "34"]]), 'NUMBER')
+        .appendField(new Blockly.FieldDropdown([[DwengoUI.t('stepperMotorOne'), "33"], [DwengoUI.t('stepperMotorTwo'), "34"]]), 'NUMBER')
     this.setOutput(true, 'Number');
-    this.setTooltip(DwenguinoBlocklyLanguageSettings.translate(['stepperMotorTooltip']));
+    this.setTooltip(DwengoUI.t('stepperMotorTooltip'));
   }
 };

@@ -615,6 +615,1578 @@
   <source>Close</source>
   <target>Fermer</target>
 </trans-unit>
+<trans-unit id="uf2HelpTitle">
+  <source>Put the program on your board</source>
+  <target>Mettez le programme sur votre carte</target>
+</trans-unit>
+<trans-unit id="uf2StepConnect">
+  <source>Connect the %1 to your computer with a USB cable.</source>
+  <target>Branchez la carte %1 à votre ordinateur avec un câble USB.</target>
+</trans-unit>
+<trans-unit id="uf2StepBootDwenguinoV3">
+  <source>Press RESET, then press S within half a second.</source>
+  <target>Appuyez sur RESET, puis sur S dans la demi-seconde.</target>
+</trans-unit>
+<trans-unit id="uf2StepBootHalberd">
+  <source>Press the reset button twice, quickly.</source>
+  <target>Appuyez deux fois rapidement sur le bouton reset.</target>
+</trans-unit>
+<trans-unit id="uf2StepDrive">
+  <source>A USB drive called %1 appears.</source>
+  <target>Un lecteur USB nommé %1 apparaît.</target>
+</trans-unit>
+<trans-unit id="uf2StepCopy">
+  <source>Copy %1 onto that drive. The board restarts and runs your program.</source>
+  <target>Copiez %1 sur ce lecteur. La carte redémarre et exécute votre programme.</target>
+</trans-unit>
+<trans-unit id="uf2HelpDontShowAgain">
+  <source>Don't show this again</source>
+  <target>Ne plus afficher</target>
+</trans-unit>
+<trans-unit id="pinNotOnBoardWarning">
+  <source>The %2 board has no pin %1. Choose another pin or another board.</source>
+  <target>La carte %2 n'a pas de broche %1. Choisissez une autre broche ou une autre carte.</target>
+</trans-unit>
+<trans-unit id="pinNoPwmWarning">
+  <source>Pin %1 of the %2 board has no PWM, so it cannot output values between 0 and 255. Choose another pin.</source>
+  <target>La broche %1 de la carte %2 n'a pas de PWM : elle ne peut pas sortir de valeurs entre 0 et 255. Choisissez une autre broche.</target>
+</trans-unit>
+<trans-unit id="pinNoAnalogWarning">
+  <source>Pin %1 of the %2 board cannot read analog values. Choose an A pin.</source>
+  <target>La broche %1 de la carte %2 ne peut pas lire de valeurs analogiques. Choisissez une broche A.</target>
+</trans-unit>
+<trans-unit id="pinNoServoWarning">
+  <source>Pin %1 of the %2 board cannot drive a servo. Choose another pin.</source>
+  <target>La broche %1 de la carte %2 ne peut pas commander un servo. Choisissez une autre broche.</target>
+</trans-unit>
+<trans-unit id="pinNoToneWarning">
+  <source>Pin %1 of the %2 board cannot play a tone. Choose another pin.</source>
+  <target>La broche %1 de la carte %2 ne peut pas jouer de son. Choisissez une autre broche.</target>
+</trans-unit>
+<trans-unit id="arduinoCodeCopied">
+  <source>Arduino code copied to clipboard</source>
+</trans-unit>
+<trans-unit id="title">
+  <source>DwenguinoBlockly</source>
+</trans-unit>
+<trans-unit id="blocks">
+  <source>Blocks</source>
+  <target>Blocs</target>
+</trans-unit>
+<trans-unit id="loadBlocksFileTooltip">
+  <source>Load a blocks file you saved before</source>
+</trans-unit>
+<trans-unit id="saveBlocksFileTooltip">
+  <source>Save the blocks to a local file</source>
+  <target>Save the blocks to a local file.</target>
+</trans-unit>
+<trans-unit id="toggleSimulator">
+  <source>Toggle simulator view.</source>
+</trans-unit>
+<trans-unit id="compileAndDownload">
+  <source>Compile and download the code to transfer it to the Dwenguino.</source>
+</trans-unit>
+<trans-unit id="compileEmptyProgram">
+  <source>Download an empty program.</source>
+</trans-unit>
+<trans-unit id="compileButton">
+  <source>Compile</source>
+</trans-unit>
+<trans-unit id="moreActions">
+  <source>More actions</source>
+</trans-unit>
+<trans-unit id="boardSelection">
+  <source>Board</source>
+</trans-unit>
+<trans-unit id="languageSelection">
+  <source>Language</source>
+</trans-unit>
+<trans-unit id="resizePanes">
+  <source>Drag to resize the editor and the simulator</source>
+</trans-unit>
+<trans-unit id="editorMode">
+  <source>Switch between blocks and code</source>
+</trans-unit>
+<trans-unit id="simulatorTab">
+  <source>Simulator</source>
+</trans-unit>
+<trans-unit id="catLogic">
+  <source>Logic</source>
+  <target>Logique</target>
+</trans-unit>
+<trans-unit id="catLoops">
+  <source>Loops</source>
+  <target>Boucles</target>
+</trans-unit>
+<trans-unit id="catMath">
+  <source>Math</source>
+</trans-unit>
+<trans-unit id="catText">
+  <source>Text</source>
+  <target>Texte</target>
+</trans-unit>
+<trans-unit id="catLists">
+  <source>Lists</source>
+  <target>Listes</target>
+</trans-unit>
+<trans-unit id="catArrays">
+  <source>Arrays</source>
+</trans-unit>
+<trans-unit id="catColour">
+  <source>Colour</source>
+  <target>Couleur</target>
+</trans-unit>
+<trans-unit id="catArduino">
+  <source>Arduino</source>
+</trans-unit>
+<trans-unit id="catVariables">
+  <source>Variables</source>
+</trans-unit>
+<trans-unit id="catFunctions">
+  <source>Functions</source>
+  <target>Fonctions</target>
+</trans-unit>
+<trans-unit id="catDwenguino">
+  <source>Dwenguino</source>
+</trans-unit>
+<trans-unit id="catSocialRobot">
+  <source>Social robot</source>
+  <target>Robot social</target>
+</trans-unit>
+<trans-unit id="catInput">
+  <source>Input</source>
+</trans-unit>
+<trans-unit id="catOutput">
+  <source>Output</source>
+</trans-unit>
+<trans-unit id="catConveyor">
+  <source>Conveyor</source>
+</trans-unit>
+<trans-unit id="catComments">
+  <source>Comments</source>
+  <target>Commentaire</target>
+</trans-unit>
+<trans-unit id="catBoardIO">
+  <source>IO</source>
+</trans-unit>
+<trans-unit id="copy">
+  <source>Copy</source>
+</trans-unit>
+<trans-unit id="createVar">
+  <source>Create variable</source>
+</trans-unit>
+<trans-unit id="examples">
+  <source>Examples</source>
+</trans-unit>
+<trans-unit id="listVariable">
+  <source>list</source>
+  <target>liste</target>
+</trans-unit>
+<trans-unit id="textVariable">
+  <source>text</source>
+  <target>texte</target>
+</trans-unit>
+<trans-unit id="setup">
+  <source>setup</source>
+  <target>initialiser</target>
+</trans-unit>
+<trans-unit id="loop">
+  <source>loop</source>
+  <target>répéter</target>
+</trans-unit>
+<trans-unit id="dwenguino_main_program_structure">
+  <source>The code in the setup block is executed once at the start of the program. The code in the loop is repeated until the program stops.</source>
+  <target>Le code dans le bloc setup est exécuté une fois au début du programme. Le code dans la block répéter est répété jusqu'à ce que le programme s'arrête.</target>
+</trans-unit>
+<trans-unit id="delay_help">
+  <source>Wait a specified amount of milliseconds (1 second = 1000 milliseconds)</source>
+  <target>Attendez une quantité spécifiée de millisecondes (1 milliseconde = 1000 secondes)</target>
+</trans-unit>
+<trans-unit id="delay">
+  <source>delay</source>
+  <target>attends</target>
+</trans-unit>
+<trans-unit id="clearLCD">
+  <source>Clear LCD</source>
+  <target>efface l'écran lcd</target>
+</trans-unit>
+<trans-unit id="dwenguinoLCD">
+  <source>Dwenguino LCD %1 %2 %3 Write text: %4 On row: %5 Starting from column: %6</source>
+  <target>Dwenguino LCD %1 %2 %3 écris du texte: %4 en ligne: %5 À partir de la colonne: %6</target>
+</trans-unit>
+<trans-unit id="pin">
+  <source>pin</source>
+  <target>broche</target>
+</trans-unit>
+<trans-unit id="toneOnPin">
+  <source>Play tone on </source>
+  <target>joue ton sur </target>
+</trans-unit>
+<trans-unit id="frequency">
+  <source>with frequency</source>
+  <target>avec fréquence</target>
+</trans-unit>
+<trans-unit id="noToneOnPin">
+  <source>Stop tone on</source>
+  <target>arrête ton sur</target>
+</trans-unit>
+<trans-unit id="toneOnPinTooltip">
+  <source>Play tone with specific frequency on specified pin</source>
+  <target>Joue une tone avec une fréquence spécifique sur la broche spécifiée</target>
+</trans-unit>
+<trans-unit id="noToneOnPinTooltip">
+  <source>Stop tone on pin</source>
+  <target>Arrête ton sur la broche</target>
+</trans-unit>
+<trans-unit id="sonarTooltip">
+  <source>This sensor reads the distance from a sonar sensor</source>
+  <target>Ce bloc lit la distance d'un capteur sonar</target>
+</trans-unit>
+<trans-unit id="miliseconds">
+  <source>ms</source>
+</trans-unit>
+<trans-unit id="digitalRead">
+  <source>Read digital value from</source>
+  <target>lis la valeur digital de</target>
+</trans-unit>
+<trans-unit id="digitalWriteToPin">
+  <source>Write on</source>
+  <target>Écrire sur</target>
+</trans-unit>
+<trans-unit id="digitalWriteValue">
+  <source>digital value</source>
+  <target>valeur digital</target>
+</trans-unit>
+<trans-unit id="digitalWriteTooltip">
+  <source>Write high or low value to a digital pin of the Dwenguino board</source>
+  <target>Ecrivez logique haut ou logique bas sur une entrée numérique du Dwenguino.</target>
+</trans-unit>
+<trans-unit id="digitalReadTooltip">
+  <source>Read a digital value (1/high or 0/low) from a specified pin</source>
+  <target>Lisez une sortie numérique du Dwenguino (1/logique haut ou 0/logique bas).</target>
+</trans-unit>
+<trans-unit id="high">
+  <source>HIGH</source>
+  <target>HAUTE</target>
+</trans-unit>
+<trans-unit id="low">
+  <source>LOW</source>
+  <target>BAS</target>
+</trans-unit>
+<trans-unit id="highLowTooltip">
+  <source>Represents a high (1) or low (0) value on a pin.</source>
+  <target>Répresente logique haut (1) ou logique bas (0) d'une entrée ou sortie du Dwenguino.</target>
+</trans-unit>
+<trans-unit id="simulator.start">
+  <source>Start</source>
+</trans-unit>
+<trans-unit id="simulator.stop">
+  <source>Stop</source>
+</trans-unit>
+<trans-unit id="simulator.pause">
+  <source>Pause</source>
+</trans-unit>
+<trans-unit id="simulator.step">
+  <source>Step</source>
+  <target>1 pas</target>
+</trans-unit>
+<trans-unit id="simulator.speed">
+  <source>Speed</source>
+  <target>Vitesse</target>
+</trans-unit>
+<trans-unit id="simulator.speedVerySlow">
+  <source>40 times as slow</source>
+  <target>40 fois plus lent</target>
+</trans-unit>
+<trans-unit id="simulator.speedSlow">
+  <source>20 times as slow</source>
+  <target>20 fois plus lent</target>
+</trans-unit>
+<trans-unit id="simulator.speedMedium">
+  <source>10 times as slow</source>
+  <target>10 fois plus lent</target>
+</trans-unit>
+<trans-unit id="simulator.speedFast">
+  <source>5 times as slow</source>
+  <target>5 fois plus lent</target>
+</trans-unit>
+<trans-unit id="simulator.speedVeryFast">
+  <source>2 times as slow</source>
+  <target>2 fois plus lent</target>
+</trans-unit>
+<trans-unit id="simulator.speedRealTime">
+  <source>Real-time</source>
+  <target>Temps réel</target>
+</trans-unit>
+<trans-unit id="simulator.components">
+  <source>Select components</source>
+  <target>Sélectionner les composants</target>
+</trans-unit>
+<trans-unit id="simulator.servo">
+  <source>Servo</source>
+</trans-unit>
+<trans-unit id="simulator.servoDescription">
+  <source>A servo motor is an actuator that can &lt;b&gt;rotate an object over a certain angle&lt;/b&gt;. In the simulator servo motors can be rotated over an angle of 0 to 180 degrees. Servo motors can easily be decorated and are thus ideal to make periodically moving components. With plain servo motor blocks the rotation angle needs to be specified. If you use other predefined blocks such as "wave hands" or "turn eyes" you don't have to specify the angle because it is preprogrammed.</source>
+  <target>Un servomoteur peut tourner selon un certain angle entre 0 et 180 degrés. Lors de l'utilisation du bloc servomoteur, vous incluez l'angle souhaité dans votre programme. Il y a aussi des blocs dans la boîte à outils pour, par exemple, agiter les mains; l'angle est déjà défini dans ces blocs.</target>
+</trans-unit>
+<trans-unit id="simulator.motor">
+  <source>Motor</source>
+</trans-unit>
+<trans-unit id="simulator.dcmotor">
+  <source>DC Motor</source>
+</trans-unit>
+<trans-unit id="simulator.DCMotorDescription">
+  <source>A DC motor rotates completely. You can use it for instance to make your robot drive around on wheels. You have to specify the rotation speed of the motor and the direction of rotation in your program by using numbers between -255 and 255.</source>
+  <target>Un moteur à courant continu ou un moteur DC tourne tout autour. Vous pouvez utiliser un tel moteur pour faire conduire le robot. Vous entrez la vitesse et le sens de rotation du moteur dans votre programme sous la forme d'un nombre de -255 à 255.</target>
+</trans-unit>
+<trans-unit id="simulator.scope">
+  <source>Variables</source>
+</trans-unit>
+<trans-unit id="simulator.alertDebug">
+  <source>The simulation stops when you resume programming.</source>
+  <target>La simulation s'arrête lorsque vous reprenez la programmation</target>
+</trans-unit>
+<trans-unit id="simulator.distance">
+  <source>distance</source>
+</trans-unit>
+<trans-unit id="simulator.scenario">
+  <source>Scenario</source>
+  <target>Scénario</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_spyrograph">
+  <source>Spirograph</source>
+  <target>Spirographe</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_moving">
+  <source>Moving robot</source>
+  <target>Robot mobile</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_wall">
+  <source>Moving robot with wall</source>
+  <target>Robot mobile avec mur</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_socialrobot">
+  <source>Social robot</source>
+  <target>Robot social</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_conveyor">
+  <source>Conveyor belt</source>
+  <target>Convoyeur</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_gripper">
+  <source>Gripper</source>
+  <target>Pince</target>
+</trans-unit>
+<trans-unit id="simulator.scenario_default">
+  <source>Normal board</source>
+  <target>Tableau normal</target>
+</trans-unit>
+<trans-unit id="simulator.code">
+  <source>Code</source>
+</trans-unit>
+<trans-unit id="simulator.pir">
+  <source>PIR sensor</source>
+  <target>Capteur de proximité</target>
+</trans-unit>
+<trans-unit id="simulator.pirDescription">
+  <source>A passif infrared (PIR) sensor allows you to &lt;b&gt;sense motion&lt;/b&gt;, because it detects changes of infrared radiation in its environment. In the simulator you will find a button to simulate these changes of infrared radiation. By pushing the button, you simulate that there is movement, so the PIR sensor will receive the value 1. By releasing the button, the PIR sensor will receive its default value 0.</source>
+  <target>Utilisez ce capteur pour détecter les mouvements. Un bouton est fourni dans le simulateur pour simuler le mouvement en appuyant sur le bouton. Lorsqu'il est détecté, le capteur renvoie un 1, sinon un 0.</target>
+</trans-unit>
+<trans-unit id="simulator.sonar">
+  <source>Sonar</source>
+  <target>Capteur sonar</target>
+</trans-unit>
+<trans-unit id="simulator.sonarDescription">
+  <source>Use this sensor to detect the presence of a person or object and to estimate how far that person or object is from the sensor. In the simulator you will find a slider to simulate the distance between the object and the sensor. The sensor will output the distance in centimeters.</source>
+  <target>Utilisez ce capteur pour détecter une personne ou un objet et déterminer à quelle distance du capteur se trouve la personne ou l'objet. Un curseur est fourni dans le simulateur pour simuler la distance entre l'objet et le capteur. Le capteur renvoie la distance en centimètres.</target>
+</trans-unit>
+<trans-unit id="simulator.led">
+  <source>LED</source>
+</trans-unit>
+<trans-unit id="simulator.ledDescription">
+  <source>A light-emitting diode (LED) is a semiconductor device that &lt;b&gt;emits light&lt;/b&gt; when an electric current passes through it. Different semiconductor materials produce &lt;b&gt;different colors of light&lt;/b&gt;. If the pin is in state HIGHT, the LED will emit light. If the corresponding pin is in state LOW, the LED will be turned off.</source>
+  <target>Dans le simulateur, vous avez des LED de quatre couleurs. Une LED est contrôlée par une broche que vous désignez vous-même. Si la broche est à l'état HAUT, la LED s'allume. A l'état BAS, la LED est éteinte.</target>
+</trans-unit>
+<trans-unit id="simulator.rgbled">
+  <source>RGB LED</source>
+  <target>LED RGB</target>
+</trans-unit>
+<trans-unit id="simulator.ledmatrix">
+  <source>LED matrix</source>
+  <target>Matrice à LED</target>
+</trans-unit>
+<trans-unit id="simulator.ledmatrixsegment">
+  <source>LED matrix</source>
+</trans-unit>
+<trans-unit id="simulator.touch">
+  <source>Touch sensor</source>
+  <target>Capteur touche</target>
+</trans-unit>
+<trans-unit id="simulator.touchDescription">
+  <source>Use the touch sensor to detect if the robot is being touched. In the simulator you will find a button to simulate touching the robot. When the robot is being touched, the touch sensor will output the value '1', otherwise the value '0'.</source>
+  <target>Utilisez ce capteur pour détecter si le robot est touché. Le simulateur dispose d'un bouton pour simuler le toucher en appuyant sur le bouton. Lorsqu'il est touché, le capteur renvoie un 1, sinon un 0.</target>
+</trans-unit>
+<trans-unit id="simulator.lcd">
+  <source>LCD screen</source>
+  <target>Afficheur LCD</target>
+</trans-unit>
+<trans-unit id="simulator.lcdDescription">
+  <source>The LCD display on the Dwengo board is a 16x2 character display with backlight. The text to be displayed should be specified in your program.</source>
+  <target>L'écran LCD contient deux lignes de 16 caractères chacune. Vous ajoutez le texte souhaité à votre programme.</target>
+</trans-unit>
+<trans-unit id="simulator.button">
+  <source>Button</source>
+  <target>Bouton-poussoir</target>
+</trans-unit>
+<trans-unit id="simulator.sound">
+  <source>Sound sensor</source>
+  <target>Capteur de son</target>
+</trans-unit>
+<trans-unit id="simulator.soundDescription">
+  <source>Use the sound sensor to &lt;b&gt;detect sound&lt;/b&gt;. In the simulator you will find a button to simulate the presence of sound. When the sound sensor detects sound it will output the value 1, otherwise it will output the value 0.</source>
+</trans-unit>
+<trans-unit id="simulator.light">
+  <source>Light sensor</source>
+  <target>Capteur de lumière</target>
+</trans-unit>
+<trans-unit id="simulator.buzzer">
+  <source>Buzzer</source>
+  <target>Radiomessageur</target>
+</trans-unit>
+<trans-unit id="simulator.buzzerDescription">
+  <source>The buzzer on the Dwengo board can be used to &lt;b&gt;play a series of tones&lt;/b&gt; or short sound fragments. The height of each tone is controlled by defining the &lt;b&gt;frequency&lt;/b&gt; of the buzzer. Use a delay block to change the length of a tone.</source>
+  <target>Avec le radiomessageur, vous pouvez jouer le son à la fréquence de votre choix. La fréquence souhaitée (en Hz) est incluse dans votre programme. Avec un bloc d'attente, vous déterminez la durée de lecture du son.</target>
+</trans-unit>
+<trans-unit id="simulator.decoration">
+  <source>Decoration</source>
+  <target>Décoration</target>
+</trans-unit>
+<trans-unit id="setLedState">
+  <source>Turn %1 %2</source>
+  <target>mets %1 %2</target>
+</trans-unit>
+<trans-unit id="setLedStateTooltip">
+  <source>Turn an LED on the Dwenguino board on or off</source>
+  <target>Allumer ou éteindre LEdwenguinoDCMotorBlock sur le panneau Dwenguino</target>
+</trans-unit>
+<trans-unit id="ledPinsTooltip">
+  <source>Pick a LED you want to control</source>
+  <target>Choisissez une LED que vous voulez allumer ou éteindre</target>
+</trans-unit>
+<trans-unit id="dwenguinoOn">
+  <source>ON</source>
+  <target>ALLUMÉ</target>
+</trans-unit>
+<trans-unit id="dwenguinoOff">
+  <source>OFF</source>
+  <target>ÉTEINT</target>
+</trans-unit>
+<trans-unit id="dwenguinoOnOffTooltip">
+  <source>Select a value to turn an LED ON or OFF</source>
+  <target>Sélectionnez ALLUMÉ ou ÉTEINT</target>
+</trans-unit>
+<trans-unit id="dwenguinoLedBlock">
+  <source>LED</source>
+</trans-unit>
+<trans-unit id="dwenguinoSonarBlock">
+  <source>sonar %1 %2 %3 trig pin number %4 echo pin number %5</source>
+  <target>Sonar %1 %2 %3 trig pin numéro %4 echo pin numéro %5</target>
+</trans-unit>
+<trans-unit id="dwenguinoServoBlock">
+  <source>Servo motor %1 %2 %3 pin %4 angle %5</source>
+  <target>Servomoteur %1 %2 %3 canal # %4 angle %5</target>
+</trans-unit>
+<trans-unit id="dwenguinoServoDropdownBlock">
+  <source>Servo motor %1</source>
+  <target>Servomoteur %1</target>
+</trans-unit>
+<trans-unit id="dwenguinoServoBlockTooltip">
+  <source>Set one of the servos connected to the Dwenguino to a specified angle between 0 and 180 degrees</source>
+  <target>Réglez l'un des servomoteurs connectés au Dwenguino à un angle spécifié entre 0 et 180 degrés</target>
+</trans-unit>
+<trans-unit id="dwenguinoServoDropdownTooltip">
+  <source>Select one of the two internal servo motors</source>
+  <target>Sélectionnez un des deux servomoteurs internes</target>
+</trans-unit>
+<trans-unit id="dwenguinoDCMotorBlock">
+  <source>DC Motor %1 %2 %3 channel %4 speed %5</source>
+  <target>DC moteur %1 %2 %3 canal %4 vitesse %5</target>
+</trans-unit>
+<trans-unit id="dwenguinoDCMotorBlockTooltip">
+  <source>Set the speed of one of the two Dwenguino motors. Speed = value between -255 (full speed backwards) and 255 (full speed forwards)</source>
+  <target>Réglez la vitesse d'un des deux moteurs connectés au Dwenguino. Vitesse = valeur comprise entre -255 (pleine vitesse en arrière) et 255 (pleine vitesse en avant)</target>
+</trans-unit>
+<trans-unit id="dwenguinoAnalogWrite">
+  <source>Write to %1 analog value %2</source>
+  <target>Écrivez sur %1 valeur analogiques %2</target>
+</trans-unit>
+<trans-unit id="dwenguinoAnalogWriteTooltip">
+  <source>Read a value between 0 and 255 from the specified pin</source>
+  <target>Lisez une valeur entre 0 et 255 de la broche spécifiée</target>
+</trans-unit>
+<trans-unit id="dwenguinoAnalogRead">
+  <source>Read analog value from %1</source>
+  <target>Lisez la valeur analogique de %1</target>
+</trans-unit>
+<trans-unit id="digitalReadSwitch">
+  <source>Read switch %1</source>
+  <target>Lis bouton %1</target>
+</trans-unit>
+<trans-unit id="digitalReadSwitchTooltip">
+  <source>Read value from one of the Dwenguino switches</source>
+  <target>lisez la valeur de l'un des boutons Dwenguino</target>
+</trans-unit>
+<trans-unit id="waitForSwitch">
+  <source>wait until button %1 is pressed</source>
+  <target>attends que le bouton %1 soit pressé</target>
+</trans-unit>
+<trans-unit id="north">
+  <source>North</source>
+  <target>Nord</target>
+</trans-unit>
+<trans-unit id="east">
+  <source>East</source>
+  <target>Est</target>
+</trans-unit>
+<trans-unit id="south">
+  <source>South</source>
+  <target>Sud</target>
+</trans-unit>
+<trans-unit id="west">
+  <source>West</source>
+  <target>Ouest</target>
+</trans-unit>
+<trans-unit id="center">
+  <source>Center</source>
+  <target>Centre</target>
+</trans-unit>
+<trans-unit id="ledsReg">
+  <source>LEDS</source>
+</trans-unit>
+<trans-unit id="dwenguinoLedsRegTooltip">
+  <source>You can turn leds 0 to 7 on using a binary number. For example 0b00001111 will turn leds 0 to 3 on and the rest off</source>
+  <target>Vous pouvez allumer les LEDS de 0 à 7 en utilisant un nombre binaire. Par exemple, 0b00001111 allume les LEDS 0 à 3 et éteint les autres.</target>
+</trans-unit>
+<trans-unit id="pressed">
+  <source>PRESSED</source>
+  <target>PRESSE</target>
+</trans-unit>
+<trans-unit id="notPressed">
+  <source>NOT PRESSED</source>
+  <target>PAS PRESSE</target>
+</trans-unit>
+<trans-unit id="pressedTooltip">
+  <source>Represents the state of a button. Use these values to compare to the actual button state</source>
+  <target>Représente la valeur du bouton. Utilisez ces valeurs pour les comparer à l'état réel du bouton.</target>
+</trans-unit>
+<trans-unit id="create">
+  <source>Create</source>
+  <target>Créer</target>
+</trans-unit>
+<trans-unit id="socialRobotRgbLedBlock">
+  <source>RGB LED</source>
+</trans-unit>
+<trans-unit id="socialRobotPinRed">
+  <source>pin red</source>
+  <target>broche rouge</target>
+</trans-unit>
+<trans-unit id="socialRobotPinGreen">
+  <source>pin green</source>
+  <target>broche verte</target>
+</trans-unit>
+<trans-unit id="socialRobotPinBlue">
+  <source>pin blue</source>
+  <target>broche bleue</target>
+</trans-unit>
+<trans-unit id="socialRobotRgbLedOffBlock">
+  <source>Turn the RGB LED off with</source>
+  <target>Éteignez la LED RVB avec</target>
+</trans-unit>
+<trans-unit id="socialRobotRgbColorBlock">
+  <source>RGB color %1</source>
+  <target>couleur RGB %1</target>
+</trans-unit>
+<trans-unit id="socialRobotRgbColor">
+  <source>red %1 green %2 blue %3</source>
+  <target>rouge %1 vert %2 bleu %3</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixImageBlock">
+  <source>Display pattern on LED matrix</source>
+  <target>Montrez le dessin sur un segment de la matrice à LED</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixImageBlockTooltip">
+  <source>Show the given led pattern on the LED matrix display.</source>
+  <target>Montrez le dessin sur un segment de la matrice à LED.</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixEyePatternBlock">
+  <source>Display eye pattern</source>
+  <target>Montrez le dessin de l'oeil</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixEyePatternBlockTooltip">
+  <source>Show the given eye pattern on the LED matrix display.</source>
+  <target>Montrez le dessin de l'oeil selectionné sur la matrice à LED.</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixEyePatternSegmentBlock">
+  <source>on LED matrix</source>
+  <target>sur le segment de la matrice à LED</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixClearSegmentBlock">
+  <source>Clear LED matrix</source>
+  <target>Débarassez un segment de la matrice à LED</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixClearSegmentBlockTooltip">
+  <source>Clear a segment of the LED matrix display.</source>
+  <target>Débarassez un segment de la matrice à LED.</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixClearDisplayBlock">
+  <source>Clear LED matrix</source>
+  <target>Débarassez la matrice à LED</target>
+</trans-unit>
+<trans-unit id="socialRobotLedmatrixClearDisplayBlockTooltip">
+  <source>Clear the complete LED matrix display.</source>
+  <target>Débarassez la matrice à LED complètement.</target>
+</trans-unit>
+<trans-unit id="socialrobotSetPinState">
+  <source>Set %1 %2</source>
+  <target>Mets %1 %2</target>
+</trans-unit>
+<trans-unit id="socialrobotServoBlock">
+  <source>Servo motor %1 %2 %3 pin %4 angle %5</source>
+  <target>Servo moteur %1 %2 %3 broche %4 angle %5</target>
+</trans-unit>
+<trans-unit id="socialrobotWaveArmesBlock">
+  <source>Wave arms %1 %2 Servo pin right arm %3 %4 Servo left arm %5 %6</source>
+  <target>Saluez avec les mains %1 %2 Servo main droite %3 %4 Servo main gauche %5 %6</target>
+</trans-unit>
+<trans-unit id="socialRobotArmsDownBlock">
+  <source>Put arms down %1 %2 %3 Servo pin right arm %4 %5 Servo pin left arm %6 %7</source>
+  <target>Baissez les mains  %1 %2 %3 Servo main droite %4 %5 Servo main gauche %6 %7</target>
+</trans-unit>
+<trans-unit id="socialRobotArmsUpBlock">
+  <source>Put arms up %1 %2 %3 Servo pin right arm %4 %5 Servo pin left arm %6 %7</source>
+  <target>Levez les mains %1 %2 %3 Servo main droite %4 %5 Servo main gauche %6 %7</target>
+</trans-unit>
+<trans-unit id="socialRobotEyesLeftBlock">
+  <source>Turn eyes left %1 %2 %3 Servo pin left eye %4 %5 Servo pin right eye %6 %7</source>
+  <target>Tournez les yeux à gauche %1 %2 %3 Servo oeil gauche %4 %5 Servo oeil droit %6 %7</target>
+</trans-unit>
+<trans-unit id="socialRobotEyesRightBlock">
+  <source>Turn eyes right %1 %2 %3 Servo pin left eye %4 %5 Servo pin right eye %6 %7</source>
+  <target>Tournez les yeux à droit %1 %2 %3 Servo oeil gauche %4 %5 Servo oeil droit %6 %7</target>
+</trans-unit>
+<trans-unit id="sonarSliderLabel">
+  <source>Sonar distance</source>
+  <target>Distance ultrason</target>
+</trans-unit>
+<trans-unit id="soundButtonLabel">
+  <source>Sound button</source>
+  <target>Bouton son</target>
+</trans-unit>
+<trans-unit id="touchButtonLabel">
+  <source>Touch button</source>
+  <target>Bouton touche</target>
+</trans-unit>
+<trans-unit id="lightSensorSliderLabel">
+  <source>Light sensor slider</source>
+  <target>Bouton capteur lumière</target>
+</trans-unit>
+<trans-unit id="options">
+  <source>Options</source>
+</trans-unit>
+<trans-unit id="servoCostume">
+  <source>Costume</source>
+</trans-unit>
+<trans-unit id="servoOptions">
+  <source>Servo motor options</source>
+  <target>Options du servo moteur</target>
+</trans-unit>
+<trans-unit id="sonarOptions">
+  <source>Sonar sensor options</source>
+  <target>Options du capteur ultrason</target>
+</trans-unit>
+<trans-unit id="pirOptions">
+  <source>PIR sensor options</source>
+  <target>Options du capteur PIR/mouvement</target>
+</trans-unit>
+<trans-unit id="soundOptions">
+  <source>Sound sensor options</source>
+  <target>Options du capteur de son</target>
+</trans-unit>
+<trans-unit id="touchOptions">
+  <source>Touch sensor options</source>
+  <target>Options du capteur de touche</target>
+</trans-unit>
+<trans-unit id="buttonOptions">
+  <source>Button options</source>
+  <target>Options du boutoun-poussoir</target>
+</trans-unit>
+<trans-unit id="rgbLedOptions">
+  <source>RGB LED options</source>
+  <target>Options du LED RGB</target>
+</trans-unit>
+<trans-unit id="ledmatrixOptions">
+  <source>Led  Matrix Options</source>
+</trans-unit>
+<trans-unit id="ledOptions">
+  <source>LED options</source>
+  <target>Options du LED</target>
+</trans-unit>
+<trans-unit id="buzzerOptions">
+  <source>Buzzer options</source>
+</trans-unit>
+<trans-unit id="colorOptions">
+  <source>Color</source>
+  <target>Couleur</target>
+</trans-unit>
+<trans-unit id="downloadError">
+  <source>&lt;h3&gt;Sorry, I was unable to download your code&lt;/h3&gt;</source>
+</trans-unit>
+<trans-unit id="compileError">
+  <source>The code could not be compiled.
+You should check your code, did you forget a block somewhere?</source>
+  <target>Le code n'a pas pu être compilé.
+Vérifiez s'il y a une erreur dans votre programme, avez-vous oublié un bloc quelque part ?</target>
+</trans-unit>
+<trans-unit id="compileErrors.title">
+  <source>Your program has an error</source>
+</trans-unit>
+<trans-unit id="compileErrors.line">
+  <source>Line %1</source>
+</trans-unit>
+<trans-unit id="compileErrors.fixFirst">
+  <source>Start with the first error: the others are often caused by it.</source>
+</trans-unit>
+<trans-unit id="compileErrors.showOutput">
+  <source>Show the compiler output</source>
+</trans-unit>
+<trans-unit id="compileErrors.missingSemicolon">
+  <source>A semicolon (;) is missing. Look at the end of the line before this one.</source>
+</trans-unit>
+<trans-unit id="compileErrors.notDeclared">
+  <source>The computer does not know '%1'. Check the spelling (capital letters count) and that you declared it before you use it here.</source>
+</trans-unit>
+<trans-unit id="compileErrors.notAType">
+  <source>'%1' is not a known type here. Check the spelling, and check that this code is inside a function such as setup() or loop().</source>
+</trans-unit>
+<trans-unit id="compileErrors.missingCloseBrace">
+  <source>A closing brace } is missing. Every { needs a matching }.</source>
+</trans-unit>
+<trans-unit id="compileErrors.extraCloseBrace">
+  <source>There is one } too many, or a { is missing before it.</source>
+</trans-unit>
+<trans-unit id="compileErrors.functionInFunction">
+  <source>A function starts inside another function. Probably a } is missing at the end of the function above.</source>
+</trans-unit>
+<trans-unit id="compileErrors.missingParenthesis">
+  <source>A closing parenthesis ) is missing. Every ( needs a matching ).</source>
+</trans-unit>
+<trans-unit id="compileErrors.unclosedText">
+  <source>Text that starts with %1 must also end with %1, on the same line.</source>
+</trans-unit>
+<trans-unit id="compileErrors.strayCharacter">
+  <source>This line contains a character that is not allowed in code, often a curly quote or another special character from copied text. Type it again yourself.</source>
+</trans-unit>
+<trans-unit id="compileErrors.declaredTwice">
+  <source>'%1' is declared twice. Give the second one another name, or leave out its type to use the first one.</source>
+</trans-unit>
+<trans-unit id="compileErrors.wrongType">
+  <source>A value of type '%1' cannot be used where a '%2' is needed.</source>
+</trans-unit>
+<trans-unit id="compileErrors.tooManyArguments">
+  <source>The function '%1' gets more values than it expects.</source>
+</trans-unit>
+<trans-unit id="compileErrors.tooFewArguments">
+  <source>The function '%1' gets fewer values than it expects.</source>
+</trans-unit>
+<trans-unit id="compileErrors.returnWithoutValue">
+  <source>This function must give back a value: write a value after return.</source>
+</trans-unit>
+<trans-unit id="compileErrors.returnValueFromVoid">
+  <source>A void function cannot give back a value. Remove the value after return, or change void into the right type.</source>
+</trans-unit>
+<trans-unit id="compileErrors.elseWithoutIf">
+  <source>This else has no if right before it. Check the braces { } around the if.</source>
+</trans-unit>
+<trans-unit id="compileErrors.notAssignable">
+  <source>Only a variable can store a value: the left side of = must be a variable.</source>
+</trans-unit>
+<trans-unit id="compileErrors.breakOutsideLoop">
+  <source>break and continue can only be used inside a loop.</source>
+</trans-unit>
+<trans-unit id="compileErrors.missingValue">
+  <source>A value is missing before '%1'.</source>
+</trans-unit>
+<trans-unit id="compileErrors.missingFile">
+  <source>The library '%1' does not exist. Check the name after #include.</source>
+</trans-unit>
+<trans-unit id="compileErrors.undefinedFunction">
+  <source>The function '%1' is used, but it is not written anywhere. Check the spelling, or add the function. Every program needs setup() and loop().</source>
+</trans-unit>
+<trans-unit id="clear">
+  <source>Clear</source>
+  <target>Supprimer</target>
+</trans-unit>
+<trans-unit id="save">
+  <source>Save</source>
+  <target>Sauvegarder</target>
+</trans-unit>
+<trans-unit id="cancel">
+  <source>Cancel</source>
+</trans-unit>
+<trans-unit id="delete">
+  <source>Delete</source>
+</trans-unit>
+<trans-unit id="open">
+  <source>Open</source>
+</trans-unit>
+<trans-unit id="confirm_close">
+  <source>Are you sure you want to leave the page?
+Your current program will be lost.</source>
+</trans-unit>
+<trans-unit id="dwenguinoStepperMotorBlock">
+  <source>stepper-motor %1 %2 %3 nummer %4 aantal stappen %5</source>
+  <target>moteur pas-à-pas %1 %2 %3 numéro %4 nombre de pas %5</target>
+</trans-unit>
+<trans-unit id="drawingrobotMove">
+  <source>Verplaats de stift onder een van hoek %1 graden met %2 stappen</source>
+  <target>Déplacez le marqueur %1 degrés par %2 pas</target>
+</trans-unit>
+<trans-unit id="drawingrobotMoveXY">
+  <source>Verplaats de stift %1 naar rechts en %2 naar links</source>
+  <target>Déplacez le marqueur %1 vers la droite et %2 vers la gauche</target>
+</trans-unit>
+<trans-unit id="drawingrobotLine">
+  <source>Teken een lijn naar x: %1 y: %2</source>
+  <target>Dessinez une ligne vers x : %1 y : %2</target>
+</trans-unit>
+<trans-unit id="drawingrobotCircle">
+  <source>Teken een cirkel met straal: %1</source>
+  <target>Dessinez un cercle de rayon %1</target>
+</trans-unit>
+<trans-unit id="drawingrobotRectangle">
+  <source>Teken een rechthoek met breedte: %1 en hoogte: %2</source>
+  <target>Dessinez un rectangle de largeur : %1 et de hauteur : %2</target>
+</trans-unit>
+<trans-unit id="drawingrobotLiftStylus">
+  <source>Stift opheffen</source>
+  <target>Soulevez le marqueur</target>
+</trans-unit>
+<trans-unit id="drawingrobotLowerStylus">
+  <source>Stift neerzetten</source>
+  <target>Posez le marqueur</target>
+</trans-unit>
+<trans-unit id="drawingrobotChangeColor">
+  <source>Kleur %1</source>
+  <target>Couleur %1</target>
+</trans-unit>
+<trans-unit id="up">
+  <source>omhoog</source>
+  <target>en haut</target>
+</trans-unit>
+<trans-unit id="down">
+  <source>omlaag</source>
+  <target>en bas</target>
+</trans-unit>
+<trans-unit id="left">
+  <source>links</source>
+  <target>gauche</target>
+</trans-unit>
+<trans-unit id="right">
+  <source>rechts</source>
+  <target>droite</target>
+</trans-unit>
+<trans-unit id="bounds">
+  <source>Opgelet
+Je probeert buiten het papier te tekenen</source>
+  <target> Attention
+Vous essayez de dessiner en dehors du papier</target>
+</trans-unit>
+<trans-unit id="drawingrobotgrid">
+  <source>raster</source>
+  <target>grille</target>
+</trans-unit>
+<trans-unit id="colorpicker">
+  <source>Kleur</source>
+  <target>Couleur</target>
+</trans-unit>
+<trans-unit id="drawingrobotSaveImage">
+  <source>Tekening opslaan</source>
+  <target>Sauvegarder dessin</target>
+</trans-unit>
+<trans-unit id="drawingrobotDrawing">
+  <source>Tekening</source>
+  <target>Dessin</target>
+</trans-unit>
+<trans-unit id="stepperMotorOne">
+  <source>STEPPER1</source>
+</trans-unit>
+<trans-unit id="stepperMotorTwo">
+  <source>STEPPER2</source>
+</trans-unit>
+<trans-unit id="stepperMotorTooltip">
+  <source>Select which stepper motor from the plotter robot you want to use.</source>
+  <target>Choisissez lequel des deux moteurs du robot de dessin que vous souhaitez contrôler.</target>
+</trans-unit>
+<trans-unit id="triggerPin">
+  <source>Trigger pin</source>
+</trans-unit>
+<trans-unit id="echoPin">
+  <source>Echo pin</source>
+</trans-unit>
+<trans-unit id="defaultTabTitle">
+  <source>New tab</source>
+</trans-unit>
+<trans-unit id="send">
+  <source>Send</source>
+</trans-unit>
+<trans-unit id="cookieConsent.close">
+  <source>Close</source>
+  <target>Fermer</target>
+</trans-unit>
+<trans-unit id="cookieConsent.cookieConsent">
+  <source>We use cookies that the simulator needs. With your permission we also use Google Analytics to see how the site is used. </source>
+  <target>Nous utilisons les cookies nécessaires au simulateur. Avec votre accord, nous utilisons aussi Google Analytics pour voir comment le site est utilisé. </target>
+</trans-unit>
+<trans-unit id="cookieConsent.cookieInfo">
+  <source>More information</source>
+  <target>Plus d'informations</target>
+</trans-unit>
+<trans-unit id="cookieConsent.accept">
+  <source>Allow Google Analytics</source>
+  <target>Autoriser Google Analytics</target>
+</trans-unit>
+<trans-unit id="cookieConsent.refuse">
+  <source>Only necessary cookies</source>
+  <target>Cookies nécessaires uniquement</target>
+</trans-unit>
+<trans-unit id="cookieConsent.whatAreCookiesTitle">
+  <source>Cookies on this site</source>
+  <target>Les cookies sur ce site</target>
+</trans-unit>
+<trans-unit id="cookieConsent.whatAreCookiesDescription1">
+  <source>Cookies are small text files that a website stores on your computer, for example to remember that you are logged in or which language you chose.</source>
+  <target>Les cookies sont de petits fichiers texte qu'un site web enregistre sur votre ordinateur, par exemple pour se souvenir que vous êtes connecté ou de la langue choisie.</target>
+</trans-unit>
+<trans-unit id="cookieConsent.whatAreCookiesDescription2">
+  <source>We use cookies only for what is described below. We do not sell data and do not use cookies for advertising.</source>
+  <target>Nous utilisons les cookies uniquement pour ce qui est décrit ci-dessous. Nous ne vendons pas de données et n'utilisons pas de cookies à des fins publicitaires.</target>
+</trans-unit>
+<trans-unit id="cookieConsent.whichCookiesTitle">
+  <source>Which cookies does this site use?</source>
+  <target>Quels cookies ce site utilise-t-il ?</target>
+</trans-unit>
+<trans-unit id="cookieConsent.whatAreNecessaryCookiesTitle">
+  <source>Necessary cookies</source>
+  <target>Cookies nécessaires</target>
+</trans-unit>
+<trans-unit id="cookieConsent.whatAreNecessaryCookiesDescription">
+  <source>These cookies are needed for the site to work. They do not need your permission.</source>
+  <target>Ces cookies sont nécessaires au fonctionnement du site. Ils ne demandent pas votre accord.</target>
+</trans-unit>
+<trans-unit id="cookieConsent.dwengoCookieTitle">
+  <source>Login (Dwengo cookie)</source>
+  <target>Connexion (cookie Dwengo)</target>
+</trans-unit>
+<trans-unit id="cookieConsent.dwengoCookieDescription">
+  <source>When you log in, a cookie remembers that you are logged in, so you can save your programs. It is made by Dwengo vzw, only used by this site, and expires after 24 hours. Your language and the settings of the simulator are stored in your browser.</source>
+  <target>Lorsque vous vous connectez, un cookie retient que vous êtes connecté, afin que vous puissiez enregistrer vos programmes. Il est créé par Dwengo vzw, utilisé uniquement par ce site et expire après 24 heures. Votre langue et les réglages du simulateur sont enregistrés dans votre navigateur.</target>
+</trans-unit>
+<trans-unit id="cookieConsent.analyticsCookieTitle">
+  <source>Usage statistics (Google Analytics, only with your permission)</source>
+  <target>Statistiques d'utilisation (Google Analytics, uniquement avec votre accord)</target>
+</trans-unit>
+<trans-unit id="cookieConsent.analyticsCookieDescription">
+  <source>If you allow it, Google Analytics stores cookies (_ga) to count visits and to show us which parts of the site are used. The data is processed by Google. Without your permission Google Analytics is not loaded. You can change your choice here at any time.</source>
+  <target>Si vous l'autorisez, Google Analytics enregistre des cookies (_ga) pour compter les visites et nous montrer quelles parties du site sont utilisées. Les données sont traitées par Google. Sans votre accord, Google Analytics n'est pas chargé. Vous pouvez modifier votre choix ici à tout moment.</target>
+</trans-unit>
+<trans-unit id="cookieConsent.analyticsGranted">
+  <source>You allowed Google Analytics.</source>
+  <target>Vous avez autorisé Google Analytics.</target>
+</trans-unit>
+<trans-unit id="cookieConsent.analyticsDenied">
+  <source>Google Analytics is off.</source>
+  <target>Google Analytics est désactivé.</target>
+</trans-unit>
+<trans-unit id="dropzone.dictSelectFile">
+  <source>Select a file.</source>
+  <target>Sélectionner un fichier</target>
+</trans-unit>
+<trans-unit id="dropzone.dictChooseFile">
+  <source>Choose file</source>
+  <target>Choisissez un fichier</target>
+</trans-unit>
+<trans-unit id="dropzone.dictDefaultMessage">
+  <source>Drop files here to upload</source>
+  <target>Déposer des fichiers ici pour les télécharger</target>
+</trans-unit>
+<trans-unit id="dropzone.dictFallbackMessage">
+  <source>Your browser does not support drag'n'drop file uploads.</source>
+  <target>Votre navigateur ne prend pas en charge le téléchargement de fichiers déroulants</target>
+</trans-unit>
+<trans-unit id="dropzone.dictFileTooBig">
+  <source>File is too big ({{filesize}}MiB). Max filesize: {{maxFilesize}}MiB.</source>
+  <target>Le fichier est trop gros ({{filesize}}MiB). Taille maximale du fichier: {{maxFilesize}}MiB.</target>
+</trans-unit>
+<trans-unit id="dropzone.dictFallbackText">
+  <source>Please use the fallback form below to upload your files like in the olden days.</source>
+  <target>Veuillez utiliser le formulaire de repli ci-dessous pour télécharger vos fichiers comme autrefois.</target>
+</trans-unit>
+<trans-unit id="dropzone.dictInvalidFileType">
+  <source>You can't upload files of this type.</source>
+  <target>Vous ne pouvez pas télécharger des fichiers de ce type.</target>
+</trans-unit>
+<trans-unit id="dropzone.dictResponseError">
+  <source>Server responded with {{statusCode}} code.</source>
+  <target>Le serveur a répondu avec le code {{statusCode}}.</target>
+</trans-unit>
+<trans-unit id="dropzone.dictCancelUpload">
+  <source>Cancel upload</source>
+  <target>Annuler le téléchargement</target>
+</trans-unit>
+<trans-unit id="dropzone.dictCancelUploadConfirmation">
+  <source>Are you sure you want to cancel this upload?</source>
+  <target>Êtes-vous sûr de vouloir annuler ce téléchargement ?</target>
+</trans-unit>
+<trans-unit id="dropzone.dictRemoveFile">
+  <source>Remove file</source>
+  <target>Supprimer le fichier</target>
+</trans-unit>
+<trans-unit id="dropzone.dictMaxFilesExceeded">
+  <source>You can not upload any more files.</source>
+  <target>Vous ne pouvez plus télécharger de fichiers</target>
+</trans-unit>
+<trans-unit id="dropzone.dictUploadBlocks">
+  <source>Upload blocks</source>
+  <target>Téléchargement de blocs</target>
+</trans-unit>
+<trans-unit id="dropzone.dictFileNotSupported">
+  <source>This file is not supported.</source>
+  <target>Ce fichier n'est pas pris en charge.</target>
+</trans-unit>
+<trans-unit id="ledmatrix.restPosition">
+  <source>Rest position</source>
+  <target>Reposez</target>
+</trans-unit>
+<trans-unit id="ledmatrix.blink1">
+  <source>Blink 1</source>
+  <target>Clignez 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.blink2">
+  <source>Blink 2</source>
+  <target>Clignez 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.blink3">
+  <source>Blink 3</source>
+  <target>Clignez 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.blink4">
+  <source>Blink 4</source>
+  <target>Clignez 4</target>
+</trans-unit>
+<trans-unit id="ledmatrix.blink5">
+  <source>Blink 5</source>
+  <target>Clignez 5</target>
+</trans-unit>
+<trans-unit id="ledmatrix.right1">
+  <source>Right 1</source>
+  <target>Droit 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.right2">
+  <source>Right 2</source>
+  <target>Droit 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.left1">
+  <source>Left 1</source>
+  <target>Gauche 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.left2">
+  <source>Left 2</source>
+  <target>Gauche 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.up1">
+  <source>Up 1</source>
+  <target>Haut 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.up2">
+  <source>Up 2</source>
+  <target>Haut 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.up3">
+  <source>Up 3</source>
+  <target>Haut 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.down1">
+  <source>Down 1</source>
+  <target>Bas 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.down2">
+  <source>Down 2</source>
+  <target>Bas 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.down3">
+  <source>Down 3</source>
+  <target>Bas 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryLeft1">
+  <source>Angry left 1</source>
+  <target>Fâché gauche 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryLeft2">
+  <source>Angry left 2</source>
+  <target>Fâché gauche 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryLeft3">
+  <source>Angry left 3</source>
+  <target>Fâché gauche 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryLeft4">
+  <source>Angry left 4</source>
+  <target>Fâché gauche 4</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryRight1">
+  <source>Angry right 1</source>
+  <target>Fâché droit 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryRight2">
+  <source>Angry right 2</source>
+  <target>Fâché droit 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryRight3">
+  <source>Angry right 3</source>
+  <target>Fâché droit 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.angryRight4">
+  <source>Angry right 4</source>
+  <target>Fâché droit 4</target>
+</trans-unit>
+<trans-unit id="ledmatrix.sadLeft1">
+  <source>Sad left 1</source>
+  <target>Triste gauche 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.sadLeft2">
+  <source>Sad left 2</source>
+  <target>Triste gauche 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.sadLeft3">
+  <source>Sad left 3</source>
+  <target>Triste gauche 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.sadRight1">
+  <source>Sad right 1</source>
+  <target>Triste droit 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.sadRight2">
+  <source>Sad right 2</source>
+  <target>Triste droit 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.sadRight3">
+  <source>Sad right 3</source>
+  <target>Triste droit 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.evilLeft1">
+  <source>Evil left 1</source>
+  <target>Menaçant gauche 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.evilLeft2">
+  <source>Evil left 2</source>
+  <target>Menaçant gauche 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.evilRight1">
+  <source>Evil right 1</source>
+  <target>Menaçant droit 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.evilRight2">
+  <source>Evil right 2</source>
+  <target>Menaçant droit 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanHorizontal1">
+  <source>Scan horizontal 1</source>
+  <target>Scrutez horizontal 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanHorizontal2">
+  <source>Scan horizontal 2</source>
+  <target>Scrutez horizontal 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanHorizontal3">
+  <source>Scan horizontal 3</source>
+  <target>Scrutez horizontal 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanHorizontal4">
+  <source>Scan horizontal 4</source>
+  <target>Scrutez horizontal 4</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanVertical1">
+  <source>Scan vertical 1</source>
+  <target>Scrutez vertical 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanVertical2">
+  <source>Scan vertical 2</source>
+  <target>Scrutez vertical 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanVertical3">
+  <source>Scan vertical 3</source>
+  <target>Scrutez vertical 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanVertical4">
+  <source>Scan vertical 4</source>
+  <target>Scrutez vertical 4</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanVertical5">
+  <source>Scan vertical 5</source>
+  <target>Scrutez vertical 5</target>
+</trans-unit>
+<trans-unit id="ledmatrix.scanVertical6">
+  <source>Scan vertical 6</source>
+  <target>Scrutez vertical 6</target>
+</trans-unit>
+<trans-unit id="ledmatrix.rip1">
+  <source>RIP 1</source>
+</trans-unit>
+<trans-unit id="ledmatrix.rip2">
+  <source>RIP 2</source>
+</trans-unit>
+<trans-unit id="ledmatrix.peering1">
+  <source>Peering 1</source>
+  <target>Regardez 1</target>
+</trans-unit>
+<trans-unit id="ledmatrix.peering2">
+  <source>Peering 2</source>
+  <target>Regardez 2</target>
+</trans-unit>
+<trans-unit id="ledmatrix.peering3">
+  <source>Peering 3</source>
+  <target>Regardez 3</target>
+</trans-unit>
+<trans-unit id="ledmatrix.peering4">
+  <source>Peering 4</source>
+  <target>Regardez 4</target>
+</trans-unit>
+<trans-unit id="socialrobot.plain">
+  <source>Default</source>
+  <target>Standard</target>
+</trans-unit>
+<trans-unit id="socialrobot.eye">
+  <source>Eye</source>
+  <target>Oeil</target>
+</trans-unit>
+<trans-unit id="socialrobot.righthand">
+  <source>Right hand</source>
+  <target>Main droite</target>
+</trans-unit>
+<trans-unit id="socialrobot.lefthand">
+  <source>Left hand</source>
+  <target>Main gauche</target>
+</trans-unit>
+<trans-unit id="pinNames.digitalPin">
+  <source>digital pin</source>
+</trans-unit>
+<trans-unit id="pinNames.analogPin">
+  <source>analog pin</source>
+</trans-unit>
+<trans-unit id="pinNames.redPin">
+  <source>red pin</source>
+</trans-unit>
+<trans-unit id="pinNames.greenPin">
+  <source>green pin</source>
+</trans-unit>
+<trans-unit id="pinNames.bluePin">
+  <source>blue pin</source>
+</trans-unit>
+<trans-unit id="pinNames.triggerPin">
+  <source>trigger pin</source>
+</trans-unit>
+<trans-unit id="pinNames.echoPin">
+  <source>echo pin</source>
+</trans-unit>
+<trans-unit id="conveyor.chooseImage">
+  <source>Choose image</source>
+  <target>Choose an image</target>
+</trans-unit>
+<trans-unit id="conveyor.importImage">
+  <source>Import image</source>
+  <target>Import an image</target>
+</trans-unit>
+<trans-unit id="conveyor.clear">
+  <source>Clear</source>
+</trans-unit>
+<trans-unit id="conveyor.ready">
+  <source>Ready</source>
+</trans-unit>
+<trans-unit id="conveyor.cancel">
+  <source>Cancel</source>
+</trans-unit>
+<trans-unit id="conveyor.preview">
+  <source>Preview</source>
+</trans-unit>
+<trans-unit id="conveyor.saveImage">
+  <source>Save image</source>
+</trans-unit>
+<trans-unit id="conveyor.imageDownloadName">
+  <source>MyDwenguinoConveyor</source>
+</trans-unit>
+<trans-unit id="conveyor.ledStripBlock">
+  <source>RGB-LED strip</source>
+</trans-unit>
+<trans-unit id="conveyor.red">
+  <source>Red</source>
+  <target>red</target>
+</trans-unit>
+<trans-unit id="conveyor.green">
+  <source>Green</source>
+  <target>green</target>
+</trans-unit>
+<trans-unit id="conveyor.blue">
+  <source>Blue</source>
+  <target>blue</target>
+</trans-unit>
+<trans-unit id="conveyor.pin">
+  <source>pin</source>
+</trans-unit>
+<trans-unit id="conveyor.dataPin">
+  <source>data pin</source>
+</trans-unit>
+<trans-unit id="conveyor.clockPin">
+  <source>clock pin</source>
+</trans-unit>
+<trans-unit id="conveyor.colorBlock">
+  <source>color LED</source>
+</trans-unit>
+<trans-unit id="conveyor.rgbSensorBlock">
+  <source>RGB color sensor</source>
+</trans-unit>
+<trans-unit id="conveyor.rgbSensorPin">
+  <source>output pin</source>
+</trans-unit>
+<trans-unit id="conveyor.buttonBlock">
+  <source>switch</source>
+</trans-unit>
+<trans-unit id="conveyor.conveyorBlock">
+  <source>conveyor belt</source>
+</trans-unit>
+<trans-unit id="conveyor.conveyorSpeed">
+  <source>speed</source>
+</trans-unit>
+<trans-unit id="conveyor.color">
+  <source>color</source>
+</trans-unit>
+<trans-unit id="conveyor.pinDistribution">
+  <source>Pin distribution</source>
+</trans-unit>
+<trans-unit id="conveyor.sensors">
+  <source>RGB color sensors</source>
+</trans-unit>
+<trans-unit id="conveyor.buttons">
+  <source>Buttons</source>
+</trans-unit>
+<trans-unit id="conveyor.black">
+  <source>Black</source>
+</trans-unit>
+<trans-unit id="conveyor.white">
+  <source>White</source>
+</trans-unit>
+<trans-unit id="conveyor.gray">
+  <source>Gray</source>
+</trans-unit>
+<trans-unit id="conveyor.orange">
+  <source>Orange</source>
+</trans-unit>
+<trans-unit id="conveyor.yellow">
+  <source>Yellow</source>
+</trans-unit>
+<trans-unit id="conveyor.greenyellow">
+  <source>Light green</source>
+</trans-unit>
+<trans-unit id="conveyor.cyan">
+  <source>Cyan</source>
+</trans-unit>
+<trans-unit id="conveyor.purple">
+  <source>Purple</source>
+</trans-unit>
+<trans-unit id="conveyor.pink">
+  <source>Pink</source>
+</trans-unit>
+<trans-unit id="conveyor.magenta">
+  <source>Magenta</source>
+</trans-unit>
+<trans-unit id="conveyor.noColor">
+  <source>No color</source>
+</trans-unit>
+<trans-unit id="conveyor.isSimilar">
+  <source>is similar to</source>
+</trans-unit>
+<trans-unit id="conveyor.withDifference">
+  <source>with a range of %3</source>
+</trans-unit>
+<trans-unit id="saveProjectToProfileTooltip">
+  <source>Save your project to your profile.</source>
+</trans-unit>
+<trans-unit id="saveProjectToProfileFailed">
+  <source>Saving project to profile failed. Are you logged in?</source>
+</trans-unit>
+<trans-unit id="saveProjectToProfileFailedTitle">
+  <source>Saving failed</source>
+</trans-unit>
+<trans-unit id="confirmProjectSaved">
+  <source>Your project has been saved to your profile.</source>
+</trans-unit>
+<trans-unit id="confirmProjectSavedTitle">
+  <source>Saved to profile</source>
+</trans-unit>
+<trans-unit id="saveProjectNoLongerExists">
+  <source>This project no longer exists in your account. Did you delete it? Do you want to resave this project into your account?</source>
+</trans-unit>
+<trans-unit id="digitalPin">
+  <source>Digital pin</source>
+</trans-unit>
+<trans-unit id="simulator.continuousservo">
+  <source>360° servo</source>
+</trans-unit>
+<trans-unit id="simulator.continuousservoDescription">
+  <source>This servo turns with a constant speed. -255 is max speed in one direction 255 max speed in the other direction. With a speed of 0, the motor stops.</source>
+</trans-unit>
+<trans-unit id="simulator.on">
+  <source>on</source>
+</trans-unit>
+<trans-unit id="simulator.pin">
+  <source>pin</source>
+</trans-unit>
+<trans-unit id="simulator.pins">
+  <source>pins</source>
+</trans-unit>
+<trans-unit id="dwenguinoContinuousServoBlock">
+  <source>360° Servo motor %1 %2 %3 pin %4 speed %5</source>
+</trans-unit>
+<trans-unit id="dwenguinoContinuousServoBlockTooltip">
+  <source>Set one of the servos connected to the Dwenguino to a specified speed between -255 and 255</source>
+</trans-unit>
+<trans-unit id="inputPirBlock">
+  <source>Pir %1 %2 %3 trig pin number %4</source>
+</trans-unit>
+<trans-unit id="inputSonarSensorSelectBlock">
+  <source>sonar %1 %2 %3 of %4</source>
+</trans-unit>
+<trans-unit id="inputSonarDropdownBlock">
+  <source>sonar sensor</source>
+</trans-unit>
+<trans-unit id="inputSoundSensorSelectBlock">
+  <source>sound %1 %2 %3 of %4</source>
+</trans-unit>
+<trans-unit id="inputSoundDropdownBlock">
+  <source>sound sensor</source>
+</trans-unit>
+<trans-unit id="inputSoundSensorBlock">
+  <source>Sound sensor %1 %2 %3 pin %4</source>
+</trans-unit>
+<trans-unit id="inputTouchSensorBlock">
+  <source>Touch sensor %1 %2 %3 pin %4</source>
+</trans-unit>
+<trans-unit id="inputLightSensorBlock">
+  <source>Light sensor %1 %2 %3 on pin %4</source>
+</trans-unit>
+<trans-unit id="inputLightSensorBlockTooltip">
+  <source>Light sensor</source>
+</trans-unit>
+<trans-unit id="inputButtonBlock">
+  <source>Button %1 %2 %3 pin %4</source>
+</trans-unit>
+<trans-unit id="outputRgbLedSelectBlock">
+  <source>RGB LED %1 %2 %3 %4 on %5</source>
+</trans-unit>
+<trans-unit id="outputRgbLedSelectOffBlock">
+  <source>RGB LED %1 %2 %3 %4</source>
+</trans-unit>
+<trans-unit id="outputRgbLedDropdownBlock">
+  <source>RGB LED</source>
+</trans-unit>
+<trans-unit id="inputReadPinBlock">
+  <source>Read value of pin %1 %2</source>
+</trans-unit>
+<trans-unit id="lightSensorButtonLabel">
+  <source>Light sensor</source>
+</trans-unit>
+<trans-unit id="lightSensorOptionsLabel">
+  <source>Light sensor options</source>
+</trans-unit>
+<trans-unit id="saveToProfile">
+  <source>Save to profile</source>
+</trans-unit>
+<trans-unit id="nameProjectToSave">
+  <source>Give your project a name.</source>
+</trans-unit>
+<trans-unit id="allChangesSavedInCloud">
+  <source>All changes have been saved in the cloud</source>
+</trans-unit>
+<trans-unit id="unsavedChangesInCloud">
+  <source>There are unsaved changes in the cloud. Click the save button to save your changes.</source>
+</trans-unit>
+<trans-unit id="rotation">
+  <source>Rotation</source>
+</trans-unit>
+<trans-unit id="scale">
+  <source>Scale</source>
+</trans-unit>
+<trans-unit id="blockly.MATH_RANDOM_SEED">
+  <source>set random seed to %1</source>
+</trans-unit>
+<trans-unit id="blockly.MATH_RANDOM_SEED_TOOLTIP">
+  <source>Set the seed for the random number generator. Using the same seed will produce the same sequence of random numbers.</source>
+</trans-unit>
+<trans-unit id="blockly.VARIABLES_SET_INT">
+  <source>set %1 to number %2</source>
+  <target>fixer %1 à %2</target>
+</trans-unit>
+<trans-unit id="blockly.VARIABLES_SET_STRING">
+  <source>set %1 to text %2</source>
+  <target>fixer %1 à %2</target>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_CREATE">
+  <source>create array %1 of type %2 with size %3</source>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_CREATE_TOOLTIP">
+  <source>Create a new array with the given name, type, and number of elements</source>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_GET_INDEX">
+  <source>in array %1 get index %2</source>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_GET_INDEX_TOOLTIP">
+  <source>Get the value from the array at the given index</source>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_SET_INDEX">
+  <source>in array %1 set index %2 to %3</source>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_SET_INDEX_TOOLTIP">
+  <source>Set the value of the array at the given index</source>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_LENGTH">
+  <source>length of array %1</source>
+</trans-unit>
+<trans-unit id="blockly.ARRAY_LENGTH_TOOLTIP">
+  <source>Returns the number of elements in the array</source>
+</trans-unit>
+<trans-unit id="blockly.CONTROLS_FOR_TITLE">
+  <source>count with %1 from %2 to %3 by %4</source>
+  <target>compter avec %1 de %2 à %3 par %4</target>
+</trans-unit>
+<trans-unit id="blockly.PROCEDURES_MUTATORARG_TITLE">
+  <source>input name:</source>
+  <target>nom de l’entrée :</target>
+</trans-unit>
+<trans-unit id="blockly.CONTROLS_IF_MSG_THEN">
+  <source>do</source>
+  <target>faire</target>
+</trans-unit>
+<trans-unit id="blockly.DUPLICATE_BLOCK">
+  <source>Duplicate</source>
+  <target>Dupliquer</target>
+</trans-unit>
+<trans-unit id="sf8e5484560ac0c21">
+  <source>No insights yet</source>
+  <target>Pas encore d'analyses</target>
+</trans-unit>
+<trans-unit id="s2d88f525a859c676">
+  <source>Welcome to Dwengo. Create an account or log in to make your own portfolio.</source>
+  <target>Bienvenue chez Dwengo. Créez un compte ou connectez-vous pour créer votre propre portfolio.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

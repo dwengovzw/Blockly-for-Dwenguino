@@ -21,7 +21,7 @@ class SocialRobotSoundSensor extends RobotComponent{
     }
 
     initComponent(eventBus, id, pins, state, visible, width, height, offsetLeft, offsetTop, htmlClasses){
-        let label = DwenguinoBlocklyLanguageSettings.translate(['soundButtonLabel']) + " " + id;
+        let label = DwengoUI.t('soundButtonLabel') + " " + id;
         let buttonId = '' + TypesEnum.SOUND + id;
         this._button = new Button(buttonId, 'sensor_options', label);
         
@@ -30,7 +30,7 @@ class SocialRobotSoundSensor extends RobotComponent{
     }
 
     initComponentFromXml(eventBus, id, xml){
-        let label = DwenguinoBlocklyLanguageSettings.translate(['soundButtonLabel']) + " " + id;
+        let label = DwengoUI.t('soundButtonLabel') + " " + id;
         let buttonId = '' + TypesEnum.SOUND + id;
         this._button = new Button(buttonId, 'sensor_options', label);
         
@@ -54,7 +54,7 @@ class SocialRobotSoundSensor extends RobotComponent{
                 self._eventBus.dispatchEvent(EventsEnum.SAVE);
             }
         }
-        super.insertHtml(DwenguinoBlocklyLanguageSettings.translate(['soundOptions']));
+        super.insertHtml(DwengoUI.t('soundOptions'));
     }
 
     removeHtml(){

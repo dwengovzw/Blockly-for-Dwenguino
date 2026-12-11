@@ -25,8 +25,8 @@ class SocialRobotButton extends BinaryInputRobotComponent{
         let inactiveImage = `${settings.basepath}DwenguinoIDE/img/board/button.png`;
         
         super.initComponent(TypesEnum.BUTTON, 
-            ['simulator', 'button'], 
-            ['buttonOptions'], 
+            'simulator.button', 
+            'buttonOptions', 
             "button", 
             activeImage, 
             inactiveImage, 
@@ -48,8 +48,8 @@ class SocialRobotButton extends BinaryInputRobotComponent{
         let inactiveImage = `${settings.basepath}DwenguinoIDE/img/board/button.png`;
         super.initComponentFromXml(eventBus,
             TypesEnum.BUTTON,
-            ['simulator', 'button'], 
-            ['buttonOptions'],
+            'simulator.button', 
+            'buttonOptions',
             activeImage,
             inactiveImage,
             id,

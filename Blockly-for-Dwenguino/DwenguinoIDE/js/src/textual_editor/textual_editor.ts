@@ -79,7 +79,7 @@ class TextualEditor {
             .attr("id", "copy-code")
             .attr("class", "mytooltip sim_item fas fa-copy")
             .css(iconStyle);
-        copyItem.append($("<span class='mytooltiptext'>").text(DwenguinoBlocklyLanguageSettings.translate(["copy"])));
+        copyItem.append($("<span class='mytooltiptext'>").text(DwengoUI.t("copy")));
         copyItem.on("click", ev => {
             this.copyCodeToClipboard();
         })
@@ -87,7 +87,7 @@ class TextualEditor {
             .attr("id", "show-examples")
             .attr("class", "sim_item fas fa-book-open mytooltip my-dropdown-toggle")
             .css(iconStyle)
-        examplesIcon.append($("<span class='mytooltiptext'>").text(DwenguinoBlocklyLanguageSettings.translate(["examples"])));
+        examplesIcon.append($("<span class='mytooltiptext'>").text(DwengoUI.t("examples")));
         let dropdown = $("<ul class='my-dropdown'>");
         for (let sampleName of Object.keys(DwenguinoCodeSamples)){
             let dropdownItem = $("<a href='#'>").text(sampleName)
@@ -128,7 +128,7 @@ class TextualEditor {
         try {
           document.execCommand('copy');
           $('#notification-copy').show();
-          $('#notification-copy').text(DwenguinoBlocklyLanguageSettings.translate(['arduinoCodeCopied']));
+          $('#notification-copy').text(DwengoUI.t('arduinoCodeCopied'));
           setTimeout(function() {
             $("#notification-copy").hide(500)
           }, 3000);
@@ -147,7 +147,7 @@ class TextualEditor {
         }
         navigator.clipboard.writeText(code).then(function() {
           $('#notification-copy').show();
-          $('#notification-copy').text(DwenguinoBlocklyLanguageSettings.translate(['arduinoCodeCopied']));
+          $('#notification-copy').text(DwengoUI.t('arduinoCodeCopied'));
           setTimeout(function() {
             $("#notification-copy").hide(500)
           }, 3000);

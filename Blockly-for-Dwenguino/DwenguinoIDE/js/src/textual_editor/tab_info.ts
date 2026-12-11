@@ -27,7 +27,7 @@ class TabInfo{
             this._tabId = TabInfo.getFallbackId().toString();
         }
         
-        this._tabTitle = title ? title : DwenguinoBlocklyLanguageSettings.translate(["defaultTabTitle"]);
+        this._tabTitle = title ? title : DwengoUI.t("defaultTabTitle");
         this._editorContainerId = `editor_${this._tabId}`;
         this._code = code;
 

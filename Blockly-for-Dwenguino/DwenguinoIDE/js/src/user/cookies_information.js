@@ -5,7 +5,7 @@
 class CookiesInformation {
 
     initCookiesInformation(){
-        const t = (key) => DwenguinoBlocklyLanguageSettings.translateFrom('cookieConsent', [key]);
+        const t = (key) => DwengoUI.t('cookieConsent.' + key);
         const element = (tag, key, className = "") => {
             const node = document.createElement(tag);
             node.textContent = t(key);
@@ -58,7 +58,7 @@ class CookiesInformation {
         this.refuse.setAttribute("theme", granted ? "" : "primary");
         this.allow.setAttribute("aria-pressed", String(granted));
         this.refuse.setAttribute("aria-pressed", String(!granted));
-        this.choice.textContent = DwenguinoBlocklyLanguageSettings.translateFrom('cookieConsent', [granted ? 'analyticsGranted' : 'analyticsDenied']);
+        this.choice.textContent = DwengoUI.t(granted ? 'cookieConsent.analyticsGranted' : 'cookieConsent.analyticsDenied');
     }
 
     chooseAnalytics(granted){

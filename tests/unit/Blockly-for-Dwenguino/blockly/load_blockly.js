@@ -33,21 +33,18 @@ export function pageBlocklyScripts() {
 
 let loaded = false;
 
-/** Load Blockly, English messages and every block and generator script of the IDE page. */
+/** Load Blockly, the English texts and every block and generator script of the IDE page. */
 export async function loadBlockly() {
     if (loaded) return;
     loaded = true;
     // Sets the global Blockly, as blockly.bundle.js does on the page.
     await import("../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/blockly/blockly_global.js");
     load("DwenguinoIDE/js/src/goog_shim.js");
-    load("DwenguinoIDE/msg/fallback.js");
-    load("DwenguinoIDE/msg/en.js");
     globalThis.settings = { basepath: "", hostname: "" };
-    globalThis.DwenguinoBlocklyLanguageSettings = {
-        getLang: () => "en",
-        translate: (keys) => MSG[keys[0]] || MSG_FALLBACK[keys[0]] || "No translation",
-        translateFrom: (section, keys) => (MSG[section] || MSG_FALLBACK[section] || {})[keys[0]] || "No translation",
-    };
-    load("DwenguinoIDE/msg/blockly_dwengo.js");
+    // The texts in English, and Dwengo's Blockly texts and colours, as the page sets them up
+    // (dashboards/js/src/localization/ide_page.ts) before the block scripts run.
+    const { DwengoUI, applyBlocklyMessages } = await import("../../../integration/frontend/mocks/dwengo_ui.mock.js");
+    globalThis.DwengoUI = DwengoUI;
+    applyBlocklyMessages(Blockly.Msg);
     pageBlocklyScripts().forEach(load);
 }

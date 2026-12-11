@@ -32,7 +32,7 @@ Blockly.Blocks.dwenguino.HUE = 315;
 
 var setup_loop_json = {
   "type": "setup_loop_structure",
-  "message0":  DwenguinoBlocklyLanguageSettings.translate(['setup']) + " %1 %2 " + DwenguinoBlocklyLanguageSettings.translate(['loop']) +  "%3 %4",
+  "message0":  DwengoUI.t('setup') + " %1 %2 " + DwengoUI.t('loop') +  "%3 %4",
   "args0": [
     {
       "type": "input_dummy"
@@ -50,7 +50,7 @@ var setup_loop_json = {
     }
   ],
   "colour": Blockly.Msg.DWENGUINO_HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['dwenguino_main_program_structure']),
+  "tooltip": DwengoUI.t('dwenguino_main_program_structure'),
   "data": "testdatastring"
 };
 
@@ -65,33 +65,33 @@ Blockly.Blocks['dwenguino_delay'] = {
   init: function() {
     this.setColour(Blockly.Msg.DWENGUINO_HUE);
     this.appendValueInput("DELAY_TIME", 'Number')
-        .appendField(DwenguinoBlocklyLanguageSettings.translate(['delay']))
+        .appendField(DwengoUI.t('delay'))
         .setCheck('Number');
     this.appendDummyInput()
-        .appendField(DwenguinoBlocklyLanguageSettings.translate(['miliseconds']));
+        .appendField(DwengoUI.t('miliseconds'));
     this.setInputsInline(true);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
-    this.setTooltip(DwenguinoBlocklyLanguageSettings.translate(['delay_help']));
+    this.setTooltip(DwengoUI.t('delay_help'));
   }
 };
 
 var dwenguino_wait_for_switch = {
     "id": "dwenguino_wait_for_switch",
-    "message0": DwenguinoBlocklyLanguageSettings.translate(['waitForSwitch']),
+    "message0": DwengoUI.t('waitForSwitch'),
     "args0": [
         {
             "type": "field_dropdown",
             "name": "SWITCH",
             "check": "Number",
-            "options": [[DwenguinoBlocklyLanguageSettings.translate(['north']), "SW_N"], [DwenguinoBlocklyLanguageSettings.translate(['east']), "SW_E"], [DwenguinoBlocklyLanguageSettings.translate(['south']), "SW_S"], [DwenguinoBlocklyLanguageSettings.translate(['west']), "SW_W"], [DwenguinoBlocklyLanguageSettings.translate(['center']), "SW_C"]]
+            "options": [[DwengoUI.t('north'), "SW_N"], [DwengoUI.t('east'), "SW_E"], [DwengoUI.t('south'), "SW_S"], [DwengoUI.t('west'), "SW_W"], [DwengoUI.t('center'), "SW_C"]]
 
         }
     ],
     "previousStatement": null,
     "nextStatement": null,
     "colour": Blockly.Msg.DWENGUINO_HUE,
-    "tooltip": DwenguinoBlocklyLanguageSettings.translate(['digitalReadSwitchTooltip'])
+    "tooltip": DwengoUI.t('digitalReadSwitchTooltip')
 };
 
 Blockly.Blocks['dwenguino_wait_for_switch'] = {
@@ -102,7 +102,7 @@ Blockly.Blocks['dwenguino_wait_for_switch'] = {
 
 var clear_lcd_json = {
   "id": "clear_lcd",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['clearLCD']),
+  "message0": DwengoUI.t('clearLCD'),
   "args0": [],
   "previousStatement": null,
   "nextStatement": null,
@@ -118,7 +118,7 @@ Blockly.Blocks['clear_lcd'] = {
 
 var dwenguino_lcd_json = {
   "id": "dwenguino_lcd",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoLCD']),
+  "message0": DwengoUI.t('dwenguinoLCD'),
   "args0": [
     {
       "type": "input_dummy"
@@ -165,7 +165,7 @@ Blockly.Blocks['dwenguino_pins'] = {
   init: function() {
     this.setColour(Blockly.Msg.DWENGUINO_HUE);
     this.appendDummyInput()
-        .appendField(DwenguinoBlocklyLanguageSettings.translate(['pin']))
+        .appendField(DwengoUI.t('pin'))
         .appendField(new DwenguinoPins.FieldPinDropdown(), 'PIN')
     this.setOutput(true, ['Pin', 'Number']);
     this.setTooltip('');
@@ -177,15 +177,15 @@ Blockly.Blocks['dwenguino_tone_on_pin'] = {
   init: function() {
     this.setColour(Blockly.Msg.DWENGUINO_HUE);
     this.appendValueInput("PIN", "Pin")
-        .appendField(DwenguinoBlocklyLanguageSettings.translate(['toneOnPin']))
+        .appendField(DwengoUI.t('toneOnPin'))
         .setCheck("Number");
     this.appendValueInput("NUM", "Number")
-        .appendField(DwenguinoBlocklyLanguageSettings.translate(['frequency']))
+        .appendField(DwengoUI.t('frequency'))
         .setCheck("Number");
     this.setInputsInline(true);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
-    this.setTooltip(DwenguinoBlocklyLanguageSettings.translate(['toneOnPinTooltip']));
+    this.setTooltip(DwengoUI.t('toneOnPinTooltip'));
   }
 };
 
@@ -193,12 +193,12 @@ Blockly.Blocks['dwenguino_no_tone_on_pin'] = {
   init: function() {
     this.setColour(Blockly.Msg.DWENGUINO_HUE);
     this.appendValueInput("PIN", "Pin")
-        .appendField(DwenguinoBlocklyLanguageSettings.translate(['noToneOnPin']))
+        .appendField(DwengoUI.t('noToneOnPin'))
         .setCheck("Number");
     this.setInputsInline(true);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
-    this.setTooltip(DwenguinoBlocklyLanguageSettings.translate(['noToneOnPinTooltip']));
+    this.setTooltip(DwengoUI.t('noToneOnPinTooltip'));
   }
 };
 
@@ -226,7 +226,7 @@ Blockly.Blocks['char_type'] = {
 
 var sonar_sensor_json = {
   "id": "sonar_sensor",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoSonarBlock']),
+  "message0": DwengoUI.t('dwenguinoSonarBlock'),
   "args0": [
     {
       "type": "input_dummy"
@@ -254,7 +254,7 @@ var sonar_sensor_json = {
   ],
   "output": "Number",
   "colour": Blockly.Msg.DWENGUINO_HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['sonarTooltip'])
+  "tooltip": DwengoUI.t('sonarTooltip')
 };
 
 Blockly.Blocks['sonar_sensor'] = {
@@ -268,28 +268,28 @@ Blockly.Blocks['dwenguino_digital_read'] = {
   init: function() {
     this.setColour(Blockly.Msg.DWENGUINO_HUE);
     this.appendValueInput('PIN', 'PIN')
-            .appendField(DwenguinoBlocklyLanguageSettings.translate(['digitalRead']))
+            .appendField(DwengoUI.t('digitalRead'))
             .setCheck("Number");
     this.setOutput(true, 'Number');
-    this.setTooltip(DwenguinoBlocklyLanguageSettings.translate(['digitalReadTooltip']));
+    this.setTooltip(DwengoUI.t('digitalReadTooltip'));
   }
 };
 
 var dwenguino_digital_read_switch = {
     "id": "dwenguino_digital_read_switch",
-    "message0": DwenguinoBlocklyLanguageSettings.translate(['digitalReadSwitch']),
+    "message0": DwengoUI.t('digitalReadSwitch'),
     "args0": [
         {
             "type": "field_dropdown",
             "name": "SWITCH",
             "check": "Number",
-            "options": [[DwenguinoBlocklyLanguageSettings.translate(['north']), "SW_N"], [DwenguinoBlocklyLanguageSettings.translate(['east']), "SW_E"], [DwenguinoBlocklyLanguageSettings.translate(['south']), "SW_S"], [DwenguinoBlocklyLanguageSettings.translate(['west']), "SW_W"], [DwenguinoBlocklyLanguageSettings.translate(['center']), "SW_C"]]
+            "options": [[DwengoUI.t('north'), "SW_N"], [DwengoUI.t('east'), "SW_E"], [DwengoUI.t('south'), "SW_S"], [DwengoUI.t('west'), "SW_W"], [DwengoUI.t('center'), "SW_C"]]
 
         }
     ],
     "output": "Number",
     "colour": Blockly.Msg.DWENGUINO_HUE,
-    "tooltip": DwenguinoBlocklyLanguageSettings.translate(['digitalReadSwitchTooltip'])
+    "tooltip": DwengoUI.t('digitalReadSwitchTooltip')
 };
 
 Blockly.Blocks['dwenguino_digital_read_switch'] = {
@@ -303,15 +303,15 @@ Blockly.Blocks['dwenguino_digital_write'] = {
     init: function(){
         this.setColour(Blockly.Msg.DWENGUINO_HUE);
         this.appendValueInput('PIN', 'PIN')
-            .appendField(DwenguinoBlocklyLanguageSettings.translate(['digitalWriteToPin']))
+            .appendField(DwengoUI.t('digitalWriteToPin'))
             .setCheck("Number");
         this.appendValueInput("NUM", "Number")
-            .appendField(DwenguinoBlocklyLanguageSettings.translate(['digitalWriteValue']))
+            .appendField(DwengoUI.t('digitalWriteValue'))
             .setCheck("Number");
         this.setInputsInline(true);
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setTooltip(DwenguinoBlocklyLanguageSettings.translate(['digitalWriteTooltip']));
+        this.setTooltip(DwengoUI.t('digitalWriteTooltip'));
     }
 };
 
@@ -319,9 +319,9 @@ Blockly.Blocks['dwenguino_highlow'] = {
   init: function() {
     this.setColour(Blockly.Msg.DWENGUINO_HUE);
     this.appendDummyInput()
-        .appendField(new Blockly.FieldDropdown([[DwenguinoBlocklyLanguageSettings.translate(['high']), "HIGH"], [DwenguinoBlocklyLanguageSettings.translate(['low']), "LOW"]]), 'BOOL')
+        .appendField(new Blockly.FieldDropdown([[DwengoUI.t('high'), "HIGH"], [DwengoUI.t('low'), "LOW"]]), 'BOOL')
     this.setOutput(true, 'Number');
-    this.setTooltip(DwenguinoBlocklyLanguageSettings.translate(['highLowTooltip']));
+    this.setTooltip(DwengoUI.t('highLowTooltip'));
   }
 };
 
@@ -329,15 +329,15 @@ Blockly.Blocks['dwenguino_pressed'] = {
   init: function() {
     this.setColour(Blockly.Msg.DWENGUINO_HUE);
     this.appendDummyInput()
-        .appendField(new Blockly.FieldDropdown([[DwenguinoBlocklyLanguageSettings.translate(['pressed']), "PRESSED"], [DwenguinoBlocklyLanguageSettings.translate(['notPressed']), "NOT_PRESSED"]]), 'BOOL')
+        .appendField(new Blockly.FieldDropdown([[DwengoUI.t('pressed'), "PRESSED"], [DwengoUI.t('notPressed'), "NOT_PRESSED"]]), 'BOOL')
     this.setOutput(true, 'Number');
-    this.setTooltip(DwenguinoBlocklyLanguageSettings.translate(['pressedTooltip']));
+    this.setTooltip(DwengoUI.t('pressedTooltip'));
   }
 };
 
 var dc_motor_json = {
   "id": "dc_motor",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoDCMotorBlock']),
+  "message0": DwengoUI.t('dwenguinoDCMotorBlock'),
   "args0": [
     {
       "type": "input_dummy"
@@ -366,12 +366,12 @@ var dc_motor_json = {
   "previousStatement": null,
   "nextStatement": null,
   "colour": Blockly.Msg.DWENGUINO_HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoDCMotorBlockTooltip'])
+  "tooltip": DwengoUI.t('dwenguinoDCMotorBlockTooltip')
 };
 
 var dwenguino_servo_json = {
   "id": "dwenguino_servo",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoServoBlock']),
+  "message0": DwengoUI.t('dwenguinoServoBlock'),
   "args0": [
     {
       "type": "input_dummy"
@@ -400,7 +400,7 @@ var dwenguino_servo_json = {
   "previousStatement": null,
   "nextStatement": null,
   "colour": Blockly.Msg.DWENGUINO_HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoServoBlockTooltip'])
+  "tooltip": DwengoUI.t('dwenguinoServoBlockTooltip')
 };
 
 
@@ -413,7 +413,7 @@ Blockly.Blocks['dwenguino_servo'] = {
 
 var dwenguino_continuous_servo_json = {
   "id": "continuous_dwenguino_servo",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoContinuousServoBlock']),
+  "message0": DwengoUI.t('dwenguinoContinuousServoBlock'),
   "args0": [
     {
       "type": "input_dummy"
@@ -442,7 +442,7 @@ var dwenguino_continuous_servo_json = {
   "previousStatement": null,
   "nextStatement": null,
   "colour": Blockly.Msg.DWENGUINO_HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoContinuousServoBlockTooltip'])
+  "tooltip": DwengoUI.t('dwenguinoContinuousServoBlockTooltip')
 };
 
 
@@ -455,7 +455,7 @@ Blockly.Blocks['dwenguino_continuous_servo'] = {
 
 var dwenguino_servo_dropdown = {
   "id": "dwenguino_servo_dropdown",
-  "message0": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoServoDropdownBlock']),
+  "message0": DwengoUI.t('dwenguinoServoDropdownBlock'),
   "args0": [
     {
       "type": "field_dropdown",
@@ -466,7 +466,7 @@ var dwenguino_servo_dropdown = {
   ],
   "output": "Number",
   "colour": Blockly.Msg.DWENGUINO_HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoServoDropdownTooltip'])
+  "tooltip": DwengoUI.t('dwenguinoServoDropdownTooltip')
 };
 
 Blockly.Blocks['dwenguino_servo_dropdown'] = {
@@ -484,7 +484,7 @@ Blockly.Blocks['dc_motor'] = {
 
 var dwenguino_set_led = {
     "id": "dwenguin_set_led",
-    "message0": DwenguinoBlocklyLanguageSettings.translate(['setLedState']),
+    "message0": DwengoUI.t('setLedState'),
     "args0": [
       {
         "type": "input_value",
@@ -501,7 +501,7 @@ var dwenguino_set_led = {
     "previousStatement": null,
     "nextStatement": null,
     "colour": Blockly.Msg.DWENGUINO_HUE,
-    "tooltip": DwenguinoBlocklyLanguageSettings.translate(['setLedStateTooltip'])
+    "tooltip": DwengoUI.t('setLedStateTooltip')
 };
 
 Blockly.Blocks['dwenguino_set_led'] = {
@@ -512,7 +512,7 @@ Blockly.Blocks['dwenguino_set_led'] = {
 
 var dwenguino_led_pins = {
     "id": "dwenguino_led_pins",
-    "message0": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoLedBlock']) + " %1 ",
+    "message0": DwengoUI.t('dwenguinoLedBlock') + " %1 ",
     "args0": [
       {
         "type": "field_dropdown",
@@ -522,7 +522,7 @@ var dwenguino_led_pins = {
     ],
     "output": "Number",
     "colour": Blockly.Msg.DWENGUINO_HUE,
-    "tooltip": DwenguinoBlocklyLanguageSettings.translate(['ledPinsTooltip'])
+    "tooltip": DwengoUI.t('ledPinsTooltip')
 };
 
 Blockly.Blocks['dwenguino_led_pins'] = {
@@ -539,12 +539,12 @@ var dwenguino_on_off = {
         "type": "field_dropdown",
         "name": "LED_ON_OFF",
         "check": "Number",
-        "options": [[DwenguinoBlocklyLanguageSettings.translate(['dwenguinoOn']), 'ON'], [DwenguinoBlocklyLanguageSettings.translate(['dwenguinoOff']), 'OFF']]
+        "options": [[DwengoUI.t('dwenguinoOn'), 'ON'], [DwengoUI.t('dwenguinoOff'), 'OFF']]
       }
     ],
     "output": "Number",
     "colour": Blockly.Msg.DWENGUINO_HUE,
-    "tooltip": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoOnOffTooltip'])
+    "tooltip": DwengoUI.t('dwenguinoOnOffTooltip')
 };
 
 Blockly.Blocks['dwenguino_on_off'] = {
@@ -555,7 +555,7 @@ Blockly.Blocks['dwenguino_on_off'] = {
 
 var dwenguino_analog_write = {
     "id": "dwenguino_analog_wirte",
-    "message0": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoAnalogWrite']),
+    "message0": DwengoUI.t('dwenguinoAnalogWrite'),
     "args0":[
         {
             "type": "input_value",
@@ -572,7 +572,7 @@ var dwenguino_analog_write = {
     "previousStatement": null,
     "nextStatement": null,
     "colour": Blockly.Msg.DWENGUINO_HUE,
-    "tooltip": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoAnalogWriteTooltip'])
+    "tooltip": DwengoUI.t('dwenguinoAnalogWriteTooltip')
 };
 
 Blockly.Blocks['dwenguino_analog_write'] = {
@@ -583,7 +583,7 @@ Blockly.Blocks['dwenguino_analog_write'] = {
 
 var dwenguino_analog_read = {
     "id": "dwenguino_analog_read",
-    "message0": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoAnalogRead']),
+    "message0": DwengoUI.t('dwenguinoAnalogRead'),
     "args0": [
         {
             "type": "input_value",
@@ -593,7 +593,7 @@ var dwenguino_analog_read = {
     ],
     "output": "Number",
     "colour": Blockly.Msg.DWENGUINO_HUE,
-    "tooltip": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoAnalogWriteTooltip'])
+    "tooltip": DwengoUI.t('dwenguinoAnalogWriteTooltip')
 };
 Blockly.Blocks['dwenguino_analog_read'] = {
     init: function(){
@@ -603,7 +603,7 @@ Blockly.Blocks['dwenguino_analog_read'] = {
 
 var dwenguino_leds_reg = {
     "id": "dwenguino_leds_reg",
-    "message0": DwenguinoBlocklyLanguageSettings.translate(['ledsReg']) + " %1",
+    "message0": DwengoUI.t('ledsReg') + " %1",
     "args0":[
         {
             "type": "input_value",
@@ -614,7 +614,7 @@ var dwenguino_leds_reg = {
     "previousStatement": null,
     "nextStatement": null,
     "colour": Blockly.Msg.DWENGUINO_HUE,
-    "tooltip": DwenguinoBlocklyLanguageSettings.translate(['dwenguinoLedsRegTooltip'])
+    "tooltip": DwengoUI.t('dwenguinoLedsRegTooltip')
 };
 
 Blockly.Blocks['dwenguino_leds_reg'] = {

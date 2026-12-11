@@ -25,7 +25,7 @@ class FileIOController {
      * @returns a promise for {filename, content}; rejected when the dialog is closed without a file
      */
     static uploadTextFile() {
-        const t = (key) => DwenguinoBlocklyLanguageSettings.translateFrom('dropzone', [key]);
+        const t = (key) => DwengoUI.t('dropzone.' + key);
         if (!(window.File && window.FileReader)) {
             return Promise.reject("File IO libraries not supported");
         }

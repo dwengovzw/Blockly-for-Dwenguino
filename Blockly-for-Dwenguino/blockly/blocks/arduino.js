@@ -31,7 +31,7 @@ Blockly.Blocks.arduino.HUE = 100;
 
 var setup_loop_arduino_json = {
   "type": "setup_loop_structure_arduino",
-  "message0":  DwenguinoBlocklyLanguageSettings.translate(['setup']) + " %1 %2 " + DwenguinoBlocklyLanguageSettings.translate(['loop']) +  "%3 %4",
+  "message0":  DwengoUI.t('setup') + " %1 %2 " + DwengoUI.t('loop') +  "%3 %4",
   "args0": [
     {
       "type": "input_dummy"
@@ -49,7 +49,7 @@ var setup_loop_arduino_json = {
     }
   ],
   "colour": Blockly.Blocks.arduino.HUE,
-  "tooltip": DwenguinoBlocklyLanguageSettings.translate(['dwenguino_main_program_structure']),
+  "tooltip": DwengoUI.t('dwenguino_main_program_structure'),
   "data": "testdatastring"
 };
 

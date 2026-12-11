@@ -26,7 +26,7 @@ can run independently.
 - **Server-side compilation & upload** to the Dwenguino/Halberd board.
 - **User accounts** with OAuth (LeerID, ACM, GitHub, plus a mock provider).
 - **Teacher dashboards**: class groups, assignment groups, student teams, portfolios, saved programs.
-- **i18n**: English, Dutch, French, German, Greek, Italian, Malay.
+- **i18n**: English, Dutch, French, German, Spanish, Italian, Greek, Polish, Arabic, Malay (`@lit/localize`).
 
 ---
 
@@ -92,7 +92,7 @@ Blockly-for-Dwenguino/                 ← git root / workspace
 │   ├── blockly/                       ← Dwengo's blocks/generators (Blockly 13 from npm)
 │   └── *.ejs / *.html                 ← page templates
 ├── shared/                            ← types & constants shared FE↔BE
-├── msg/                               ← top-level i18n
+├── msg/                               ← unused e-mail texts (translations: dashboards/xliff/)
 ├── tests/                             ← unit (jest) + end_to_end (puppeteer)
 ├── deploy/                            ← deploy.sh, docker_deploy.sh
 ├── documentation/                    ← design notes (JSDoc: npm run docs → docs/)
@@ -186,8 +186,8 @@ because its bundle was no longer built.
 **Google Blockly 13** comes from npm. `DwenguinoIDE/js/src/blockly/blockly_global.js` (webpack config
 `webpack.blockly.cjs`) bundles it with the colour and multiline-text field plugins into
 `DwenguinoIDE/js/dist/blockly/blockly.bundle.js` and sets `window.Blockly`; the same build copies
-Blockly's language files and media next to it. Dwengo's own message keys and category colours are in
-`DwenguinoIDE/msg/blockly_dwengo.js`. The pages then load Dwengo's block and generator files with
+Blockly's language files and media next to it. Dwengo's own Blockly texts and category colours are set
+by `dashboards/js/src/localization/ide_text.ts` (`applyBlocklyMessages`). The pages then load Dwengo's block and generator files with
 `<script>` tags (`goog_shim.js` still provides `goog.provide`). This folder holds only those files:
 - **`blocks/`** — custom block definitions: `dwenguino_new.js`, `drawingrobot.js`, `conveyor.js`,
   `arduino.js`, `output_actuators.js`, `input.js`, plus standard categories.
@@ -203,8 +203,13 @@ Blockly's language files and media next to it. Dwengo's own message keys and cat
   (`user.ts`, `portfolio.ts`, `saved_state.ts`, `saved_state.types.ts` with the `SCENARIO` enum,
   `log_item.ts`). Currently used by dashboards and the simulation scenario-name mapping; the legacy
   IDE largely does **not** consume these yet.
-- **Localization** — `msg/{en,nl}.json` at root, plus per-app `msg/` folders and `@lit/localize`
-  XLIFF for dashboards. Languages: en, nl, fr, de, el, it, ms.
+- **Localization** — `@lit/localize` for the IDE and the dashboards: `dashboards/lit-localize.json`,
+  translations in `dashboards/xliff/<lang>.xlf`, generated locale modules in `dashboards/generated/`.
+  The IDE's texts keep their old dotted keys as ids (`localization/ide_messages.ts`); the legacy IDE
+  code and the block files read them with `window.DwengoUI.t(id)`. The language list is
+  `shared/constants/languages.ts`; the server renders `?lang=` into the IDE page, which loads that
+  locale's chunk before the dashboards bundle so the block texts are translated when they load.
+  `msg/` and `backend/msg/` hold unused e-mail texts from an older login flow.
 
 ---
 
@@ -302,5 +307,5 @@ These are candidate areas for the later cleanup/DRY/readability and UI-revamp ph
 | Auth / roles | `backend/middleware/`, `backend/controllers/oauth.*` |
 | Compilation / upload | `backend/compile/`, `backend/compilation/` (toolchain) |
 | Shared types | `shared/types/` |
-| Translations | `msg/`, per-app `msg/`, dashboards XLIFF |
+| Translations | `dashboards/js/src/localization/`, `dashboards/xliff/`, `shared/constants/languages.ts` |
 ```

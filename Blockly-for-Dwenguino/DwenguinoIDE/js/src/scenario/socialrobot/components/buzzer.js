@@ -44,7 +44,7 @@ class SocialRobotBuzzer extends RobotComponent {
     }
 
     insertHtml(){
-        super.insertHtml(DwenguinoBlocklyLanguageSettings.translate(["buzzerOptions"]));
+        super.insertHtml(DwengoUI.t("buzzerOptions"));
     }
 
     getAllPossiblePins() {

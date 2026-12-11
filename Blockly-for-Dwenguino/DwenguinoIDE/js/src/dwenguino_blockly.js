@@ -12,7 +12,7 @@ import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boar
 
 window.$ = window.jQuery = jQuery;
 
-/* global Blockly, JsDiff, DwenguinoBlocklyLanguageSettings, MSG, BlocklyStorage */
+/* global Blockly, JsDiff, DwengoUI, BlocklyStorage */
 
 //export { DwenguinoBlockly as default }
 
@@ -83,9 +83,9 @@ let DwenguinoBlockly = {
           return confirmationMessage;
         }
         (e || window.event).returnValue =
-          DwenguinoBlocklyLanguageSettings.translate(["confirm_close"]);
+          DwengoUI.t("confirm_close");
       }
-      return DwenguinoBlocklyLanguageSettings.translate(["confirm_close"]);
+      return DwengoUI.t("confirm_close");
     };
     /*window.addEventListener('onbeforeunload', (e) => {
             return leavePageCheck(e);   
@@ -388,9 +388,7 @@ let DwenguinoBlockly = {
     if (!status) {
       return;
     }
-    const text = DwenguinoBlocklyLanguageSettings.translate([
-      saved ? "allChangesSavedInCloud" : "unsavedChangesInCloud",
-    ]);
+    const text = DwengoUI.t(saved ? "allChangesSavedInCloud" : "unsavedChangesInCloud");
     const icon = document.createElement("span");
     icon.className = "material-symbols-outlined";
     icon.setAttribute("aria-hidden", "true");
@@ -505,7 +503,7 @@ let DwenguinoBlockly = {
 
     DwenguinoBlockly.setActionLabel(
       "db_menu_item_run",
-      `${DwenguinoBlocklyLanguageSettings.translate(["compileAndDownload"])} (${BOARDS[boardKey].label})`
+      `${DwengoUI.t("compileAndDownload")} (${BOARDS[boardKey].label})`
     );
 
     if (persist && window.localStorage) {
@@ -604,7 +602,7 @@ let DwenguinoBlockly = {
       board: DwenguinoBlockly.currentBoard,
       socialRobotXml: socialRobotXml,
       cppCode: cppCode,
-      lang: DwenguinoBlocklyLanguageSettings.getLang(),
+      lang: DwengoUI.getLanguage(),
     });
     // If the user is logged in, save the program in the cloud.
     if (DwenguinoBlockly.isUserLoggedIn()) {
@@ -631,7 +629,7 @@ let DwenguinoBlockly = {
           return
         } 
         DwenguinoBlockly.resaveInProgress = true;
-        let result = confirm(DwenguinoBlocklyLanguageSettings.translate(["saveProjectNoLongerExists"]))
+        let result = confirm(DwengoUI.t("saveProjectNoLongerExists"))
         if (result){
           let state = JSON.parse(serializedState);
           state.uuid = "";
@@ -649,10 +647,8 @@ let DwenguinoBlockly = {
         DwenguinoBlockly.textualEditor.getEditorPane().saveAllTabs();
         if (notify) {
           DwenguinoBlockly.showNotificationModal(
-            DwenguinoBlocklyLanguageSettings.translate([
-              "confirmProjectSavedTitle",
-            ]),
-            DwenguinoBlocklyLanguageSettings.translate(["confirmProjectSaved"])
+            DwengoUI.t("confirmProjectSavedTitle"),
+            DwengoUI.t("confirmProjectSaved")
           );
         }
       // Saved state did not exist yet, redirect to project url
@@ -664,23 +660,15 @@ let DwenguinoBlockly = {
       } else {
         if (notify) {
           DwenguinoBlockly.showNotificationModal(
-            DwenguinoBlocklyLanguageSettings.translate([
-              "saveProjectToProfileFailedTitle",
-            ]),
-            DwenguinoBlocklyLanguageSettings.translate([
-              "saveProjectToProfileFailed",
-            ])
+            DwengoUI.t("saveProjectToProfileFailedTitle"),
+            DwengoUI.t("saveProjectToProfileFailed")
           );
         }
       }
     } catch (e) {
       DwenguinoBlockly.showNotificationModal(
-        DwenguinoBlocklyLanguageSettings.translate([
-          "saveProjectToProfileFailedTitle",
-        ]),
-        DwenguinoBlocklyLanguageSettings.translate([
-          "saveProjectToProfileFailed",
-        ])
+        DwengoUI.t("saveProjectToProfileFailedTitle"),
+        DwengoUI.t("saveProjectToProfileFailed")
       );
       console.log(e);
     }
@@ -940,7 +928,7 @@ let DwenguinoBlockly = {
   },
 
   showModalErrorDialog: function (error) {
-    const translate = (key) => DwenguinoBlocklyLanguageSettings.translate(key);
+    const translate = DwengoUI.t;
     const timedOut = error.message && error.message.signal === "SIGTERM";
     // What the compiler complains about, in words a student understands.
     const explained = timedOut ? null : DwenguinoBlockly.renderCompileErrors(error.trace);
@@ -951,21 +939,21 @@ let DwenguinoBlockly = {
     } else {
       const message = document.createElement("p");
       message.className = "compile-error-dialog__message";
-      message.textContent = translate(["compileError"]);
+      message.textContent = translate("compileError");
       body.append(message);
     }
     // The compiler's own output, one click away. It contains the program's code: text, never HTML.
     const details = document.createElement("details");
     details.className = "compile-error-dialog__output";
     const summary = document.createElement("summary");
-    summary.textContent = translate(["compileErrors", "showOutput"]);
+    summary.textContent = translate("compileErrors.showOutput");
     const output = document.createElement("pre");
     output.textContent = timedOut ? "Operation timed out" : error.trace;
     details.append(summary, output);
     body.append(details);
     window.DwengoUI.showDialog({
       id: "errorModal",
-      title: explained ? translate(["compileErrors", "title"]) : DwenguinoBlockly.plainText(translate(["downloadError"])),
+      title: explained ? translate("compileErrors.title") : DwenguinoBlockly.plainText(translate("downloadError")),
       body,
       width: "44rem",
     });
@@ -979,7 +967,7 @@ let DwenguinoBlockly = {
   /** The compiler output explained, or null when there is no error to explain. */
   renderCompileErrors: function (trace) {
     return renderCompileErrors(trace, (key) =>
-      DwenguinoBlocklyLanguageSettings.translate(["compileErrors", key])
+      DwengoUI.t("compileErrors." + key)
     );
   },
 
@@ -1016,7 +1004,7 @@ let DwenguinoBlockly = {
     if (window.localStorage && window.localStorage.getItem(storageKey)) {
       return;
     }
-    const translate = (key) => DwenguinoBlocklyLanguageSettings.translate([key]);
+    const translate = DwengoUI.t;
     const escape = (text) => $("<div>").text(text).html();
     const bootStepKey = board.key === BOARDS.halberd.key ? "uf2StepBootHalberd" : "uf2StepBootDwenguinoV3";
     const steps = [
@@ -1039,7 +1027,7 @@ let DwenguinoBlockly = {
 
   /** Asks for a name, then saves the program in the user's account. */
   showSaveToProfileModal: function () {
-    const translate = (key) => DwenguinoBlocklyLanguageSettings.translate([key]);
+    const translate = DwengoUI.t;
     const body = document.createElement("div");
     const field = document.createElement("vaadin-text-field");
     field.id = "filename";
@@ -1373,7 +1361,7 @@ let DwenguinoBlockly = {
    * User's language (e.g. "en").
    * @type {string}
    */
-  LANG: DwenguinoBlocklyLanguageSettings.getLang(),
+  LANG: DwengoUI.getLanguage(),
 
   isRtl: function () {
     return false;
@@ -1405,21 +1393,9 @@ let DwenguinoBlockly = {
         console.error(status, response);
       });
 
-    // Sort languages alphabetically.
-    var languages = [];
-    for (var lang in DwenguinoBlocklyLanguageSettings.LANGUAGE_NAME) {
-      languages.push([
-        DwenguinoBlocklyLanguageSettings.LANGUAGE_NAME[lang],
-        lang,
-      ]);
-    }
-    var comp = function (a, b) {
-      // Sort based on first argument ('English', 'Русский', '简体字', etc).
-      if (a[0] > b[0]) return 1;
-      if (a[0] < b[0]) return -1;
-      return 0;
-    };
-    languages.sort(comp);
+    // Sort languages alphabetically, by their own names ('Deutsch', 'English', 'Ελληνικά', ...).
+    var languages = Object.entries(DwengoUI.languages).map(([lang, name]) => [name, lang]);
+    languages.sort((a, b) => a[0].localeCompare(b[0]));
     // Populate the language selection menu.
     var languageMenu = document.getElementById(
       "db_menu_item_language_selection"
@@ -1480,9 +1456,9 @@ let DwenguinoBlockly = {
   doTranslation: function () {
     // Inject language strings.
     document.title +=
-      " " + DwenguinoBlocklyLanguageSettings.translate(["title"]);
+      " " + DwengoUI.t("title");
 
-    const t = (key) => DwenguinoBlocklyLanguageSettings.translate([key]);
+    const t = DwengoUI.t;
     DwenguinoBlockly.setActionLabel("db_menu_item_upload", t("loadBlocksFileTooltip"));
     DwenguinoBlockly.setActionLabel("db_menu_item_download", t("saveBlocksFileTooltip"));
     DwenguinoBlockly.setActionLabel("db_menu_item_save", t("saveProjectToProfileTooltip"));
@@ -1490,7 +1466,7 @@ let DwenguinoBlockly = {
     DwenguinoBlockly.setActionLabel("db_menu_item_clear", t("compileEmptyProgram"));
     DwenguinoBlockly.setActionLabel("db_menu_item_more", t("moreActions"));
     DwenguinoBlockly.setActionLabel("db_menu_item_cookies",
-      DwenguinoBlocklyLanguageSettings.translateFrom("cookieConsent", ["whatAreCookiesTitle"]));
+      DwengoUI.t("cookieConsent.whatAreCookiesTitle"));
     // The run button keeps its visible label; its tooltip names the board (setCurrentBoard).
     document.querySelector("#db_menu_item_run .ide-run-label").textContent = t("compileButton");
     DwenguinoBlockly.setCurrentBoard(DwenguinoBlockly.currentBoard, false);
@@ -1525,17 +1501,17 @@ let DwenguinoBlockly = {
       if (element) {
         element.setAttribute(
           "name",
-          DwenguinoBlocklyLanguageSettings.translate([cat])
+          DwengoUI.t(cat)
         );
       }
     }
     var textVars = document.getElementsByClassName("textVar");
     for (var i = 0, textVar; (textVar = textVars[i]); i++) {
-      textVar.textContent = MSG["textVariable"];
+      textVar.textContent = DwengoUI.t("textVariable");
     }
     var listVars = document.getElementsByClassName("listVar");
     for (var i = 0, listVar; (listVar = listVars[i]); i++) {
-      listVar.textContent = MSG["listVariable"];
+      listVar.textContent = DwengoUI.t("listVariable");
     }
   },
 
@@ -1704,7 +1680,7 @@ let DwenguinoBlockly = {
       $("#cookie-consent").remove();
       return;
     }
-    const t = (key) => DwenguinoBlocklyLanguageSettings.translateFrom("cookieConsent", [key]);
+    const t = (key) => DwengoUI.t("cookieConsent." + key);
     $("#cookie-consent").html(
       '<p class="cookie-consent-text"><span></span> <a id="cookie-info" href="#"></a></p>' +
       '<div class="cookie-consent-buttons">' +

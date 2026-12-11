@@ -7,7 +7,7 @@
 import {LitElement, PropertyValueMap, html} from 'lit';
 import {customElement, state} from 'lit/decorators.js';
 import {getLocale, setLocaleFromUrl} from './localization';
-import {allLocales} from '../../../generated/locale-codes'
+import {LANGUAGE_NAMES} from '../../../../../shared/constants/languages';
 import {localized, msg} from '@lit/localize';
 
 
@@ -26,24 +26,7 @@ export class LocalePicker extends LitElement {
   locales:any[] = [];
 
   initLocales() {
-    this.locales = [
-      {
-        label: 'English',
-        value: 'en',
-      },
-      {
-        label: 'Nederlands',
-        value: 'nl',
-      },
-      {
-        label: 'Français',
-        value: 'fr',
-      },
-      {
-        label: 'Deutsch',
-        value: 'de',
-      },
-    ];
+    this.locales = Object.entries(LANGUAGE_NAMES).map(([value, label]) => ({label, value}));
   }
 
   constructor() {

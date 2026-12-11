@@ -94,7 +94,7 @@ class SocialRobotLedMatrixSegment extends AbstractRobotComponent{
 
     insertHtml(){
         this.component_container = $("<div id='sim_" + this.getType() + this.getId() + "' class='sim_element sim_element_" + this.getType() + " draggable'></div>")
-        this.component_container.append($("<div></span>" + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',[this.getType()]) + " " + this.getId() + "</div>"))
+        this.component_container.append($("<div></span>" + DwengoUI.t('simulator.' + this.getType()) + " " + this.getId() + "</div>"))
         this.component_container.css('top', this.getOffset()['top'] + '%');
         this.component_container.css('left', this.getOffset()['left'] + '%');
         this.component_container.append("<canvas id='" + this.getCanvasId() + "' class='" + this.getHtmlClasses() + "'></canvas>");
@@ -102,11 +102,11 @@ class SocialRobotLedMatrixSegment extends AbstractRobotComponent{
         this.simulation_container.append(this.component_container);
 
         this.component_container.on('dblclick', () => { 
-            this.createComponentOptionsModalDialog(DwenguinoBlocklyLanguageSettings.translate(['ledmatrixOptions']));
+            this.createComponentOptionsModalDialog(DwengoUI.t('ledmatrixOptions'));
             this.showDialog();
         });
 
-        /*$('#sim_container').append("<div id='sim_" + this.getType() + this.getId() + "' class='sim_element sim_element_" + this.getType() + " draggable'><div><span class='grippy'></span>" + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',[this.getType()]) + " " + this.getId() + "</div></div>");
+        /*$('#sim_container').append("<div id='sim_" + this.getType() + this.getId() + "' class='sim_element sim_element_" + this.getType() + " draggable'><div><span class='grippy'></span>" + DwengoUI.t('simulator.' + this.getType()) + " " + this.getId() + "</div></div>");
         $('#sim_' + this.getType() + this.getId()).css('top', this.getOffset()['top'] + 'px');
         $('#sim_' + this.getType() + this.getId()).css('left', this.getOffset()['left'] + 'px');
         $('#sim_' + this.getType() + this.getId()).append("<canvas id='" + this.getCanvasId() + "' class='" + this.getHtmlClasses() + "'></canvas>");
@@ -114,7 +114,7 @@ class SocialRobotLedMatrixSegment extends AbstractRobotComponent{
         let simLedMatrix = document.getElementById('sim_'+this.getType() + this.getId());
 
         simLedMatrix.addEventListener('dblclick', () => { 
-            this.createComponentOptionsModalDialog(DwenguinoBlocklyLanguageSettings.translate(['ledmatrixOptions']));
+            this.createComponentOptionsModalDialog(DwengoUI.t('ledmatrixOptions'));
             this.showDialog();
         });*/
     }

@@ -119,7 +119,7 @@ class SimulationControlsController {
             $('#scenario_item_' + value).append(label);
             $('#scenario_label_' + value).append(radioButton);
             $('#sim_scenario_' + value).attr('aria-label',
-                DwenguinoBlocklyLanguageSettings.translateFrom('simulator', ['scenario_' + value]));
+                DwengoUI.t('simulator.scenario_' + value));
             $('#scenario_label_' + value + ' .scenario_image').attr('alt', '');
             if (value == this.scenarioView){
                 $('#sim_scenario_' + value).attr("checked", "checked");
@@ -347,13 +347,13 @@ class SimulationControlsController {
 
     translateSimulatorInterface() {
         // translation
-        this.labelControl('sim_start', 'fa-play', DwenguinoBlocklyLanguageSettings.translateFrom('simulator', ['start']));
-        this.labelControl('sim_stop', 'fa-stop', DwenguinoBlocklyLanguageSettings.translateFrom('simulator', ['stop']));
-        this.labelControl('sim_pause', 'fa-pause', DwenguinoBlocklyLanguageSettings.translateFrom('simulator', ['pause']));
-        this.labelControl('sim_step', 'fa-step-forward', DwenguinoBlocklyLanguageSettings.translateFrom('simulator', ['step']));
+        this.labelControl('sim_start', 'fa-play', DwengoUI.t('simulator.start'));
+        this.labelControl('sim_stop', 'fa-stop', DwengoUI.t('simulator.stop'));
+        this.labelControl('sim_pause', 'fa-pause', DwengoUI.t('simulator.pause'));
+        this.labelControl('sim_step', 'fa-step-forward', DwengoUI.t('simulator.step'));
         document.getElementById('sim_scenarioTag').textContent =
-            DwenguinoBlocklyLanguageSettings.translateFrom('simulator', ['scenario']) + ": " +
-            DwenguinoBlocklyLanguageSettings.translateFrom('simulator', ['scenario_' + this.scenarioView]);
+            DwengoUI.t('simulator.scenario') + ": " +
+            DwengoUI.t('simulator.scenario_' + this.scenarioView);
 
     }
 
@@ -486,7 +486,7 @@ class SimulationControlsController {
         if (document.getElementsByClassName("alertDebug").length !== 0) {
             document.getElementsByClassName("alertDebug")[0].remove();
         }
-        var alertMessage = '<div class ="alertDebug">' + DwenguinoBlocklyLanguageSettings.translateFrom('simulator',['alertDebug']) + '</div>';
+        var alertMessage = '<div class ="alertDebug">' + DwengoUI.t('simulator.alertDebug') + '</div>';
         $('#db_body').append(alertMessage);
         document.getElementsByClassName('alertDebug')[0].style.width = document.getElementById("blocklyDiv").style.width;
 

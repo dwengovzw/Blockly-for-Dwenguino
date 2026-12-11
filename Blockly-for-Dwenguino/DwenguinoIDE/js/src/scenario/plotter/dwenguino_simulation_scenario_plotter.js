@@ -143,7 +143,7 @@ class DwenguinoSimulationScenarioPlotter extends DwenguinoSimulationScenario {
         //  grid checkbox
         var item = $('<li>').attr("class", "sim_setting");
         $('<input />', { type: 'checkbox', id: 'cb_grid', value: "grid" }).prop('checked', true).appendTo(item);
-        $('<label />', { 'for': 'cb_grid', id: 'txt_grid', text: MSG.drawingrobotgrid }).appendTo(item);
+        $('<label />', { 'for': 'cb_grid', id: 'txt_grid', text: DwengoUI.t("drawingrobotgrid") }).appendTo(item);
         settings.append(item);
         //  color picker
         var item = $('<li>').attr("class", "sim_setting");
@@ -155,11 +155,11 @@ class DwenguinoSimulationScenarioPlotter extends DwenguinoSimulationScenario {
 
         let colorpicker = $('<input />', { type: 'color', id: 'colorpicker', name: "colorpicker", value: this.stylus.drawing.drawingColor });
         colorpicker.appendTo(item);
-        $('<label />', { 'for': 'colorpicker', id: 'txt_colorpicker', text: MSG.colorpicker }).appendTo(item);
+        $('<label />', { 'for': 'colorpicker', id: 'txt_colorpicker', text: DwengoUI.t("colorpicker") }).appendTo(item);
         settings.append(item);
         //  save image button
         var item = $('<li>').attr("class", "sim_setting");
-        $('<button />', { type: 'button', id: 'btn_saveImage', text: MSG.drawingrobotSaveImage }).appendTo(item);
+        $('<button />', { type: 'button', id: 'btn_saveImage', text: DwengoUI.t("drawingrobotSaveImage") }).appendTo(item);
         settings.append(item);
 
 
@@ -220,7 +220,7 @@ class DwenguinoSimulationScenarioPlotter extends DwenguinoSimulationScenario {
             var image = canvas.toDataURL(MIME_TYPE);
 
             var dlLink = document.createElement('a');
-            dlLink.download = MSG.drawingrobotDrawing;
+            dlLink.download = DwengoUI.t("drawingrobotDrawing");
             dlLink.href = image;
             dlLink.dataset.downloadurl = [MIME_TYPE, dlLink.download, dlLink.href].join(':');
 
