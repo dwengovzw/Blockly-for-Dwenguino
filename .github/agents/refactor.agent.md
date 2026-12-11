@@ -32,9 +32,9 @@ state over mutable globals — but do it **incrementally and safely**.
 
 - **DO NOT** change runtime behavior unless the task explicitly asks for a behavior change. Refactor
   first, change behavior second, and never mix the two silently in one edit.
-- **DO NOT** touch vendored third-party code: `Blockly-for-Dwenguino/blockly/`,
-  `node_modules/`, and generated `docs/`. Only the custom
-  `blocks/` and `generators/arduino/` additions are in scope, and only when explicitly requested.
+- **DO NOT** touch third-party code (`node_modules/`, which includes Blockly itself) or generated
+  `docs/`. Dwengo's block definitions and generators in `Blockly-for-Dwenguino/blockly/` are in scope
+  only when explicitly requested, and must keep block IDs and generated C++ stable.
 - **DO NOT** edit anything under `backend/dist/` or `**/js/dist/` — these are build outputs. Edit
   the `src`/`.ts` sources and rebuild.
 - **DO NOT** delete files that look like in-progress work (`.bak`, stray design `.md`) without

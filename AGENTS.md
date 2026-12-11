@@ -35,18 +35,20 @@ backend/                      Express + Mongoose (TS, ESM): routes → controlle
 Blockly-for-Dwenguino/        FRONTEND (nested)
   DwenguinoIDE/js/src/        main IDE: dwenguino_blockly.js, simulation/, scenario/, textual_editor/
   dashboards/js/src/          Lit + RTK: components/, state/features/*_slice.ts
-  blockly/                    VENDORED Blockly 3 + custom blocks/ and generators/arduino/
-                              (pages load blockly_compressed.js + DwenguinoIDE/js/src/goog_shim.js)
+  blockly/                    Dwengo's own blocks/ and generators/ (arduino, javascript, python);
+                              Blockly itself is the npm package `blockly` (v13), bundled by
+                              webpack.blockly.cjs into DwenguinoIDE/js/dist/blockly/ (sets window.Blockly).
+                              The block/generator files are still <script> tags (+ goog_shim.js)
 shared/types/                 types & constants shared FE↔BE (saved_state, user, portfolio, …)
 msg/  (+ per-app msg/)         i18n
 tests/                        unit (jest + mongodb-memory-server) + end_to_end (puppeteer)
-webpack.config.cjs / .dev.cjs 2 bundles: simulator, dashboards
+webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 ```
 
 ## Build, run, test
 
 - **Module system:** ESM (`"type": "module"` in package.json). Node ≥ 16.
-- **Frontend build:** `npm run build-dev-frontend` (webpack, 2 bundles) — prod: `npm run build-frontend`.
+- **Frontend build:** `npm run build-dev-frontend` (webpack, 3 bundles) — prod: `npm run build-frontend`.
 - **Backend build:** `npm run build-dev-backend` (`tsc` → `backend/dist/`) — prod: `npm run build-backend`.
 - **Full:** `npm run build-dev` / `npm run build`.
 - **Run backend:** `npm start` (serves `backend/dist/backend/index.js`; needs `MONGODB_URI`; port `12032`).
@@ -58,8 +60,9 @@ webpack.config.cjs / .dev.cjs 2 bundles: simulator, dashboards
 ## Rules for agents
 
 **Do not edit (out of scope):**
-- Vendored code: `Blockly-for-Dwenguino/blockly/` (except custom `blocks/` & `generators/arduino/`
-  when explicitly asked), `node_modules/`.
+- Vendored code: `node_modules/`. Dwengo's block definitions and generators in
+  `Blockly-for-Dwenguino/blockly/` are our own code; change them when the task asks for it, and keep
+  block IDs and generated C++ stable (see the generator snapshots).
 - Build outputs: `backend/dist/`, `**/js/dist/`. Edit the sources and rebuild.
 - Generated `docs/` (JSDoc, not committed: `npm run docs`).
 
