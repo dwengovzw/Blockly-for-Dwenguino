@@ -207,4 +207,4 @@ class PortfolioController {
     }
 }
 
-export { PortfolioController, PortfolioFilter }
+export { PortfolioController, type PortfolioFilter }

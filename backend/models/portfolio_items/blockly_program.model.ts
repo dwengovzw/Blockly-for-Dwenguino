@@ -40,6 +40,6 @@ interface IBlocklyProgramItemModel extends Model<IBlocklyProgramItem>{}
 const BlocklyProgramItem = PortfolioItem.discriminator<IBlocklyProgramItem, IBlocklyProgramItemModel>(ITEMTYPES.BlocklyProgram, BlocklyProgamItemSchema)
 
 export {
-    IBlocklyProgramItem,
+    type IBlocklyProgramItem,
     BlocklyProgramItem
 }

@@ -18,6 +18,6 @@ interface ISocialRobotDesignItemModel extends Model<ISocialRobotDesignItem>{}
 const SocialRobotDesignItem = PortfolioItem.discriminator<ISocialRobotDesignItem, ISocialRobotDesignItemModel>(ITEMTYPES.SocialRobotDesignItem, SocialRobotDesignItemSchema)
 
 export {
-    ISocialRobotDesignItem,
+    type ISocialRobotDesignItem,
     SocialRobotDesignItem
 }

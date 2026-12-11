@@ -19,4 +19,4 @@ const RoleSchema = new mongoose.Schema<IRole>(RoleSchemaFields)
 const Role = mongoose.model<IRole>('Role', RoleSchema)
 
 
-export { Role, IRole, RoleSchema };
+export { Role, type IRole, RoleSchema };

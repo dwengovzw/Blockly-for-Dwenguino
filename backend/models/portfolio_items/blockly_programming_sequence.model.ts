@@ -17,6 +17,6 @@ interface IBlocklyProgSequenceItemModel extends Model<IBlocklyProgSequenceItem>{
 const BlocklyProgSequenceItem = PortfolioItem.discriminator<IBlocklyProgSequenceItem, IBlocklyProgSequenceItemModel>(ITEMTYPES.BlocklyProgSequenceItem, BlocklyProgSequenceItemSchema)
 
 export {
-    IBlocklyProgSequenceItem,
+    type IBlocklyProgSequenceItem,
     BlocklyProgSequenceItem
 }

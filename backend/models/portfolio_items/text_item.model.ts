@@ -18,6 +18,6 @@ interface ITextItemModel extends Model<ITextItem>{}
 const TextItem = PortfolioItem.discriminator<ITextItem, ITextItemModel>(ITEMTYPES.TextItem, TextItemSchema)
 
 export {
-    ITextItem,
+    type ITextItem,
     TextItem
 }

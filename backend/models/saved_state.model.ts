@@ -113,5 +113,5 @@ const SavedTextualProgram = model<ISavedTextualProgram>('SavedTextualProgram', S
 export {
   SavedState, 
   SavedTextualProgram,
-  ISavedState,
 }
+export type { ISavedState }

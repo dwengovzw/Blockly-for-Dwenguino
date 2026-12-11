@@ -19,6 +19,6 @@ interface IMCQuestionItemModel extends Model<IMCQuestionItem>{}
 const MCQuestionItem = PortfolioItem.discriminator<IMCQuestionItem, IMCQuestionItemModel>(ITEMTYPES.MCQuestionItem, MCQuestionItemSchema)
 
 export {
-    IMCQuestionItem,
+    type IMCQuestionItem,
     MCQuestionItem
 }

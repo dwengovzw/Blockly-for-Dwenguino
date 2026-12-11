@@ -21,6 +21,6 @@ let AssignmentItemSchema = (props) => {
 }
 
 export {
-    IAssignmentItem,
+    type IAssignmentItem,
     AssignmentItemSchema
 }

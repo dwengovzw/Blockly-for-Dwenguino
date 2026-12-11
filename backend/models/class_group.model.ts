@@ -56,6 +56,6 @@ const ClassGroupSchema = new Schema<IClassGroup>(ClassGroupFields)
 const ClassGroup = model<IClassGroup>('ClassGroup', ClassGroupSchema)
 
 export {
-    IClassGroup,
+    type IClassGroup,
     ClassGroup
 }

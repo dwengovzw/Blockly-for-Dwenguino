@@ -1,5 +1,6 @@
 {
     "compilerOptions": {
+      "isolatedModules": true, // every file must compile on its own: the tests run the sources through Babel
       "target": "ESNext",                          
       "module": "nodenext",  
       "moduleResolution": "nodenext",      

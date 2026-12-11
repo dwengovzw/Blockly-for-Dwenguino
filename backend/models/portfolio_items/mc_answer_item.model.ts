@@ -18,6 +18,6 @@ interface IMCAnswerItemModel extends Model<IMCAnswerItem>{}
 const MCAnswerItem = PortfolioItem.discriminator<IMCAnswerItem, IMCAnswerItemModel>(ITEMTYPES.MCAnswerItem, MCAnswerItemSchema)
 
 export {
-    IMCAnswerItem,
+    type IMCAnswerItem,
     MCAnswerItem
 }

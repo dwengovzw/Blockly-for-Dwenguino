@@ -1,10 +1,10 @@
 /**
  * @jest-environment node
  */
-import { User } from '../../../../backend/dist/models/user.model'
-import db from "../../../../backend/dist/config/db.config"
-import { Role } from '../../../../backend/dist/models/role.model'
-import { ClassGroup } from "../../../../backend/dist/models/class_group.model"
+import { User } from '../../../../backend/models/user.model'
+import db from "../../../../backend/config/db.config"
+import { Role } from '../../../../backend/models/role.model'
+import { ClassGroup } from "../../../../backend/models/class_group.model"
 
 import { describe, expect, it } from '@jest/globals';
 

@@ -2,9 +2,9 @@
  * @jest-environment node
  */
 
-import db from '../../../../backend/dist/config/db.config';
-import { OAuthController } from '../../../../backend/dist/controllers/oauth.controller';
-import OAuthState from '../../../../backend/dist/datatypes/oauthState';
+import db from '../../../../backend/config/db.config';
+import { OAuthController } from '../../../../backend/controllers/oauth.controller';
+import OAuthState from '../../../../backend/datatypes/oauthState';
 import { describe, expect, it, jest, beforeEach, afterEach } from '@jest/globals';
 
 

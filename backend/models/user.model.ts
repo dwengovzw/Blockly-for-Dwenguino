@@ -86,4 +86,4 @@ const User = mongoose.model<IUser>('User', UserSchema)
 
 
 
-export { User, IUser, IUserFrontend, IUserShared, IUserDoc} 
+export { User, type IUser, type IUserFrontend, type IUserShared, type IUserDoc} 

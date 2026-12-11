@@ -24,4 +24,4 @@ type Select<M, K extends keyof M> =
     Pick<M, K> & Document
 
 
-export { ID, Populated, Select }
+export { type ID, type Populated, type Select }

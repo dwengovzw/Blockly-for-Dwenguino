@@ -1,11 +1,15 @@
 {
-    "testEnvironment": "jsdom",
-    "moduleNameMapper": {
-      "@exmpl/(.*)": "<rootDir>/src/$1"
-    },
-    "transform": {},
-    "verbose": true,
-    "testMatch": [
-      "<rootDir>/**/*.test.js"
-    ]
-  }
+  "testEnvironment": "jsdom",
+  "moduleNameMapper": {
+    "@exmpl/(.*)": "<rootDir>/src/$1"
+  },
+  "transform": {},
+  "verbose": true,
+  "testMatch": [
+    "**/*.test.js"
+  ],
+  "roots": [
+    "<rootDir>",
+    "<rootDir>/../../integration/frontend"
+  ]
+}
