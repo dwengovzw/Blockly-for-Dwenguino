@@ -35,7 +35,7 @@
         <% if(!hidebutton){ %>
             <div id="simulator_link">
                 <form target="_blank" method="post" action="<%- form_target %>" target="_blank">
-                    <input type="hidden" name="xml" value='<%- blocks_xml %>' /> 
+                    <input type="hidden" name="xml" value="<%= blocks_xml %>" /> 
                     <a target="_blank" class="btn simulator" role="button" aria-disabled="true" onclick="this.parentNode.submit();" style="margin-top:5px;padding: 0.375rem 0.75rem;border-radius:0.25rem;background-color:#87C544;color:white">Simulator</a>
                 </form>
             </div>
@@ -80,6 +80,8 @@
     <script src="<%- base_url %>/dwenguinoblockly/blockly/blocks/comments.js"></script>
     <script src="<%- base_url %>/dwenguinoblockly/blockly/blocks/drawingrobot.js"></script>
     <script src="<%- base_url %>/dwenguinoblockly/blockly/blocks/conveyor.js"></script>
+    <!-- Pin names per board; after the block definitions -->
+    <script src="<%- base_url %>/dwenguinoblockly/blockly/blocks/dwenguino_pins.js"></script>
 
     <script>
         let injectBlockly = function(){
@@ -89,7 +91,7 @@
                                             scrollbars: true, 
                                             zoom: { controls: true, wheel: true, startScale: 1.0, maxScale: 3, minScale: 0.3, scaleSpeed: 1.2, pinch: true } 
                                         }); 
-            var xml = Blockly.Xml.textToDom('<%- blocks_xml %>'); 
+            var xml = Blockly.Xml.textToDom(<%- blocks_xml_json %>); 
             Blockly.Xml.domToWorkspace(xml, workspace); 
         } 
         injectBlockly();

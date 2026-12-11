@@ -1,417 +1,304 @@
 # Refactoring Plan — Blockly-for-Dwenguino
 
-*A phased, safety-first plan to make the codebase cleaner, DRYer, more efficient, more readable, and
-better typed — while migrating the legacy IDE toward the project's modern Lit + TypeScript direction.
-Pairs with [APPLICATION_SUMMARY.md](APPLICATION_SUMMARY.md), [AGENTS.md](AGENTS.md), and the
-`refactor-dwenguino` skill.*
+*Final plan, December 2026. Based on an audit of the application code, the CI setup
+([dwengovzw/ci_setup](https://github.com/dwengovzw/ci_setup)) and a read-only inspection of the production
+server. It replaces the earlier 8-phase plan, which is still in git history.*
+
+## Goal and ground rules
+
+Turn a research prototype that is already in production into a tool that runs reliably and needs **as little of the
+maintainer's time as possible**. One developer, part-time, working with coding agents.
+
+1. **Do not rewrite.** The core works: blocks, the simulator, compilation, accounts and dashboards. Fix, automate,
+   delete, and do one big upgrade (Blockly).
+2. **Automate before you polish.** Each step should reduce recurring work: no manual builds, no manual dependency
+   bumps, no surprise outages.
+3. **Delete before you refactor.** Less code means less to maintain, secure and migrate.
+4. **Keep tasks small enough for an agent.** Every task below fits in one PR with a clear *Done when*. Work on
+   `develop`, merge to `unified` for production.
+5. **Production runs during school hours.** Server changes happen only in scheduled maintenance windows (Part C).
+   App deploys go through the pipeline as usual.
+
+Effort estimates assume an agent does most of the typing and you review: **S** ≤ ½ day, **M** 1–3 days,
+**L** 1–4 weeks part-time.
+
+## Timeline
+
+| When | Application (A) | CI (B) | Server (C) |
+|------|-----------------|--------|------------|
+| Dec 2026 | A1 security fixes, A2 deployability | — | **Window 1** (short evening slot): backups and disk |
+| Jan 2027 | A3 delete dead weight, A4 tests | B1–B3 GitHub Actions, GHCR, Renovate | — |
+| Feb–Mar 2027 | A5 compile service, A6 privacy | B4–B5 automatic staging, retire Jenkins | **Window 2** (school holiday, e.g. spring break): move to a new server |
+| Spring–Summer 2027 | A7 Blockly v12 | — | Shut down the old server |
+| Later, opportunistic | A8 UI refresh | — | — |
+
+> ⚠️ The one exception to "application first": **Window 1 (backups) should be scheduled as soon as possible.**
+> Today the only database backup is a single copy on the same disk as the database, and it is deleted before each
+> new dump. The off-site backup container has never run successfully. Window 1 needs almost no downtime.
+
+### Status (11 December 2026)
+
+| Part | Status |
+|------|--------|
+| A1 Security fixes | ✅ Done, merged into `develop`. Not yet on `unified` (production). |
+| A2 Deployability | ✅ Done on `feat/a2-deployability`. Merged with the Dwenguino V3 work (`feat/dwenguino-v3`, same commit), pushed, not yet on `develop`. |
+| A3–A8 | Not started. |
+| B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
+| B2–B5 | Not started. Bridge until B2: the Jenkinsfiles build the image from this repo's Dockerfile and pass the env file at run time (`ci_setup` branch `feat/repo-dockerfile`, not merged). |
+| C1, C2 | Not started; waiting for a maintenance window. |
+
+Outside this plan: Dwenguino V3 (ESP32-S3) support on `feat/dwenguino-v3`. The image also compiles for the V3, which makes it
+4.5 GB instead of 2.5 GB.
 
 ---
 
-## 0. Guiding principles
+# Part A — Application
 
-1. **Behavior-preserving first.** Each refactor keeps runtime behavior identical. Behavior changes
-   (UI revamp, new features) are done as *separate, explicitly-scoped* steps — never mixed into a
-   "pure refactor".
-2. **Small, verifiable increments.** Prefer many small extractions with a green build/test between
-   them over one big rewrite. Every step ends with `get_errors` + the narrowest relevant build/test.
-3. **Migrate toward the modern style.** New/refactored code → TypeScript, small single-responsibility
-   modules, `shared/types/`, Lit components + observable/Redux state over jQuery globals.
-4. **Preserve public contracts.** REST route paths, Blockly block IDs, generated C++, saved-state
-   schema (`shared/types/saved_state.types.ts`), and i18n keys stay stable unless a task targets them.
-5. **Guardrails stay up.** No weakening of auth/Helmet/CSP; the compilation `exec` paths get *hardened*,
-   not simplified away. No destructive git without explicit sign-off.
-6. **Characterize before you change.** Add a characterization test (or a manual smoke checklist) for
-   any legacy module before restructuring it, so regressions are caught.
+## A1. Security fixes *(S–M, do first)*
 
----
+All findings below were confirmed in the code.
 
-## 1. Current-state assessment (why this plan)
+> **Status:** done, merged into `develop` (not yet on `unified`). Deviations from the table:
+> - **A1.2:** compiling stays anonymous, as in the IDE today, with per-IP rate limits.
+> - **A1.7:** uses a deny-list (`backend/middleware/static_file_guard.ts`); the allow-list comes with A3.
+> - **A1.9:** one high advisory remains, a dompurify copy inside `monaco-editor`; the Monaco upgrade (0.55 → 0.58) is left for Renovate.
+> - **A1.1:** set `COMPILE_UID`/`COMPILE_GID` in A2.1 so the compiler cannot read the `.env` files at all.
 
-**Hotspots by size (source lines, excluding `dist/` and vendored):**
+| # | Task | Where | Done when |
+|---|------|-------|-----------|
+| A1.1 | **Compile secret leak.** The compiler inherits the whole server environment, and `/var/environments` is mounted in the container, so `.incbin` can copy `.env` or `/proc/self/environ` into the downloaded binary. Pass a minimal `env` (PATH, HOME, ARDUINO_*) to `exec`. Reject `.incbin` and `#include` with absolute paths or `..`, as defence in depth. | `backend/controllers/util.controller.ts:23,151` | A test proves compiled output never contains a test secret; the compiler env has no app secrets |
+| A1.2 | **Login required to compile, plus rate limiting.** `express-rate-limit` on `/utilities/*` (per IP and per user) and on `/logging/event`. *Check first:* is anonymous compiling used in classrooms? If so, keep it anonymous but rate-limited. | `backend/routes/utilities-router.ts`, `log` routes | A burst of 50 requests gets 429s |
+| A1.3 | **Reflected XSS through `?xml=`.** Use `<%=` escaping; in JS contexts use JSON with `<` escaped. | `Blockly-for-Dwenguino/index.ejs:158`, `readonly.ejs:38,92` | A test request with `<img onerror>` renders inert |
+| A1.4 | **Stored XSS through saved state.** Serialize `editorState` with `<`, `>`, `&` and U+2028 escaped. | `index.ejs:404`, `backend/routes/blockly-routes.ts:41` | A program containing `</script>` loads without running script |
+| A1.5 | **OAuth: check the `state` nonce and stop open redirects.** Compare the nonce, then clear it; accept only `originalTarget` values that start with a single `/`. Add a `return` after every error response. | `backend/controllers/abstract.oauth.controller.ts:31-43,73`, `oauth.controller.ts:25` | Unit tests for a bad nonce and `//evil.com` |
+| A1.6 | **Stop leaking secrets and personal data into logs.** Remove `console.log(req)`, the userinfo and profile dumps, `console.log(process.env)` and the axios interceptor. | `user.controller.ts:38`, `oauth.leerid.controller.ts:40`, `oauth.github.controller.ts:38`, `server.ts:137,174` | `grep` finds no logging of req, env or userinfo |
+| A1.7 | **Serve only build output.** Replace `express.static(<whole frontend folder>)` with an allow-list: `dist`, `css`, `img`, `msg`, `tutorials`, and the Blockly files still needed until A7. | `backend/server.ts:166-171` | `/dwenguinoblockly/blockly/demos/…` and `*.ts` return 404 |
+| A1.8 | **Small security fixes:** cast query params to strings before Mongo queries (`?uuid[$ne]=`); `git rm backend/security/cert.*`; remove or protect the test routes `/user/all` and `/user/student`; drop `/utilities/…environment`. | `saved_state.controller.ts:105,191`, routes | — |
+| A1.9 | **Update vulnerable dependencies:** mongoose/mongodb, body-parser, compression, axios, dompurify, nodemailer, fast-xml-parser. Use plain `npm update` plus targeted bumps, **never** `npm audit fix --force`. | `package.json` | `npm audit --omit=dev` shows no critical or high |
 
-| Lines | File | Concern |
-|------:|------|---------|
-| 1436 | `DwenguinoIDE/js/src/dwenguino_blockly.js` | God-object: state + persistence + UI wiring + board select |
-| 999 | `scenario/socialrobot/robot_components_factory.js` | Large factory, likely repetitive per-component code |
-| 941 | `scenario/socialrobot/simulation_canvas_renderer.js` | Monolithic renderer |
-| 808 | `scenario/conveyor/conveyor_descriptor…` | Large data/descriptor blob |
-| 460 | `simulation/simulation_controls_controller.js` | Mixed control + state |
-| 441 | `simulation/simulation_sandbox.js` | Code execution sandbox |
-| 437 | `scenario/socialrobot/dwenguino_simulation_scenario_social_robot.js` | Scenario logic |
-| 258 | `backend/controllers/util.controller.ts` | Callback-nested compilation, shell-string `exec` |
+Changing the JWT and cookie secrets after A1.1 is deployed is part of Window 2 (C2), because it logs everyone out.
 
-**Structural debt:**
-- **Two paradigms**: legacy jQuery IDE vs. modern Lit/RTK dashboards + editor shell.
-- **God-object** `DwenguinoBlockly` couples unrelated concerns and is referenced globally (incl. inline
-  HTML handlers), making it hard to test.
-- **Scenario duplication**: each `DwenguinoSimulationScenario` subclass repeats init/display/save
-  boilerplate; the base class is thin.
-- **Compilation controller**: `getDwenguinoBinary` and `getHalberdBinary` are near-duplicate,
-  deeply nested callback pyramids using `exec` with concatenated shell strings.
-- **Config sprawl**: `tsconfig.json`, `DwenguinoIDE.tsconfig.json`, `dashboards.tsconfig.json`,
-  `dev.dashboards.tsconfig.json`, `dev.editor.tsconfig.json`, plus `tsconfigold.json.txt`.
-- **Housekeeping**: design `.md` notes at repo root and in `gripper/`, a `.js.bak`, commented-out
-  middleware in `server.ts`.
-- **Type gaps**: legacy IDE barely consumes `shared/types/`; lots of untyped `.js`.
+## A2. Make the app deployable *(M)*
 
----
+> **Status:** done on branch `feat/a2-deployability`, merged with `feat/dwenguino-v3` (not yet on `develop`). Deviations from the list below:
+> - **Web server user:** it still runs as root, so it can start the compiler as the unprivileged user `compiler` (`COMPILE_UID`). Running the web server itself as non-root comes with the separate compile container (A5.4).
+> - **`COMPILE_TMP_DIR`:** dropped. The Dwenguino Makefile needs each compile's folder inside `backend/compilation`.
+> - **Logger:** a small leveled logger (`LOG_LEVEL`) replaces `pino`, so no new dependency.
+> - **`deploy/docker_deploy.sh`:** kept until Jenkins is retired (B5), because the current pipeline still uses it. It is no longer needed once the `ci_setup` branch `feat/repo-dockerfile` is merged.
+> - **Toolchains:** the image also installs the Dwenguino V3 toolchain (`dwengo:esp32`) with `deploy/install_compilation_toolchains.sh`. The image build needs the Adafruit and dwengo ESP32 board indexes to be reachable.
+> - **Image size:** the final `chmod -R` on `backend/compilation` copies 362 MB into a second layer; use `COPY --chmod` or set the permissions in the build stage.
 
-## 2. Phase overview & sequencing
+Goal: one image, configured only through environment variables, that starts the same way everywhere.
 
-```mermaid
-flowchart TD
-    P0["Phase 0\nSafety net & baseline"] --> P1["Phase 1\nBackend hygiene & security"]
-    P0 --> P2["Phase 2\nShared types foundation"]
-    P2 --> P3["Phase 3\nDecompose DwenguinoBlockly"]
-    P1 --> P3
-    P3 --> P4["Phase 4\nSimulation engine & scenarios DRY"]
-    P2 --> P4
-    P4 --> P5["Phase 5\nTS migration of IDE modules"]
-    P5 --> P6["Phase 6\nUI revamp & Lit-ification"]
-    P4 --> P6
-    P6 --> P7["Phase 7\nFunctionality: new & optimized features"]
-    P7 --> P8["Phase 8\nBuild/config consolidation & cleanup"]
-    P6 --> P8
-```
+- **A2.1 Dockerfile in this repo (multi-stage).**
+  - Build stage: `npm ci` plus `npm run build`.
+  - Runtime stage: slim Node with the AVR and ARM toolchains, CMSIS, arduino-cli, and the `dwengo:nrf52` core **installed at build time** (today it is downloaded at every container start).
+  - Runs as a non-root user.
+  - Exclude `.env`, `.git`, `docs/`, tests and dev `node_modules` with a `.dockerignore`.
+  - Replaces the Dockerfile the Jenkinsfile writes with `echo`, and replaces `deploy/docker_deploy.sh`.
+- **A2.2 Configuration.**
+  - `PORT` from env, instead of the hardcoded 12032.
+  - Fail fast: `process.exit(1)` when the DB connection fails.
+  - `ERASE_DATABASE_ON_SYNC` only when it equals `"true"`.
+  - `trust proxy 1`.
+  - Compile work directory from env (`COMPILE_TMP_DIR`, default `/tmp`) instead of the source tree.
+  - Add a `.env.example` that documents every variable.
+- **A2.3 Health and shutdown.** `GET /healthz` checks the DB ping; on SIGTERM, close the HTTP server and the DB.
+- **A2.4 Logging.**
+  - Stop printing every student event (`changedWorkspace`, `blocklyChange`, …) to stdout; that is most of the 729 MB log.
+  - Stop printing full compiler command lines.
+  - Use a small logger with levels (`pino`). Keep errors and one summary line per compile.
+- **A2.5 Clean up the npm scripts.** `npm start` = `node backend/dist/backend/index.js`, without the ts-node loader or experimental flags. Delete `deploy/deploy.sh`.
+- **A2.6 Fix the startup bugs** that leave requests hanging or send headers twice (`authJwt.ts:97`, the LeerID controller, the mock controller `res.send(401).send`, `putInfo`, `sendErrorMessage` with its broken `'binary'` encoding).
 
-Phases 1 and 2 are independent and can run in parallel after Phase 0. Phase 3 is the keystone; most
-later work depends on it. Phases 6 (UI) and 7 (functionality) are the behavior-changing phases and
-build on the clean seams created by Phases 3–5. Phase 8 (config/cleanup) is low-risk and can be
-pulled earlier opportunistically.
+*Done when:* `docker build .` followed by `docker run --env-file x.env -p 12032:12032 img` gives a working IDE, with a healthy `/healthz`, that compiles for the Dwenguino and the Halberd.
 
----
+## A3. Delete dead weight *(S–M, low risk, large payoff)*
 
-## Phase 0 — Safety net & baseline *(enabler, do first)*
+Delete in small PRs and smoke-test the IDE after each one.
 
-**Goal:** be able to detect regressions before touching anything.
+- **Frontend libraries the source never uses:** `dropzone`, `matterjs`, `nerdamer`, `prettify`, `auto-complete`, `socket.io.js`; the duplicate `jquery-ui` tag (`index.ejs:287` and `:478`).
+- **Unused pages and features:**
+  - `admin.html` and `js/lib/admin` (31 MB).
+  - The abandoned `editor/` shell, plus its `/editor` route and `backend/views/editor.ejs`.
+  - Backup and old files (`*_backup.js`, `*_old.*`, `scenario/gripper/legacy`, `tsconfigold.json.txt`).
+  - `img/glyphicons_free`, if nothing uses it.
+- **Vendored Blockly extras:** `blockly/demos`, `blockly/tests`, and the Dart, Lua and PHP generators.
+- **Switch to the compressed Blockly build** (`blockly_compressed.js` + `blocks_compressed.js`) instead of `blockly_uncompressed.js` + Closure. If that works, delete `closure-library/` (29 MB).
+- **npm packages nothing uses:** `react`, `react-dom`, `tailwindcss`, `@material/web`, `i18next*`, `esm`, `babel-core` bridge, `babel-preset-env@0`, `bent`, `browser-sync-close-hook`, `debugjs` (only if A7 replaces it). The `@material/mwc-*` packages go too, once the dashboards use Vaadin only.
+- **Backend dead code:** `verifySignUp.ts`, `stats-routes.ts`, the unused export functions, commented-out routes and middleware.
+- **Docs:** move the gripper and kinematics design notes from the repo root into `documentation/`. Stop committing generated `docs/`.
+- **Webpack:** `output.clean: true` (117 MB of stale chunks); in production, no 17 MB source map.
 
-- **0.1** Record baseline build/test status: `npm run build-dev`, `npm run test-backend`,
-  `npm run test-frontend`. Capture current failures so they aren't blamed on refactors.
-- **0.2** Inventory the existing test coverage (`tests/unit`, `tests/integration`, `tests/end_to_end`)
-  and note which modules are covered vs. bare.
-- **0.3** Write a **manual smoke checklist** for the IDE's critical flows (load workspace, block→code,
-  run simulation per scenario, save/load to account + localStorage, upload, download, compile
-  Dwenguino + Halberd, switch board, switch blocks↔text, language switch).
-- **0.4** Add **characterization tests** for the highest-risk pure logic first: the Arduino code
-  generator output for a few representative programs (locks the generated-C++ contract), and
-  `board_state` / `simulation_sandbox` behavior.
-- **0.5** Establish a working branch strategy (feature branches off `develop`; no direct pushes to
-  `unified`).
+*Done when:* the IDE, the simulator, compiling, the dashboards and the portfolios all work. The repository source tree and the page weight should each be roughly half of today's.
 
-**Exit criteria:** green (or known-state) baseline; smoke checklist exists; generator characterization
-tests pass.
+## A4. Safety net: tests that protect what matters *(M)*
 
----
+These tests let agents make changes without you checking every detail by hand.
 
-## Phase 1 — Backend hygiene & security *(high value, contained)*
+- **A4.1 Generator snapshot tests (highest value).**
+  - For every example, tutorial and exercise `.xml` in the repo, load it headlessly and generate the C++.
+  - Compare against a committed snapshot.
+  - This fixes today's C++ output in place, so the A7 Blockly upgrade can be checked against it.
+- **A4.2 Backend route tests with supertest:**
+  - Auth required where expected.
+  - Role checks.
+  - Owner scoping for saved states and portfolios.
+  - Compile happy path and error path, using the real toolchain inside the Docker image.
+  - Make tests import from `backend/` source (ts-jest) instead of `backend/dist`.
+  - Fix `testMatch` so the `*.test.js` files run.
+- **A4.3 One Playwright smoke test:** open the IDE, place a block, run the simulator, compile. It runs against the Docker image in CI.
+- **A4.4 Fix or delete tests:** fix the failing `dwenguino_board_simulation.test.js` (sonar rounding), delete `expect(5).toBe(5)`, and archive the 2022 Puppeteer recordings if they no longer run.
 
-**Goal:** clean, DRY, safer backend without changing the API surface.
+## A5. Compile service: performance and isolation *(M)*
 
-- **1.1 Harden the compilation service** (`backend/controllers/util.controller.ts`):
-  - Replace `child_process.exec(<concatenated shell string>)` with `execFile`/`spawn` + argument
-    arrays (no shell interpolation) for `arduino-cli`, `make`, `uf2conv.py`, `package.sh`, `ln`, `cp`,
-    `rm`. Eliminates shell-injection surface even though `objid` is currently server-generated.
-  - Validate/normalize `objid` (already `makeid(20)`, but assert charset) and confirm all paths stay
-    within the `compilation/` sandbox (path-traversal defense-in-depth).
-  - Bound resource usage (timeout is 10s; add output size caps) and ensure `cleanupCompile` always runs
-    (finally-style), including on `res.download` error.
-  - Replace verbose `console.log(code)` of user programs with guarded/redacted logging.
-- **1.2 DRY the two binary generators** (`generateBinaryDwenguino` vs `generateBinaryHalberd`):
-  extract a shared "prepare sketch dir → compile → post-process → download → cleanup" pipeline
-  parameterized by board (toolchain command, fqbn/make target, post-processing step, output name).
-  Convert the callback pyramids to `async/await` with `child_process` promisified.
-- **1.3 Resolve `server.ts` dead code**: decide on the commented-out `mongo-sanitize` middleware —
-  either enable a working sanitizer or remove the block; document the decision. Verify Helmet/CSP stays intact.
-- **1.4 Controller/route consistency**: standardize error responses (the compile path returns a
-  200 + attachment "error.log"; align on a consistent contract or document why it differs for downloads).
-  Type `req`/`res` handlers (`Request`/`Response`), remove `any` where trivial.
-- **1.5 Type the models & controllers** more strictly where low-risk; ensure `shared/types/` are the
-  single source for user/portfolio/saved-state shapes.
+At 46k compiler invocations a week, compiling is the scalability bottleneck and the biggest attack surface.
 
-**Verify:** `npm run build-dev-backend` + `npm run test-backend`; manual compile smoke for both boards.
-**Risk:** medium (touches hardware compile path) → covered by manual smoke + careful arg-array porting.
+- **A5.1 Concurrency limit + queue in-process** (`p-limit`, N = CPU cores − 1). Kill the whole process group on
+  timeout (`detached: true` + `process.kill(-pid)`). Lower the timeout from 180 s to 60 s.
+- **A5.2 Cache by content hash.** Hash board + code → binary. A class uploading the same program compiles it once.
+  Store the cache in an LRU folder on disk.
+- **A5.3 Precompile the core and libraries.** The logs suggest libraries such as `LinxDwenguino` are recompiled on
+  every request; *verify this in the Makefile first*. Build `core.a` and the library objects once, at image build time.
+- **A5.4 (prepares C2)** Make the compiler callable as a separate small HTTP worker, from the same image with a
+  different command. It runs **with no secrets, no network and a read-only toolchain**, plus CPU and memory limits.
+  The web app calls it through `COMPILER_URL`. If that variable is unset, the app falls back to compiling
+  in-process, so local development stays simple.
 
----
+## A6. Privacy (GDPR, minors) *(S–M)*
 
-## Phase 2 — Shared-types foundation *(enabler for FE work)*
+- **Account deletion and export:** endpoints, and a button in the dashboard, for a user to delete their account or export their data (profile, programs, portfolios).
+- **Database housekeeping:** TTL index on `loggings` (for example 12 months; choose with the research and privacy owner); indexes on `User{platform,userId}` (unique), `uuid` fields and `loggings.timestamp`.
+- **Analytics consent:** load Google Analytics only after consent (`index.ejs:5`).
+- **Session lifetime:** set `maxAge` on the session cookie; `COOKIE_SECURE=true` in production.
 
-**Goal:** one source of truth for data shapes across FE ↔ BE.
+## A7. Upgrade Blockly to v12 *(L, the single big investment)*
 
-- **2.1 Audit `shared/types/`** (`user`, `portfolio`, `saved_state`, `saved_state.types`, `log_item`)
-  and note the `.js`/`.js.map` build artifacts checked in alongside `.ts` — decide whether to gitignore
-  the generated outputs.
-- **2.2 Define/centralize IDE-facing types**: the saved-state payload, scenario names/enum
-  (`SCENARIO`), board identifiers (`dwenguino`/`halberd`), programming context (`blocks`/`text`) —
-  as TS types in `shared/`.
-- **2.3 Replace ad-hoc string literals** (board keys, scenario keys, context) with the shared
-  constants/enums in new code, so later phases consume them instead of magic strings.
+The biggest improvement in how the IDE looks and how students use it:
+- Modern themes and the Zelos renderer.
+- Keyboard navigation and accessibility plugins.
+- About 60 MB of vendored code that you no longer maintain.
 
-**Verify:** `npm run build-dev` (both sides compile against shared types).
-**Risk:** low.
+1. Prerequisite: the A4.1 snapshots are green.
+2. Load Blockly from npm (ESM) through the webpack bundle instead of `<script>` tags.
+3. **Port the generators mechanically, one file per PR, so agents can do it:**
+   - About 103 block definitions, 54 Arduino, 135 JavaScript and the Python generator functions.
+   - `Blockly.Arduino[...]` → `arduinoGenerator.forBlock[...]`.
+   - `goog.*` → ES modules.
+4. Re-apply or drop the local patches to `blockly/core` (see commits `5e10b7c6`, `60482dc5`).
+5. Saved programs stay XML, which v12 still reads; check by loading a sample of saved states from a DB dump.
+6. Delete `Blockly-for-Dwenguino/blockly/` and `closure-library/`.
 
----
+*Done when:* all A4.1 snapshots are identical and the Playwright smoke test passes.
 
-## Phase 3 — Decompose `DwenguinoBlockly` *(keystone)*
+**Optional, only if a strict CSP becomes important:** replace `debugjs` (unmaintained, needs `unsafe-eval`) with JS-Interpreter or a Web Worker runner.
 
-**Goal:** break the 1,436-line god-object into cohesive, testable services while keeping the global
-entry points other code relies on.
+## A8. UI refresh *(optional, opportunistic)*
 
-Approach: introduce services *behind* the existing `DwenguinoBlockly` facade, delegate to them, then
-thin the facade. Do **not** remove the global surface in one go (inline handlers depend on it).
+Only for screens you are touching anyway:
+- Replace Bootstrap modals and jQuery panels with Vaadin components inside Lit, which the dashboards already use.
+- Rewrite common gcc errors into student-friendly messages; mapping the top 10 errors in the logs covers most cases.
+- A tablet-friendly layout for the IDE.
+- Move translations to `@lit/localize` + Blockly's own message files, *when* a screen moves to Lit.
 
-- **3.1 Extract `EditorStateStore`**: current board, `simulatorState`, `currentProgrammingContext`,
-  saved-in-cloud / saved-in-localstorage flags, loaded XML — with change events. Facade reads/writes
-  delegate here.
-- **3.2 Extract `PersistenceService`**: save/load/autosave to account + localStorage, the 5s autosave
-  interval, upload (`FileIOController`), download, and the "save to profile" modal orchestration.
-  Preserve exact autosave timing and the `beforeunload` unsaved-guard semantics.
-- **3.3 Extract `BoardManager`**: board registry (`dwenguino`/`halberd`), board selector wiring,
-  compilation route mapping. Consume shared board types from Phase 2.
-- **3.4 Extract `ProgrammingContextController`**: blocks↔text switching, syncing Blockly XML ↔ Monaco,
-  and the "has become unsaved" listener wiring to `textualEditor`.
-- **3.5 Extract `IdeUiController`**: jQuery menu/button bindings, resizable panels, simulator toggle,
-  cookie-consent display. Keep DOM IDs identical.
-- **3.6 Thin the facade**: `dwenguino_blockly.js` becomes a small composition root that instantiates
-  the services and exposes the minimal global API still referenced externally.
-
-**Verify (each sub-step):** `npm run build-dev-frontend` (simulator bundle) + smoke checklist items
-for the touched flow. Add unit tests for extracted services (now testable in isolation).
-**Risk:** high (central module, global refs) → mitigated by facade-delegation pattern and per-step smoke.
+## What we are deliberately **not** doing
+- No new editor shell or framework rewrite. No microservices beyond the compile worker. No Kubernetes.
+- No breaking up `DwenguinoBlockly` or moving everything to TypeScript just for neatness. Change those files only when a task requires it.
+- No `strict: true` across the whole repo at once. Do enable `noImplicitAny` for `backend/` after A2.
 
 ---
 
-## Phase 4 — Simulation engine & scenario DRY
+# Part B — CI pipeline
 
-**Goal:** remove duplication across scenarios and shrink the socialrobot monoliths.
+Goal: retire Jenkins. Today it is a maintenance burden, and because it has the Docker socket and passwordless sudo,
+anyone who gets into Jenkins controls the whole CI server. GitHub Actions is free for this public repository, and its
+runners have enough RAM for the 5.5 GB frontend build.
 
-- **4.1 Strengthen `DwenguinoSimulationScenario`** base: pull shared boilerplate (state-changed
-  listeners, container clearing, common lifecycle) up; define a clear contract
-  (`initSimulationState`, `initSimulationDisplay`, `updateScenario`, save/restore). Keep each
-  subclass's *observable behavior* identical.
-- **4.2 Refactor `robot_components_factory.js` (999 lines)**: replace the large switch/if construction
-  with a **registry map** of component-type → constructor; each component already lives in
-  `components/`. Removes repetition and makes adding components declarative.
-- **4.3 Split `simulation_canvas_renderer.js` (941 lines)**: separate rendering concerns (layout,
-  per-component draw, hit-testing/drag) into smaller modules.
-- **4.4 Extract conveyor descriptor data** (808 lines) into a data module/JSON, separated from logic.
-- **4.5 Clean `simulation_controls_controller.js` / `simulation_sandbox.js`**: separate control flow
-  from execution; type the board-state interface.
-- **4.6 Gripper (3D/kinematics)** — *tread carefully, active development*: only cosmetic/readability
-  and type additions; **no** behavioral change to `KinematicsEngine`/`ConstraintSolver`. Remove the
-  `.js.bak` after confirming it's obsolete (ask first). Consolidate the many gripper `.md` notes into
-  `documentation/`.
+| # | Task | Done when |
+|---|------|-----------|
+| B1 | **Workflow `ci.yml`.** First commit `package-lock.json`: it is gitignored today, so every build resolves different dependency versions. Then, on every push and PR: `npm ci`, backend and frontend build, unit tests, generator snapshots (A4.1). | PRs show green or red checks |
+| B2 | **Workflow `image.yml`.** Build the A2.1 Dockerfile, run the Playwright smoke test (A4.3) against it, and push to **GHCR (private)**. Tags: `develop` → `:develop` + `:sha-<short>`; `unified` → `:prod` + `:sha-<short>` + `:YYYY.MM.DD`. Rebuild weekly so base-image security updates arrive automatically. | Every merge produces an image you can roll back to |
+| B3 | **Renovate (or Dependabot).** Group updates weekly and auto-merge patch and minor dev-dependency updates when CI passes. Major updates come as PRs for review. | Dependency updates need no manual work |
+| B4 | **Automatic staging deploy.** The staging/develop environment on the CI server follows `:develop` automatically (Watchtower watching only that container, or a deploy job over SSH). **Production is never updated automatically:** you set the tag or run `deploy.sh prod <tag>`. | Merging to `develop` updates staging within minutes |
+| B5 | **Retire Jenkins.** Stop the Jenkins container. Remove `jenkins/`, `blockly_development/` and the Apache folders from `ci_setup`, and the `/staging/jenkins` proxy from nginx. `ci_setup` shrinks to compose files, `deploy.sh` and runbooks. | Jenkins no longer runs; no Docker Hub push with secrets inside |
 
-**Verify:** simulator bundle build + run each scenario from the smoke checklist.
-**Risk:** medium (gripper high) → keep gripper changes minimal and reversible.
+After B2 the image never contains `.env`. Secrets are passed at runtime with `env_file` from `/var/environments`.
 
 ---
 
-## Phase 5 — TypeScript migration of IDE modules
+# Part C — Server (production, scheduled windows only)
 
-**Goal:** convert extracted/legacy `.js` to `.ts` incrementally, consuming shared types.
+Current state (inspected December 2026):
+- **OS:** Ubuntu 20.04 (end of standard support), 357 days without a reboot, 89% of the disk used.
+- **Database:** MongoDB 6.0.5 (end-of-life), without authentication, with its data in an **anonymous Docker volume**.
+- **Backups:** the backup container has crashed on every run since September and points at a stale 2024 volume. The only real backup is one local `mongodump` copy.
+- **Fine as is:** SSH keys only, the firewall, TLS through Apache and certbot.
 
-- **5.1 Convert the Phase-3 services** first (they're new and small) to `.ts`.
-- **5.2 Convert leaf utilities** (`utils/`, `logging/`, `user/`, `graphics_lib/`) — low fan-in first.
-- **5.3 Convert simulation core** (`board_state`, `base_simulation_runner`, `simulation_runner`,
-  scenario base) with proper interfaces.
-- **5.4 Tighten `tsconfig` strictness** progressively (`noImplicitAny`, then `strict`) per-folder via
-  the appropriate tsconfig, fixing fallout in small batches.
-- Keep webpack/babel handling of `.ts` intact; maintain explicit ESM import extensions where required.
+**Until Window 2, never run `docker volume prune`, `docker compose down -v`, or recreate the `mongodb_server` container.**
+The live data is in volume `c94b0b…`.
 
-**Verify:** `npm run build-dev-frontend` after each module; `get_errors` clean.
-**Risk:** low–medium (build config edge cases).
+## C1. Window 1: backups and disk *(about 30–45 min, almost no downtime; schedule soon, in the evening)*
 
----
+Prepare everything as a PR on `ci_setup` beforehand, so the window is only copy-and-run.
 
-## Phase 6 — UI revamp & Lit-ification *(behavior-changing — scope explicitly)*
+1. **Take a fresh dump first** and copy it off the server (`scp` to your machine).
+2. **New `auto_dump.sh`:**
+   - Write to `backup/blockly-YYYY-MM-DD.gz`.
+   - Delete files older than 14 days **only if the dump succeeded**.
+   - Pin `mongo:6.0` instead of `latest`.
+3. **Off-site copy:**
+   - Remove the quotes in `backup.env` (`BACKUP_RETENTION_DAYS=30`).
+   - Point the backup container at `/home/ubuntu/backup` (the dump files, not the stale volume).
+   - Schedule it after the dump, for example 01:00.
+   - Check it once with `docker exec … backup`.
+   - Recreating the *backup* container is safe; it doesn't touch mongo or the app.
+4. **Free disk space:** `docker image prune -a` and `docker builder prune` (about 29 GB). **No volume prune.**
+5. **Log rotation for the app container:** `logging: max-size 20m, max-file 5` in compose. This recreates the app container: about 10 s of downtime.
+6. **Test a restore off the server:** restore the copied dump into a local mongo on your own machine and count the documents in the main collections. This doesn't touch production.
+7. **Monitoring (no server change):**
+   - A free uptime monitor on `https://blockly.dwengo.org/healthz` (after A2.3) or `/`.
+   - Disk and backup alerts: a small daily cron that emails or pings when disk use is over 85% or no backup file exists from today.
 
-**Goal:** modernize the IDE's look, feel, and structure and align it with the dashboards' component
-system, done as deliberate, visible feature work (not a silent refactor). The current IDE shell
-(`index.ejs`) is a jQuery/Bootstrap page: a `db_header` with a logo, a blocks↔code toggle switch,
-a saved-notification, and a `db_menu` of Font-Awesome icon buttons (login, simulator, save,
-download, upload, run, clear, board select, language select); a three-pane `db_main_content`
-(`db_blockly` + injected `blocklyDiv`, `db_code_pane`, `db_infopane`/`db_simulator_panes`); Bootstrap
-modals (upload dropzone, save-to-profile, etc.); Hopscotch tutorials; and DataTables. Font Awesome +
-Hopscotch + `sb-admin-2` + hand-rolled `style.css` drive the styling.
+## C2. Window 2: move to a new server *(about 2–3 h, during a school holiday)*
 
-> Do this **after** Phases 3–5 so UI islands sit on clean, typed seams. Migrate **island-by-island**,
-> keeping the old and new UI switchable (feature flag / route) so the app always ships.
+Building a new VM is safer than upgrading 20.04 in place: the old server stays untouched as an instant rollback.
 
-### 6a. Design foundation
-- **6.1 Design system & tokens**: define a shared **design-token** layer (colors, spacing,
-  typography, radius, elevation, dark-mode) as CSS custom properties, reconciling the IDE's
-  `colors.css`/`style.css` with the dashboards' Vaadin/Material theme so both apps look like one
-  product. Establish responsive breakpoints and accessibility baselines (focus states, contrast,
-  keyboard nav, ARIA, `prefers-reduced-motion`).
-- **6.2 Component-system decision**: standardize on **Lit + the Vaadin/Material web components**
-  already in `package.json`; retire Bootstrap + jQuery UI + Hopscotch + DataTables incrementally.
-  Document the chosen primitives (button, icon-button, dialog, select, tabs, tooltip, toast, grid).
-- **6.3 Icon strategy**: replace Font-Awesome CSS classes with a single icon set (Vaadin/Material or
-  inline SVG) exposed as a small `<dwengo-icon>` wrapper.
+**Preparation, without downtime, days before:**
+- New VM with Ubuntu 24.04, Docker, ufw (22, 80, 443), SSH keys only, unattended-upgrades with automatic reboot at night, swap of 2–4 GB.
+- `ci_setup/docker-compose.production.yml` rewritten:
+  - **`caddy`** as reverse proxy with automatic TLS. It replaces host Apache, the certbot snap and the letsencrypt containers.
+  - **`app`**: `ghcr.io/dwengovzw/blockly:<tag>`, `env_file`, memory limit, non-root user, `healthcheck` on `/healthz`.
+  - **`compiler`** (A5.4): no network except the internal one, no secrets, CPU and memory limits.
+  - **`mongo:8`** with **authentication**, data in the **named volume** `mongo-data:/data/db`, memory limit.
+  - **`backup`**: the nightly `mongodump` plus off-site copy from C1, now inside compose.
+- New secrets in `/var/environments/prod.env`: JWT secret, cookie secret, Mongo user. Also new OAuth client secrets, and register the redirect URLs if they change.
+- Restore last night's dump on the new server and click through the app via a temporary hostname. Check login, opening saved programs, compiling for both boards, and the dashboards.
+- Lower the DNS TTL of `blockly.dwengo.org` to 5 minutes, at least a day ahead.
 
-### 6b. Rebuild the IDE shell as Lit islands
-- **6.4 App shell / layout**: recreate `db_header` + `db_main_content` as a Lit layout host
-  (grow the existing `editor/` shell). Replace jQuery UI `resizable` and absolute-positioned
-  `blocklyDiv` overlay with a robust CSS grid / split-pane component that handles Blockly's
-  `svgResize` on layout change. Make the three-pane layout responsive/collapsible.
-- **6.5 Top menu / toolbar** → `<dwengo-ide-toolbar>`: convert the icon buttons to accessible
-  `mwc/vaadin` buttons with tooltips and labels; wire them to the Phase-3 services
-  (`PersistenceService`, `BoardManager`, `ProgrammingContextController`) instead of inline jQuery
-  handlers. Preserve every action (save/download/upload/run/clear/simulator/board/language).
-- **6.6 Blocks↔Code toggle** → a proper segmented control bound to `ProgrammingContextController`,
-  with clear active state and keyboard support.
-- **6.7 Board & language selectors** → Lit `<select>` components fed by shared board/scenario/locale
-  types; keep the same option values (contract).
-- **6.8 Modals → Lit dialogs**: port the upload-dropzone and save-to-profile Bootstrap modals to
-  `<dwengo-dialog>` (drag-and-drop upload, name entry). Replace ad-hoc modals app-wide.
-- **6.9 Notifications**: unify the saved-notification, loading gear, and error surfacing into a single
-  toast/status system (reuse the dashboards' `notify` component pattern).
-- **6.10 Simulation controls & scenario picker** → `<dwengo-simulation-panel>`: modern controls
-  (run/pause/step/reset/speed), a visual scenario selector, and a responsive canvas/3D host; bind to
-  `simulation_controls_controller` seams from Phase 4.
-- **6.11 Textual editor chrome**: modernize the Monaco tab bar / error-log surrounds (`textual_editor/`)
-  to match the new design system while keeping Monaco itself intact.
+**The window itself:**
+1. Put the old server in maintenance: stop the app container, or show a maintenance page from Apache.
+2. Run a final `mongodump` on the old server, copy it, and `mongorestore` on the new one. A dump from 6.0 restores into 8.0.
+3. Start the stack and run the smoke checklist (login, save, open, compile Dwenguino, compile Halberd, teacher dashboard).
+4. Switch DNS. Caddy obtains the certificate.
+5. **Rollback:** point DNS back to the old server and start its app container again. Any data written on the new server in between is lost, which is why this happens in a holiday.
 
-### 6c. Cross-app consistency & polish
-- **6.12 Unify header/login/menu** across IDE and dashboards (the `<dwengo-login-menu>` is already
-  embedded in the IDE header — extend that pattern to the whole chrome).
-- **6.13 Retire jQuery/Bootstrap per page** only once no code references them; drop the corresponding
-  CSS/vendor files and shrink the bundle.
-- **6.14 Visual QA**: verify each island for layout, responsiveness, dark mode, and a11y before
-  switching it on by default.
+**Afterwards:**
+- Keep the old server shut down but intact for 2–4 weeks, then delete it.
+- The new JWT secret logs everyone out once; mention that in an announcement.
 
-**Verify:** per-island visual + functional smoke (every toolbar action still works, Blockly resizes,
-simulation runs, save/load intact); keep old ↔ new switchable; check `get_errors` and bundle size.
-**Risk:** high (user-facing) → island-by-island migration behind flags; preserve all action contracts.
+## C3. Steady state
+
+| Task | Frequency | Effort |
+|------|-----------|--------|
+| Review and merge Renovate PRs | weekly or biweekly | 15 min |
+| Deploy to production (`deploy.sh prod <tag>`) | when you want | 5 min |
+| Check that the backup and uptime alerts are quiet | automatic | 0 |
+| Restore test of a backup | every 6 months | 30 min |
+| Upgrade the OS / Mongo major version | every 2–3 years, in a holiday window | a few hours |
 
 ---
 
-## Phase 7 — Functionality: new & optimized features *(behavior-changing — scope explicitly)*
-
-**Goal:** add and optimize user-facing functionality on top of the now-clean seams. Each item is its
-own scoped change with tests and, where user-visible, a feature flag. Treat this as a **backlog** to
-prioritize with stakeholders — not everything is mandatory. Group by theme:
-
-### 7a. Editing & authoring
-- **7.1 Robust autosave & recovery**: build on the Phase-3 `PersistenceService` — debounced autosave,
-  offline queue, unsaved-changes indicator, and crash/restore from localStorage; surface save state
-  clearly (replaces the current fixed 5s interval + basic flags).
-- **7.2 Undo/redo & versioning**: consistent undo across blocks and text; optional local revision
-  history for a saved program (leveraging `undo-manager` already in deps).
-- **7.3 Block↔text round-trip UX**: clearer messaging and safeguards when switching contexts so users
-  don't silently lose edits; optional two-way sync where feasible.
-- **7.4 Code intelligence in Monaco**: Dwenguino/Arduino API completions, snippets
-  (`dwenguino_code_samples`), inline diagnostics from a lightweight lint, and hover docs.
-
-### 7b. Simulation & learning
-- **7.5 Simulation UX**: adjustable speed, step-through, pause/resume, and a live board-state
-  inspector (LEDs/servos/sensors) rendered from `board_state`.
-- **7.6 Scenario gallery**: a visual picker with thumbnails/descriptions; make adding a scenario
-  declarative (registry from Phase 4).
-- **7.7 Tutorials revamp**: replace Hopscotch with a modern guided-tour/tutorial component integrated
-  with the new UI; support the existing `tutorials/` content and classroom levels.
-- **7.8 Gripper/3D enhancements** *(coordinate with active dev)*: performance (Three.js
-  code-splitting, lazy load), and UX for the kinematics control panel — no kinematics behavior change
-  without explicit scope.
-
-### 7c. Accounts, classroom & sharing
-- **7.9 Dashboard/portfolio enhancements**: filtering/search/pagination on classes, assignments,
-  portfolios, and saved programs (extend the RTK slices); optimize N+1 backend queries in
-  `queries/aggregation.ts`.
-- **7.10 Sharing & read-only links**: polish the `readonly.ejs` flow — shareable program links,
-  embeds, and "open a copy".
-- **7.11 Teacher workflow**: bulk actions, assignment feedback, and class overview improvements.
-- **7.12 i18n completeness**: audit all 7 locales for missing keys, add a language-detection default,
-  and ensure new UI strings are localized (dashboards XLIFF + IDE `msg/`).
-
-### 7d. Performance & platform
-- **7.13 Bundle optimization**: code-split Monaco, Three.js/gripper, and per-scenario chunks; lazy
-  load simulation scenarios; measure with a bundle analyzer.
-- **7.14 PWA/offline**: optional service worker for offline editing/simulation (blocks + sim run
-  without the backend), using the `pwa-helpers` already present.
-- **7.15 Compilation UX**: progress/streaming feedback during compile+upload, clearer error surfacing
-  (pair with the Phase-1 error-contract cleanup), and Web-Serial upload polish
-  (`@tomneutens/serial_monitor`).
-- **7.16 Telemetry/logging**: make the event logger opt-in/consented and useful for product insight
-  without harming performance.
-
-**Verify:** feature-level tests (unit + e2e where practical), a11y and performance checks; ship behind
-flags and validate the relevant smoke-checklist flows.
-**Risk:** medium–high (user-facing, some backend) → one feature per change, measure before/after.
-
----
-
-## Phase 8 — Build/config consolidation & housekeeping *(low-risk, opportunistic)*
-
-- **8.1 Consolidate tsconfigs**: define a base `tsconfig.base.json` and have per-app configs extend it;
-  remove `tsconfigold.json.txt` (root and nested) after confirming nothing references them (**ask first**).
-- **8.2 Rationalize webpack**: factor shared rules between `webpack.config.cjs` and `.dev.cjs`.
-- **8.3 gitignore generated artifacts** (`shared/types/*.js`/`*.js.map`, `**/js/dist`, `backend/dist`,
-  and generated `docs/`) if not needed in-repo.
-- **8.4 Organize docs**: move root design notes (`KINEMATICS_DESCRIPTOR_GUIDE.md`,
-  `PER_ENTITY_WEIGHTS_*`, `ROTATION_GAIN_TUNING.md`, `PER_ENTITY_WEIGHTS_EXAMPLES.js`) and gripper
-  `.md` files into `documentation/`.
-- **8.5 Remove `.bak` and dead code** (with confirmation): `dwenguino_simulation_scenario_gripper.js.bak`,
-  commented-out blocks.
-- **8.6 Linting/formatting**: adopt a single ESLint + Prettier config across FE/BE to lock in style.
-
-**Verify:** full `npm run build-dev` + both test suites.
-**Risk:** low.
-
----
-
-## 3. Cross-cutting workstreams (run continuously)
-
-- **Testing:** grow unit coverage as modules become testable (esp. Phase-3 services, generators,
-  scenario base). Keep the puppeteer e2e smoke suite runnable.
-- **Documentation:** update `APPLICATION_SUMMARY.md`, `AGENTS.md`, and `/memories/repo/architecture.md`
-  as structure changes.
-- **Security review:** revisit auth middleware, CSP, and the compile sandbox whenever adjacent code changes.
-- **Performance:** watch bundle sizes (three webpack bundles) as modules move; prefer code-splitting
-  for the heavy gripper/Three.js and Monaco chunks.
-
----
-
-## 4. Suggested milestones
-
-| Milestone | Contents | Definition of done |
-|-----------|----------|--------------------|
-| **M1 — Safe to refactor** | Phase 0 | Baseline recorded, smoke checklist, generator characterization tests green |
-| **M2 — Clean backend** | Phase 1 (+ 2 started) | Compile service hardened & DRY (async, `execFile`), API unchanged, tests green |
-| **M3 — Typed core** | Phase 2, Phase 5.1–5.2 | Shared types adopted in new code; leaf IDE utils in TS |
-| **M4 — Decomposed IDE** | Phase 3 | `DwenguinoBlockly` split into services behind a thin facade; smoke green |
-| **M5 — DRY simulation** | Phase 4 | Scenario boilerplate shared; socialrobot monoliths split; gripper untouched behaviorally |
-| **M6 — Modern UI** | Phase 6 | Design tokens defined; toolbar/modals/selectors/simulation panel on Lit; jQuery/Bootstrap retired page-by-page; a11y + responsive verified |
-| **M7 — Enhanced features** | Phase 7 | Prioritized feature backlog shipped behind flags (autosave/recovery, sim UX, tutorials, dashboard search, bundle split), each tested |
-| **M8 — Consolidated** | Phase 8 | Single tsconfig base, tidy docs, lint/format enforced |
-
----
-
-## 5. Risk register
-
-| Risk | Where | Mitigation |
-|------|-------|------------|
-| Breaking generated C++ contract | Generators, board_state | Characterization tests on generator output (Phase 0.4) |
-| Breaking save/load or autosave | Phase 3 persistence | Facade-delegation, keep timings/IDs, smoke checklist |
-| Global refs from inline HTML handlers | Phase 3 UI | Keep global facade API until handlers migrated (Phase 6) |
-| Compile path regressions (hardware) | Phase 1 | Manual compile smoke for both boards; port to arg-arrays carefully |
-| Gripper kinematics regressions | Phase 4 | Minimal, reversible changes; no logic edits; keep active-dev owner in loop |
-| UI regressions / lost toolbar actions | Phase 6 | Island-by-island behind flags; preserve every action contract; visual + functional smoke |
-| Accessibility / responsive regressions | Phase 6 | a11y baseline in 6.1; keyboard/contrast/reduced-motion checks per island |
-| Blockly overlay / resize breakage | Phase 6.4 | Robust split-pane; call `Blockly.svgResize` on layout change; test resize flows |
-| Feature scope creep / half-built features | Phase 7 | One feature per change, feature-flagged; prioritize backlog with stakeholders |
-| Backend load from new queries | Phase 7.9 | Optimize aggregation (avoid N+1), paginate, measure before/after |
-| Webpack/tsconfig breakage | Phases 5, 8 | Change one config at a time; full `build-dev` after each |
-| Scope creep (refactor + feature mixed) | All | Enforce Principle 1: separate, explicitly-scoped commits |
-
----
-
-## 6. How to execute
-
-Drive each task through the **Dwenguino Refactorer** agent
-(`.github/agents/refactor.agent.md`) using the **refactor-dwenguino** skill's 6-step workflow
-(Map → Baseline → Plan → Refactor → Verify → Report). Start with **Phase 0**, then take **Phase 1**
-and **Phase 2** in parallel, converging on **Phase 3** as the keystone.
-
-Recommended first concrete task: **Phase 1.1 + 1.2 — harden and DRY `util.controller.ts`** (high
-value, well-contained, and it exercises the full workflow end-to-end).
+## How to work through this with agents
+- Give an agent **one task ID per session** ("Do A1.3"), on a branch off `develop`; review the PR yourself.
+- Each task ends with the narrowest build and test run and a short manual check, listed in the PR description.
+- A1 and C1 are the only urgent items. Everything else can pause for weeks without risk.

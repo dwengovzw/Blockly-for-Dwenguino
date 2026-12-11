@@ -155,7 +155,7 @@
     <div id="blocklyDiv" style="position: absolute">
     </div>
 
-    <div id="startBlocks" style="display: none"><%- blocks_xml %></div>
+    <div id="startBlocks" style="display: none"><%= blocks_xml %></div>
 
     <xml id="toolbox" style="display: none">
         <category id="catLogic" colour="0" name='Logic'>
@@ -429,6 +429,8 @@
     <script src="<%- base_url -%>/dwenguinoblockly/blockly/blocks/drawingrobot.js"></script>
     <script src="<%- base_url -%>/dwenguinoblockly/blockly/blocks/conveyor.js"></script>
     <script src="<%- base_url -%>/dwenguinoblockly/blockly/blocks/arrays.js"></script>
+    <!-- Pin names per board; after the block definitions -->
+    <script src="<%- base_url -%>/dwenguinoblockly/blockly/blocks/dwenguino_pins.js"></script>
 
 
     <!-- Blockly translators to c++ code -->

@@ -1,3 +1,4 @@
+import { logger } from "./logger.js";
 export { Validator } 
 
 class Validator{
@@ -12,7 +13,7 @@ class Validator{
         if (!timestamp || !eventName ) {
             errors.push({msg: "errRequiredFields"});
         }
-        console.log(eventName);
+        logger.debug("logging event", eventName);
 
         const EVENT_NAMES = Object.freeze({
             downloadClicked: "downloadClicked",

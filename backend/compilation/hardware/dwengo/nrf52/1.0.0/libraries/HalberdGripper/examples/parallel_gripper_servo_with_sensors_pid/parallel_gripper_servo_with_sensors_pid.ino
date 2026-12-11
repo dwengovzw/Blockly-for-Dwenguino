@@ -35,7 +35,7 @@ constexpr uint8_t sensorIdPressure = 1;
 
 // PID uses raw 12-bit ADC counts; BLE pressure telemetry uses volts.
 constexpr float adcVoltsPerCount = 3.6f / 4095.0f;
-constexpr int targetPressure = 1250;  // ADC reading to maintain when gripping.
+constexpr int targetPressure = 1000;  // ADC reading to maintain when gripping.
 constexpr int pressureDeadband = 10;  // Allow this many counts on either side of the target.
 
 // PID output is servo degrees per second. With ki and kd at zero, only P is active.

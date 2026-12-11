@@ -3,6 +3,7 @@ import { ISavedStateDoc, SavedState, SavedTextualProgram } from "../models/saved
 import { emptySocialRobotDesign } from "../../shared/types/saved_state.types.js"
 import { processStartBlocks } from "../routes/blockly-routes.js"
 import { ISavedState, emptyProgramXml } from "../../shared/types/saved_state.types.js"
+import { DEFAULT_BOARD, isBoardKey } from "../../shared/types/boards.js"
 import { BlocklyProgramItem } from "../models/portfolio_items/blockly_program.model.js"
 import { getAllPortfoliosOwnedByUser, getAllPortfoliosSharedWithUser } from "../queries/aggregation.js"
 import { PopulatedDoc } from "mongoose"
@@ -26,6 +27,7 @@ class SavedStateController {
                     socialRobotXml: reqData.socialRobotXml || emptySocialRobotDesign,
                     view: reqData.view,
                     scenario: reqData.scenario,
+                    board: isBoardKey(reqData.board) ? reqData.board : DEFAULT_BOARD,
                     savedAt: new Date(),
                     //name: reqData.name //TODO: Add field to frontend to change current name
                 })
@@ -40,6 +42,7 @@ class SavedStateController {
                     socialRobotXml: reqData.socialRobotXml || emptySocialRobotDesign,
                     view: reqData.view,
                     scenario: reqData.scenario,
+                    board: isBoardKey(reqData.board) ? reqData.board : DEFAULT_BOARD,
                     savedAt: new Date(),
                     name: reqData.name,
                     user: req.user._id,
@@ -118,11 +121,13 @@ class SavedStateController {
             if (!hasAccess){
                 return res.status(401).send({message: "You do not have access to this program"})
             }
+            // The populated owner (name, email, ...) is not needed in the page: leave it out.
+            const { user: _owner, ...editorState } = savedState.toObject()
             processStartBlocks({
                 startblock_xml: "", // No start code in editor, this is set using the savedState
                 res: res, 
                 savedProgramUUID: uuid,
-                editorState: savedState,
+                editorState: editorState,
                 includeEmptyProgram: false,
                 loggedIn: true,
             })

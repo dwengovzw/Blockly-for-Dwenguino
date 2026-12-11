@@ -20,7 +20,7 @@
         },
     "SOUND1": {
             "analog": "A5",
-            "digital": "15"
+            "digital": "D15"
         }
 };
  

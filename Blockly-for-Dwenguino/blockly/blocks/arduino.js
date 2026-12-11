@@ -64,7 +64,7 @@ Blockly.Blocks['inout_digital_read'] = {
     this.setColour(230);
     this.appendDummyInput()
 	      .appendField("DigitalRead PIN#")
-	      .appendField(new Blockly.FieldDropdown(profile.default.digital), "PIN");
+	      .appendField(new DwenguinoPins.FieldPinDropdown(), "PIN");
     this.setOutput(true, 'Number');
     this.setTooltip('');
   }
@@ -75,7 +75,7 @@ Blockly.Blocks['inout_digital_write'] = {
     this.setColour(230);
     this.appendDummyInput()
 	      .appendField("DigitalWrite PIN#")
-	      .appendField(new Blockly.FieldDropdown(profile.default.digital), "PIN")
+	      .appendField(new DwenguinoPins.FieldPinDropdown(), "PIN")
       	.appendField("Stat")
       	.appendField(new Blockly.FieldDropdown([["HIGH", "HIGH"], ["LOW", "LOW"]]), "STAT");
     this.setPreviousStatement(true, null);

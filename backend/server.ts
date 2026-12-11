@@ -2,12 +2,11 @@ import path from 'path';
 let __dirname = path.resolve();
 
 import express from 'express';
+import mongoose from 'mongoose';
 import cookieParser from 'cookie-parser';
 
 //mongoose.set('debug', true);
 //import i18n from 'i18n-x';
-
-import axios from 'axios';
 
 // Import routers
 import blocklyRoutes from './routes/blockly-routes.js'
@@ -33,6 +32,8 @@ import cookieSession from "cookie-session"
 import cors from 'cors';
 import assignmentGroupRouter from './routes/assignmentgroup.router.js';
 import { portfolioRouter } from './routes/portfolio.router.js';
+import { rejectOperatorKeys } from './middleware/reject_operator_keys.js';
+import { staticFileGuard } from './middleware/static_file_guard.js';
 
 let corsOptions = {
     origin: process.env.CORS_ORIGIN,
@@ -41,16 +42,10 @@ let corsOptions = {
 let options = {}
 
 // Setup server port
-var port = 12032;
-console.log("Port: " + port);
+var port = parseInt(process.env.PORT || "12032", 10);
 
 
-let sslPort = process.env.SSLPORT || 443;;
-console.log("SSL port: " + sslPort);
-
-console.log("Starting backend index");
-
-console.log(__dirname);
+let sslPort = process.env.SSLPORT || 443;
 
 const defaultViewDirectories = [
     "backend/views",
@@ -83,9 +78,6 @@ app.use(cors(corsOptions));
 
 // Set view engine
 app.set('view engine', 'ejs');
-if (process.env.NODE_ENV !== 'production') {
-    console.log(process.env)
-}
 let viewDirs = resolveViewDirectories(process.env.VIEWS_DIR)
 app.set('views', viewDirs);   // For debug
 
@@ -120,16 +112,10 @@ if (process.env.NODE_ENV === 'production') {
       }));
 }
 
-if (process.env.NODE_ENV !== "production"){
-    axios.interceptors.request.use(request => {
-        console.log('Starting Request', JSON.stringify(request, null, 2))
-        return request
-      })
-}
-
 app.use(cookieParser());
 app.use(express.json()); //Used to parse JSON bodies
 app.use(express.urlencoded({extended: true})); //Parse URL-encoded bodies
+app.use(rejectOperatorKeys); // Refuse MongoDB operators like ?uuid[$ne]=x in any input
 //app.use(mongoSanitize({ replaceWith: '_' }));  // Sanitize data in the request body/params/header/query
 // app.use((req, res, next) => {
 //   if (req.body) mongoSanitize.sanitize(req.body);
@@ -158,10 +144,13 @@ app.use(
 )
 
 if (process.env.NODE_ENV === 'production') {
-    app.set('trust proxy', true)
+    // Trust only the proxy in front of the app (Apache), so clients cannot fake their IP address
+    // with an X-Forwarded-For header and dodge the rate limits. TRUST_PROXY_HOPS overrides it.
+    app.set('trust proxy', parseInt(process.env.TRUST_PROXY_HOPS || "1", 10))
 }
 
-    // Setup static file serving
+    // Setup static file serving (the guard keeps source code, notes and backups private)
+app.use('/dwenguinoblockly', staticFileGuard);
 if (process.env.NODE_ENV === 'production') {
     app.use('/dwenguinoblockly', express.static(path.join(__dirname, 'Blockly-for-Dwenguino')));
 } else if (process.env.NODE_ENV === 'standalone') {
@@ -170,6 +159,19 @@ if (process.env.NODE_ENV === 'production') {
     // Debug setup
     app.use('/dwenguinoblockly', express.static(path.join(__dirname, 'Blockly-for-Dwenguino')));
 }
+
+// Health check for Docker and uptime monitors: 200 when the database is reachable, else 503.
+app.get("/healthz", async (req, res) => {
+    try {
+        if (mongoose.connection.readyState === 1) {
+            await mongoose.connection.db?.admin().ping();
+            return res.status(200).json({ status: "ok" });
+        }
+    } catch {
+        // fall through to 503
+    }
+    res.status(503).json({ status: "database unavailable" });
+});
 
 // Set favicon
 app.get("/favicon.ico", (req, res) => {

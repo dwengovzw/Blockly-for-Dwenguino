@@ -4,6 +4,7 @@ import db from "../config/db.config.js"
 import jwt from "jsonwebtoken"
 import oauthConfig from "../config/oauth.config.js";
 import jwt_settings from "../config/jwt.config.js";
+import { redirectUrlAfterLogin } from "./abstract.oauth.controller.js";
 
 class MockAuthController extends AbstractOAuthController{
     constructor(){
@@ -19,8 +20,8 @@ class MockAuthController extends AbstractOAuthController{
      */
     login(req, res, authState){
         let userId = req.query?.userId
-        if (!userId){
-            res.send(401).send({message: "Authentication failed"})
+        if (typeof userId !== "string" || !userId){
+            return res.status(401).send({message: "Authentication failed"})
         }
         User.findOne({
             userId: userId,
@@ -29,8 +30,7 @@ class MockAuthController extends AbstractOAuthController{
             let user:IUser = u as IUser
             // If user does not exist, create it
             if (!user){
-                res.send(401).send({message: "User does not exist"})
-                return
+                return res.status(401).send({message: "User does not exist"})
             }
             
             let token = jwt.sign({id: user?.userId, platform: user?.platform }, jwt_settings.secret as string, {
@@ -39,7 +39,7 @@ class MockAuthController extends AbstractOAuthController{
             //Save new cookie in session and redirect
             req.session.token = token;
             if (user.acceptedTerms) {
-                res.redirect(`${process.env.SERVER_URL}${authState.originalTarget}${authState.originalQuery !== '' ? "?" + authState.originalQuery : ""}`)
+                res.redirect(redirectUrlAfterLogin(authState))
             } else {
                 res.redirect(`${process.env.SERVER_URL}/dashboard`)
             }
@@ -60,8 +60,8 @@ class MockAuthController extends AbstractOAuthController{
      * @param {*} res 
      */
     redirect(req, res, authState) {
-        // This method doen't do anything
-        super.redirect(req, res, authState) // Do general checks like nonce verification and platform check 
+        // The mock login does not use the OAuth redirect: only run the general checks.
+        this.verifyRedirect(req, res, authState)
     }
 
     logout(req, res){

@@ -12,11 +12,8 @@ echo "change rights"
 # Give jenkins user write access to the compilation folder to be able to create the required files for compilation
 chown -R node:node /home/node/deploy/backend/compilation 
 
-echo "installing arm-none-eabi-gcc toolchain for Halberd compilation"
-ARDUINO_CLI="/home/node/deploy/backend/compilation/bin/linux/arduino-cli"
-"$ARDUINO_CLI" config init --overwrite --additional-urls https://adafruit.github.io/arduino-board-index/package_adafruit_index.json
-"$ARDUINO_CLI" core update-index
-"$ARDUINO_CLI" core install adafruit:nrf52
+echo "installing the compilation toolchains (Halberd, Dwenguino V3)"
+bash /home/node/deploy/deploy/install_compilation_toolchains.sh /home/node/deploy
 
 echo "run application"
 exec npm run start:dev

@@ -117,7 +117,7 @@
     <block type="dwenguino_servo">
         <value name="pin">
             <block type="dwenguino_pins"> 
-                <field name="PIN">40</field>
+                <field name="PIN">SERVO_1</field>
             </block>
         </value>
         <value name="angle">
@@ -128,7 +128,7 @@
     </block>
     <block type="dwenguino_servo_dropdown"></block>
     <block type="dwenguino_pins">
-        <field name="PIN">0</field>
+        <field name="PIN">D0</field>
     </block>
     <block type="dwenguino_tone_on_pin">
         <value name="PIN">
@@ -155,19 +155,19 @@
     <block type="input_read_pin">
         <value name="PIN">
             <block type="dwenguino_pins"> 
-                <field name="PIN">12</field>
+                <field name="PIN">D12</field>
             </block>    
         </value>
     </block>
     <block type="sonar_sensor">
         <value name="trig">
-            <block type="char_type" id="72">
-                <field name="BITMASK">11</field>
+            <block type="dwenguino_pins" id="72">
+                <field name="PIN">D11</field>
             </block>
         </value>
         <value name="echo">
-            <block type="char_type" id="77">
-                <field name="BITMASK">12</field>
+            <block type="dwenguino_pins" id="77">
+                <field name="PIN">D12</field>
             </block>
         </value>
     </block>
