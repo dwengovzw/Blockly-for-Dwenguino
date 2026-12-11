@@ -43,7 +43,8 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A1 Security fixes | ✅ Done, on `develop` and `unified`. Not yet deployed to production. |
 | A2 Deployability | ✅ Done, on `develop` and `unified`. The dev site on the CI server runs the new image; production not yet deployed (runbook: `PRODUCTION_DEPLOY.md` in `ci_setup`). |
 | A3 Dead weight | ✅ Done, on `develop` (merged 11 December). Dev build #177 passed and the dev site works at first glance; not yet on `unified` or production. |
-| A4–A8 | Not started. |
+| A4 Tests | ✅ Done on branch `feat/a4-tests`; not yet merged into `develop`. |
+| A5–A8 | Not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -145,6 +146,22 @@ Delete in small PRs and smoke-test the IDE after each one.
 ## A4. Safety net: tests that protect what matters *(M)*
 
 These tests let agents make changes without you checking every detail by hand.
+
+> **Status:** done on branch `feat/a4-tests`, not yet merged. What runs now:
+> - `npm run test-frontend`: 295 generator snapshots (A4.1) plus the unit tests and the social robot integration test.
+> - `npm run test-backend`: route and compile tests against the TypeScript sources; `backend/dist` is not needed.
+> - `npm run test-smoke`: the browser smoke test (A4.3); needs the builds.
+>
+> Deviations from the list below:
+> - **A4.1:** there are no tutorials any more (removed in A3). Besides the example programs, every block in the scenario toolboxes and every other block with an Arduino generator is snapshotted on its own, so a changed generator shows up even if no example uses it. Blocks that cannot generate C++ today are snapshotted as such: the drawing robot blocks have no Arduino generator, and one typed-parameter block cannot be created.
+> - **A4.2:** babel-jest instead of ts-jest (the setup already used it); this needed `isolatedModules` and `export type` in about 20 backend files. The class group, assignment and portfolio routes are only mounted with `NODE_ENV=development`, so their tests run in that mode and the production tests check that they answer 404. The Halberd and V3 compile tests take minutes and only run with `COMPILE_TESTS=all`.
+> - **A4.3:** puppeteer instead of Playwright: it was already a dependency. Running it against the Docker image is part of B2.
+> - **A4.4:** the sonar test was already fixed. The 2022 Puppeteer recordings could not start and were deleted, not archived.
+>
+> Found while writing the tests, not fixed:
+> - The `delay` generator in `generators/arduino/dwenguino.js` is dead code: `base.js` loads later and overrides it.
+> - The toolboxes `levels/lvl0.xml` to `lvl4.xml` are not used; `lvl2`–`lvl4` are not valid XML and `lvl0`–`lvl1` use block types that no longer exist.
+> - arduino-cli prefers a dwengo platform in its data folder over the vendored one. The Docker image has none, but a developer machine with an old one compiles against that.
 
 - **A4.1 Generator snapshot tests (highest value).**
   - For every example, tutorial and exercise `.xml` in the repo, load it headlessly and generate the C++.
