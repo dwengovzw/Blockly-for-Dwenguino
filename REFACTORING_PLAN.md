@@ -48,7 +48,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A6 Privacy | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. |
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
-| A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2–A9.7 not started. |
+| A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3–A9.7 not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -426,7 +426,7 @@ left out of A8. It is still jQuery with inline styles, and the editor itself is 
 | # | Step | Done when |
 |---|------|-----------|
 | A9.1 | ✅ **Fix the file-name injection** *(S, before B)*. Set tab titles with `textContent`, never `.html()`. In addition, `/openTextualProgram`, saved programs and the IDE keep only letters (any script), digits, spaces and `._-()` of a file name, at most 64 characters; if nothing is left, the name is `program.cpp` (`shared/constants/file_names.ts`). | The cross-site form post shows the name as text and runs nothing; unit tests for the route, the saved-state check and the tab header. |
-| A9.2 | **Monaco current and smaller.** Upgrade `monaco-editor` (0.58 now) and its webpack plugin. If the plugin does not support the new version, use Monaco's own worker setup. Build only `cpp` and the features in use. Load Monaco with a dynamic `import()` the first time the code view opens, or when a program opens in text mode. | `npm audit` shows no Monaco/dompurify advisory; `dist` has one worker and no other language chunks; the IDE in blocks mode loads no Monaco code (bytes before and after in the PR); smoke test passes. |
+| A9.2 | ✅ **Monaco current and smaller.** Upgrade `monaco-editor` (0.58 now) and its webpack plugin. If the plugin does not support the new version, use Monaco's own worker setup. Build only `cpp` and the features in use. Load Monaco with a dynamic `import()` the first time the code view opens, or when a program opens in text mode. | `npm audit` shows no Monaco/dompurify advisory; `dist` has one worker and no other language chunks; the IDE in blocks mode loads no Monaco code (bytes before and after in the PR); smoke test passes. |
 | A9.3 | **One editor with a model per tab.** One Monaco editor, one text model per tab, and each tab's cursor and scroll position kept when switching. Models are disposed on close. The editor follows its container (a `ResizeObserver` calling `editor.layout()`, as Blockly does since A8.4), and `fixedOverflowWidgets` keeps suggestions from being clipped. Blocks → Code reuses `blocks.cpp` while the student hasn't changed it, otherwise opens `blocks (2).cpp`. Remove the dead code and the broken copy fallback (the clipboard API works on https in every supported browser). The saved-state schema stays the same. | Unit tests for opening, renaming, closing and saving tabs and for a save/load round trip; in the browser check the editor always has its pane's size. |
 | A9.4 | **The code view in Lit + Vaadin, for every screen size.** A `dwengo-code-view` component with: a toolbar (copy, examples, font size − / +); file tabs (`vaadin-tabs`, keyboard-reachable, a labelled close button, rename in a text field, an unsaved marker); the editor; and below it an Output / Serial monitor panel (`vaadin-tabsheet`), resizable with the A8.4 split handle. Below 768 px the panel becomes a tab next to the editor, and Monaco drops the minimap and uses a larger font. A Monaco theme from the A8.2 tokens; the unsaved-tab question uses the A8.3 dialog. Document Monaco's Ctrl+M (Tab moves focus) next to the editor, so keyboard users are not trapped. All texts through `msg()`. | Usable at 360, 768 and 1024 px and on desktop (screenshots in the PR); the code view works with the keyboard alone; smoke test passes. |
 | A9.5 | **IntelliSense from a board catalog.** A typed catalog per board: functions, constants, classes with their public methods, signatures and a one-line description. A script generates a first version once from the board's headers (`backend/compilation/hardware/dwengo/<arch>/`, `board_libraries/`, the Arduino core), then it is curated by hand. Descriptions go through `msg()`, English and Dutch first. Providers: completion (global names; after `x.` the methods of `x`'s class, found by a simple scan for declarations such as `Servo x;` plus the library objects such as `dwenguinoLCD`), signature help on `(` and `,`, and hover. Keep the snippets (setup/loop skeleton, control structures). The catalog follows the board selector. Replaces the 199-item list. | Unit tests for the declaration scan and the providers; after `Servo s;`, typing `s.` lists only Servo's methods; `SW_N` and `LEDS` are suggested; V3-only libraries appear only for the V3. |
@@ -435,6 +435,40 @@ left out of A8. It is still jQuery with inline styles, and the editor itself is 
 
 Order: A9.1 first (done, 11 December). A9.2 and A9.3 come before A9.4, because the new component is built on
 one editor that resizes. A9.5 and A9.6 are independent of A9.4.
+
+> **How A9.2 was done (11 December):**
+> - **Monaco 0.58 without the webpack plugin.** Since 0.56 Monaco has its own entry points:
+>   `textual_editor/monaco_setup.ts` imports `monaco-editor/editor`, the features the code view uses
+>   (`monaco-editor/features/<name>/register`) and only the C++ language. Its one worker comes from
+>   `new Worker(new URL(...))`, which webpack bundles by itself. `monaco-editor-webpack-plugin` is gone.
+>   - In 0.58, `features/suggest/register` leaves out the suggestion list itself, so `monaco_setup.ts` imports
+>     `suggestController` directly.
+>   - Monaco's own fallback worker URL makes webpack copy one inert 544-byte file into `dist`. Nothing loads it, and
+>     switching webpack's URL handling off for Monaco would put the build machine's paths into the bundle.
+> - **Loaded when needed.** `monaco_loader.ts` imports `monaco_setup.ts` with `import()`. `TextualEditor.show()`
+>   runs it the first time the code view is shown; a tab gets its editor when it is first selected, and until then
+>   it only keeps its code. Saving now keeps the code of tabs that were never shown (before, `getCode()` of a tab
+>   without an editor returned an empty string). The completion list moved unchanged to `cpp_completions.ts`.
+> - **`dompurify`:** Monaco 0.58 still pins 3.4.17, which the advisory covers, so an npm `overrides` entry gives
+>   Monaco the project's own `dompurify` (3.5.1). `npm audit --omit=dev` no longer lists it.
+> - **Numbers (production build, measured in Chrome):**
+>
+>   | | Before | After |
+>   |---|---|---|
+>   | IDE in block mode, transferred (unpacked) | 1.36 MB (5.4 MB) | 0.32 MB (1.26 MB) |
+>   | Opening the code view adds | 4 KB plus the worker | 1.0 MB (4.0 MB), worker included |
+>   | JS files the IDE build emits | 98 (23.7 MB) | 7 (5.5 MB) |
+>   | IDE build time | 66 s | 24 s |
+>
+>   The worker now starts only when a feature needs it, for example the highlighting of look-alike Unicode
+>   letters. Before, it always started, probably for clickable links, a feature the code view leaves out.
+> - **Tests:** a smoke test checks that block mode loads no Monaco code and that the code view shows the
+>   blocks' C++ (it fails on the old build); a unit test checks when tabs get their editor.
+> - **Found on the way, not fixed:**
+>   - A program saved in text mode logs an error when it opens. `loadState` switches to the code view, which
+>     saves before `loadState` has set the scenario (`getCurrentScenario()` is still null). It was like this before A9.2.
+>   - `npm audit --omit=dev` still lists jQuery (≤ 3.4.1, moderate), `glob` and `source-map-js` (high), which are
+>     unrelated to the editor.
 
 ## What we are deliberately **not** doing
 - No new editor shell or framework rewrite. No microservices beyond the compile worker. No Kubernetes.

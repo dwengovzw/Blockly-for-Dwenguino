@@ -1,5 +1,4 @@
 const path = require("path");
-const MonacoWebpackPlugin = require('monaco-editor-webpack-plugin');
 const CompressionPlugin = require("compression-webpack-plugin");
 const webpack = require("webpack");
 
@@ -109,7 +108,7 @@ module.exports = [
                 }
             ]
         },
-        plugins: [new CompressionPlugin(), new MonacoWebpackPlugin()],
+        plugins: [new CompressionPlugin()],
         optimization: {
             minimize: true,
             chunkIds: "size",

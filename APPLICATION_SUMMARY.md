@@ -162,7 +162,9 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
     `ROTATION_GAIN_TUNING.md`) and the many markdown notes inside `gripper/`.
   - `ridingrobot/`, `spyrograph/`, `plotter/`, `conveyor/` — additional 2D scenarios.
 - **`textual_editor/`** — a Monaco wrapper: `editor_pane.ts`, `tab_info.ts`, `error_log.ts`,
-  `layout_config.ts`, `dwenguino_code_samples.ts`. Emits "has become unsaved" events back to the IDE.
+  `layout_config.ts`, `dwenguino_code_samples.ts`, `cpp_completions.ts` (the completion list). Monaco is
+  loaded the first time the code view opens (`monaco_loader.ts` → `monaco_setup.ts`, which picks Monaco's
+  features and the C++ language). Emits "has become unsaved" events back to the IDE.
 - **Supporting modules** — `logging/` (event logger + event names), `user/` (cookie consent/info),
   `utils/` (`file_io_controller.js`, `bindmethods.js`), `graphics_lib/` (`point.js`, `line.js`).
 
@@ -218,7 +220,8 @@ by `dashboards/js/src/localization/ide_text.ts` (`applyBlocklyMessages`). The pa
 - **Module system:** ESM (`"type": "module"`), Node ≥ 16.
 - **Frontend build:** webpack produces **three bundles** — `blockly` (Blockly from npm,
   `webpack.blockly.cjs`), `simulator` (DwenguinoIDE) and `dashboards` — via babel + `ts-loader` (`webpack.config.cjs` prod,
-  `webpack.config.dev.cjs` dev). Monaco is bundled via `monaco-editor-webpack-plugin`.
+  `webpack.config.dev.cjs` dev). Monaco is a separate, lazily loaded chunk built from its own ESM entry
+  points (no webpack plugin); webpack bundles its one worker from `new Worker(new URL(...))`.
 - **Backend build:** `tsc --project backend/tsconfig.json` → `backend/dist/`.
 - **Scripts:** `npm run build` / `build-dev`; `npm start` runs `backend/dist/backend/index.js`.
 - **Tests:** Jest (`jsdom` + `mongodb-memory-server`) for unit tests (`tests/unit/`), Puppeteer for

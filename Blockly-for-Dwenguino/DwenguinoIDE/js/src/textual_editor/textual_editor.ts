@@ -69,6 +69,11 @@ class TextualEditor {
         this.populateMenu();
     }
 
+    /** Called when the code view becomes visible: loads Monaco the first time. */
+    show(){
+        return this._editorPane.show();
+    }
+
     closeTabs(notify=true){
       this._editorPane.closeTabs(notify);
     }
