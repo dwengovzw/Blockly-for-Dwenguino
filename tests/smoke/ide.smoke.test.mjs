@@ -1,0 +1,169 @@
+// Browser smoke test (REFACTORING_PLAN.md, A4.3): what a pupil does in the first minute.
+// Open the IDE, drag a block from the toolbox into the program, run it in the simulator and
+// compile it, all through the page as a user would.
+//
+// Run: npm run test-smoke
+// - Without SMOKE_URL it starts the built server (npm run build-dev first) on an in-memory
+//   MongoDB. Compiling then needs make and avr-gcc on this machine.
+// - With SMOKE_URL=http://host:port it tests a server that is already running, for example
+//   the Docker image in CI.
+
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn, execSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import puppeteer from "puppeteer";
+import { MongoMemoryServer } from "mongodb-memory-server";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const PORT = 12097;
+const BASE = process.env.SMOKE_URL ? process.env.SMOKE_URL.replace(/\/$/, "") : `http://localhost:${PORT}`;
+
+let mongo, server, serverLog = "", browser, page, downloads;
+const problems = [];
+
+function hasAvrToolchain() {
+    try {
+        execSync("command -v make && command -v avr-gcc", { stdio: "ignore" });
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+async function startServer() {
+    mongo = await MongoMemoryServer.create();
+    server = spawn("node", ["backend/dist/backend/index.js"], {
+        cwd: ROOT,
+        env: {
+            PATH: process.env.PATH, HOME: process.env.HOME,
+            NODE_ENV: "production", PORT: String(PORT), SERVER_URL: BASE, CORS_ORIGIN: BASE,
+            MONGODB_URI: mongo.getUri("smoke"), JWT_SECRET: "smoke-jwt", COOKIE_SECRET: "smoke-cookie",
+            COOKIE_NAME: "smoke", COOKIE_SECURE: "false", LOG_LEVEL: "warn", TRUST_PROXY_HOPS: "0",
+        },
+        stdio: ["ignore", "pipe", "pipe"],
+    });
+    server.stdout.on("data", (d) => (serverLog += d));
+    server.stderr.on("data", (d) => (serverLog += d));
+}
+
+async function waitHealthy() {
+    for (let i = 0; i < 120; i++) {
+        try {
+            if ((await fetch(BASE + "/healthz")).ok) return;
+        } catch { /* not up yet */ }
+        await new Promise((r) => setTimeout(r, 500));
+    }
+    throw new Error(`${BASE}/healthz did not answer.\n${serverLog}`);
+}
+
+before(async () => {
+    if (!process.env.SMOKE_URL) await startServer();
+    await waitHealthy();
+    browser = await puppeteer.launch({ headless: true, args: ["--no-sandbox", "--lang=en-US"] });
+    page = await browser.newPage();
+    await page.setViewport({ width: 1400, height: 900 });
+    // The compiled program is offered as a download: keep it out of the working folder.
+    downloads = mkdtempSync(path.join(tmpdir(), "smoke-downloads-"));
+    const cdp = await page.createCDPSession();
+    await cdp.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloads });
+
+    const sameOrigin = (url) => url.startsWith(BASE);
+    page.on("pageerror", (e) => problems.push("page error: " + e.message.split("\n")[0]));
+    page.on("requestfailed", (r) => { if (sameOrigin(r.url())) problems.push("request failed: " + r.url()); });
+    // /user/info answers 401 to a visitor who is not logged in; that is how the page finds out.
+    const expected = (r) => r.status() === 401 && new URL(r.url()).pathname.endsWith("/user/info");
+    page.on("response", (r) => { if (sameOrigin(r.url()) && r.status() >= 400 && !expected(r)) problems.push(`${r.status()}: ${r.url()}`); });
+});
+
+after(async () => {
+    await browser?.close();
+    server?.kill("SIGTERM");
+    await mongo?.stop();
+    if (downloads) rmSync(downloads, { recursive: true, force: true });
+});
+
+test("the IDE opens with an empty program and no errors", async () => {
+    await page.goto(BASE + "/", { waitUntil: "networkidle0", timeout: 60000 });
+    const blocks = await page.evaluate(() => Blockly.getMainWorkspace().getAllBlocks().map((b) => b.type));
+    assert.deepEqual(blocks, ["setup_loop_structure"]);
+    assert.deepEqual(problems, []);
+});
+
+test("a block dragged from the toolbox snaps into the loop", async () => {
+    // "Dwenguino" is the category's name in every language.
+    const category = await page.waitForSelector("xpath/.//*[contains(@class,'blocklyTreeLabel')][text()='Dwenguino']");
+    await category.click();
+    await page.waitForFunction(() => Blockly.getMainWorkspace().getFlyout().isVisible());
+
+    // Scroll the flyout with the mouse wheel until the LED block is in view.
+    const ledBox = () => page.evaluate(() => {
+        const flyout = Blockly.getMainWorkspace().getFlyout();
+        const led = flyout.getWorkspace().getTopBlocks(true).find((b) => b.type === "dwenguino_set_led");
+        const box = led.getSvgRoot().getBoundingClientRect();
+        const flyoutBox = flyout.svgGroup_.getBoundingClientRect();
+        return { top: box.top, left: box.left, bottom: box.bottom, flyoutTop: flyoutBox.top, flyoutBottom: flyoutBox.bottom, flyoutX: flyoutBox.left + 20 };
+    });
+    let box = await ledBox();
+    for (let i = 0; i < 40 && (box.bottom > box.flyoutBottom - 20 || box.top < box.flyoutTop); i++) {
+        await page.mouse.move(box.flyoutX, (box.flyoutTop + box.flyoutBottom) / 2);
+        await page.mouse.wheel({ deltaY: box.top < box.flyoutTop ? -200 : 200 });
+        await new Promise((r) => setTimeout(r, 50));
+        box = await ledBox();
+    }
+    assert.ok(box.bottom <= box.flyoutBottom && box.top >= box.flyoutTop, "the LED block is not visible in the toolbox");
+
+    // Where the block has to go: the loop's statement input, in page pixels.
+    const from = { x: box.left, y: box.top };
+    const to = await page.evaluate(() => {
+        const ws = Blockly.getMainWorkspace();
+        const loop = ws.getTopBlocks(false).find((b) => b.type === "setup_loop_structure");
+        const loopBox = loop.getSvgRoot().getBoundingClientRect();
+        const loopXY = loop.getRelativeToSurfaceXY();
+        const target = loop.getInput("LOOP").connection;
+        return {
+            x: loopBox.left + (target.x_ - loopXY.x) * ws.scale,
+            y: loopBox.top + (target.y_ - loopXY.y) * ws.scale,
+        };
+    });
+    const grab = { x: 12, y: 8 }; // a point on the block's label, away from its inputs
+    await page.mouse.move(from.x + grab.x, from.y + grab.y);
+    await page.mouse.down();
+    // First sideways, towards the workspace: a drag that starts upwards scrolls the flyout.
+    const start = { x: from.x + 60, y: from.y };
+    await page.mouse.move(start.x + grab.x, start.y + grab.y, { steps: 5 });
+    await page.mouse.move(to.x + grab.x, to.y + grab.y, { steps: 15 });
+    await page.mouse.up();
+
+    const program = await page.evaluate(() => {
+        const loop = Blockly.getMainWorkspace().getTopBlocks(false).find((b) => b.type === "setup_loop_structure");
+        const inLoop = loop.getInputTargetBlock("LOOP");
+        return { inLoop: inLoop && inLoop.type, code: Blockly.Arduino.workspaceToCode(Blockly.getMainWorkspace()) };
+    });
+    assert.equal(program.inLoop, "dwenguino_set_led");
+    assert.match(program.code, /digitalWrite\(LED13, HIGH\)/);
+});
+
+test("the simulator runs the program and turns LED 13 on", async () => {
+    // The simulator is open when the IDE starts.
+    await page.waitForSelector("#sim_light_13.sim_light_off", { visible: true });
+    await page.click("#sim_start");
+    await page.waitForSelector("#sim_light_13.sim_light_on", { timeout: 10000 });
+    await page.click("#sim_stop");
+    assert.deepEqual(problems, []);
+});
+
+test("the run button compiles the program", { skip: !process.env.SMOKE_URL && !hasAvrToolchain() && "make or avr-gcc is not installed" }, async () => {
+    const compiled = page.waitForResponse((r) => r.url().includes("/utilities/") && r.request().method() === "POST", { timeout: 120000 });
+    await page.click("#db_menu_item_run");
+    const response = await compiled;
+    assert.match(new URLSearchParams(response.request().postData() || "").get("code") || "", /digitalWrite\(LED13, HIGH\)/, "the program sent is not the one in the workspace");
+    assert.equal(response.status(), 200);
+    const disposition = response.headers()["content-disposition"] || "";
+    assert.doesNotMatch(disposition, /error\.log/, "the server sent compiler errors instead of a program");
+    assert.match(disposition, /attachment/);
+    assert.deepEqual(problems, []);
+});

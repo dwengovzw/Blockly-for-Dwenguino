@@ -50,7 +50,9 @@ webpack.config.cjs / .dev.cjs 2 bundles: simulator, dashboards
 - **Backend build:** `npm run build-dev-backend` (`tsc` → `backend/dist/`) — prod: `npm run build-backend`.
 - **Full:** `npm run build-dev` / `npm run build`.
 - **Run backend:** `npm start` (serves `backend/dist/backend/index.js`; needs `MONGODB_URI`; port `12032`).
-- **Tests:** `npm test` · backend only: `npm run test-backend` · frontend only: `npm run test-frontend`.
+- **Tests:** `npm test` · backend only: `npm run test-backend` · frontend only: `npm run test-frontend`
+  (includes the generator snapshots: after an intended change to generated C++, update them with
+  `npm run test-frontend -- -u` and review the diff) · browser smoke test: `npm run test-smoke` (needs the builds).
 - **Git:** default branch `unified`; active dev on `develop`.
 
 ## Rules for agents
