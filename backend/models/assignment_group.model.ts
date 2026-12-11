@@ -39,6 +39,7 @@ const AssignmentGroupFields: Record<keyof IAssignmentGroup, any> = {
     }
 }
 const AssignmentGroupSchema = new Schema<IAssignmentGroup>(AssignmentGroupFields)
+AssignmentGroupSchema.index({ uuid: 1 })
 
 /**
  * Recursively delete the student teams in this assignment group

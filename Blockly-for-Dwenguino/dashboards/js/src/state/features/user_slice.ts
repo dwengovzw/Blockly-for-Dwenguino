@@ -1,7 +1,7 @@
 import { msg } from "@lit/localize"
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit"
 import { setNotificationMessage, NotificationMessageType, loading, doneLoading } from "./notification_slice"
-import { createRequestMiddleware } from "../../middleware/fetch"
+import { createRequestMiddleware, fetchAuth } from "../../middleware/fetch"
 
 import { MinimalUserInfo, MiniamLoggedInUserInfo, UserInfo, initialUserState } from "../../../../../../shared/types/user"
 
@@ -67,8 +67,32 @@ const fetchUserInfo = () => {
 
 
 
+/** Where the browser downloads all data stored about the user (GDPR). */
+const exportUserDataUrl = () => `${globalSettings.hostname}/user/export`
+
+/** Deletes the account and all of the user's data, then leaves the dashboard. */
+const deleteAccount = () => {
+    return async (dispatch: any) => {
+        dispatch(loading())
+        try {
+            await fetchAuth(`${globalSettings.hostname}/user/account`, {
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ confirm: "DELETE" }),
+            })
+            dispatch(logout())
+            dispatch(setNotificationMessage(msg("Your account has been deleted."), NotificationMessageType.MESSAGE, 2500))
+            window.setTimeout(() => { window.location.href = `${globalSettings.hostname}/` }, 2500)
+        } catch (err) {
+            dispatch(setNotificationMessage(msg("Your account could not be deleted. Try again later."), NotificationMessageType.ERROR, 4000))
+        } finally {
+            dispatch(doneLoading())
+        }
+    }
+}
+
 const { login, logout, setInfo } = userSlice.actions
 
 const userReducer = userSlice.reducer
 
-export { userReducer, fetchUserInfo, login, logout, UserInfo, MiniamLoggedInUserInfo, MinimalUserInfo, initialUserState, putUserInfo }
+export { userReducer, fetchUserInfo, login, logout, UserInfo, MiniamLoggedInUserInfo, MinimalUserInfo, initialUserState, putUserInfo, deleteAccount, exportUserDataUrl }

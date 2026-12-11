@@ -53,6 +53,7 @@ const ClassGroupFields: Record<keyof IClassGroup, any> = {
     ]
 }
 const ClassGroupSchema = new Schema<IClassGroup>(ClassGroupFields)
+ClassGroupSchema.index({ uuid: 1 })
 const ClassGroup = model<IClassGroup>('ClassGroup', ClassGroupSchema)
 
 export {

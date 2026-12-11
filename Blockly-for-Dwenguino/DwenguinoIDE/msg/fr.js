@@ -208,19 +208,23 @@ var MSG = {
 };
 
 MSG.cookieConsent = {
-  close: "Close",
-  cookieConsent: "We use functional cookies to set up the Dwenguino simulator. ",
-  cookieInfo: "More info on how we use cookies.",
-  whatAreCookiesTitle: "Wat zijn cookies?",
-  whatAreCookiesDescription1: "Cookies zijn kleine tekstbestanden die lokaal worden opgeslagen op uw computer. Deze cookies dienen voor tal van doeleinden: het onthouden van instellingen (login, taalkeuzes), het vergaren van informatie en het bijhouden van het bezoekgedrag van de gebruikers.",
-  whatAreCookiesDescription2: "De cookies die wij gebruiken zijn veilig: zij hebben geen toegang tot persoonlijke informatie op uw computer en kunnen deze niet beschadigen of besmetten met virussen. De cookies geven op geen enkele manier persoonlijke informatie aan ons door. De informatie die we via cookies verzamelen helpt ons om je van specifieke diensten te laten genieten.",
-  whatAreNecessaryCookiesTitle: "Wat zijn noodzakelijke cookies?",
-  whatAreNecessaryCookiesDescription: "Noodzakelijke cookies zijn cookies die je nodig hebt om te surfen op de website en gebruik te maken van de functionaliteit die we aanbieden. Bovendien zijn de cookies noodzakelijk om de beveiligde onderdelen van de website te kunnen zien.",
-  whichCookiesTitle: "Welke cookies gebruikt deze website?",
-  dwengoCookieTitle: "Aanmelden als gebruiker (Dwengo cookie)",
-  dwengoCookieDescription: "Bij het aanmelden op de website wordt een tijdelijke cookie gebruikt waardoor je herkend wordt als gebruiker. Met behulp van deze cookie wordt onder andere je taalinstelling en vooruitgang bewaard. De cookie zorgt er voor dat je toegang hebt tot de beveiligde delen van de website. Deze cookie is slechts geldig tot aan het einde van de sessie en is enkel beschikbaar voor en gemaakt door Dwengo vzw.",
-  jenkinsCookieTitle: "Jenkins configuratie (Jenkins cookie)",
-  jenkinsCookieDescription: "De Jenkins cookie is voor ons noodzakelijk om de Dwenguino simulator online op een server te kunnen installeren. Jenkins is software waarvan we gebruik maken om onze simulator te updaten. Die cookie bevat informatie over de instellingen van Jenkins en bevat dus ook geen enkele informatie over jou als gebruiker.",
+  close: "Fermer",
+  cookieConsent: "Nous utilisons les cookies nécessaires au simulateur. Avec votre accord, nous utilisons aussi Google Analytics pour voir comment le site est utilisé. ",
+  cookieInfo: "Plus d'informations",
+  accept: "Autoriser Google Analytics",
+  refuse: "Cookies nécessaires uniquement",
+  whatAreCookiesTitle: "Les cookies sur ce site",
+  whatAreCookiesDescription1: "Les cookies sont de petits fichiers texte qu'un site web enregistre sur votre ordinateur, par exemple pour se souvenir que vous êtes connecté ou de la langue choisie.",
+  whatAreCookiesDescription2: "Nous utilisons les cookies uniquement pour ce qui est décrit ci-dessous. Nous ne vendons pas de données et n'utilisons pas de cookies à des fins publicitaires.",
+  whichCookiesTitle: "Quels cookies ce site utilise-t-il ?",
+  whatAreNecessaryCookiesTitle: "Cookies nécessaires",
+  whatAreNecessaryCookiesDescription: "Ces cookies sont nécessaires au fonctionnement du site. Ils ne demandent pas votre accord.",
+  dwengoCookieTitle: "Connexion (cookie Dwengo)",
+  dwengoCookieDescription: "Lorsque vous vous connectez, un cookie retient que vous êtes connecté, afin que vous puissiez enregistrer vos programmes. Il est créé par Dwengo vzw, utilisé uniquement par ce site et expire après 24 heures. Votre langue et les réglages du simulateur sont enregistrés dans votre navigateur.",
+  analyticsCookieTitle: "Statistiques d'utilisation (Google Analytics, uniquement avec votre accord)",
+  analyticsCookieDescription: "Si vous l'autorisez, Google Analytics enregistre des cookies (_ga) pour compter les visites et nous montrer quelles parties du site sont utilisées. Les données sont traitées par Google. Sans votre accord, Google Analytics n'est pas chargé. Vous pouvez modifier votre choix ici à tout moment.",
+  analyticsGranted: "Vous avez autorisé Google Analytics.",
+  analyticsDenied: "Google Analytics est désactivé.",
 };
 
 MSG.dropzone = {

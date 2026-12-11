@@ -103,6 +103,8 @@ const SavedStateSchema = new Schema<ISavedStateDoc>({
 });
 
 
+SavedStateSchema.index({ uuid: 1 });
+SavedStateSchema.index({ user: 1 });
 const SavedState = model<ISavedStateDoc>('SavedState', SavedStateSchema)
 
 const SavedTextualProgram = model<ISavedTextualProgram>('SavedTextualProgram', SavedTextualProgramFieldsSchema)

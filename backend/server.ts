@@ -22,6 +22,7 @@ import helmet from 'helmet';
 
 // For keeping track of sessions
 import cookieSession from "cookie-session"
+import { cookieSecure, SESSION_MAX_AGE_MS } from "./config/session.config.js"
 
 // For profiling the application in development
 
@@ -119,7 +120,8 @@ app.use(
         name: process.env.COOKIE_NAME,
         secret: process.env.COOKIE_SECRET,
         sameSite: true,
-        secure: process.env.COOKIE_SECURE === "true" ? true : false
+        secure: cookieSecure(),
+        maxAge: SESSION_MAX_AGE_MS,
     })
 )
 
