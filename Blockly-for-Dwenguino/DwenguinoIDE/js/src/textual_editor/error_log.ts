@@ -37,9 +37,14 @@ class ErrorLog{
     /**
      * @brief Set the text of the editor view
      * @param {string} logText Text to be written inside the error log view
+     * @param explanation The errors in logText explained (see compile_errors), shown above it
      */
-    setContent(logText:string){
+    setContent(logText:string, explanation:HTMLElement|null = null){
         this.$_logOutputContainer.empty();
+        // Explained errors first; the compiler output stays below them.
+        if (explanation){
+            this.$_logOutputContainer.append(explanation);
+        }
         logText.split(/\r?\n/).forEach(lineText => {
             let lineElem = $("<div>");
             lineElem.css({"color": this.getColorForLine(lineText)})

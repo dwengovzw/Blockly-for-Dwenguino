@@ -328,6 +328,20 @@ Only for screens you are touching anyway:
 - A tablet-friendly layout for the IDE.
 - Move translations to `@lit/localize` + Blockly's own message files, *when* a screen moves to Lit.
 
+> **Scope decided 11 December 2026:** do all of A8 now, not only opportunistically, and also: move *all*
+> translations to `@lit/localize`, make the IDE scale to every screen size, use one UI framework, and make it
+> look good. The framework is **Lit + Vaadin**: the dashboards already use it, and its bundle is already on the
+> IDE page. Bootstrap (CSS and JS) and jQuery UI go. Steps, in order; the IDE keeps working after each one:
+>
+> | # | Step | Done when |
+> |---|------|-----------|
+> | A8.1 | **Friendly compile errors.** Map the common gcc errors to a short explanation per error, with the line; the raw compiler output stays one click away. Both in block mode (the error dialog) and text mode (the error log). | A wrong program shows "line 7: a `;` is missing" instead of only the raw output; unit tests for the mapping. |
+> | A8.2 | **One look.** Design tokens (colours, spacing, radius, fonts) in one stylesheet for the IDE and the dashboards, the Vaadin Lumo theme set to Dwengo's colours, and a Blockly theme (Zelos renderer, Dwengo colours, readable fonts). | IDE and dashboards use the same tokens; Blockly uses the Dwengo theme. Snapshots unchanged (looks only). |
+> | A8.3 | **IDE shell in Lit + Vaadin.** The header/toolbar (icon buttons with tooltips, board and language selects, the Blocks/Code switch) and one dialog component that replaces all Bootstrap modals (error, notification, save, file drop, cookies, social-robot component options). Then remove Bootstrap, jQuery UI and their CSS. | No page loads Bootstrap or jQuery UI; smoke test passes. |
+> | A8.4 | **Layout for every screen size.** A CSS grid shell; a split pane with a drag handle (mouse and touch) instead of jQuery UI `resizable`; on narrow screens a Blocks/Simulator tab switch instead of side by side; touch targets of at least 44 px; the simulator scales to its pane. | Usable at 360 px (phone), 768 px and 1024 px (tablet) and on desktop; screenshots in the PR. |
+> | A8.5 | **Keyboard navigation** in the Blockly workspace (Blockly's keyboard navigation), and keyboard-reachable toolbar and dialogs. | A program can be built and run without a mouse. |
+> | A8.6 | **All translations in `@lit/localize`.** One lit-localize configuration for the IDE and the dashboards with all IDE languages; a one-off script converts `DwenguinoIDE/msg/*.js` into XLIFF and the `translate(...)` calls into `msg(...)` with the old keys as ids. Block texts need the block files as modules (A7.1, done as part of this step) so they are defined after the locale is loaded. Blockly's own texts stay in Blockly's message files. | `DwenguinoIDE/msg/` and `DwenguinoBlocklyLanguageSettings.translate` are gone; every language shows the same texts as before. |
+
 ## What we are deliberately **not** doing
 - No new editor shell or framework rewrite. No microservices beyond the compile worker. No Kubernetes.
 - No breaking up `DwenguinoBlockly` or moving everything to TypeScript just for neatness. Change those files only when a task requires it.

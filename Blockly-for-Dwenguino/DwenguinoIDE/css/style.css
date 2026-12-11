@@ -1817,3 +1817,29 @@ ul.my-dropdown li a:hover {
     -ms-overflow-style: none;
     scrollbar-width: 0; 
 }
+
+/* Compile errors explained for students (compile_errors/render_compile_errors.ts). */
+.compile-errors {
+    margin: 0 0 1em;
+}
+.compile-errors__hint {
+    margin: 0 0 0.5em;
+    font-style: italic;
+}
+.compile-errors__list {
+    margin: 0;
+    padding-left: 1.5em;
+}
+.compile-errors__item {
+    margin: 0.4em 0;
+    line-height: 1.4;
+}
+.compile-errors__line {
+    display: inline-block;
+    padding: 0 0.4em;
+    border-radius: 4px;
+    background-color: var(--theme-notification-error-background-color, #ECD4D4);
+    color: var(--theme-notification-error-color, #561414);
+    font-size: 0.9em;
+    font-weight: 600;
+}

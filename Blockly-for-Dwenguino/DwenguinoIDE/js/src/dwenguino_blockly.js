@@ -10,6 +10,7 @@ import jQuery from "jquery";
 import 'jquery-ui/ui/widgets/resizable';
 import 'bootstrap';
 import TextualEditor from './textual_editor/textual_editor.ts'
+import { renderCompileErrors } from './compile_errors/render_compile_errors.ts'
 import { ScenarioNames } from './simulation/dwenguino_simulation.js'
 import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
 
@@ -864,7 +865,7 @@ let DwenguinoBlockly = {
       if (DwenguinoBlockly.currentProgrammingContext == "text") {
         DwenguinoBlockly.textualEditor
           .getErrorLog()
-          .setContent(errorInfo.trace);
+          .setContent(errorInfo.trace, DwenguinoBlockly.renderCompileErrors(errorInfo.trace));
       } else {
         DwenguinoBlockly.showModalErrorDialog(errorInfo);
       }
@@ -925,10 +926,20 @@ let DwenguinoBlockly = {
     $("#errorModal .modal-body .message").html(
       DwenguinoBlocklyLanguageSettings.translate(["compileError"])
     );
+    // What the compiler complains about, in words a student understands.
+    const explained = error.message.signal === "SIGTERM" ? null : DwenguinoBlockly.renderCompileErrors(error.trace);
+    if (explained) {
+      $("#errorModal .modal-header").text(
+        DwenguinoBlocklyLanguageSettings.translate(["compileErrors", "title"])
+      );
+      $("#errorModal .modal-body .message").empty().append(explained);
+    }
 
     // Create additional info button
     $("#errorModal .modal-body .console").hide();
     $("#errorModal .modal-body .error_details").off("click");
+    const showOutput = DwenguinoBlocklyLanguageSettings.translate(["compileErrors", "showOutput"]);
+    $("#errorModal .modal-body .error_details").attr({ title: showOutput, "aria-label": showOutput });
     $("#errorModal .modal-body .error_details").click(function () {
       $("#errorModal .modal-body .console").toggle();
     });
@@ -941,6 +952,13 @@ let DwenguinoBlockly = {
     }
     $("#errorModal").modal("show");
   },
+  /** The compiler output explained, or null when there is no error to explain. */
+  renderCompileErrors: function (trace) {
+    return renderCompileErrors(trace, (key) =>
+      DwenguinoBlocklyLanguageSettings.translate(["compileErrors", key])
+    );
+  },
+
   showNotificationModal: function (title, message) {
     // Set modal dialog error messages.
     $("#notificationModal .modal-header").html(title);

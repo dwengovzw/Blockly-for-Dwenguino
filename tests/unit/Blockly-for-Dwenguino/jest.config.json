@@ -5,7 +5,21 @@
     "^blockly/core$": "<rootDir>/../../../node_modules/blockly/blockly_compressed.js",
     "^blockly$": "<rootDir>/../../../node_modules/blockly/index.js"
   },
-  "transform": {},
+  "transform": {
+    "^.+\\.ts$": [
+      "babel-jest",
+      {
+        "presets": [
+          [
+            "@babel/preset-typescript",
+            {
+              "allowDeclareFields": true
+            }
+          ]
+        ]
+      }
+    ]
+  },
   "verbose": true,
   "testMatch": [
     "**/*.test.js"
@@ -13,5 +27,8 @@
   "roots": [
     "<rootDir>",
     "<rootDir>/../../integration/frontend"
+  ],
+  "extensionsToTreatAsEsm": [
+    ".ts"
   ]
 }
