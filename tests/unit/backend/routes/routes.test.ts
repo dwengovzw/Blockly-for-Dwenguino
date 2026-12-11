@@ -1,0 +1,125 @@
+/**
+ * @jest-environment node
+ */
+
+// Route tests (REFACTORING_PLAN.md, A4.2) with the app set up as in production: routes need a
+// login, and saved programs stay with their owners.
+
+import { describe, expect, it, beforeEach } from '@jest/globals';
+import request from 'supertest';
+import { ctx, useApp, sessionCookie, loginCookie, signToken, createUser, program } from './route_helpers';
+
+useApp('production');
+const app = () => ctx.app;
+
+describe('login', () => {
+    const protectedRoutes: [string, string][] = [
+        ['get', '/user/info'],
+        ['get', '/savedstates/all'],
+        ['post', '/savedstates/save'],
+    ];
+
+    it.each(protectedRoutes)('%s %s answers 401 without a login', async (method, path) => {
+        const res = await request(app())[method](path);
+        expect(res.status).toBe(401);
+    });
+
+    it('refuses a token signed with another secret', async () => {
+        await createUser('alice', ['student']);
+        const token = signToken({ id: 'alice', platform: 'github' }, 'not-the-secret');
+        const res = await request(app()).get('/savedstates/all').set('Cookie', sessionCookie({ token }));
+        expect(res.status).toBe(401);
+    });
+
+    it('refuses an expired token', async () => {
+        await createUser('alice', ['student']);
+        const token = signToken({ id: 'alice', platform: 'github', exp: Math.floor(Date.now() / 1000) - 60 });
+        const res = await request(app()).get('/savedstates/all').set('Cookie', sessionCookie({ token }));
+        expect(res.status).toBe(401);
+    });
+
+    it('refuses a session cookie with a wrong signature', async () => {
+        await createUser('alice', ['student']);
+        const cookie = loginCookie({ userId: 'alice', platform: 'github' }).replace(/\.sig=.*/, '.sig=forged');
+        const res = await request(app()).get('/savedstates/all').set('Cookie', cookie);
+        expect(res.status).toBe(401);
+    });
+
+    it('refuses a valid token for a user that does not exist', async () => {
+        const res = await request(app()).get('/savedstates/all').set('Cookie', loginCookie({ userId: 'ghost', platform: 'github' }));
+        expect(res.status).toBe(401);
+    });
+
+    it('lets a logged-in user in', async () => {
+        const alice = await createUser('alice', ['student']);
+        const res = await request(app()).get('/savedstates/all').set('Cookie', loginCookie(alice));
+        expect(res.status).toBe(200);
+        expect(res.body).toEqual([]);
+    });
+});
+
+
+describe('saved programs belong to their owner', () => {
+    let alice, bob, aliceCookie, bobCookie, uuid;
+
+    beforeEach(async () => {
+        alice = await createUser('alice', ['user', 'student']);
+        bob = await createUser('bob', ['user', 'student']);
+        aliceCookie = loginCookie(alice);
+        bobCookie = loginCookie(bob);
+        const save = await request(app()).post('/savedstates/save').set('Cookie', aliceCookie).send(program('Alice program'));
+        expect(save.status).toBe(302);
+        uuid = new URL(save.body.redirectUrl).searchParams.get('uuid');
+    });
+
+    it('lists a program only for its owner', async () => {
+        const mine = await request(app()).get('/savedstates/all').set('Cookie', aliceCookie);
+        expect(mine.body.map((p) => p.name)).toEqual(['Alice program']);
+        const others = await request(app()).get('/savedstates/all').set('Cookie', bobCookie);
+        expect(others.body).toEqual([]);
+    });
+
+    it('opens a program for its owner only', async () => {
+        expect((await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie)).status).toBe(200);
+        expect((await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', bobCookie)).status).toBe(401);
+    });
+
+    it('does not let another user overwrite, rename or delete it', async () => {
+        const overwrite = await request(app()).post('/savedstates/save').set('Cookie', bobCookie).send({ ...program('Bob was here'), uuid });
+        expect(overwrite.status).toBe(204);
+        await request(app()).put('/savedstates/updateName').set('Cookie', bobCookie).send({ uuid, name: 'Renamed by Bob' });
+        await request(app()).delete(`/savedstates/delete/${uuid}`).set('Cookie', bobCookie);
+        const stored = await ctx.SavedState.findOne({ uuid });
+        expect(stored?.name).toBe('Alice program');
+    });
+
+    it('lets the owner rename and delete it', async () => {
+        await request(app()).put('/savedstates/updateName').set('Cookie', aliceCookie).send({ uuid, name: 'New name' });
+        expect((await ctx.SavedState.findOne({ uuid }))?.name).toBe('New name');
+        await request(app()).delete(`/savedstates/delete/${uuid}`).set('Cookie', aliceCookie);
+        expect(await ctx.SavedState.findOne({ uuid })).toBeNull();
+    });
+
+    it('refuses MongoDB operators instead of a uuid', async () => {
+        const res = await request(app()).get('/savedstates/open?uuid[$ne]=x').set('Cookie', bobCookie);
+        expect(res.status).toBe(400);
+    });
+});
+
+
+describe('routes switched off in production', () => {
+    // server.ts mounts the class group, assignment and portfolio routes only in development.
+    it.each(['/classgroup/all', '/assignment/all/x', '/portfolio/mine'])('%s does not exist', async (path) => {
+        const teacher = await createUser('tess', ['user', 'teacher']);
+        const res = await request(app()).get(path).set('Cookie', loginCookie(teacher));
+        expect(res.status).toBe(404);
+    });
+});
+
+describe('logging', () => {
+    it('hands out a session id without a login', async () => {
+        const res = await request(app()).get('/logging/newSessionId');
+        expect(res.status).toBe(200);
+        expect(res.text).toMatch(/^[0-9a-f-]{36}$/);
+    });
+});

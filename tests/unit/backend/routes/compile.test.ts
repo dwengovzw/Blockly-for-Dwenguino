@@ -1,0 +1,133 @@
+/**
+ * @jest-environment node
+ */
+
+// Compile route tests (REFACTORING_PLAN.md, A4.2) with the real toolchains.
+// - Refused programs never reach a compiler, so those tests always run.
+// - The Dwenguino tests need make and the bundled AVR toolchain (backend/compilation); they are
+//   skipped, with a note, where those are missing.
+// - The Halberd and Dwenguino V3 tests need the arduino-cli toolchains that
+//   deploy/install_compilation_toolchains.sh installs (the Docker image has them) and take
+//   minutes, so they only run with COMPILE_TESTS=all.
+//   arduino-cli prefers a dwengo platform installed in its data folder (~/.arduino15 by
+//   default) over the vendored one in backend/compilation/hardware/. An old one there makes
+//   these tests fail (for example "'LED13' was not declared" on the Halberd); point
+//   ARDUINO_DIRECTORIES_DATA at a folder with only the toolchains, as the Docker image does.
+
+import { describe, expect, it, jest } from '@jest/globals';
+import { execSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+import request from 'supertest';
+import { ctx, useApp } from './route_helpers';
+
+useApp('production');
+jest.setTimeout(10 * 60 * 1000);
+
+const BLINK = `#include <Wire.h>
+#include <Dwenguino.h>
+#include <LiquidCrystal.h>
+
+void setup() {
+  initDwenguino();
+}
+
+void loop() {
+  digitalWrite(LED13, HIGH);
+  delay(500);
+  digitalWrite(LED13, LOW);
+  delay(500);
+}
+`;
+
+const BROKEN = BLINK.replace('delay(500);', 'delay(500)');
+
+function hasDwenguinoToolchain(): boolean {
+    try {
+        execSync('make --version', { stdio: 'ignore' });
+    } catch {
+        return false;
+    }
+    return fs.existsSync(path.resolve('backend/compilation/hardware/tools/avr/bin/avr-gcc'));
+}
+
+/** POST a program; binary bodies are kept as a Buffer. */
+function compile(route: string, code: unknown) {
+    return request(ctx.app).post(`/utilities/${route}`).send({ code })
+        .buffer(true).parse((res, done) => {
+            const chunks: Buffer[] = [];
+            res.on('data', (c) => chunks.push(c));
+            res.on('end', () => done(null, Buffer.concat(chunks)));
+        });
+}
+
+function errorReport(body: Buffer) {
+    return JSON.parse(body.toString('utf8'));
+}
+
+describe('programs that are refused before compiling', () => {
+    it.each([
+        ['getDwenguinoBinary', '#include "/etc/passwd"\nvoid setup(){} void loop(){}'],
+        ['getHalberdBinary', 'asm(".incbin \\"/proc/self/environ\\"");\nvoid setup(){} void loop(){}'],
+        ['getDwenguinoV3Binary', undefined],
+        ['getDwenguinoBinary', 42],
+    ])('%s refuses %j', async (route, code) => {
+        const res = await compile(route, code);
+        expect(res.status).toBe(200);
+        const report = errorReport(res.body);
+        expect(report).toMatchObject({ status: 'error', info: 'The program was not compiled' });
+        expect(report.trace.length).toBeGreaterThan(0);
+    });
+});
+
+const dwenguino = hasDwenguinoToolchain() ? describe : describe.skip;
+if (!hasDwenguinoToolchain()) {
+    console.warn('Skipping the Dwenguino compile tests: make or the bundled AVR toolchain is missing.');
+}
+
+dwenguino('compiling for the Dwenguino', () => {
+    it('returns a binary for a correct program', async () => {
+        const res = await compile('getDwenguinoBinary', BLINK);
+        expect(res.status).toBe(200);
+        expect(res.headers['content-disposition']).toContain('program.dw');
+        expect(res.body.length).toBeGreaterThan(1000);
+    });
+
+    it('returns the compiler errors, without server paths, for a broken program', async () => {
+        const res = await compile('getDwenguinoBinary', BROKEN);
+        expect(res.status).toBe(200);
+        const report = errorReport(res.body);
+        expect(report).toMatchObject({ status: 'error', info: 'An error occured during compilation' });
+        expect(report.trace).toMatch(/error/i);
+        expect(report.trace).not.toContain(path.resolve('backend/compilation'));
+    });
+
+    it('leaves no build folders behind', async () => {
+        const sketches = () => fs.readdirSync('backend/compilation').filter((f) => f.startsWith('sketch'));
+        const before = sketches();
+        await compile('getDwenguinoBinary', BLINK);
+        await compile('getDwenguinoBinary', BROKEN);
+        expect(sketches()).toEqual(before);
+    });
+});
+
+const arduinoCli = process.env.COMPILE_TESTS === 'all' ? describe : describe.skip;
+
+arduinoCli.each([
+    ['Halberd', 'getHalberdBinary'],
+    ['Dwenguino V3', 'getDwenguinoV3Binary'],
+])('compiling for the %s', (board, route) => {
+    it('returns a UF2 file for a correct program', async () => {
+        const res = await compile(route, BLINK);
+        expect(res.status).toBe(200);
+        expect(res.headers['content-disposition']).toContain('.uf2');
+        // Every UF2 block starts with the magic number 0x0A324655 ("UF2\n").
+        expect(res.body.readUInt32LE(0)).toBe(0x0A324655);
+    });
+
+    it('returns the compiler errors for a broken program', async () => {
+        const report = errorReport((await compile(route, BROKEN)).body);
+        expect(report).toMatchObject({ status: 'error', info: 'An error occured during compilation' });
+        expect(report.trace).not.toContain(path.resolve('backend/compilation'));
+    });
+});
