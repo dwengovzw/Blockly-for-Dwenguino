@@ -1,5 +1,6 @@
 import BindMethods from "../utils/bindmethods.js"
 import * as monaco from 'monaco-editor';
+import { safeFileName } from "../../../../../shared/constants/file_names.js";
 
 var intellisensSuggestionsCreated = false;
 
@@ -27,7 +28,7 @@ class TabInfo{
             this._tabId = TabInfo.getFallbackId().toString();
         }
         
-        this._tabTitle = title ? title : DwengoUI.t("defaultTabTitle");
+        this._tabTitle = title ? safeFileName(title) : DwengoUI.t("defaultTabTitle");
         this._editorContainerId = `editor_${this._tabId}`;
         this._code = code;
 
@@ -99,7 +100,7 @@ class TabInfo{
     }
 
     setTitle(title:string){
-        this._tabTitle = title;
+        this._tabTitle = safeFileName(title);
     }
 
     getEditorContainerId():string{
