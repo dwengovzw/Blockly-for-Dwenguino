@@ -1,0 +1,4297 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`blocks bare array_create: arduino 1`] = `
+"
+
+int item[5];
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  
+}"
+`;
+
+exports[`blocks bare array_create: javascript 1`] = `
+"var item;
+
+while (true) {
+item = new Array(5).fill(0);
+}"
+`;
+
+exports[`blocks bare array_get_index: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  item[0]
+}"
+`;
+
+exports[`blocks bare array_get_index: javascript 1`] = `
+"var item;
+
+while (true) {
+item[0]}"
+`;
+
+exports[`blocks bare array_length: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  (sizeof(item) / sizeof(item[0]))
+}"
+`;
+
+exports[`blocks bare array_length: javascript 1`] = `
+"var item;
+
+while (true) {
+item.length}"
+`;
+
+exports[`blocks bare array_set_index: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  item[0] = 0;
+
+}"
+`;
+
+exports[`blocks bare array_set_index: javascript 1`] = `
+"var item;
+
+while (true) {
+item[0] = 0;
+}"
+`;
+
+exports[`blocks bare conveyor_rgb_color: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  4310149
+}"
+`;
+
+exports[`blocks bare conveyor_rgb_color: javascript 1`] = `
+"
+
+while (true) {
+4310149}"
+`;
+
+exports[`blocks bare input_sonar_sensor_select: arduino 1`] = `
+"#include <NewPing.h>
+
+#define TRIGGER_PIN_A1 A1
+
+#define ECHO_PIN_A0 A0
+
+#define MAX_DISTANCE 200 
+
+NewPing sonarA1A0(TRIGGER_PIN_A1, ECHO_PIN_A0, MAX_DISTANCE);
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  sonarA1A0.ping_cm()
+}"
+`;
+
+exports[`blocks bare input_sonar_sensor_select: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.sonar("A1", "A0")}"
+`;
+
+exports[`blocks bare input_sound_sensor_select: arduino 1`] = `
+"
+
+#define SOUND_SENSOR_PIN_D15 D15
+
+void setup() 
+{
+  pinMode(SOUND_SENSOR_PIN_D15, INPUT);
+}
+
+
+void loop() 
+{
+  digitalRead(SOUND_SENSOR_PIN_D15)
+}"
+`;
+
+exports[`blocks bare input_sound_sensor_select: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.soundSensor("15")}"
+`;
+
+exports[`blocks bare logic_null: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  NULL
+}"
+`;
+
+exports[`blocks bare logic_null: javascript 1`] = `
+"
+
+while (true) {
+null}"
+`;
+
+exports[`blocks bare math_change: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  uid2 += ;
+
+}"
+`;
+
+exports[`blocks bare math_change: javascript 1`] = `
+"var item;
+
+while (true) {
+item = (typeof item == 'number' ? item : 0) + 0;
+}"
+`;
+
+exports[`blocks bare math_modulo: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+   % 
+}"
+`;
+
+exports[`blocks bare math_modulo: javascript 1`] = `
+"
+
+while (true) {
+0 % 0}"
+`;
+
+exports[`blocks bare math_number: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0
+}"
+`;
+
+exports[`blocks bare math_number: javascript 1`] = `
+"
+
+while (true) {
+0}"
+`;
+
+exports[`blocks bare math_number_property: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+   % 2 == 0
+}"
+`;
+
+exports[`blocks bare math_number_property: javascript 1`] = `
+"
+
+while (true) {
+0 % 2 == 0}"
+`;
+
+exports[`blocks bare math_round: arduino 1`] = `
+"#include <math.h>
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  Math.round()
+}"
+`;
+
+exports[`blocks bare math_round: javascript 1`] = `
+"
+
+while (true) {
+Math.round(0)}"
+`;
+
+exports[`blocks bare output_rgb_color_with_numbers: arduino 1`] = `
+"
+
+int red_value;
+ int green_value;
+ int blue_value;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  red_value = ;
+  green_value = ;
+  blue_value = ;
+
+}"
+`;
+
+exports[`blocks bare output_rgb_color_with_numbers: javascript 1`] = `
+"
+
+while (true) {
+[,,]}"
+`;
+
+exports[`blocks bare output_rgbled_select: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(RGB_1_R, OUTPUT);
+  pinMode(RGB_1_G, OUTPUT);
+  pinMode(RGB_1_B, OUTPUT);
+  
+  analogWrite(RGB_1_R, red_value);
+  analogWrite(RGB_1_G, green_value);
+  analogWrite(RGB_1_B, blue_value);
+
+}"
+`;
+
+exports[`blocks bare output_rgbled_select: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.rgbLed([11, 14, 15],);
+}"
+`;
+
+exports[`blocks bare output_rgbled_select_off: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(RGB_1_R, OUTPUT);
+  pinMode(RGB_1_G, OUTPUT);
+  pinMode(RGB_1_B, OUTPUT);
+  analogWrite(RGB_1_R, 0);
+  analogWrite(RGB_1_G, 0);
+  analogWrite(RGB_1_B, 0);
+
+}"
+`;
+
+exports[`blocks bare output_rgbled_select_off: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.rgbLed([11, 14, 15],[0,0,0]);
+}"
+`;
+
+exports[`blocks bare output_servo: arduino 1`] = `
+"#include <Servo.h>
+
+int servoPin = ;
+Servo servoOnPin;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  servoOnPin.attach(servoPin);
+  servoOnPin.write();
+
+}"
+`;
+
+exports[`blocks bare output_servo: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(, );
+}"
+`;
+
+exports[`blocks bare output_servo_dropdown: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  SERVO_1
+}"
+`;
+
+exports[`blocks bare output_servo_dropdown: javascript 1`] = `
+"
+
+while (true) {
+40}"
+`;
+
+exports[`blocks bare output_servo_with_dropdown: arduino 1`] = `
+"#include <Servo.h>
+
+int servoPin = ;
+Servo servoOnPin;
+
+void setup() 
+{
+  servoOnPin.attach(servoPin);
+}
+
+
+void loop() 
+{
+  servoOnPin.write();
+
+}"
+`;
+
+exports[`blocks bare output_servo_with_dropdown: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(, );
+}"
+`;
+
+exports[`blocks bare procedures_callnoreturn: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  uid1();
+
+}"
+`;
+
+exports[`blocks bare procedures_callnoreturn: javascript 1`] = `
+"
+
+while (true) {
+uid1();
+}"
+`;
+
+exports[`blocks bare procedures_defreturn_typed_params: block 1`] = `"(cannot be created: Invalid colour: "undefined")"`;
+
+exports[`blocks bare procedures_ifreturn: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  if (false) {
+    return null;
+  }
+
+}"
+`;
+
+exports[`blocks bare procedures_ifreturn: javascript 1`] = `
+"
+
+while (true) {
+if (false) {
+  return null;
+}
+}"
+`;
+
+exports[`blocks bare text_append: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  
+}"
+`;
+
+exports[`blocks bare text_append: javascript 1`] = `
+"var item;
+
+while (true) {
+item += '';
+}"
+`;
+
+exports[`blocks bare variables_declare_set_int: arduino 1`] = `
+"
+
+int item;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  item = 0;
+
+}"
+`;
+
+exports[`blocks bare variables_declare_set_int: javascript 1`] = `
+"var item;
+
+while (true) {
+item = 0;
+}"
+`;
+
+exports[`blocks bare variables_declare_set_string: arduino 1`] = `
+"
+
+String item;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  item = 0;
+
+}"
+`;
+
+exports[`blocks bare variables_declare_set_string: javascript 1`] = `
+"var item;
+
+while (true) {
+item = 0;
+}"
+`;
+
+exports[`blocks bare variables_get: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  item
+}"
+`;
+
+exports[`blocks bare variables_get: javascript 1`] = `
+"var item;
+
+while (true) {
+item}"
+`;
+
+exports[`blocks bare variables_get_int: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  item
+}"
+`;
+
+exports[`blocks bare variables_get_int: javascript 1`] = `
+"var item;
+
+while (true) {
+item}"
+`;
+
+exports[`blocks bare variables_get_string: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  item
+}"
+`;
+
+exports[`blocks bare variables_get_string: javascript 1`] = `
+"var item;
+
+while (true) {
+item}"
+`;
+
+exports[`blocks conveyor.xml Comments #0 line_comment: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  /*  */
+
+}"
+`;
+
+exports[`blocks conveyor.xml Comments #0 line_comment: javascript 1`] = `
+"
+
+while (true) {
+// 
+}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #0 conveyor_belt: arduino 1`] = `
+"#include <DwenguinoMotor.h>
+
+DCMotor conveyor(MOTOR_1_0, MOTOR_1_1);
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  conveyor.setSpeed(100);
+
+}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #0 conveyor_belt: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.startDcMotor(1, 100);
+}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #1 conveyor_ledstrip: arduino 1`] = `
+"#include <Adafruit_DotStar.h>
+
+Adafruit_DotStar ledStrip(25, D11, D10, DOTSTAR_BRG);
+int leds[] = {24, 18, 12, 6, 0};
+
+void setup() 
+{
+  ledStrip.begin();
+  ledStrip.show();
+}
+
+
+void loop() 
+{
+  long colors[][3] = {{133,196,65}, {0,0,0}, {255,0,0}, {0,255,255}, {0,0,0}};
+  int strip_index;
+  for(strip_index = 0; strip_index < 5; strip_index++){
+      ledStrip.setPixelColor(leds[strip_index], colors[strip_index][1] > 0 ? colors[strip_index][1] : 0 , colors[strip_index][0] > 0 ? colors[strip_index][0] : 0, colors[strip_index][2] > 0 ? colors[strip_index][2] : 0);
+  }
+  ledStrip.show();
+
+}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #1 conveyor_ledstrip: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.ledStrip([4310149, 0, 255, 16776960, 0]);
+}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #2 conveyor_rgb_color_with_numbers: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  16776970
+}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #2 conveyor_rgb_color_with_numbers: javascript 1`] = `
+"
+
+while (true) {
+16776970}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #3 conveyor_color: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  16776960
+}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #3 conveyor_color: javascript 1`] = `
+"
+
+while (true) {
+16776960}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #4 conveyor_color_sensor: arduino 1`] = `
+"
+
+const int S0 = A0;
+const int S1 = A1;
+const int S2 = A2;
+const int S3 = A3;
+
+long sensorVal(int outPin) {
+    long value = 0;
+    int frequency = 0;
+    
+    digitalWrite(S2,LOW);
+    digitalWrite(S3,LOW);
+    frequency = pulseIn(outPin, LOW);
+    value = map(frequency, 60, 280, 255, 0);
+    delay(100);
+
+    digitalWrite(S2,HIGH);
+    digitalWrite(S3,HIGH);
+    frequency = pulseIn(outPin, LOW);
+    value += map(frequency, 60, 300, 255, 0) * 256;
+    delay(100);
+
+    digitalWrite(S2,LOW);
+    digitalWrite(S3,HIGH);
+    frequency = pulseIn(outPin, LOW);
+    value += map(frequency, 60, 240, 255, 0) * 65536;
+    delay(100);
+
+    return value;
+}
+    
+void setup() 
+{
+  pinMode(S0, OUTPUT);
+  pinMode(S1, OUTPUT);
+  pinMode(S2, OUTPUT);
+  pinMode(S3, OUTPUT);
+  pinMode(D0, INPUT);
+  digitalWrite(S0, HIGH);
+  digitalWrite(S1, LOW);
+}
+
+
+void loop() 
+{
+  sensorVal(D0)
+}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #4 conveyor_color_sensor: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.rgbColorSensor(0)}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #5 conveyor_button: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(D5, INPUT);
+  digitalRead(D5)
+}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #5 conveyor_button: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.readButtonValue(5)}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #6 similar_color: arduino 1`] = `
+"
+
+int areColorsSimilar(long colA, long colB, int diff) {
+    int bA = colA / 65536;
+    int gA = (colA - bA * 65536)/256;
+    int rA = colA - bA * 65536 - gA * 256;
+
+    int bB = colB / 65536;
+    int gB = (colB - bB * 65536)/256;
+    int rB = colB - bB * 65536 - gB * 256;
+
+    return abs(bA - bB) <= diff && abs(gA - gB) <= diff && abs(rA - rB) <= diff;
+}
+    
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  areColorsSimilar(0, 0, 20)
+}"
+`;
+
+exports[`blocks conveyor.xml Conveyor #6 similar_color: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.areColorsSimilar(0, 0, 20)}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #0 setup_loop_structure: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+void setup() 
+{
+  initDwenguino();
+
+  
+}
+
+
+void loop() 
+{
+  
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #0 setup_loop_structure: javascript 1`] = `
+"
+
+while (true) {
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #1 dwenguino_delay: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  delay(100);
+
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #1 dwenguino_delay: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.sleep(100);
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #2 dwenguino_wait_for_switch: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  while(digitalRead(SW_N)){}
+
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #2 dwenguino_wait_for_switch: javascript 1`] = `
+"
+
+while (true) {
+while(DwenguinoSimulation.digitalRead("SW_N")){}
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #3 clear_lcd: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  dwenguinoLCD.clear();
+
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #3 clear_lcd: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.clearLcd();
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #4 dwenguino_lcd: arduino 1`] = `
+"#include <LiquidCrystal.h>
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  dwenguinoLCD.setCursor(0,0);
+  dwenguinoLCD.print(String("Hallo Dwenguino"));
+
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #4 dwenguino_lcd: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.writeLcd('Hallo Dwenguino', 0, 0);
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #5 dc_motor: arduino 1`] = `
+"#include <DwenguinoMotor.h>
+
+DCMotor dcMotor1(MOTOR_1_0, MOTOR_1_1);
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  dcMotor1.setSpeed(100);
+
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #5 dc_motor: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.startDcMotor(1, 100);
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #6 dwenguino_servo: arduino 1`] = `
+"#include <Servo.h>
+
+Servo servoOnPinSERVO_1;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_1.attach(SERVO_1);
+  servoOnPinSERVO_1.write(45);
+
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #6 dwenguino_servo: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(40, 45);
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #7 dwenguino_servo_dropdown: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  SERVO_1
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #7 dwenguino_servo_dropdown: javascript 1`] = `
+"
+
+while (true) {
+40}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #8 dwenguino_pins: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  D0
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #8 dwenguino_pins: javascript 1`] = `
+"
+
+while (true) {
+0}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #9 dwenguino_tone_on_pin: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(BUZZER, OUTPUT);
+  tone(BUZZER, 440);
+
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #9 dwenguino_tone_on_pin: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.tone(BUZZER, 440);
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #10 dwenguino_no_tone_on_pin: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(BUZZER, OUTPUT);
+  noTone(BUZZER);
+
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #10 dwenguino_no_tone_on_pin: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.noTone(BUZZER);
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #11 dwenguino_digital_read_switch: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  digitalRead(SW_N)
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #11 dwenguino_digital_read_switch: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.digitalRead("SW_N")}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #12 dwenguino_pressed: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  PRESSED
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #12 dwenguino_pressed: javascript 1`] = `
+"
+
+while (true) {
+0}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #13 dwenguino_highlow: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  HIGH
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #13 dwenguino_highlow: javascript 1`] = `
+"
+
+while (true) {
+1}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #14 input_read_pin: arduino 1`] = `
+"
+
+void setup() 
+{
+  pinMode(D12, INPUT_PULLUP);
+
+}
+
+
+void loop() 
+{
+  digitalRead(D12)
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #14 input_read_pin: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.digitalRead(12)}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #15 sonar_sensor: arduino 1`] = `
+"#include <NewPing.h>
+
+#define TRIGGER_PIN_D11 D11
+
+#define ECHO_PIN_D12 D12
+
+#define MAX_DISTANCE 200 
+
+NewPing sonarD11D12(TRIGGER_PIN_D11, ECHO_PIN_D12, MAX_DISTANCE);
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  sonarD11D12.ping_cm()
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #15 sonar_sensor: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.sonar(11, 12)}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #16 dwenguino_set_led: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(LED13, OUTPUT);
+  digitalWrite(LED13, HIGH);
+
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #16 dwenguino_set_led: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.digitalWrite(13, 1);
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #17 dwenguino_leds_reg: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  LEDS = 0b01010101;
+
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #17 dwenguino_leds_reg: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.setLeds(85);
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #18 dwenguino_led_pins: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  LED0
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #18 dwenguino_led_pins: javascript 1`] = `
+"
+
+while (true) {
+32}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #19 dwenguino_on_off: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  HIGH
+}"
+`;
+
+exports[`blocks conveyor.xml Dwenguino #19 dwenguino_on_off: javascript 1`] = `
+"
+
+while (true) {
+1}"
+`;
+
+exports[`blocks conveyor.xml Logic #0 controls_if: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  if (false) {
+  
+  }
+
+}"
+`;
+
+exports[`blocks conveyor.xml Logic #0 controls_if: javascript 1`] = `
+"
+
+while (true) {
+if (false) {
+}
+}"
+`;
+
+exports[`blocks conveyor.xml Logic #1 controls_if: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  if (false) {
+  
+  } else {
+  
+  }
+
+}"
+`;
+
+exports[`blocks conveyor.xml Logic #1 controls_if: javascript 1`] = `
+"
+
+while (true) {
+if (false) {
+} else {
+}
+}"
+`;
+
+exports[`blocks conveyor.xml Logic #2 logic_compare: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0 == 0
+}"
+`;
+
+exports[`blocks conveyor.xml Logic #2 logic_compare: javascript 1`] = `
+"
+
+while (true) {
+0 == 0}"
+`;
+
+exports[`blocks conveyor.xml Logic #3 logic_operation: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  false && false
+}"
+`;
+
+exports[`blocks conveyor.xml Logic #3 logic_operation: javascript 1`] = `
+"
+
+while (true) {
+false && false}"
+`;
+
+exports[`blocks conveyor.xml Logic #4 logic_negate: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  !false
+}"
+`;
+
+exports[`blocks conveyor.xml Logic #4 logic_negate: javascript 1`] = `
+"
+
+while (true) {
+!true}"
+`;
+
+exports[`blocks conveyor.xml Logic #5 logic_boolean: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  true
+}"
+`;
+
+exports[`blocks conveyor.xml Logic #5 logic_boolean: javascript 1`] = `
+"
+
+while (true) {
+true}"
+`;
+
+exports[`blocks conveyor.xml Loops #0 controls_for: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  for ( int i = 0 ; i <= 10 ; i+=1) {
+  }
+
+}"
+`;
+
+exports[`blocks conveyor.xml Loops #0 controls_for: javascript 1`] = `
+"var i;
+
+while (true) {
+for (i = 0; i <= 10; i++) {
+}
+}"
+`;
+
+exports[`blocks conveyor.xml Loops #1 controls_whileUntil: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  while (false) {
+  }
+
+}"
+`;
+
+exports[`blocks conveyor.xml Loops #1 controls_whileUntil: javascript 1`] = `
+"
+
+while (true) {
+while (false) {
+}
+}"
+`;
+
+exports[`blocks conveyor.xml Math #0 char_type: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  100
+}"
+`;
+
+exports[`blocks conveyor.xml Math #0 char_type: javascript 1`] = `
+"
+
+while (true) {
+100}"
+`;
+
+exports[`blocks conveyor.xml Math #1 char_type: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0b10101010
+}"
+`;
+
+exports[`blocks conveyor.xml Math #1 char_type: javascript 1`] = `
+"
+
+while (true) {
+170}"
+`;
+
+exports[`blocks conveyor.xml Math #2 math_arithmetic: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0 + 0
+}"
+`;
+
+exports[`blocks conveyor.xml Math #2 math_arithmetic: javascript 1`] = `
+"
+
+while (true) {
+0 + 0}"
+`;
+
+exports[`blocks conveyor.xml Math #3 math_arithmetic: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0 - 0
+}"
+`;
+
+exports[`blocks conveyor.xml Math #3 math_arithmetic: javascript 1`] = `
+"
+
+while (true) {
+0 - 0}"
+`;
+
+exports[`blocks conveyor.xml Math #4 math_arithmetic: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0 * 0
+}"
+`;
+
+exports[`blocks conveyor.xml Math #4 math_arithmetic: javascript 1`] = `
+"
+
+while (true) {
+0 * 0}"
+`;
+
+exports[`blocks conveyor.xml Math #5 math_arithmetic: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0 / 0
+}"
+`;
+
+exports[`blocks conveyor.xml Math #5 math_arithmetic: javascript 1`] = `
+"
+
+while (true) {
+0 / 0}"
+`;
+
+exports[`blocks conveyor.xml Math #6 math_random_int: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  random(0, 10)
+}"
+`;
+
+exports[`blocks conveyor.xml Math #6 math_random_int: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.mathRandomInt(0, 10)}"
+`;
+
+exports[`blocks conveyor.xml Math #7 random_seed: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  randomSeed(42);
+
+}"
+`;
+
+exports[`blocks conveyor.xml Math #7 random_seed: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.setRandomSeed(42);
+}"
+`;
+
+exports[`blocks conveyor.xml Text #0 text: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  String("")
+}"
+`;
+
+exports[`blocks conveyor.xml Text #0 text: javascript 1`] = `
+"
+
+while (true) {
+''}"
+`;
+
+exports[`blocks conveyor.xml Text #1 text_join: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+   + String()
+}"
+`;
+
+exports[`blocks conveyor.xml Text #1 text_join: javascript 1`] = `
+"
+
+while (true) {
+'' + ''}"
+`;
+
+exports[`blocks conveyor.xml catFunctions #0 procedures_defnoreturn: arduino 1`] = `
+"
+
+void unnamed() {
+}
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  
+}"
+`;
+
+exports[`blocks conveyor.xml catFunctions #0 procedures_defnoreturn: javascript 1`] = `
+"var unnamed = function() {
+}
+
+while (true) {
+}"
+`;
+
+exports[`blocks conveyor.xml catFunctions #1 procedures_defreturn: arduino 1`] = `
+"
+
+void unnamed() {
+}
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  
+}"
+`;
+
+exports[`blocks conveyor.xml catFunctions #1 procedures_defreturn: javascript 1`] = `
+"var unnamed = function() {
+}
+
+while (true) {
+}"
+`;
+
+exports[`blocks conveyor.xml catFunctions #2 procedures_callreturn: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  unnamed()
+}"
+`;
+
+exports[`blocks conveyor.xml catFunctions #2 procedures_callreturn: javascript 1`] = `
+"
+
+while (true) {
+unnamed()}"
+`;
+
+exports[`blocks gripper.xml Dwenguino #2 dwenguino_pins: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  D0
+}"
+`;
+
+exports[`blocks gripper.xml Dwenguino #2 dwenguino_pins: javascript 1`] = `
+"
+
+while (true) {
+0}"
+`;
+
+exports[`blocks gripper.xml Input #0 input_button: arduino 1`] = `
+"
+
+#define BUTTON_PIN_SW_S SW_S
+
+void setup() 
+{
+  pinMode(BUTTON_PIN_SW_S, INPUT_PULLUP);
+}
+
+
+void loop() 
+{
+  digitalRead(BUTTON_PIN_SW_S)
+}"
+`;
+
+exports[`blocks gripper.xml Input #0 input_button: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.readButton(SW_S)}"
+`;
+
+exports[`blocks gripper.xml Input #1 sonar_sensor: arduino 1`] = `
+"#include <NewPing.h>
+
+#define TRIGGER_PIN_SONAR_1_TRIG SONAR_1_TRIG
+
+#define ECHO_PIN_SONAR_1_ECHO SONAR_1_ECHO
+
+#define MAX_DISTANCE 200 
+
+NewPing sonarSONAR_1_TRIGSONAR_1_ECHO(TRIGGER_PIN_SONAR_1_TRIG, ECHO_PIN_SONAR_1_ECHO, MAX_DISTANCE);
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  sonarSONAR_1_TRIGSONAR_1_ECHO.ping_cm()
+}"
+`;
+
+exports[`blocks gripper.xml Input #1 sonar_sensor: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.sonar(A1, A0)}"
+`;
+
+exports[`blocks gripper.xml Input #2 input_sound_sensor: arduino 1`] = `
+"
+
+#define SOUND_SENSOR_PIN_SOUND_1 SOUND_1
+
+void setup() 
+{
+  pinMode(SOUND_SENSOR_PIN_SOUND_1, INPUT);
+}
+
+
+void loop() 
+{
+  digitalRead(SOUND_SENSOR_PIN_SOUND_1)
+}"
+`;
+
+exports[`blocks gripper.xml Input #2 input_sound_sensor: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.soundSensor(A4)}"
+`;
+
+exports[`blocks gripper.xml Input #6 input_touch_sensor: arduino 1`] = `
+"
+
+#define TOUCH_SENSOR_PIN_D12 D12
+
+void setup() 
+{
+  pinMode(TOUCH_SENSOR_PIN_D12, INPUT);
+}
+
+
+void loop() 
+{
+  digitalRead(TOUCH_SENSOR_PIN_D12)
+}"
+`;
+
+exports[`blocks gripper.xml Input #6 input_touch_sensor: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.touchSensor(12)}"
+`;
+
+exports[`blocks gripper.xml Input #7 input_pir_sensor: arduino 1`] = `
+"
+
+#define TRIGGER_PIN_D12 D12
+
+void setup() 
+{
+  pinMode(TRIGGER_PIN_D12, INPUT);
+}
+
+
+void loop() 
+{
+  digitalRead(TRIGGER_PIN_D12)
+}"
+`;
+
+exports[`blocks gripper.xml Input #7 input_pir_sensor: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.pir(12)}"
+`;
+
+exports[`blocks gripper.xml Input #8 input_light_sensor: arduino 1`] = `
+"
+
+#define LIGHT_SENSOR_PIN_D7 D7
+
+void setup() 
+{
+  pinMode(LIGHT_SENSOR_PIN_D7, INPUT);
+}
+
+
+void loop() 
+{
+  digitalRead(LIGHT_SENSOR_PIN_D7)
+}"
+`;
+
+exports[`blocks gripper.xml Input #8 input_light_sensor: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.lightSensor(7)}"
+`;
+
+exports[`blocks gripper.xml Output #0 dwenguino_lcd: arduino 1`] = `
+"#include <LiquidCrystal.h>
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  dwenguinoLCD.setCursor(0,0);
+  dwenguinoLCD.print(String("Gripper"));
+
+}"
+`;
+
+exports[`blocks gripper.xml Output #0 dwenguino_lcd: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.writeLcd('Gripper', 0, 0);
+}"
+`;
+
+exports[`blocks gripper.xml Output #2 dwenguino_tone_on_pin: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(BUZZER, OUTPUT);
+  tone(BUZZER, 440);
+
+}"
+`;
+
+exports[`blocks gripper.xml Output #2 dwenguino_tone_on_pin: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.tone(BUZZER, 440);
+}"
+`;
+
+exports[`blocks gripper.xml Output #3 dwenguino_no_tone_on_pin: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(BUZZER, OUTPUT);
+  noTone(BUZZER);
+
+}"
+`;
+
+exports[`blocks gripper.xml Output #3 dwenguino_no_tone_on_pin: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.noTone(BUZZER);
+}"
+`;
+
+exports[`blocks gripper.xml Output #5 output_set_pin: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(LED0, OUTPUT);
+  digitalWrite(LED0, HIGH);
+
+}"
+`;
+
+exports[`blocks gripper.xml Output #5 output_set_pin: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.digitalWrite(LED0, 1);
+}"
+`;
+
+exports[`blocks gripper.xml Output #6 dwenguino_pins: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  LED0
+}"
+`;
+
+exports[`blocks gripper.xml Output #6 dwenguino_pins: javascript 1`] = `
+"
+
+while (true) {
+LED0}"
+`;
+
+exports[`blocks gripper.xml Output #8 dwenguino_servo: arduino 1`] = `
+"#include <Servo.h>
+
+Servo servoOnPinSERVO_1;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_1.attach(SERVO_1);
+  servoOnPinSERVO_1.write(90);
+
+}"
+`;
+
+exports[`blocks gripper.xml Output #8 dwenguino_servo: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(SERVO_1, 90);
+}"
+`;
+
+exports[`blocks gripper.xml Output #9 dwenguino_servo: arduino 1`] = `
+"#include <Servo.h>
+
+Servo servoOnPinSERVO_2;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_2.attach(SERVO_2);
+  servoOnPinSERVO_2.write(90);
+
+}"
+`;
+
+exports[`blocks gripper.xml Output #9 dwenguino_servo: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(SERVO_2, 90);
+}"
+`;
+
+exports[`blocks gripper.xml Output #10 dwenguino_continuous_servo: arduino 1`] = `
+"#include <Servo.h>
+
+Servo servoOnPinSERVO_1;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_1.attach(SERVO_1);
+  servoOnPinSERVO_1.writeMicroseconds(map(constrain(0, -255, 255), -255, 255, 1500 - 500, 1500 + 500));
+
+}"
+`;
+
+exports[`blocks gripper.xml Output #10 dwenguino_continuous_servo: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.continuousServoWithPin(SERVO_1, 0);
+}"
+`;
+
+exports[`blocks gripper.xml Output #11 output_set_pin: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(D0, OUTPUT);
+  digitalWrite(D0, HIGH);
+
+}"
+`;
+
+exports[`blocks gripper.xml Output #11 output_set_pin: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.digitalWrite(0, 1);
+}"
+`;
+
+exports[`blocks lvl_arduino.xml Arduino #0 setup_loop_structure_arduino: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+
+}
+
+
+void loop() 
+{
+  
+}"
+`;
+
+exports[`blocks lvl_arduino.xml Arduino #0 setup_loop_structure_arduino: javascript 1`] = `"(no JavaScript generator)"`;
+
+exports[`blocks lvl_arduino.xml Arduino #2 inout_digital_read: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(D0, INPUT);
+  digitalRead(D0)
+}"
+`;
+
+exports[`blocks lvl_arduino.xml Arduino #2 inout_digital_read: javascript 1`] = `"(no JavaScript generator)"`;
+
+exports[`blocks lvl_arduino.xml Arduino #3 inout_digital_write: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(D0, OUTPUT);
+  digitalWrite(D0, HIGH);
+
+}"
+`;
+
+exports[`blocks lvl_arduino.xml Arduino #3 inout_digital_write: javascript 1`] = `"(no JavaScript generator)"`;
+
+exports[`blocks lvl0.xml Conveyor #1 conveyor_ledstrip: arduino 1`] = `
+"#include <Adafruit_DotStar.h>
+
+Adafruit_DotStar ledStrip(25, D11, D10, DOTSTAR_BRG);
+int leds[] = {24, 18, 12, 6, 0};
+
+void setup() 
+{
+  ledStrip.begin();
+  ledStrip.show();
+}
+
+
+void loop() 
+{
+  long colors[][3] = {{133,196,65}, {0,0,0}, {255,0,0}, {0,255,255}, {0,0,0}};
+  int strip_index;
+  for(strip_index = 0; strip_index < 5; strip_index++){
+      ledStrip.setPixelColor(leds[strip_index], colors[strip_index][1] > 0 ? colors[strip_index][1] : 0 , colors[strip_index][0] > 0 ? colors[strip_index][0] : 0, colors[strip_index][2] > 0 ? colors[strip_index][2] : 0);
+  }
+  ledStrip.show();
+
+}"
+`;
+
+exports[`blocks lvl0.xml Conveyor #1 conveyor_ledstrip: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.ledStrip([4310149, 0, 255, 16776960, 0]);
+}"
+`;
+
+exports[`blocks lvl0.xml Conveyor #4 conveyor_color_sensor: arduino 1`] = `
+"
+
+const int S0 = A0;
+const int S1 = A1;
+const int S2 = A2;
+const int S3 = A3;
+
+long sensorVal(int outPin) {
+    long value = 0;
+    int frequency = 0;
+    
+    digitalWrite(S2,LOW);
+    digitalWrite(S3,LOW);
+    frequency = pulseIn(outPin, LOW);
+    value = map(frequency, 60, 280, 255, 0);
+    delay(100);
+
+    digitalWrite(S2,HIGH);
+    digitalWrite(S3,HIGH);
+    frequency = pulseIn(outPin, LOW);
+    value += map(frequency, 60, 300, 255, 0) * 256;
+    delay(100);
+
+    digitalWrite(S2,LOW);
+    digitalWrite(S3,HIGH);
+    frequency = pulseIn(outPin, LOW);
+    value += map(frequency, 60, 240, 255, 0) * 65536;
+    delay(100);
+
+    return value;
+}
+    
+void setup() 
+{
+  pinMode(S0, OUTPUT);
+  pinMode(S1, OUTPUT);
+  pinMode(S2, OUTPUT);
+  pinMode(S3, OUTPUT);
+  pinMode(D0, INPUT);
+  digitalWrite(S0, HIGH);
+  digitalWrite(S1, LOW);
+}
+
+
+void loop() 
+{
+  sensorVal(D0)
+}"
+`;
+
+exports[`blocks lvl0.xml Conveyor #4 conveyor_color_sensor: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.rgbColorSensor(0)}"
+`;
+
+exports[`blocks lvl0.xml Conveyor #5 conveyor_button: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(D5, INPUT);
+  digitalRead(D5)
+}"
+`;
+
+exports[`blocks lvl0.xml Conveyor #5 conveyor_button: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.readButtonValue(5)}"
+`;
+
+exports[`blocks lvl0.xml Dwenguino #8 dwenguino_pins: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  D0
+}"
+`;
+
+exports[`blocks lvl0.xml Dwenguino #8 dwenguino_pins: javascript 1`] = `
+"
+
+while (true) {
+0}"
+`;
+
+exports[`blocks lvl0.xml Dwenguino #14 sonar_sensor: arduino 1`] = `
+"#include <NewPing.h>
+
+#define TRIGGER_PIN_D11 D11
+
+#define ECHO_PIN_D12 D12
+
+#define MAX_DISTANCE 200 
+
+NewPing sonarD11D12(TRIGGER_PIN_D11, ECHO_PIN_D12, MAX_DISTANCE);
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  sonarD11D12.ping_cm()
+}"
+`;
+
+exports[`blocks lvl0.xml Dwenguino #14 sonar_sensor: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.sonar(11, 12)}"
+`;
+
+exports[`blocks lvl0.xml Plotter #0 drawingrobot_stepper_motor: arduino 1`] = `"(no Arduino generator)"`;
+
+exports[`blocks lvl0.xml Plotter #0 drawingrobot_stepper_motor: javascript 1`] = `
+"
+
+while (true) {
+for (let i = 0 ; i < Math.abs(50) ; ++i){DwenguinoSimulation.stepperMotorStep(33, 50);
+}}"
+`;
+
+exports[`blocks lvl0.xml Plotter #1 drawingrobot_motor_number: arduino 1`] = `"(no Arduino generator)"`;
+
+exports[`blocks lvl0.xml Plotter #1 drawingrobot_motor_number: javascript 1`] = `
+"
+
+while (true) {
+33}"
+`;
+
+exports[`blocks lvl0.xml Plotter #2 drawingrobot_move_direction: arduino 1`] = `"(no Arduino generator)"`;
+
+exports[`blocks lvl0.xml Plotter #2 drawingrobot_move_direction: javascript 1`] = `
+"
+
+while (true) {
+for (let i = 0 ; i < 40 ; ++i){DwenguinoSimulation.stepMotorsTo([-0.984807753012208, 0.17364817766693047]);
+}}"
+`;
+
+exports[`blocks lvl0.xml Plotter #3 drawingrobot_move: arduino 1`] = `"(no Arduino generator)"`;
+
+exports[`blocks lvl0.xml Plotter #3 drawingrobot_move: javascript 1`] = `
+"
+
+while (true) {
+for (let i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([0, -1]);
+}}"
+`;
+
+exports[`blocks lvl0.xml Plotter #4 drawingrobot_line: arduino 1`] = `"(no Arduino generator)"`;
+
+exports[`blocks lvl0.xml Plotter #4 drawingrobot_line: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.drawRobotLine(190,40,true);
+}"
+`;
+
+exports[`blocks lvl0.xml Plotter #5 drawingrobot_circle: arduino 1`] = `"(no Arduino generator)"`;
+
+exports[`blocks lvl0.xml Plotter #5 drawingrobot_circle: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.stepMotorsTo([-0.0015230484360873042, 0.17452406437283513]);
+DwenguinoSimulation.stepMotorsTo([-0.004568681372955075, 0.17447090265217458]);
+DwenguinoSimulation.stepMotorsTo([-0.007612922645219289, 0.17436459540442859]);
+DwenguinoSimulation.stepMotorsTo([-0.010654844947496356, 0.17420517501181476]);
+DwenguinoSimulation.stepMotorsTo([-0.013693521680786525, 0.17399269003532863]);
+DwenguinoSimulation.stepMotorsTo([-0.016728027234722553, 0.1737272051999529]);
+DwenguinoSimulation.stepMotorsTo([-0.019757437269513067, 0.1734088013749402]);
+DwenguinoSimulation.stepMotorsTo([-0.02278082899751621, 0.17303757554917962]);
+DwenguinoSimulation.stepMotorsTo([-0.025797281464325916, 0.1726136408016543]);
+DwenguinoSimulation.stepMotorsTo([-0.0288058758292975, 0.17213712626699462]);
+DwenguinoSimulation.stepMotorsTo([-0.031805695645440446, 0.17160817709614473]);
+DwenguinoSimulation.stepMotorsTo([-0.03479582713858287, 0.1710269544121451]);
+DwenguinoSimulation.stepMotorsTo([-0.03777535948570443, 0.1703936352610566]);
+DwenguinoSimulation.stepMotorsTo([-0.04074338509238773, 0.16970841255802754]);
+DwenguinoSimulation.stepMotorsTo([-0.04369899986928161, 0.1689714950285301]);
+DwenguinoSimulation.stepMotorsTo([-0.04664130350749418, 0.16818310714478424]);
+DwenguinoSimulation.stepMotorsTo([-0.049569399752833476, 0.1673434890573755]);
+DwenguinoSimulation.stepMotorsTo([-0.05248239667882015, 0.16645289652210682]);
+DwenguinoSimulation.stepMotorsTo([-0.05537940695836685, 0.16551160082209304]);
+DwenguinoSimulation.stepMotorsTo([-0.05825954813408418, 0.16451988868512013]);
+DwenguinoSimulation.stepMotorsTo([-0.06112194288706685, 0.16347806219631555]);
+DwenguinoSimulation.stepMotorsTo([-0.06396571930414319, 0.16238643870611746]);
+DwenguinoSimulation.stepMotorsTo([-0.0667900111434705, 0.161245350733617]);
+DwenguinoSimulation.stepMotorsTo([-0.06959395809839508, 0.16005514586526437]);
+DwenguinoSimulation.stepMotorsTo([-0.0723767060595093, 0.15881618664899289]);
+DwenguinoSimulation.stepMotorsTo([-0.07513740737482899, 0.15752885048377963]);
+DwenguinoSimulation.stepMotorsTo([-0.07787522110799139, 0.15619352950469345]);
+DwenguinoSimulation.stepMotorsTo([-0.0805893132944091, 0.15481063046344057]);
+DwenguinoSimulation.stepMotorsTo([-0.08327885719531247, 0.15338057460446253]);
+DwenguinoSimulation.stepMotorsTo([-0.08594303354957034, 0.15190379753662886]);
+DwenguinoSimulation.stepMotorsTo([-0.08858103082326374, 0.1503807491005421]);
+DwenguinoSimulation.stepMotorsTo([-0.09119204545686377, 0.14881189323150745]);
+DwenguinoSimulation.stepMotorsTo([-0.09377528211001906, 0.14719770781822072]);
+DwenguinoSimulation.stepMotorsTo([-0.09632995390382315, 0.1455386845571982]);
+DwenguinoSimulation.stepMotorsTo([-0.09885528266049937, 0.14383532880299255]);
+DwenguinoSimulation.stepMotorsTo([-0.10135049914044347, 0.1420881594142709]);
+DwenguinoSimulation.stepMotorsTo([-0.10381484327654622, 0.1402977085957513]);
+DwenguinoSimulation.stepMotorsTo([-0.10624756440570926, 0.13846452173610024]);
+DwenguinoSimulation.stepMotorsTo([-0.10864792149751112, 0.1365891572417921]);
+DwenguinoSimulation.stepMotorsTo([-0.11101518337992777, 0.1346721863670175]);
+DwenguinoSimulation.stepMotorsTo([-0.11334862896206, 0.13271419303968024]);
+DwenguinoSimulation.stepMotorsTo([-0.1156475474537777, 0.13071577368350962]);
+DwenguinoSimulation.stepMotorsTo([-0.11791123858223784, 0.1286775370364024]);
+DwenguinoSimulation.stepMotorsTo([-0.12013901280519268, 0.12660010396498778]);
+DwenguinoSimulation.stepMotorsTo([-0.12233019152103619, 0.12448410727550208]);
+DwenguinoSimulation.stepMotorsTo([-0.12448410727550208, 0.12233019152103619]);
+DwenguinoSimulation.stepMotorsTo([-0.12660010396498889, 0.12013901280519379]);
+DwenguinoSimulation.stepMotorsTo([-0.1286775370364024, 0.11791123858223784]);
+DwenguinoSimulation.stepMotorsTo([-0.1307157736835085, 0.11564754745377659]);
+DwenguinoSimulation.stepMotorsTo([-0.13271419303968024, 0.1133486289620611]);
+DwenguinoSimulation.stepMotorsTo([-0.1346721863670186, 0.11101518337992777]);
+DwenguinoSimulation.stepMotorsTo([-0.1365891572417921, 0.10864792149751112]);
+DwenguinoSimulation.stepMotorsTo([-0.13846452173610024, 0.10624756440570926]);
+DwenguinoSimulation.stepMotorsTo([-0.1402977085957513, 0.10381484327654622]);
+DwenguinoSimulation.stepMotorsTo([-0.1420881594142709, 0.10135049914044347]);
+DwenguinoSimulation.stepMotorsTo([-0.14383532880299255, 0.09885528266049937]);
+DwenguinoSimulation.stepMotorsTo([-0.14553868455719599, 0.09632995390382204]);
+DwenguinoSimulation.stepMotorsTo([-0.14719770781822294, 0.09377528211002129]);
+DwenguinoSimulation.stepMotorsTo([-0.14881189323150523, 0.09119204545686155]);
+DwenguinoSimulation.stepMotorsTo([-0.15038074910054267, 0.08858103082326374]);
+DwenguinoSimulation.stepMotorsTo([-0.15190379753662997, 0.08594303354957145]);
+DwenguinoSimulation.stepMotorsTo([-0.15338057460446253, 0.08327885719531136]);
+DwenguinoSimulation.stepMotorsTo([-0.15481063046344, 0.0805893132944091]);
+DwenguinoSimulation.stepMotorsTo([-0.156193529504694, 0.0778752211079925]);
+DwenguinoSimulation.stepMotorsTo([-0.15752885048378018, 0.07513740737482899]);
+DwenguinoSimulation.stepMotorsTo([-0.15881618664899066, 0.0723767060595093]);
+DwenguinoSimulation.stepMotorsTo([-0.1600551458652666, 0.06959395809839508]);
+DwenguinoSimulation.stepMotorsTo([-0.16124535073361534, 0.06679001114346939]);
+DwenguinoSimulation.stepMotorsTo([-0.16238643870612024, 0.0639657193041443]);
+DwenguinoSimulation.stepMotorsTo([-0.16347806219631333, 0.06112194288706574]);
+DwenguinoSimulation.stepMotorsTo([-0.16451988868512069, 0.05825954813408418]);
+DwenguinoSimulation.stepMotorsTo([-0.16551160082209304, 0.05537940695836796]);
+DwenguinoSimulation.stepMotorsTo([-0.16645289652210682, 0.05248239667881904]);
+DwenguinoSimulation.stepMotorsTo([-0.16734348905737606, 0.049569399752834586]);
+DwenguinoSimulation.stepMotorsTo([-0.16818310714478424, 0.04664130350749418]);
+DwenguinoSimulation.stepMotorsTo([-0.16897149502853065, 0.04369899986928161]);
+DwenguinoSimulation.stepMotorsTo([-0.16970841255802532, 0.04074338509238773]);
+DwenguinoSimulation.stepMotorsTo([-0.1703936352610591, 0.03777535948570443]);
+DwenguinoSimulation.stepMotorsTo([-0.17102695441214316, 0.03479582713858287]);
+DwenguinoSimulation.stepMotorsTo([-0.171608177096145, 0.031805695645440446]);
+DwenguinoSimulation.stepMotorsTo([-0.1721371262669949, 0.0288058758292975]);
+DwenguinoSimulation.stepMotorsTo([-0.1726136408016546, 0.025797281464325916]);
+DwenguinoSimulation.stepMotorsTo([-0.17303757554917976, 0.02278082899751621]);
+DwenguinoSimulation.stepMotorsTo([-0.17340880137494033, 0.019757437269513067]);
+DwenguinoSimulation.stepMotorsTo([-0.17372720519995097, 0.016728027234722553]);
+DwenguinoSimulation.stepMotorsTo([-0.17399269003533127, 0.013693521680786525]);
+DwenguinoSimulation.stepMotorsTo([-0.17420517501181265, 0.010654844947496356]);
+DwenguinoSimulation.stepMotorsTo([-0.17436459540442886, 0.007612922645219289]);
+DwenguinoSimulation.stepMotorsTo([-0.17447090265217483, 0.004568681372955075]);
+DwenguinoSimulation.stepMotorsTo([-0.17452406437283535, 0.0015230484360873042]);
+DwenguinoSimulation.stepMotorsTo([-0.1745240643728354, -0.0015230484360873042]);
+DwenguinoSimulation.stepMotorsTo([-0.17447090265217258, -0.004568681372955075]);
+DwenguinoSimulation.stepMotorsTo([-0.17436459540443108, -0.007612922645219289]);
+DwenguinoSimulation.stepMotorsTo([-0.17420517501181487, -0.010654844947496356]);
+DwenguinoSimulation.stepMotorsTo([-0.17399269003532905, -0.013693521680786525]);
+DwenguinoSimulation.stepMotorsTo([-0.17372720519995097, -0.016728027234721443]);
+DwenguinoSimulation.stepMotorsTo([-0.17340880137494033, -0.019757437269513067]);
+DwenguinoSimulation.stepMotorsTo([-0.17303757554917767, -0.02278082899751732]);
+DwenguinoSimulation.stepMotorsTo([-0.17261364080165903, -0.025797281464327027]);
+DwenguinoSimulation.stepMotorsTo([-0.17213712626699268, -0.02880587582929639]);
+DwenguinoSimulation.stepMotorsTo([-0.171608177096145, -0.031805695645440446]);
+DwenguinoSimulation.stepMotorsTo([-0.17102695441214316, -0.03479582713858287]);
+DwenguinoSimulation.stepMotorsTo([-0.17039363526105689, -0.03777535948570443]);
+DwenguinoSimulation.stepMotorsTo([-0.16970841255802754, -0.04074338509238773]);
+DwenguinoSimulation.stepMotorsTo([-0.16897149502853287, -0.04369899986928161]);
+DwenguinoSimulation.stepMotorsTo([-0.16818310714478202, -0.04664130350749418]);
+DwenguinoSimulation.stepMotorsTo([-0.16734348905737606, -0.049569399752833476]);
+DwenguinoSimulation.stepMotorsTo([-0.16645289652210682, -0.05248239667881904]);
+DwenguinoSimulation.stepMotorsTo([-0.16551160082209082, -0.05537940695836796]);
+DwenguinoSimulation.stepMotorsTo([-0.1645198886851229, -0.05825954813408418]);
+DwenguinoSimulation.stepMotorsTo([-0.16347806219631555, -0.06112194288706685]);
+DwenguinoSimulation.stepMotorsTo([-0.16238643870611802, -0.06396571930414319]);
+DwenguinoSimulation.stepMotorsTo([-0.16124535073361534, -0.0667900111434705]);
+DwenguinoSimulation.stepMotorsTo([-0.16005514586526493, -0.06959395809839397]);
+DwenguinoSimulation.stepMotorsTo([-0.15881618664899233, -0.0723767060595093]);
+DwenguinoSimulation.stepMotorsTo([-0.15752885048378185, -0.07513740737483121]);
+DwenguinoSimulation.stepMotorsTo([-0.15619352950469234, -0.07787522110799028]);
+DwenguinoSimulation.stepMotorsTo([-0.1548106304634378, -0.080589313294408]);
+DwenguinoSimulation.stepMotorsTo([-0.15338057460446475, -0.08327885719531247]);
+DwenguinoSimulation.stepMotorsTo([-0.15190379753662775, -0.08594303354957145]);
+DwenguinoSimulation.stepMotorsTo([-0.15038074910054489, -0.08858103082326374]);
+DwenguinoSimulation.stepMotorsTo([-0.14881189323150523, -0.09119204545686266]);
+DwenguinoSimulation.stepMotorsTo([-0.14719770781822294, -0.09377528211002017]);
+DwenguinoSimulation.stepMotorsTo([-0.14553868455719599, -0.09632995390382315]);
+DwenguinoSimulation.stepMotorsTo([-0.14383532880299144, -0.09885528266049715]);
+DwenguinoSimulation.stepMotorsTo([-0.142088159414272, -0.1013504991404457]);
+DwenguinoSimulation.stepMotorsTo([-0.14029770859575352, -0.10381484327654733]);
+DwenguinoSimulation.stepMotorsTo([-0.13846452173609913, -0.10624756440570704]);
+DwenguinoSimulation.stepMotorsTo([-0.13658915724178988, -0.10864792149751001]);
+DwenguinoSimulation.stepMotorsTo([-0.13467218636702083, -0.11101518337993]);
+DwenguinoSimulation.stepMotorsTo([-0.13271419303967802, -0.11334862896205888]);
+DwenguinoSimulation.stepMotorsTo([-0.1307157736835074, -0.11564754745377659]);
+DwenguinoSimulation.stepMotorsTo([-0.1286775370364046, -0.11791123858223895]);
+DwenguinoSimulation.stepMotorsTo([-0.12660010396499, -0.1201390128051949]);
+DwenguinoSimulation.stepMotorsTo([-0.12448410727550097, -0.12233019152103508]);
+DwenguinoSimulation.stepMotorsTo([-0.12233019152103508, -0.12448410727550097]);
+DwenguinoSimulation.stepMotorsTo([-0.1201390128051949, -0.12660010396498889]);
+DwenguinoSimulation.stepMotorsTo([-0.11791123858223895, -0.12867753703640572]);
+DwenguinoSimulation.stepMotorsTo([-0.11564754745377659, -0.1307157736835074]);
+DwenguinoSimulation.stepMotorsTo([-0.11334862896205888, -0.13271419303967802]);
+DwenguinoSimulation.stepMotorsTo([-0.11101518337993, -0.13467218636702083]);
+DwenguinoSimulation.stepMotorsTo([-0.10864792149751001, -0.13658915724178988]);
+DwenguinoSimulation.stepMotorsTo([-0.10624756440570704, -0.13846452173609802]);
+DwenguinoSimulation.stepMotorsTo([-0.10381484327654733, -0.14029770859575352]);
+DwenguinoSimulation.stepMotorsTo([-0.1013504991404457, -0.1420881594142731]);
+DwenguinoSimulation.stepMotorsTo([-0.09885528266049715, -0.14383532880299033]);
+DwenguinoSimulation.stepMotorsTo([-0.09632995390382315, -0.14553868455719599]);
+DwenguinoSimulation.stepMotorsTo([-0.09377528211002017, -0.14719770781822406]);
+DwenguinoSimulation.stepMotorsTo([-0.09119204545686266, -0.14881189323150523]);
+DwenguinoSimulation.stepMotorsTo([-0.08858103082326485, -0.15038074910054433]);
+DwenguinoSimulation.stepMotorsTo([-0.08594303354957034, -0.15190379753662775]);
+DwenguinoSimulation.stepMotorsTo([-0.08327885719531247, -0.15338057460446475]);
+DwenguinoSimulation.stepMotorsTo([-0.080589313294408, -0.15481063046343835]);
+DwenguinoSimulation.stepMotorsTo([-0.07787522110799028, -0.15619352950469179]);
+DwenguinoSimulation.stepMotorsTo([-0.07513740737483121, -0.15752885048378185]);
+DwenguinoSimulation.stepMotorsTo([-0.07237670605951041, -0.15881618664899455]);
+DwenguinoSimulation.stepMotorsTo([-0.06959395809839397, -0.1600551458652627]);
+DwenguinoSimulation.stepMotorsTo([-0.06679001114346939, -0.16124535073361534]);
+DwenguinoSimulation.stepMotorsTo([-0.06396571930414319, -0.1623864387061158]);
+DwenguinoSimulation.stepMotorsTo([-0.06112194288706685, -0.16347806219631777]);
+DwenguinoSimulation.stepMotorsTo([-0.05825954813408529, -0.1645198886851229]);
+DwenguinoSimulation.stepMotorsTo([-0.05537940695836685, -0.16551160082209082]);
+DwenguinoSimulation.stepMotorsTo([-0.05248239667881904, -0.1664528965221046]);
+DwenguinoSimulation.stepMotorsTo([-0.049569399752834586, -0.16734348905737828]);
+DwenguinoSimulation.stepMotorsTo([-0.04664130350749307, -0.16818310714478202]);
+DwenguinoSimulation.stepMotorsTo([-0.04369899986928272, -0.16897149502853287]);
+DwenguinoSimulation.stepMotorsTo([-0.04074338509238662, -0.16970841255802532]);
+DwenguinoSimulation.stepMotorsTo([-0.03777535948570554, -0.17039363526105883]);
+DwenguinoSimulation.stepMotorsTo([-0.03479582713858287, -0.17102695441214344]);
+DwenguinoSimulation.stepMotorsTo([-0.031805695645440446, -0.1716081770961425]);
+DwenguinoSimulation.stepMotorsTo([-0.02880587582929639, -0.1721371262669974]);
+DwenguinoSimulation.stepMotorsTo([-0.025797281464327027, -0.17261364080165653]);
+DwenguinoSimulation.stepMotorsTo([-0.02278082899751621, -0.1730375755491778]);
+DwenguinoSimulation.stepMotorsTo([-0.019757437269513067, -0.1734088013749381]);
+DwenguinoSimulation.stepMotorsTo([-0.016728027234722553, -0.1737272051999554]);
+DwenguinoSimulation.stepMotorsTo([-0.013693521680786525, -0.1739926900353267]);
+DwenguinoSimulation.stepMotorsTo([-0.010654844947496356, -0.17420517501181274]);
+DwenguinoSimulation.stepMotorsTo([-0.007612922645219289, -0.17436459540443108]);
+DwenguinoSimulation.stepMotorsTo([-0.004568681372955075, -0.17447090265217705]);
+DwenguinoSimulation.stepMotorsTo([-0.0015230484360873042, -0.1745240643728332]);
+DwenguinoSimulation.stepMotorsTo([0.0015230484360873042, -0.17452406437283313]);
+DwenguinoSimulation.stepMotorsTo([0.004568681372955075, -0.17447090265217707]);
+DwenguinoSimulation.stepMotorsTo([0.007612922645219289, -0.17436459540442664]);
+DwenguinoSimulation.stepMotorsTo([0.010654844947495246, -0.17420517501181265]);
+DwenguinoSimulation.stepMotorsTo([0.013693521680787635, -0.17399269003533113]);
+DwenguinoSimulation.stepMotorsTo([0.016728027234722553, -0.17372720519995555]);
+DwenguinoSimulation.stepMotorsTo([0.019757437269513067, -0.17340880137494255]);
+DwenguinoSimulation.stepMotorsTo([0.02278082899751732, -0.17303757554917767]);
+DwenguinoSimulation.stepMotorsTo([0.025797281464324806, -0.1726136408016521]);
+DwenguinoSimulation.stepMotorsTo([0.0288058758292975, -0.1721371262669974]);
+DwenguinoSimulation.stepMotorsTo([0.031805695645440446, -0.1716081770961425]);
+DwenguinoSimulation.stepMotorsTo([0.03479582713858287, -0.17102695441214344]);
+DwenguinoSimulation.stepMotorsTo([0.03777535948570443, -0.1703936352610591]);
+DwenguinoSimulation.stepMotorsTo([0.04074338509238662, -0.16970841255802532]);
+DwenguinoSimulation.stepMotorsTo([0.04369899986928161, -0.16897149502852843]);
+DwenguinoSimulation.stepMotorsTo([0.04664130350749418, -0.16818310714478257]);
+DwenguinoSimulation.stepMotorsTo([0.0495693997528357, -0.1673434890573816]);
+DwenguinoSimulation.stepMotorsTo([0.05248239667881904, -0.1664528965221096]);
+DwenguinoSimulation.stepMotorsTo([0.05537940695836796, -0.16551160082209027]);
+DwenguinoSimulation.stepMotorsTo([0.05825954813408307, -0.16451988868511902]);
+DwenguinoSimulation.stepMotorsTo([0.06112194288706685, -0.16347806219631777]);
+DwenguinoSimulation.stepMotorsTo([0.06396571930414319, -0.1623864387061158]);
+DwenguinoSimulation.stepMotorsTo([0.0667900111434705, -0.16124535073361534]);
+DwenguinoSimulation.stepMotorsTo([0.06959395809839286, -0.1600551458652627]);
+DwenguinoSimulation.stepMotorsTo([0.07237670605951041, -0.15881618664899455]);
+DwenguinoSimulation.stepMotorsTo([0.07513740737482899, -0.15752885048377796]);
+DwenguinoSimulation.stepMotorsTo([0.07787522110799028, -0.15619352950469179]);
+DwenguinoSimulation.stepMotorsTo([0.08058931329441021, -0.15481063046344223]);
+DwenguinoSimulation.stepMotorsTo([0.08327885719531469, -0.15338057460446863]);
+DwenguinoSimulation.stepMotorsTo([0.08594303354957034, -0.15190379753662775]);
+DwenguinoSimulation.stepMotorsTo([0.08858103082326263, -0.15038074910054045]);
+DwenguinoSimulation.stepMotorsTo([0.09119204545686266, -0.14881189323150634]);
+DwenguinoSimulation.stepMotorsTo([0.09377528211002017, -0.14719770781822294]);
+DwenguinoSimulation.stepMotorsTo([0.09632995390382204, -0.14553868455719599]);
+DwenguinoSimulation.stepMotorsTo([0.09885528266049826, -0.14383532880299144]);
+DwenguinoSimulation.stepMotorsTo([0.1013504991404457, -0.142088159414272]);
+DwenguinoSimulation.stepMotorsTo([0.103814843276544, -0.1402977085957502]);
+DwenguinoSimulation.stepMotorsTo([0.10624756440570815, -0.13846452173609802]);
+DwenguinoSimulation.stepMotorsTo([0.10864792149751112, -0.13658915724179432]);
+DwenguinoSimulation.stepMotorsTo([0.11101518337993, -0.13467218636701972]);
+DwenguinoSimulation.stepMotorsTo([0.11334862896206221, -0.13271419303968135]);
+DwenguinoSimulation.stepMotorsTo([0.11564754745377659, -0.1307157736835085]);
+DwenguinoSimulation.stepMotorsTo([0.11791123858223673, -0.12867753703640128]);
+DwenguinoSimulation.stepMotorsTo([0.1201390128051949, -0.12660010396499]);
+DwenguinoSimulation.stepMotorsTo([0.12233019152103397, -0.12448410727550097]);
+DwenguinoSimulation.stepMotorsTo([0.12448410727550208, -0.12233019152103397]);
+DwenguinoSimulation.stepMotorsTo([0.12660010396498889, -0.12013901280519601]);
+DwenguinoSimulation.stepMotorsTo([0.12867753703640128, -0.11791123858223562]);
+DwenguinoSimulation.stepMotorsTo([0.1307157736835074, -0.11564754745377659]);
+DwenguinoSimulation.stepMotorsTo([0.13271419303968246, -0.11334862896206221]);
+DwenguinoSimulation.stepMotorsTo([0.13467218636702416, -0.11101518337993221]);
+DwenguinoSimulation.stepMotorsTo([0.13658915724178988, -0.10864792149751001]);
+DwenguinoSimulation.stepMotorsTo([0.13846452173609802, -0.10624756440570704]);
+DwenguinoSimulation.stepMotorsTo([0.1402977085957502, -0.10381484327654511]);
+DwenguinoSimulation.stepMotorsTo([0.14208815941426867, -0.10135049914044236]);
+DwenguinoSimulation.stepMotorsTo([0.14383532880299144, -0.09885528266049826]);
+DwenguinoSimulation.stepMotorsTo([0.14553868455720265, -0.09632995390382648]);
+DwenguinoSimulation.stepMotorsTo([0.14719770781821961, -0.09377528211001906]);
+DwenguinoSimulation.stepMotorsTo([0.14881189323150523, -0.09119204545686155]);
+DwenguinoSimulation.stepMotorsTo([0.15038074910054045, -0.08858103082326374]);
+DwenguinoSimulation.stepMotorsTo([0.1519037975366283, -0.08594303354957034]);
+DwenguinoSimulation.stepMotorsTo([0.15338057460446863, -0.08327885719531469]);
+DwenguinoSimulation.stepMotorsTo([0.15481063046343835, -0.080589313294408]);
+DwenguinoSimulation.stepMotorsTo([0.15619352950469179, -0.07787522110799028]);
+DwenguinoSimulation.stepMotorsTo([0.15752885048378573, -0.07513740737483232]);
+DwenguinoSimulation.stepMotorsTo([0.15881618664899066, -0.0723767060595093]);
+DwenguinoSimulation.stepMotorsTo([0.1600551458652627, -0.06959395809839286]);
+DwenguinoSimulation.stepMotorsTo([0.16124535073361534, -0.0667900111434705]);
+DwenguinoSimulation.stepMotorsTo([0.1623864387061158, -0.06396571930414319]);
+DwenguinoSimulation.stepMotorsTo([0.16347806219631333, -0.06112194288706574]);
+DwenguinoSimulation.stepMotorsTo([0.16451988868512735, -0.0582595481340864]);
+DwenguinoSimulation.stepMotorsTo([0.16551160082209082, -0.05537940695836685]);
+DwenguinoSimulation.stepMotorsTo([0.1664528965221046, -0.05248239667881793]);
+DwenguinoSimulation.stepMotorsTo([0.16734348905738217, -0.0495693997528357]);
+DwenguinoSimulation.stepMotorsTo([0.16818310714478257, -0.04664130350749418]);
+DwenguinoSimulation.stepMotorsTo([0.16897149502852843, -0.04369899986928161]);
+DwenguinoSimulation.stepMotorsTo([0.16970841255802532, -0.04074338509238662]);
+DwenguinoSimulation.stepMotorsTo([0.17039363526105467, -0.03777535948570443]);
+DwenguinoSimulation.stepMotorsTo([0.17102695441215177, -0.03479582713858398]);
+DwenguinoSimulation.stepMotorsTo([0.1716081770961428, -0.031805695645440446]);
+DwenguinoSimulation.stepMotorsTo([0.17213712626699296, -0.02880587582929639]);
+DwenguinoSimulation.stepMotorsTo([0.1726136408016521, -0.025797281464325916]);
+DwenguinoSimulation.stepMotorsTo([0.1730375755491778, -0.02278082899751732]);
+DwenguinoSimulation.stepMotorsTo([0.1734088013749381, -0.019757437269513067]);
+DwenguinoSimulation.stepMotorsTo([0.17372720519995985, -0.016728027234722553]);
+DwenguinoSimulation.stepMotorsTo([0.1739926900353267, -0.013693521680786525]);
+DwenguinoSimulation.stepMotorsTo([0.17420517501182153, -0.010654844947497466]);
+DwenguinoSimulation.stepMotorsTo([0.17436459540442664, -0.007612922645218179]);
+DwenguinoSimulation.stepMotorsTo([0.17447090265217263, -0.004568681372955075]);
+DwenguinoSimulation.stepMotorsTo([0.17452406437283313, -0.0015230484360873042]);
+DwenguinoSimulation.stepMotorsTo([0.17452406437283313, 0.0015230484360873042]);
+DwenguinoSimulation.stepMotorsTo([0.17447090265217263, 0.004568681372955075]);
+DwenguinoSimulation.stepMotorsTo([0.17436459540442664, 0.007612922645218179]);
+DwenguinoSimulation.stepMotorsTo([0.17420517501182162, 0.010654844947496356]);
+DwenguinoSimulation.stepMotorsTo([0.1739926900353267, 0.013693521680787635]);
+DwenguinoSimulation.stepMotorsTo([0.17372720519995985, 0.016728027234722553]);
+DwenguinoSimulation.stepMotorsTo([0.1734088013749381, 0.019757437269513067]);
+DwenguinoSimulation.stepMotorsTo([0.1730375755491778, 0.02278082899751621]);
+DwenguinoSimulation.stepMotorsTo([0.1726136408016521, 0.025797281464325916]);
+DwenguinoSimulation.stepMotorsTo([0.17213712626699296, 0.02880587582929639]);
+DwenguinoSimulation.stepMotorsTo([0.1716081770961428, 0.031805695645440446]);
+DwenguinoSimulation.stepMotorsTo([0.17102695441215177, 0.03479582713858509]);
+DwenguinoSimulation.stepMotorsTo([0.17039363526105494, 0.03777535948570332]);
+DwenguinoSimulation.stepMotorsTo([0.16970841255802532, 0.04074338509238662]);
+DwenguinoSimulation.stepMotorsTo([0.16897149502852843, 0.04369899986928161]);
+DwenguinoSimulation.stepMotorsTo([0.16818310714478202, 0.04664130350749418]);
+DwenguinoSimulation.stepMotorsTo([0.16734348905738217, 0.0495693997528357]);
+DwenguinoSimulation.stepMotorsTo([0.16645289652210515, 0.05248239667881793]);
+DwenguinoSimulation.stepMotorsTo([0.16551160082209082, 0.05537940695836685]);
+DwenguinoSimulation.stepMotorsTo([0.1645198886851268, 0.0582595481340864]);
+DwenguinoSimulation.stepMotorsTo([0.1634780621963139, 0.06112194288706574]);
+DwenguinoSimulation.stepMotorsTo([0.1623864387061158, 0.06396571930414319]);
+DwenguinoSimulation.stepMotorsTo([0.16124535073361534, 0.06679001114346939]);
+DwenguinoSimulation.stepMotorsTo([0.1600551458652627, 0.06959395809839397]);
+DwenguinoSimulation.stepMotorsTo([0.15881618664899066, 0.07237670605950819]);
+DwenguinoSimulation.stepMotorsTo([0.15752885048378573, 0.07513740737483232]);
+DwenguinoSimulation.stepMotorsTo([0.15619352950469234, 0.07787522110799028]);
+DwenguinoSimulation.stepMotorsTo([0.1548106304634378, 0.0805893132944091]);
+DwenguinoSimulation.stepMotorsTo([0.15338057460446863, 0.08327885719531469]);
+DwenguinoSimulation.stepMotorsTo([0.1519037975366283, 0.08594303354957034]);
+DwenguinoSimulation.stepMotorsTo([0.15038074910054045, 0.08858103082326263]);
+DwenguinoSimulation.stepMotorsTo([0.14881189323150523, 0.09119204545686266]);
+DwenguinoSimulation.stepMotorsTo([0.14719770781821961, 0.09377528211001795]);
+DwenguinoSimulation.stepMotorsTo([0.14553868455720376, 0.09632995390382648]);
+DwenguinoSimulation.stepMotorsTo([0.14383532880299033, 0.09885528266049826]);
+DwenguinoSimulation.stepMotorsTo([0.14208815941426867, 0.10135049914044236]);
+DwenguinoSimulation.stepMotorsTo([0.1402977085957502, 0.10381484327654511]);
+DwenguinoSimulation.stepMotorsTo([0.13846452173609913, 0.10624756440570704]);
+DwenguinoSimulation.stepMotorsTo([0.13658915724178988, 0.10864792149751001]);
+DwenguinoSimulation.stepMotorsTo([0.13467218636702416, 0.11101518337993221]);
+DwenguinoSimulation.stepMotorsTo([0.13271419303967802, 0.11334862896206]);
+DwenguinoSimulation.stepMotorsTo([0.13071577368351406, 0.11564754745378103]);
+DwenguinoSimulation.stepMotorsTo([0.12867753703640128, 0.11791123858223673]);
+DwenguinoSimulation.stepMotorsTo([0.12660010396498667, 0.12013901280519268]);
+DwenguinoSimulation.stepMotorsTo([0.12448410727550097, 0.12233019152103397]);
+DwenguinoSimulation.stepMotorsTo([0.12233019152103508, 0.12448410727550097]);
+DwenguinoSimulation.stepMotorsTo([0.12013901280519268, 0.12660010396498667]);
+DwenguinoSimulation.stepMotorsTo([0.11791123858223562, 0.12867753703640128]);
+DwenguinoSimulation.stepMotorsTo([0.11564754745378214, 0.13071577368351406]);
+DwenguinoSimulation.stepMotorsTo([0.11334862896205888, 0.13271419303967802]);
+DwenguinoSimulation.stepMotorsTo([0.11101518337993332, 0.13467218636702416]);
+DwenguinoSimulation.stepMotorsTo([0.1086479214975089, 0.13658915724178988]);
+DwenguinoSimulation.stepMotorsTo([0.10624756440570815, 0.13846452173609913]);
+DwenguinoSimulation.stepMotorsTo([0.10381484327654511, 0.14029770859574908]);
+DwenguinoSimulation.stepMotorsTo([0.10135049914044236, 0.14208815941426867]);
+DwenguinoSimulation.stepMotorsTo([0.09885528266049826, 0.14383532880299144]);
+DwenguinoSimulation.stepMotorsTo([0.09632995390382648, 0.14553868455720376]);
+DwenguinoSimulation.stepMotorsTo([0.09377528211001795, 0.14719770781821961]);
+DwenguinoSimulation.stepMotorsTo([0.09119204545686266, 0.14881189323150523]);
+DwenguinoSimulation.stepMotorsTo([0.08858103082326263, 0.15038074910054045]);
+DwenguinoSimulation.stepMotorsTo([0.08594303354957034, 0.15190379753662775]);
+DwenguinoSimulation.stepMotorsTo([0.0832788571953158, 0.15338057460446863]);
+DwenguinoSimulation.stepMotorsTo([0.080589313294408, 0.15481063046343835]);
+DwenguinoSimulation.stepMotorsTo([0.07787522110799028, 0.15619352950469179]);
+DwenguinoSimulation.stepMotorsTo([0.07513740737483232, 0.15752885048378573]);
+DwenguinoSimulation.stepMotorsTo([0.0723767060595093, 0.15881618664899066]);
+DwenguinoSimulation.stepMotorsTo([0.06959395809839286, 0.1600551458652627]);
+DwenguinoSimulation.stepMotorsTo([0.0667900111434705, 0.16124535073361534]);
+DwenguinoSimulation.stepMotorsTo([0.06396571930414208, 0.1623864387061158]);
+DwenguinoSimulation.stepMotorsTo([0.06112194288706574, 0.16347806219631333]);
+DwenguinoSimulation.stepMotorsTo([0.05825954813408751, 0.16451988868512735]);
+DwenguinoSimulation.stepMotorsTo([0.05537940695836685, 0.16551160082209082]);
+DwenguinoSimulation.stepMotorsTo([0.05248239667881793, 0.1664528965221046]);
+DwenguinoSimulation.stepMotorsTo([0.0495693997528357, 0.16734348905738217]);
+DwenguinoSimulation.stepMotorsTo([0.04664130350749418, 0.16818310714478257]);
+DwenguinoSimulation.stepMotorsTo([0.04369899986928161, 0.16897149502852815]);
+DwenguinoSimulation.stepMotorsTo([0.04074338509238662, 0.16970841255802532]);
+DwenguinoSimulation.stepMotorsTo([0.03777535948570443, 0.17039363526105467]);
+DwenguinoSimulation.stepMotorsTo([0.03479582713858398, 0.17102695441215204]);
+DwenguinoSimulation.stepMotorsTo([0.031805695645440446, 0.1716081770961428]);
+DwenguinoSimulation.stepMotorsTo([0.02880587582929639, 0.17213712626699268]);
+DwenguinoSimulation.stepMotorsTo([0.025797281464325916, 0.17261364080165237]);
+DwenguinoSimulation.stepMotorsTo([0.02278082899751732, 0.17303757554917767]);
+DwenguinoSimulation.stepMotorsTo([0.019757437269513067, 0.1734088013749381]);
+DwenguinoSimulation.stepMotorsTo([0.016728027234722553, 0.17372720519995985]);
+DwenguinoSimulation.stepMotorsTo([0.013693521680786525, 0.17399269003532683]);
+DwenguinoSimulation.stepMotorsTo([0.010654844947497466, 0.17420517501182153]);
+DwenguinoSimulation.stepMotorsTo([0.007612922645218179, 0.17436459540442656]);
+DwenguinoSimulation.stepMotorsTo([0.004568681372955075, 0.17447090265217263]);
+}"
+`;
+
+exports[`blocks lvl0.xml Plotter #6 drawingrobot_rectangle: arduino 1`] = `"(no Arduino generator)"`;
+
+exports[`blocks lvl0.xml Plotter #6 drawingrobot_rectangle: javascript 1`] = `
+"
+
+while (true) {
+for (let i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([1, 0]);
+}for (let i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([0, -1]);
+}for (let i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([-1, 0]);
+}for (let i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([0, 1]);
+}}"
+`;
+
+exports[`blocks lvl0.xml Plotter #7 drawingrobot_lift_stylus: arduino 1`] = `"(no Arduino generator)"`;
+
+exports[`blocks lvl0.xml Plotter #7 drawingrobot_lift_stylus: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.drawRobotLiftStylus();
+}"
+`;
+
+exports[`blocks lvl0.xml Plotter #8 drawingrobot_lower_stylus: arduino 1`] = `"(no Arduino generator)"`;
+
+exports[`blocks lvl0.xml Plotter #8 drawingrobot_lower_stylus: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.drawRobotLowerStylus();
+}"
+`;
+
+exports[`blocks lvl0.xml Plotter #9 drawingrobot_color: arduino 1`] = `"(no Arduino generator)"`;
+
+exports[`blocks lvl0.xml Plotter #9 drawingrobot_color: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.changeColor('#ffffff');
+}"
+`;
+
+exports[`blocks lvl1.xml Dwenguino #3 dwenguino_lcd: arduino 1`] = `
+"#include <LiquidCrystal.h>
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  dwenguinoLCD.setCursor(5,1);
+  dwenguinoLCD.print(String("Hallo Dwenguino"));
+
+}"
+`;
+
+exports[`blocks lvl1.xml Dwenguino #3 dwenguino_lcd: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.writeLcd('Hallo Dwenguino', 1, 5);
+}"
+`;
+
+exports[`blocks lvl1.xml Dwenguino #5 dwenguino_servo: arduino 1`] = `
+"#include <Servo.h>
+
+Servo servoOnPinSERVO_1;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_1.attach(SERVO_1);
+  servoOnPinSERVO_1.write(45);
+
+}"
+`;
+
+exports[`blocks lvl1.xml Dwenguino #5 dwenguino_servo: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(SERVO_1, 45);
+}"
+`;
+
+exports[`blocks lvl1.xml Dwenguino #10 dwenguino_digital_read: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(BUZZER, INPUT);
+  digitalRead(BUZZER)
+}"
+`;
+
+exports[`blocks lvl1.xml Dwenguino #10 dwenguino_digital_read: javascript 1`] = `
+"
+
+pinMode(BUZZER, INPUT);
+
+while (true) {
+DwenguinoSimulation.digitalRead("BUZZER")}"
+`;
+
+exports[`blocks lvl1.xml Dwenguino #12 dwenguino_digital_write: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(D1, OUTPUT);
+  digitalWrite(D1, HIGH);
+
+}"
+`;
+
+exports[`blocks lvl1.xml Dwenguino #12 dwenguino_digital_write: javascript 1`] = `
+"
+
+pinMode(1, OUTPUT);
+
+while (true) {
+DwenguinoSimulation.digitalWrite("1", 1);
+}"
+`;
+
+exports[`blocks lvl1.xml Dwenguino #19 dwenguino_analog_read: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(A0, INPUT);
+  analogRead(A0)
+}"
+`;
+
+exports[`blocks lvl1.xml Dwenguino #19 dwenguino_analog_read: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.analogRead("A0")}"
+`;
+
+exports[`blocks lvl1.xml Dwenguino #20 dwenguino_analog_write: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(A0, OUTPUT);
+  analogWrite(A0, 128);
+
+}"
+`;
+
+exports[`blocks lvl1.xml Dwenguino #20 dwenguino_analog_write: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.analogWrite("A0", 128);
+}"
+`;
+
+exports[`blocks lvl1.xml Loops #0 controls_for: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  for ( int i = 0 ; i <= 10 ; i+=1) {
+  }
+
+}"
+`;
+
+exports[`blocks lvl1.xml Loops #0 controls_for: javascript 1`] = `
+"var i;
+
+while (true) {
+for (i = 0; i <= 10; i++) {
+}
+}"
+`;
+
+exports[`blocks lvl1.xml Math #2 math_arithmetic: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0 + 0
+}"
+`;
+
+exports[`blocks lvl1.xml Math #2 math_arithmetic: javascript 1`] = `
+"
+
+while (true) {
+0 + 0}"
+`;
+
+exports[`blocks moving.xml Dwenguino #6 dwenguino_servo: arduino 1`] = `
+"#include <Servo.h>
+
+Servo servoOnPinSERVO_1;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_1.attach(SERVO_1);
+  servoOnPinSERVO_1.write(45);
+
+}"
+`;
+
+exports[`blocks moving.xml Dwenguino #6 dwenguino_servo: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(SERVO_1, 45);
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #8 output_show_ledmatrix_image: arduino 1`] = `
+"#include <LedController.hpp>
+
+auto led_matrix = LedController<4,1>();
+ByteBlock pattern = {};
+void setup() 
+{
+  auto conf = controller_configuration<4,1>();
+  conf.useHardwareSpi = false;
+  conf.SPI_CLK = PIN_SPI_SCK ;
+  conf.SPI_MOSI = PIN_SPI_MOSI;
+  conf.SPI_CS = PIN_SPI_SS;
+  led_matrix.init(conf);
+  led_matrix.activateAllSegments();
+  led_matrix.setIntensity(8);
+  led_matrix.clearMatrix();
+}
+
+
+void loop() 
+{
+  pattern = {B00000000,B01100110,B11111111,B11111111,B01111110,B00111100,B00011000,B00000000};
+  led_matrix.displayOnSegment(0, pattern);
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #8 output_show_ledmatrix_image: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.ledmatrixDisplaySegment([0,[[0,0,1,1,0,0,0,0,],[0,1,1,1,1,0,0,0,],[0,1,1,1,1,1,0,0,],[0,0,1,1,1,1,1,0,],[0,0,1,1,1,1,1,0,],[0,1,1,1,1,1,0,0,],[0,1,1,1,1,0,0,0,],[0,0,1,1,0,0,0,0]]]);
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #9 output_show_ledmatrix_eye_pattern: arduino 1`] = `
+"#include <LedController.hpp>
+
+auto led_matrix = LedController<4,1>();
+ByteBlock pattern = {};
+void setup() 
+{
+  auto conf = controller_configuration<4,1>();
+  conf.useHardwareSpi = false;
+  conf.SPI_CLK = PIN_SPI_SCK ;
+  conf.SPI_MOSI = PIN_SPI_MOSI;
+  conf.SPI_CS = PIN_SPI_SS;
+  led_matrix.init(conf);
+  led_matrix.activateAllSegments();
+  led_matrix.setIntensity(8);
+  led_matrix.clearMatrix();
+}
+
+
+void loop() 
+{
+  pattern = {B00111100,B01000010,B01011010,B01011010,B01000010,B01000010,B01000010,B00111100};
+  led_matrix.displayOnSegment(0, pattern);
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #9 output_show_ledmatrix_eye_pattern: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.ledmatrixDisplaySegment([0,[[0,0,0,0,0,0,0,0],[0,1,1,1,1,1,1,0],[1,0,0,0,0,0,0,1],[1,0,0,0,1,1,0,1],[1,0,0,0,1,1,0,1],[1,0,0,0,0,0,0,1],[0,1,1,1,1,1,1,0],[0,0,0,0,0,0,0,0]]]);
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #10 output_clear_ledmatrix_segment: arduino 1`] = `
+"#include <LedController.hpp>
+
+auto led_matrix = LedController<4,1>();
+ByteBlock pattern = {};
+void setup() 
+{
+  auto conf = controller_configuration<4,1>();
+  conf.useHardwareSpi = false;
+  conf.SPI_CLK = PIN_SPI_SCK ;
+  conf.SPI_MOSI = PIN_SPI_MOSI;
+  conf.SPI_CS = PIN_SPI_SS;
+  led_matrix.init(conf);
+  led_matrix.activateAllSegments();
+  led_matrix.setIntensity(8);
+  led_matrix.clearMatrix();
+}
+
+
+void loop() 
+{
+  led_matrix.clearSegment(0);
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #10 output_clear_ledmatrix_segment: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.clearLedmatrixDisplaySegment(0);
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #11 output_clear_ledmatrix: arduino 1`] = `
+"#include <LedController.hpp>
+
+auto led_matrix = LedController<4,1>();
+ByteBlock pattern = {};
+void setup() 
+{
+  auto conf = controller_configuration<4,1>();
+  conf.useHardwareSpi = false;
+  conf.SPI_CLK = PIN_SPI_SCK ;
+  conf.SPI_MOSI = PIN_SPI_MOSI;
+  conf.SPI_CS = PIN_SPI_SS;
+  led_matrix.init(conf);
+  led_matrix.activateAllSegments();
+  led_matrix.setIntensity(8);
+  led_matrix.clearMatrix();
+}
+
+
+void loop() 
+{
+  led_matrix.clearMatrix();
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #11 output_clear_ledmatrix: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.clearLedmatrixDisplay();
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #12 output_rgbled: arduino 1`] = `
+"
+
+int red_value;
+ int green_value;
+ int blue_value;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(RGB_1_R, OUTPUT);
+  pinMode(RGB_1_G, OUTPUT);
+  pinMode(RGB_1_B, OUTPUT);
+  red_value = 133;
+  green_value = 196;
+  blue_value = 65;
+  
+  analogWrite(RGB_1_R, red_value);
+  analogWrite(RGB_1_G, green_value);
+  analogWrite(RGB_1_B, blue_value);
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #12 output_rgbled: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.rgbLed([RGB_1_R, RGB_1_G, RGB_1_B],[133,196,65]);
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #13 output_rgbled_off: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(RGB_1_R, OUTPUT);
+  pinMode(RGB_1_G, OUTPUT);
+  pinMode(RGB_1_B, OUTPUT);
+  analogWrite(RGB_1_R, 0);
+  analogWrite(RGB_1_G, 0);
+  analogWrite(RGB_1_B, 0);
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #13 output_rgbled_off: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.rgbLed([RGB_1_R, RGB_1_G, RGB_1_B],[0,0,0]);
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #14 output_rgb_color: arduino 1`] = `
+"
+
+int red_value;
+ int green_value;
+ int blue_value;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  red_value = 133;
+  green_value = 196;
+  blue_value = 65;
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #14 output_rgb_color: javascript 1`] = `
+"
+
+while (true) {
+[133,196,65]}"
+`;
+
+exports[`blocks socialrobot.xml Output #15 dwenguino_servo: arduino 1`] = `
+"#include <Servo.h>
+
+Servo servoOnPinSERVO_3;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_3.attach(SERVO_3);
+  servoOnPinSERVO_3.write(45);
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #15 dwenguino_servo: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(SERVO_3, 45);
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #16 dwenguino_continuous_servo: arduino 1`] = `
+"#include <Servo.h>
+
+Servo servoOnPinSERVO_5;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_5.attach(SERVO_5);
+  servoOnPinSERVO_5.writeMicroseconds(map(constrain(0, -255, 255), -255, 255, 1500 - 500, 1500 + 500));
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #16 dwenguino_continuous_servo: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.continuousServoWithPin(SERVO_5, 0);
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #17 output_arms_down: arduino 1`] = `
+"#include <Servo.h>
+
+int servoPinSERVO_3 = SERVO_3;
+Servo servoOnPinSERVO_3;
+
+int servoPinSERVO_4 = SERVO_4;
+Servo servoOnPinSERVO_4;
+
+void setup() 
+{
+  servoOnPinSERVO_3.attach(servoPinSERVO_3);
+  servoOnPinSERVO_4.attach(servoPinSERVO_4);
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_3.write(0);
+  servoOnPinSERVO_4.write(0);
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #17 output_arms_down: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(SERVO_3, 0);
+DwenguinoSimulation.servoWithPin(SERVO_4, 0);
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #18 output_arms_up: arduino 1`] = `
+"#include <Servo.h>
+
+int servoPinSERVO_3 = SERVO_3;
+Servo servoOnPinSERVO_3;
+
+int servoPinSERVO_4 = SERVO_4;
+Servo servoOnPinSERVO_4;
+
+void setup() 
+{
+  servoOnPinSERVO_3.attach(servoPinSERVO_3);
+  servoOnPinSERVO_4.attach(servoPinSERVO_4);
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_3.write(180);
+  servoOnPinSERVO_4.write(180);
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #18 output_arms_up: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(SERVO_3, -180);
+DwenguinoSimulation.servoWithPin(SERVO_4, 180);
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #19 output_wave_arms: arduino 1`] = `
+"#include <Servo.h>
+
+int servoPinSERVO_3 = SERVO_3;
+Servo servoOnPinSERVO_3;
+
+int servoPinSERVO_4 = SERVO_4;
+Servo servoOnPinSERVO_4;
+
+void setup() 
+{
+  servoOnPinSERVO_3.attach(servoPinSERVO_3);
+  servoOnPinSERVO_4.attach(servoPinSERVO_4);
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_3.write(0);
+  servoOnPinSERVO_4.write(180);
+  delay(1000);
+  servoOnPinSERVO_3.write(180);
+  servoOnPinSERVO_4.write(0);
+  delay(1000);
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #19 output_wave_arms: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(SERVO_3, 0);
+DwenguinoSimulation.servoWithPin(SERVO_4, 0);
+DwenguinoSimulation.sleep(1000);
+DwenguinoSimulation.servoWithPin(SERVO_3, -180);
+DwenguinoSimulation.servoWithPin(SERVO_4, 180);
+DwenguinoSimulation.sleep(1000);
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #20 output_eyes_left: arduino 1`] = `
+"#include <Servo.h>
+
+int servoPinSERVO_3 = SERVO_3;
+Servo servoOnPinSERVO_3;
+
+int servoPinSERVO_4 = SERVO_4;
+Servo servoOnPinSERVO_4;
+
+void setup() 
+{
+  servoOnPinSERVO_3.attach(servoPinSERVO_3);
+  servoOnPinSERVO_4.attach(servoPinSERVO_4);
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_3.write(0);
+  servoOnPinSERVO_4.write(0);
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #20 output_eyes_left: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(SERVO_3, 90);
+DwenguinoSimulation.servoWithPin(SERVO_4, 90);
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #21 output_eyes_right: arduino 1`] = `
+"#include <Servo.h>
+
+int servoPinSERVO_3 = SERVO_3;
+Servo servoOnPinSERVO_3;
+
+int servoPinSERVO_4 = SERVO_4;
+Servo servoOnPinSERVO_4;
+
+void setup() 
+{
+  servoOnPinSERVO_3.attach(servoPinSERVO_3);
+  servoOnPinSERVO_4.attach(servoPinSERVO_4);
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_3.write(120);
+  servoOnPinSERVO_4.write(120);
+
+}"
+`;
+
+exports[`blocks socialrobot.xml Output #21 output_eyes_right: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(SERVO_3, -90);
+DwenguinoSimulation.servoWithPin(SERVO_4, -90);
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/all_buttons_led.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+void setup()
+{
+  initDwenguino();
+
+
+}
+
+
+void loop()
+{
+    if (digitalRead(SW_N) == PRESSED) {
+      pinMode(LED0, OUTPUT);
+      digitalWrite(LED0, HIGH);
+
+    } else if (digitalRead(SW_E) == PRESSED) {
+      pinMode(LED1, OUTPUT);
+      digitalWrite(LED1, LOW);
+    } else if (digitalRead(SW_S) == PRESSED) {
+      pinMode(LED2, OUTPUT);
+      digitalWrite(LED2, HIGH);
+    } else if (digitalRead(SW_W) == PRESSED) {
+      pinMode(LED3, OUTPUT);
+      digitalWrite(LED3, LOW);
+    } else if (digitalRead(SW_C) == PRESSED) {
+      pinMode(LED4, OUTPUT);
+      digitalWrite(LED4, HIGH);
+    } else {
+
+    }
+    delay(100);
+
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/all_buttons_led.xml: javascript 1`] = `
+"while (true) {
+  if (DwenguinoSimulation.digitalRead("SW_N") == 0) {
+    DwenguinoSimulation.digitalWrite(32, 1);
+  } else if (DwenguinoSimulation.digitalRead("SW_E") == 0) {
+    DwenguinoSimulation.digitalWrite(33, 0);
+  } else if (DwenguinoSimulation.digitalRead("SW_S") == 0) {
+    DwenguinoSimulation.digitalWrite(34, 1);
+  } else if (DwenguinoSimulation.digitalRead("SW_W") == 0) {
+    DwenguinoSimulation.digitalWrite(35, 0);
+  } else if (DwenguinoSimulation.digitalRead("SW_C") == 0) {
+    DwenguinoSimulation.digitalWrite(36, 1);
+  } else {
+  }
+  DwenguinoSimulation.sleep(100);
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/bit_pattern_on_leds.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+void setup()
+{
+  initDwenguino();
+
+  pinMode(LED0, OUTPUT);
+  digitalWrite(LED0, LOW);
+  pinMode(LED1, OUTPUT);
+  digitalWrite(LED1, HIGH);
+  pinMode(LED2, OUTPUT);
+  digitalWrite(LED2, LOW);
+  pinMode(LED3, OUTPUT);
+  digitalWrite(LED3, HIGH);
+  pinMode(LED4, OUTPUT);
+  digitalWrite(LED4, LOW);
+  pinMode(LED5, OUTPUT);
+  digitalWrite(LED5, HIGH);
+  pinMode(LED6, OUTPUT);
+  digitalWrite(LED6, LOW);
+  pinMode(LED7, OUTPUT);
+  digitalWrite(LED7, HIGH);
+}
+
+
+void loop()
+{
+
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/bit_pattern_on_leds.xml: javascript 1`] = `
+"DwenguinoSimulation.digitalWrite(32, 0);
+DwenguinoSimulation.digitalWrite(33, 1);
+DwenguinoSimulation.digitalWrite(34, 0);
+DwenguinoSimulation.digitalWrite(35, 1);
+DwenguinoSimulation.digitalWrite(36, 0);
+DwenguinoSimulation.digitalWrite(37, 1);
+DwenguinoSimulation.digitalWrite(38, 0);
+DwenguinoSimulation.digitalWrite(39, 1);
+
+while (true) {
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/blink_led.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+void setup()
+{
+  initDwenguino();
+
+
+}
+
+
+void loop()
+{
+    pinMode(LED13, OUTPUT);
+    digitalWrite(LED13, HIGH);
+    delay(1000);
+    pinMode(LED13, OUTPUT);
+    digitalWrite(LED13, LOW);
+
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/blink_led.xml: javascript 1`] = `
+"while (true) {
+  DwenguinoSimulation.digitalWrite(13, 1);
+  DwenguinoSimulation.sleep(1000);
+  DwenguinoSimulation.digitalWrite(13, 0);
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/driving_straight.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+#include <DwenguinoMotor.h>
+
+DCMotor dcMotor1(MOTOR_1_0, MOTOR_1_1);
+
+DCMotor dcMotor2(MOTOR_2_0, MOTOR_2_1);
+
+void setup()
+{
+  initDwenguino();
+
+
+}
+
+
+void loop()
+{
+    dcMotor1.setSpeed(100);
+    dcMotor2.setSpeed((-100));
+    delay(100);
+
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/driving_straight.xml: javascript 1`] = `
+"while (true) {
+  DwenguinoSimulation.startDcMotor(1, 100);
+  DwenguinoSimulation.startDcMotor(2, -100);
+  DwenguinoSimulation.sleep(100);
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/led_on_button_press.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+void setup()
+{
+  initDwenguino();
+
+
+}
+
+
+void loop()
+{
+    if (digitalRead(SW_N) == PRESSED) {
+      pinMode(LED13, OUTPUT);
+      digitalWrite(LED13, LOW);
+
+    }
+
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/led_on_button_press.xml: javascript 1`] = `
+"while (true) {
+  if (DwenguinoSimulation.digitalRead("SW_N") == 0) {
+    DwenguinoSimulation.digitalWrite(13, 0);
+  }
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/name_on_lcd.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+void setup()
+{
+  initDwenguino();
+
+  dwenguinoLCD.setCursor(0,2);
+  dwenguinoLCD.print(String("Hello Dwenguino!"));
+}
+
+
+void loop()
+{
+
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/name_on_lcd.xml: javascript 1`] = `
+"DwenguinoSimulation.writeLcd('Hello Dwenguino!', 2, 0);
+
+while (true) {
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop2/avoid_wall.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+#include <NewPing.h>
+
+#include <DwenguinoMotor.h>
+
+#define TRIGGER_PIN_D11 D11
+
+#define ECHO_PIN_D12 D12
+
+#define MAX_DISTANCE 200
+
+NewPing sonarD11D12(TRIGGER_PIN_D11, ECHO_PIN_D12, MAX_DISTANCE);
+
+DCMotor dcMotor1(MOTOR_1_0, MOTOR_1_1);
+
+DCMotor dcMotor2(MOTOR_2_0, MOTOR_2_1);
+
+void setup()
+{
+  initDwenguino();
+
+
+}
+
+
+void loop()
+{
+    if (30 >= (sonarD11D12.ping_cm())) {
+      dcMotor1.setSpeed(100);
+      dcMotor2.setSpeed((-100));
+
+    } else {
+      dcMotor1.setSpeed(255);
+      dcMotor2.setSpeed(255);
+
+    }
+    delay(50);
+
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop2/avoid_wall.xml: javascript 1`] = `
+"while (true) {
+  if (30 >= (DwenguinoSimulation.sonar(11, 12))) {
+    DwenguinoSimulation.startDcMotor(1, 100);
+    DwenguinoSimulation.startDcMotor(2, -100);
+  } else {
+    DwenguinoSimulation.startDcMotor(1, 255);
+    DwenguinoSimulation.startDcMotor(2, 255);
+  }
+  DwenguinoSimulation.sleep(50);
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop2/drive_to_wall.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+#include <NewPing.h>
+
+#include <DwenguinoMotor.h>
+
+#define TRIGGER_PIN_D11 D11
+
+#define ECHO_PIN_D12 D12
+
+#define MAX_DISTANCE 200
+
+NewPing sonarD11D12(TRIGGER_PIN_D11, ECHO_PIN_D12, MAX_DISTANCE);
+
+DCMotor dcMotor1(MOTOR_1_0, MOTOR_1_1);
+
+DCMotor dcMotor2(MOTOR_2_0, MOTOR_2_1);
+
+void setup()
+{
+  initDwenguino();
+
+
+}
+
+
+void loop()
+{
+    if (175 >= (sonarD11D12.ping_cm())) {
+      dcMotor1.setSpeed(100);
+      dcMotor2.setSpeed(100);
+
+    } else {
+      dcMotor1.setSpeed(0);
+      dcMotor2.setSpeed(0);
+
+    }
+    delay(100);
+
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop2/drive_to_wall.xml: javascript 1`] = `
+"while (true) {
+  if (175 >= (DwenguinoSimulation.sonar(11, 12))) {
+    DwenguinoSimulation.startDcMotor(1, 100);
+    DwenguinoSimulation.startDcMotor(2, 100);
+  } else {
+    DwenguinoSimulation.startDcMotor(1, 0);
+    DwenguinoSimulation.startDcMotor(2, 0);
+  }
+  DwenguinoSimulation.sleep(100);
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop2/driving_square.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+#include <DwenguinoMotor.h>
+
+DCMotor dcMotor1(MOTOR_1_0, MOTOR_1_1);
+
+DCMotor dcMotor2(MOTOR_2_0, MOTOR_2_1);
+
+void setup()
+{
+  initDwenguino();
+
+
+}
+
+
+void loop()
+{
+    dcMotor1.setSpeed(100);
+    dcMotor2.setSpeed(100);
+    delay(1500);
+    dcMotor1.setSpeed((-100));
+    dcMotor2.setSpeed(172);
+    delay(100);
+    dcMotor1.setSpeed(100);
+    dcMotor2.setSpeed(100);
+    delay(1500);
+    dcMotor1.setSpeed((-100));
+    dcMotor2.setSpeed(172);
+    delay(200);
+
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop2/driving_square.xml: javascript 1`] = `
+"while (true) {
+  DwenguinoSimulation.startDcMotor(1, 100);
+  DwenguinoSimulation.startDcMotor(2, 100);
+  DwenguinoSimulation.sleep(1500);
+  DwenguinoSimulation.startDcMotor(1, -100);
+  DwenguinoSimulation.startDcMotor(2, 172);
+  DwenguinoSimulation.sleep(100);
+  DwenguinoSimulation.startDcMotor(1, 100);
+  DwenguinoSimulation.startDcMotor(2, 100);
+  DwenguinoSimulation.sleep(1500);
+  DwenguinoSimulation.startDcMotor(1, -100);
+  DwenguinoSimulation.startDcMotor(2, 172);
+  DwenguinoSimulation.sleep(200);
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop2/driving_straight.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+#include <DwenguinoMotor.h>
+
+DCMotor dcMotor1(MOTOR_1_0, MOTOR_1_1);
+
+DCMotor dcMotor2(MOTOR_2_0, MOTOR_2_1);
+
+void setup()
+{
+  initDwenguino();
+
+
+}
+
+
+void loop()
+{
+    dcMotor1.setSpeed(100);
+    dcMotor2.setSpeed((-100));
+    delay(100);
+
+}"
+`;
+
+exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop2/driving_straight.xml: javascript 1`] = `
+"while (true) {
+  DwenguinoSimulation.startDcMotor(1, 100);
+  DwenguinoSimulation.startDcMotor(2, -100);
+  DwenguinoSimulation.sleep(100);
+}"
+`;
+
+exports[`example programs tests/fixtures/block_programs/string_type_conversion_in_concat.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+void setup()
+{
+  initDwenguino();
+
+  dwenguinoLCD.setCursor(0,0);
+  dwenguinoLCD.print(String("test") + String(100));
+}
+
+
+void loop()
+{
+
+}"
+`;
+
+exports[`example programs tests/fixtures/block_programs/string_type_conversion_in_concat.xml: javascript 1`] = `
+"DwenguinoSimulation.writeLcd(('test' + String(100)), 0, 0);
+
+while (true) {
+}"
+`;
+
+exports[`example programs tests/fixtures/block_programs/time_parameter_in_function.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+#include <DwenguinoMotor.h>
+
+DCMotor dcMotor1(MOTOR_1_0, MOTOR_1_1);
+
+DCMotor dcMotor2(MOTOR_2_0, MOTOR_2_1);
+
+// Deze functie beschrijven...
+void achteruitrijden(int duur) {
+  dcMotor1.setSpeed((-100));
+  dcMotor2.setSpeed((-100));
+  delay(duur);
+  dcMotor1.setSpeed(0);
+  dcMotor1.setSpeed(0);
+}
+
+// Deze functie beschrijven...
+void vooruitrijden(int duur) {
+  dcMotor1.setSpeed(100);
+  dcMotor2.setSpeed(100);
+  delay(duur);
+  dcMotor1.setSpeed(0);
+  dcMotor1.setSpeed(0);
+}
+
+void setup()
+{
+  initDwenguino();
+
+  vooruitrijden(2000);
+  vooruitrijden(1000);
+}
+
+
+void loop()
+{
+
+}"
+`;
+
+exports[`example programs tests/fixtures/block_programs/time_parameter_in_function.xml: javascript 1`] = `
+"var duur;
+/**
+ * Deze functie beschrijven...
+ */
+var achteruitrijden = function(duur) {
+  DwenguinoSimulation.startDcMotor(1, -100);
+  DwenguinoSimulation.startDcMotor(2, -100);
+  DwenguinoSimulation.sleep(duur);
+  DwenguinoSimulation.startDcMotor(1, 0);
+  DwenguinoSimulation.startDcMotor(1, 0);
+}/**
+ * Deze functie beschrijven...
+ */
+var vooruitrijden = function(duur) {
+  DwenguinoSimulation.startDcMotor(1, 100);
+  DwenguinoSimulation.startDcMotor(2, 100);
+  DwenguinoSimulation.sleep(duur);
+  DwenguinoSimulation.startDcMotor(1, 0);
+  DwenguinoSimulation.startDcMotor(1, 0);
+}
+
+vooruitrijden(2000);
+vooruitrijden(1000);
+
+while (true) {
+}"
+`;
+
+exports[`example programs tests/integration/frontend/test_block_programs/lcd_loop_test.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+void setup()
+{
+  initDwenguino();
+
+
+}
+
+
+void loop()
+{
+    for ( int i = 0 ; i <= 5 ; i+=1) {
+      dwenguinoLCD.setCursor(i,0);
+      dwenguinoLCD.print(String("Hallo Dwenguino"));
+      delay(1000);
+      dwenguinoLCD.clear();
+    }
+
+}"
+`;
+
+exports[`example programs tests/integration/frontend/test_block_programs/lcd_loop_test.xml: javascript 1`] = `
+"var i;
+
+while (true) {
+  for (i = 0; i <= 5; i++) {
+    DwenguinoSimulation.writeLcd('Hallo Dwenguino', 0, i);
+    DwenguinoSimulation.sleep(1000);
+    DwenguinoSimulation.clearLcd();
+  }
+}"
+`;
+
+exports[`example programs tests/integration/frontend/test_block_programs/leds_loop_test.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+void setup()
+{
+  initDwenguino();
+
+
+}
+
+
+void loop()
+{
+    for ( int i = LED0 ; i <= LED7 ; i+=(((LED7) - (LED0) >= 0) ? abs(1) : -1*abs(1))) {
+      pinMode(, OUTPUT);
+      digitalWrite(, HIGH);
+      delay(1000);
+    }
+    LEDS = 0;
+    delay(1000);
+
+}"
+`;
+
+exports[`example programs tests/integration/frontend/test_block_programs/leds_loop_test.xml: javascript 1`] = `
+"var i;
+
+while (true) {
+  var i_inc = 1;
+  if (LED0 > LED7) {
+    i_inc = -i_inc;
+  }
+  for (i = LED0; i_inc >= 0 ? i <= LED7 : i >= LED7; i += i_inc) {
+    DwenguinoSimulation.digitalWrite(, 1);
+    DwenguinoSimulation.sleep(1000);
+  }
+  DwenguinoSimulation.setLeds(0);
+  DwenguinoSimulation.sleep(1000);
+}"
+`;
