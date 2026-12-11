@@ -120,14 +120,6 @@ router.post("/portfolioitem", function(req, res) {
 
 
 
-router.get("/editor", function(req, res) {
-    res.render("editor.ejs", {
-        base_url: process.env.SERVER_URL, 
-        form_target: process.env.SERVER_URL + "/editor"
-    });
-})
-
-
 // Import contact controller
 
 import UtilController from '../controllers/util.controller.js';
