@@ -44,8 +44,9 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A2 Deployability | ✅ Done, on `develop` and `unified`. The dev site on the CI server runs the new image; production not yet deployed (runbook: `PRODUCTION_DEPLOY.md` in `ci_setup`). |
 | A3 Dead weight | ✅ Done, on `develop` (merged 11 December). Dev build #177 passed and the dev site works at first glance; not yet on `unified` or production. |
 | A4 Tests | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. |
-| A5 Compile service | ✅ Done on branch `feat/a5-compile`; not yet merged. The worker (A5.4) is ready but no deployment uses it yet: that needs the compose files in `ci_setup`. |
-| A6–A8 | Not started. |
+| A5 Compile service | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. The worker (A5.4) is ready but no deployment uses it yet: that needs the compose files in `ci_setup`. |
+| A6 Privacy | ✅ Done on branch `feat/a6-privacy`; not yet merged. |
+| A7–A8 | Not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -182,7 +183,7 @@ These tests let agents make changes without you checking every detail by hand.
 
 At 46k compiler invocations a week, compiling is the scalability bottleneck and the biggest attack surface.
 
-> **Status:** done on branch `feat/a5-compile`, not yet merged. Compiling now lives in `backend/compile/`
+> **Status:** done, on `develop` (merged 11 December). Compiling now lives in `backend/compile/`
 > (described in `backend/README.md`). The 14 example programs compile to byte-identical files for the
 > Dwenguino and the Halberd before and after; V3 files differ only in the build time the ESP32 build embeds.
 > Deviations from the list below:
@@ -216,6 +217,28 @@ At 46k compiler invocations a week, compiling is the scalability bottleneck and 
   in-process, so local development stays simple.
 
 ## A6. Privacy (GDPR, minors) *(S–M)*
+
+> **Status:** done on branch `feat/a6-privacy`, not yet merged. Decisions and deviations from the list below:
+> - **Export and deletion:** `GET /user/export` (a JSON file with the profile, programs, portfolios and their
+>   items, class groups, teams and the user's logs) and `DELETE /user/account` (body `{"confirm": "DELETE"}`),
+>   with a "Your data" section on the dashboard profile page. Deletion removes the user's programs, logs and own
+>   portfolios, and the class groups they own alone (with those groups' assignments, teams and team portfolios).
+>   In class groups they share with other teachers, they are only removed from the group.
+> - **Logs:** deleted with the account. **No TTL yet** (decided 11 December); only the `timestamp` index, so a
+>   TTL can be added later without a slow first scan.
+> - **Indexes:** the unique index on `User{platform,userId}` cannot be built if duplicates already exist in a
+>   database. The app keeps running, and logs an aggregate that lists the duplicates; remove them and restart.
+> - **Analytics:** Google Analytics loads only after the visitor allows it (`analytics.ejs`). The choice can be
+>   changed later via the cookie icon in the menu. The cookie texts were rewritten (the English ones were in
+>   Dutch, and they described a Jenkins cookie the site does not set); languages that only had a copy of the
+>   English block now fall back to English.
+> - **Session:** `maxAge` is 24 hours, the same as the JWT. The cookie is `secure` when `COOKIE_SECURE=true`,
+>   or by default when `NODE_ENV=production`.
+>
+> Found on the way, not fixed: `Portfolio.created`/`lastEdited` default to `new Date()` evaluated once at
+> startup, so portfolios created without these fields get the server's start time; the example program
+> `tests/integration/frontend/test_block_programs/leds_loop_test.xml` no longer compiles, because pin inputs
+> accept only pin blocks since `ea5a3132`.
 
 - **Account deletion and export:** endpoints, and a button in the dashboard, for a user to delete their account or export their data (profile, programs, portfolios).
 - **Database housekeeping:** TTL index on `loggings` (for example 12 months; choose with the research and privacy owner); indexes on `User{platform,userId}` (unique), `uuid` fields and `loggings.timestamp`.
