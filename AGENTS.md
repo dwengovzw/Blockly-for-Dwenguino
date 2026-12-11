@@ -71,8 +71,9 @@ webpack.config.cjs / .dev.cjs 2 bundles: simulator, dashboards
 **Safety:**
 - Never run destructive git (`push`, `--force`, `reset --hard`, amend published commits) without
   explicit confirmation. Local edits, builds, and tests are fine to run freely.
-- Treat `backend/controllers/util.controller.ts` as security-sensitive: it runs user-derived paths
-  through `child_process.exec`. Flag issues; don't casually "simplify".
+- Treat compiling as security-sensitive: `backend/compile/` runs the toolchain on user code and
+  `backend/controllers/compile_guard.ts` decides what may be compiled. Flag issues; don't casually
+  "simplify" a safeguard away.
 
 ## Conventions
 
@@ -99,7 +100,7 @@ webpack.config.cjs / .dev.cjs 2 bundles: simulator, dashboards
 | Dashboards | `Blockly-for-Dwenguino/dashboards/js/src/` (`components/`, `state/features/`) |
 | Backend endpoint | `backend/routes/` → `backend/controllers/` → `backend/models/` |
 | Auth / OAuth | `backend/middleware/`, `backend/controllers/oauth.*` |
-| Compilation / upload | `backend/controllers/util.controller.ts`, `backend/compilation/` |
+| Compilation / upload | `backend/compile/` (see `backend/README.md`), `backend/compilation/` (toolchain) |
 | Shared types | `shared/types/` |
 | Translations | `msg/`, per-app `msg/`, dashboards XLIFF |
 

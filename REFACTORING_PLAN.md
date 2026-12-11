@@ -43,8 +43,9 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A1 Security fixes | ✅ Done, on `develop` and `unified`. Not yet deployed to production. |
 | A2 Deployability | ✅ Done, on `develop` and `unified`. The dev site on the CI server runs the new image; production not yet deployed (runbook: `PRODUCTION_DEPLOY.md` in `ci_setup`). |
 | A3 Dead weight | ✅ Done, on `develop` (merged 11 December). Dev build #177 passed and the dev site works at first glance; not yet on `unified` or production. |
-| A4 Tests | ✅ Done on branch `feat/a4-tests`; not yet merged into `develop`. |
-| A5–A8 | Not started. |
+| A4 Tests | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. |
+| A5 Compile service | ✅ Done on branch `feat/a5-compile`; not yet merged. The worker (A5.4) is ready but no deployment uses it yet: that needs the compose files in `ci_setup`. |
+| A6–A8 | Not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -180,6 +181,28 @@ These tests let agents make changes without you checking every detail by hand.
 ## A5. Compile service: performance and isolation *(M)*
 
 At 46k compiler invocations a week, compiling is the scalability bottleneck and the biggest attack surface.
+
+> **Status:** done on branch `feat/a5-compile`, not yet merged. Compiling now lives in `backend/compile/`
+> (described in `backend/README.md`). The 14 example programs compile to byte-identical files for the
+> Dwenguino and the Halberd before and after; V3 files differ only in the build time the ESP32 build embeds.
+> Deviations from the list below:
+> - **A5.1:** no `p-limit`: a small queue of our own, which also refuses compiles past `COMPILE_QUEUE_LIMIT`
+>   ("the compiler is busy"). Toolchain programs now run without a shell. The timeout is 60 s, but 120 s for
+>   the V3, whose cold compile takes about 25 s on a laptop. The Dwenguino signature is written in TypeScript
+>   (`signature/package.sh` and `xxd` are gone).
+> - **A5.2:** only successful compiles are cached. The cache is emptied when the process starts, so a new
+>   image never serves programs built with the old toolchain. A program sent twice at the same time is built once.
+> - **A5.3:** confirmed: the Makefile built the core and all 24 libraries (84 objects) for every compile, and
+>   arduino-cli rebuilt the libraries. Instead of precompiling at image build time, build folders ("slots")
+>   are kept between compiles, so only the first compile in a slot is cold. Same benefit, no extra build step,
+>   and it works the same for make and arduino-cli. Example programs one after the other: Dwenguino 4 s → 0.6 s,
+>   Halberd 7.5 s → 2.5 s, V3 23 s → 9 s each. A slot takes up to 95 MB (V3), at most `COMPILE_CONCURRENCY`
+>   slots per board.
+> - **A5.4:** `backend/compile_worker.ts`; an example compose file is in `deploy/compose.compile-worker.yml`.
+>   Tested locally with the image: all three boards compile through the worker, and the smoke test passes.
+>   In the worker, the file system is read-only except /tmp, there are no secrets, and there is no route to
+>   the internet or the database. Its /tmp must allow exec: the V3 toolchain's esptool unpacks a Python
+>   library there. Using the worker in staging and production means adding it to the compose files in `ci_setup`.
 
 - **A5.1 Concurrency limit + queue in-process** (`p-limit`, N = CPU cores − 1). Kill the whole process group on
   timeout (`detached: true` + `process.kill(-pid)`). Lower the timeout from 180 s to 60 s.

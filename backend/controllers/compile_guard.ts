@@ -5,9 +5,10 @@
 // binary or into the error messages that are sent back. The checks below block those routes
 // and keep server secrets out of the compiler's environment.
 //
-// This is defence in the application. The stronger fix is to compile in a separate container
-// without secrets (REFACTORING_PLAN.md, A5.4). Until then, COMPILE_UID / COMPILE_GID can be
-// set to run the compiler as a user that cannot read the .env files.
+// This is defence in the application. The stronger fix is the compile worker
+// (backend/compile_worker.ts, REFACTORING_PLAN.md A5.4): a container without secrets. When the
+// web app compiles itself, COMPILE_UID / COMPILE_GID run the compiler as a user that cannot read
+// the .env files.
 
 /** Largest program we accept, in characters. Generated programs are a few KB. */
 export const MAX_SOURCE_LENGTH = 512 * 1024;
@@ -143,10 +144,13 @@ export function validateSketchSource(code: unknown): string | null {
  * Removes the server's folder layout from compiler output before it is sent to the user,
  * e.g. "/home/node/deploy/backend/compilation/sketch-abc/sketch.cpp" becomes "sketch.cpp".
  */
-export function hideServerPaths(text: string, compilationFolder: string): string {
+export function hideServerPaths(text: string, folders: string | string[]): string {
     if (!text) return text;
-    const folder = compilationFolder.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return text
-        .replace(new RegExp(folder + "/sketch-[A-Za-z0-9]+/(?:build-[A-Za-z0-9]+/)?", "g"), "")
-        .split(compilationFolder).join("<compiler>");
+    for (const compilationFolder of Array.isArray(folders) ? folders : [folders]) {
+        const folder = compilationFolder.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        text = text
+            .replace(new RegExp(folder + "/sketch-[A-Za-z0-9]+/(?:build-[A-Za-z0-9]+/)?", "g"), "")
+            .split(compilationFolder).join("<compiler>");
+    }
+    return text;
 }

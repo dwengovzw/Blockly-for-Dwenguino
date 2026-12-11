@@ -23,9 +23,9 @@ RUN NODE_OPTIONS=--max-old-space-size=6144 npm run build \
 # ---- 2. Runtime: Node, the compile toolchains and the built app ------------------------------
 FROM node:24-bookworm-slim AS runtime
 
-# python3: uf2conv.py (Halberd), xxd: Dwenguino signature, ca-certificates/curl: arduino-cli.
+# python3: uf2conv.py (Halberd), ca-certificates/curl: arduino-cli.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 xxd ca-certificates curl \
+ && apt-get install -y --no-install-recommends python3 ca-certificates curl \
  && rm -rf /var/lib/apt/lists/*
 
 ENV NODE_ENV=production \

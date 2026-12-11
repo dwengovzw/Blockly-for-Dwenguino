@@ -7,7 +7,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { buildCompilerEnv, compilerUserOptions, validateSketchSource, hideServerPaths, MAX_SOURCE_LENGTH }
     from '../../../../backend/controllers/compile_guard';
-import UtilController from '../../../../backend/controllers/util.controller';
+import { runCommand } from '../../../../backend/compile/run_command';
 import { jsonForInlineScript } from '../../../../backend/utils/safe_json';
 import { findOperatorKey, rejectOperatorKeys } from '../../../../backend/middleware/reject_operator_keys';
 import { isBlockedStaticPath } from '../../../../backend/middleware/static_file_guard';
@@ -37,8 +37,7 @@ describe('compiler environment', () => {
 
     it('never gives the compiler process the server secrets', async () => {
         process.env.JWT_SECRET = 'jwt-secret-value-for-test';
-        const output: string = await new Promise((resolve, reject) =>
-            UtilController.handleExternalCommand('env', (error) => reject(error), (stdout) => resolve(stdout)));
+        const output = (await runCommand('env', [], { timeoutMs: 10000 })).stdout;
         expect(output).toContain('PATH=');
         expect(output).not.toContain('jwt-secret-value-for-test');
         expect(output).not.toContain('JWT_SECRET');

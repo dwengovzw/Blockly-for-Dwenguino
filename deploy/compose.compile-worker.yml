@@ -1,0 +1,56 @@
+# The web app with a separate compile worker (REFACTORING_PLAN.md, A5.4).
+#
+# An example: the deployments themselves are configured in ci_setup. It shows the settings the
+# worker needs and is used to test them locally:
+#
+#   docker build -t dwenguinoblockly:local .
+#   ENV_FILE=/path/to/your.env docker compose -f deploy/compose.compile-worker.yml up
+#
+# The worker gets no secrets, no database and no internet. It runs read-only as the image's
+# "compiler" user, and writes only to /tmp: build slots, cached programs and arduino-cli's cache.
+
+name: dwenguinoblockly-compile-worker
+
+services:
+  web:
+    image: ${IMAGE:-dwenguinoblockly:local}
+    env_file: ${ENV_FILE:?set ENV_FILE to the web app's env file}
+    environment:
+      COMPILER_URL: http://compiler:12033
+    ports:
+      - "${PORT:-12032}:12032"
+    networks: [default, compile]
+    depends_on: [compiler]
+
+  compiler:
+    image: ${IMAGE:-dwenguinoblockly:local}
+    command: ["node", "backend/dist/backend/compile_worker.js"]
+    # No env_file: the worker needs none of the web app's settings.
+    environment:
+      # Already the compile user, see "user" below: no switching users.
+      COMPILE_UID: ""
+      COMPILE_GID: ""
+      COMPILE_HOME: /tmp/home
+      COMPILE_CONCURRENCY: ${COMPILE_CONCURRENCY:-3}
+    user: "1001:1001"
+    read_only: true
+    tmpfs:
+      # exec: the V3 toolchain's esptool unpacks a Python library into /tmp and loads it.
+      - /tmp:size=4g,mode=1777,exec
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: ${COMPILER_CPUS:-4}
+    mem_limit: ${COMPILER_MEMORY:-4g}
+    pids_limit: 1024
+    # Only the web app can reach it; never publish its port: it has no login or rate limits.
+    networks: [compile]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:12033/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+
+networks:
+  compile:
+    # No route out: compiled programs cannot reach the internet or the rest of the network.
+    internal: true

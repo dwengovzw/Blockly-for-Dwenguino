@@ -14,15 +14,21 @@
 //   these tests fail (for example "'LED13' was not declared" on the Halberd); point
 //   ARDUINO_DIRECTORIES_DATA at a folder with only the toolchains, as the Docker image does.
 
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterAll, describe, expect, it, jest } from '@jest/globals';
 import { execSync } from 'child_process';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import request from 'supertest';
 import { ctx, useApp } from './route_helpers';
+import { Compiler, getCompiler } from '../../../../backend/compile/compiler';
+
+// Its own work folder: the default one may be in use by a server on this machine.
+process.env.COMPILE_WORK_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'compile-test-'));
 
 useApp('production');
 jest.setTimeout(10 * 60 * 1000);
+afterAll(() => fs.rmSync(process.env.COMPILE_WORK_DIR as string, { recursive: true, force: true }));
 
 const BLINK = `#include <Wire.h>
 #include <Dwenguino.h>
@@ -100,14 +106,40 @@ dwenguino('compiling for the Dwenguino', () => {
         expect(report).toMatchObject({ status: 'error', info: 'An error occured during compilation' });
         expect(report.trace).toMatch(/error/i);
         expect(report.trace).not.toContain(path.resolve('backend/compilation'));
+        expect(report.trace).not.toContain(getCompiler().config.workDir);
     });
 
-    it('leaves no build folders behind', async () => {
-        const sketches = () => fs.readdirSync('backend/compilation').filter((f) => f.startsWith('sketch'));
-        const before = sketches();
+    it('keeps a build folder in the work folder and never writes to the toolchain', async () => {
+        const sketches = (dir: string) => fs.readdirSync(dir).filter((f) => f.startsWith('sketch'));
+        const toolchainBefore = sketches('backend/compilation');
         await compile('getDwenguinoBinary', BLINK);
         await compile('getDwenguinoBinary', BROKEN);
-        expect(sketches()).toEqual(before);
+        expect(sketches('backend/compilation')).toEqual(toolchainBefore);
+        // Compiles one after the other share one slot.
+        expect(sketches(getCompiler().config.workDir)).toEqual(['sketch-dwenguino0']);
+    });
+
+    it('compiles the next program in a slot after a compile error, and not the previous one', async () => {
+        const other = BLINK.replace(/delay\(500\)/g, 'delay(250)'); // not in the cache yet
+        const first = await compile('getDwenguinoBinary', BLINK.replace(/delay\(500\)/g, 'delay(750)'));
+        expect(first.headers['content-disposition']).toContain('program.dw');
+        expect(errorReport((await compile('getDwenguinoBinary', BROKEN)).body).status).toBe('error');
+        const next = await compile('getDwenguinoBinary', other);
+        expect(next.headers['content-disposition']).toContain('program.dw');
+        expect(next.body.equals(first.body)).toBe(false);
+    });
+
+    it('throws a slot away when the compiler is killed', async () => {
+        const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'compile-timeout-'));
+        try {
+            const compiler = new Compiler({ ...getCompiler().config, workDir, cacheBytes: 0,
+                timeoutMs: { dwenguino: 200, halberd: 200, dwenguino_v3: 200 } });
+            const result = await compiler.compile('dwenguino', BLINK);
+            expect(result).toMatchObject({ ok: false, message: { killed: true } });
+            expect(fs.readdirSync(workDir).filter((f) => f.startsWith('sketch'))).toEqual([]);
+        } finally {
+            fs.rmSync(workDir, { recursive: true, force: true });
+        }
     });
 });
 
@@ -129,5 +161,6 @@ arduinoCli.each([
         const report = errorReport((await compile(route, BROKEN)).body);
         expect(report).toMatchObject({ status: 'error', info: 'An error occured during compilation' });
         expect(report.trace).not.toContain(path.resolve('backend/compilation'));
+        expect(report.trace).not.toContain(getCompiler().config.workDir);
     });
 });
