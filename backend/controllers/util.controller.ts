@@ -11,8 +11,9 @@ class UtilController{
         return getRemoteCompiler() ?? getCompiler();
     }
 
-    static async compileAndSend(req, res, board: BoardKey) {
-        const result: CompileResult = await UtilController.compiler().compile(board, req.data?.["code"]);
+    /** Compiles the code for the board and sends the file, or the compile errors as error.log. */
+    static async compileAndSend(code: unknown, res, board: BoardKey) {
+        const result: CompileResult = await UtilController.compiler().compile(board, code);
         if (result.ok === false) {
             UtilController.sendErrorMessage(res, "error", result.info, result.message, result.trace);
             return;
@@ -20,21 +21,6 @@ class UtilController{
         res.attachment(result.filename);
         res.type("application/octet-stream");
         res.send(result.file);
-    }
-
-    // Compile for the Dwenguino, as a file for its USB bootloader.
-    static getDwenguinoBinary(req, res) {
-        return UtilController.compileAndSend(req, res, "dwenguino");
-    }
-
-    // Compile for the Halberd, as a file for its UF2 bootloader.
-    static getHalberdBinary(req, res) {
-        return UtilController.compileAndSend(req, res, "halberd");
-    }
-
-    // Compile for the Dwenguino V3 (ESP32-S3), as a file for its TinyUF2 bootloader.
-    static getDwenguinoV3Binary(req, res) {
-        return UtilController.compileAndSend(req, res, "dwenguino_v3");
     }
 
     /**

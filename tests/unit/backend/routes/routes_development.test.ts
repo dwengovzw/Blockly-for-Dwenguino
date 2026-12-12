@@ -117,6 +117,15 @@ describe('settings in development (A10.1)', () => {
         expect(res.headers['set-cookie']?.join(';')).toContain('routes-test=');
     });
 
+    it('logs out a test user, and sends a visitor without a login to the dashboard', async () => {
+        const user = await ctx.User.create({ userId: 'teacher1', platform: 'test', roles: [{ name: 'teacher' }], acceptedTerms: true });
+        const out = await request(app()).get('/oauth/logout').set('Cookie', loginCookie(user));
+        expect(out.status).toBe(302);
+        const anonymous = await request(app()).get('/oauth/logout');
+        expect(anonymous.status).toBe(302);
+        expect(anonymous.headers.location).toMatch(/^http:\/\/localhost\/dashboard\?originalRequestInfo=/);
+    });
+
     it('sends the same security headers as production, without HSTS', async () => {
         const res = await request(app()).get('/healthz');
         expect(res.headers['content-security-policy']).toContain("default-src 'self'");

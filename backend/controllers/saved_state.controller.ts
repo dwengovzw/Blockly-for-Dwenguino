@@ -1,8 +1,11 @@
-import { IUserDoc, User } from "../models/user.model.js"
+import type { Request, Response } from "express"
+import { IUserDoc } from "../models/user.model.js"
 import { ISavedStateDoc, SavedState, SavedTextualProgram } from "../models/saved_state.model.js"
 import { emptySocialRobotDesign } from "../../shared/types/saved_state.types.js"
-import { processStartBlocks } from "../routes/blockly-routes.js"
-import { ISavedState, emptyProgramXml } from "../../shared/types/saved_state.types.js"
+import { renderIdePage } from "../utils/ide_page.js"
+import { badRequest, forbidden, notFound } from "../middleware/errors.js"
+import { languageOrDefault } from "../../shared/constants/languages.js"
+import { emptyProgramXml } from "../../shared/types/saved_state.types.js"
 import { DEFAULT_BOARD, isBoardKey } from "../../shared/types/boards.js"
 import { BlocklyProgramItem } from "../models/portfolio_items/blockly_program.model.js"
 import { Portfolio } from "../models/portfolio.model.js"
@@ -33,124 +36,95 @@ async function canOpenSavedState(user: IUserDoc, savedState: ISavedStateDoc): Pr
     return false
 }
 
+/** The fields of a program the IDE sends, as stored. */
+function programFields(body) {
+    if (!Array.isArray(body?.cppCode ?? [])) {
+        throw badRequest("cppCode must be a list of code tabs")
+    }
+    return {
+        blocklyXml: body.blocklyXml || emptyProgramXml,
+        cppCode: (body.cppCode ?? []).map(codeInfo => new SavedTextualProgram({filename: codeInfo?.filename, cppCode: codeInfo?.cppCode})),
+        socialRobotXml: body.socialRobotXml || emptySocialRobotDesign,
+        view: body.view,
+        scenario: body.scenario,
+        board: isBoardKey(body.board) ? body.board : DEFAULT_BOARD,
+        savedAt: new Date(),
+    }
+}
+
 class SavedStateController {
-    constructor(){
 
-    }
-
-    async save(req, res){
-        let reqData = req.body
-        try {
-            let prog
-            if (req.body.uuid){
-                prog = await SavedState.findOneAndUpdate({  // TODO: take into account that a program might not be owned by the user but the user has access to it through a portfolio (cfr. open route)
-                    uuid: req.body.uuid,
-                    user: req.user._id
-                }, {
-                    blocklyXml: reqData.blocklyXml || emptyProgramXml,
-                    cppCode: reqData.cppCode.map(codeInfo => new SavedTextualProgram({filename: codeInfo.filename, cppCode: codeInfo.cppCode})),
-                    socialRobotXml: reqData.socialRobotXml || emptySocialRobotDesign,
-                    view: reqData.view,
-                    scenario: reqData.scenario,
-                    board: isBoardKey(reqData.board) ? reqData.board : DEFAULT_BOARD,
-                    savedAt: new Date(),
-                    //name: reqData.name //TODO: Add field to frontend to change current name
-                })
-                if (!prog){
-                    return res.status(204).send({message: "Saved program not found"})
-                }
-                return res.status(200).send({message: "Saved program"})
-            } else {
-                prog = new SavedState({
-                    blocklyXml: reqData.blocklyXml || emptyProgramXml,
-                    cppCode: reqData.cppCode.map(codeInfo => new SavedTextualProgram({filename: codeInfo.filename, cppCode: codeInfo.cppCode})),
-                    socialRobotXml: reqData.socialRobotXml || emptySocialRobotDesign,
-                    view: reqData.view,
-                    scenario: reqData.scenario,
-                    board: isBoardKey(reqData.board) ? reqData.board : DEFAULT_BOARD,
-                    savedAt: new Date(),
-                    name: reqData.name,
-                    user: req.user._id,
-                    inPortfolio: false,
-                    inSavedItemList: true
-                })
-                let savedProg = await prog.save()
-                const langParam = req.body.lang ? `&lang=${req.body.lang}` : ""
-                return res.status(302).send({message: "Saved new program", redirectUrl: `${settings.serverUrl}/savedstates/open?uuid=${savedProg.uuid}${langParam}`})
+    /**
+     * Saves a program of the user. The IDE depends on the answers:
+     * - an update: 200, or 204 when the program no longer exists (the IDE then offers to save it anew);
+     * - a new program: 302 with {redirectUrl}, the address where the IDE opens it.
+     */
+    static async save(req: Request, res: Response){
+        const fields = programFields(req.body)
+        if (req.body.uuid){
+            // TODO: a program in a portfolio can also be edited by others who can open it (cfr. open route)
+            const prog = await SavedState.findOneAndUpdate({uuid: String(req.body.uuid), user: req.user._id}, fields)
+            if (!prog){
+                return res.status(204).end()
             }
-            
-        } catch (err){
-            return res.status(500).send({message: "Unable to retrieve user"})
+            return res.status(200).json({message: "Saved program"})
         }
+        const savedProg = await new SavedState({
+            ...fields,
+            name: req.body.name,
+            user: req.user._id,
+            inPortfolio: false,
+            inSavedItemList: true
+        }).save()
+        const langParam = req.body.lang ? `&lang=${languageOrDefault(req.body.lang)}` : ""
+        return res.status(302).json({message: "Saved new program", redirectUrl: `${settings.serverUrl}/savedstates/open?uuid=${savedProg.uuid}${langParam}`})
     }
 
-    async updateName(req, res){
-        let reqData = req.body
-        try {
-            await SavedState.findOneAndUpdate({
-                uuid: req.body.uuid,
-                user: req.user._id
-            }, {
-                name: reqData.name
-            })
-            return res.status(200).send({message: "Saved program"})
-        } catch (err){
-            return res.status(500).send({message: "Unable to update name"})
+    static async updateName(req: Request, res: Response){
+        if (typeof req.body?.name !== "string") {
+            throw badRequest("A name is needed")
         }
+        const prog = await SavedState.findOneAndUpdate({uuid: String(req.body.uuid), user: req.user._id}, {name: req.body.name})
+        if (!prog) {
+            throw notFound("Saved program not found")
+        }
+        return res.status(200).json({message: "Saved program"})
     }
 
-
-    async delete(req, res) {
-        try {
-            let user = req.user as IUserDoc
-            await SavedState.findOneAndDelete({
-                user: user._id,
-                uuid: req.params.uuid
-            })
-            res.status(200).send({message: "Saved program removed"})
-        } catch (err) {
-            console.log(err)
-            res.status(500).send({message: "Failed to remove saved program"})
+    static async delete(req: Request, res: Response) {
+        const prog = await SavedState.findOneAndDelete({user: req.user._id, uuid: String(req.params.uuid)})
+        if (!prog) {
+            throw notFound("Saved program not found")
         }
+        res.status(200).json({message: "Saved program removed"})
     }
 
     // Get all saved items for current user that are not in a portfolio
-    async all(req, res){
-        try{
-            let user = req.user
-            let savedPrograms = await SavedState.find({user: user._id, inPortfolio: false, inSavedItemList: true})
-            res.status(200).json(savedPrograms)
-        } catch (e){
-            res.status(500).send({message: "Unable to fetch saved programs"})
-        }
+    static async all(req: Request, res: Response){
+        const savedPrograms = await SavedState.find({user: req.user._id, inPortfolio: false, inSavedItemList: true})
+        res.status(200).json(savedPrograms)
     }
 
-
-    async open(req, res){
-        let uuid = String(req.query.uuid)
-        try{
-            let user = req.user as IUserDoc
-            let savedState = await SavedState.findOne({uuid: uuid})
-            if (!savedState){
-                return res.status(404).send({message: "Saved program not found"})
-            }
-            if (!await canOpenSavedState(user, savedState)){
-                return res.status(403).send({message: "You do not have access to this program"})
-            }
-            // The owner is not needed in the page: leave it out.
-            const { user: _owner, ...editorState } = savedState.toObject()
-            processStartBlocks({
-                startblock_xml: "", // No start code in editor, this is set using the savedState
-                res: res, 
-                savedProgramUUID: uuid,
-                editorState: editorState,
-                includeEmptyProgram: false,
-                loggedIn: true,
-            })
-            
-        } catch (e){
-            res.status(500).send({message: "Unable to fetch saved programs"})
+    static async open(req: Request, res: Response){
+        const uuid = String(req.query.uuid)
+        const savedState = await SavedState.findOne({uuid: uuid})
+        if (!savedState){
+            throw notFound("Saved program not found")
         }
+        if (!await canOpenSavedState(req.user, savedState)){
+            throw forbidden("You do not have access to this program")
+        }
+        // The owner is not needed in the page: leave it out.
+        const { user: _owner, ...editorState } = savedState.toObject()
+        renderIdePage({
+            startblock_xml: "", // No start code in editor, this is set using the savedState
+            res: res, 
+            savedProgramUUID: uuid,
+            editorState: editorState,
+            includeEmptyProgram: false,
+            loggedIn: true,
+            lang: languageOrDefault(req.query.lang),
+        })
     }
 }
 

@@ -1,26 +1,28 @@
 import express from 'express';
-import { verifyTokenAjax, roleCheck, verifyUserExists } from "../middleware/middleware.js"
-import { ClassGroupController } from "../controllers/classgroup.controller.js"
+import { requireUser, roleCheck } from "../middleware/middleware.js"
+import { asyncHandler } from "../middleware/errors.js"
+import { ClassGroupController as C } from "../controllers/classgroup.controller.js"
 
-const classGroupController = new ClassGroupController();
+const teacher = [requireUser, roleCheck("teacher")]
+const student = [requireUser, roleCheck("student")]
 
 let classGroupRouter = express.Router()
 
-classGroupRouter.get("/all", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], classGroupController.all)
+classGroupRouter.get("/all", teacher, asyncHandler(C.all))
 
-classGroupRouter.put("/add", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], classGroupController.add)
-classGroupRouter.delete("/delete/:uuid", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], classGroupController.delete)
+classGroupRouter.put("/add", teacher, asyncHandler(C.add))
+classGroupRouter.delete("/delete/:uuid", teacher, asyncHandler(C.delete))
 
-classGroupRouter.get("/students/:uuid", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], classGroupController.getStudents)
-classGroupRouter.get("/pending/:uuid", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], classGroupController.getPending)
+classGroupRouter.get("/students/:uuid", teacher, asyncHandler(C.getStudents))
+classGroupRouter.get("/pending/:uuid", teacher, asyncHandler(C.getPending))
 
-classGroupRouter.get("/mine",  [verifyTokenAjax, verifyUserExists, roleCheck("student")], classGroupController.mine)
-classGroupRouter.delete("/leave/:uuid",  [verifyTokenAjax, verifyUserExists, roleCheck("student")], classGroupController.leave)
-classGroupRouter.put("/join/:sharingCode", [verifyTokenAjax, verifyUserExists, roleCheck("student")], classGroupController.join)
+classGroupRouter.get("/mine", student, asyncHandler(C.mine))
+classGroupRouter.delete("/leave/:uuid", student, asyncHandler(C.leave))
+classGroupRouter.put("/join/:sharingCode", student, asyncHandler(C.join))
 
-classGroupRouter.get("/:uuid", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], classGroupController.get)
-classGroupRouter.put("/:uuid/approve/:studentUuid", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], classGroupController.changeApprovalStatusRouterWrapper(true))
-classGroupRouter.delete("/:uuid/reject/:studentUuid", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], classGroupController.changeApprovalStatusRouterWrapper(false))
-classGroupRouter.delete("/:uuid/delete/:studentUuid", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], classGroupController.deleteStudent)
+classGroupRouter.get("/:uuid", teacher, asyncHandler(C.get))
+classGroupRouter.put("/:uuid/approve/:studentUuid", teacher, asyncHandler(C.changeApprovalStatus(true)))
+classGroupRouter.delete("/:uuid/reject/:studentUuid", teacher, asyncHandler(C.changeApprovalStatus(false)))
+classGroupRouter.delete("/:uuid/delete/:studentUuid", teacher, asyncHandler(C.deleteStudent))
 
 export default classGroupRouter

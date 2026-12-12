@@ -1,119 +1,85 @@
+// Login checks (REFACTORING_PLAN.md A10.5). The login token is a JWT in the session cookie, with
+// the user's id at the login platform and the platform.
+//
+// - requireUser: for API routes. Loads the logged-in user into req.user, or answers 401.
+// - roleCheck(role): after requireUser. Answers 403 when the user lacks the role.
+// - verifyToken: for pages. Sends a visitor who is not logged in to the login page.
+// - checkIfUserIsLoggedIn: for pages that work either way; sets res.locals.loggedIn.
+
 import jwt from "jsonwebtoken"
+import type { NextFunction, Request, Response } from "express"
 import jwt_settings from "../config/jwt.config.js";
+import { settings } from "../config/settings.js";
 import { User } from "../models/user.model.js"
-import e from "express";
+import { asyncHandler, forbidden, notLoggedIn } from "./errors.js"
 
-
-let verifyToken = (req, res, next) => {
-    verifyTokenWithRedirect(req, res, next, ((requ, resp) => {
-        let originalTarget = requ.originalUrl;
-        let originalQuery = new URLSearchParams(requ.query).toString()
-        let originalRequestInfo = JSON.stringify({originalTarget: originalTarget, originalQuery: originalQuery})
-        res.loggedIn = false
-        return resp.redirect(`/dashboard?originalRequestInfo=${originalRequestInfo}`)
-    }))
+interface LoginToken {
+    id?: string,
+    platform?: string,
 }
 
-/**
- * Verifies if user is logged in if not send 401 (Unauthorized)
- * If the token is valid, add the userId and platform parameter to req
- * @param req 
- * @param res 
- * @param next 
- */
-let verifyTokenAjax = (req, res, next) => {
-    verifyTokenWithRedirect(req, res, next, ((requ, resp) => {
-        resp.loggedIn = false;
-        return resp.status(401).send({message: "You are not logged in!"})
-    }))
-}
-
-let verifyTokenWithRedirect = (req, res, next, redirectAction) => {
-    let token  = req.session.token;
+/** The claims of a valid login token in the session, or null. */
+function readToken(req: Request): Promise<LoginToken | null> {
+    const token = req.session?.token;
     if (!token) {
-        return redirectAction(req, res)
-        //return res.status(403).send({message: "No token provided"}); // TODO: redirect to login page
+        return Promise.resolve(null);
     }
-    jwt.verify(token, jwt_settings.secret, (err, decoded) => {
-        if (err) {
-            return redirectAction(req, res)
-        }
-        req.userId = decoded?.id;
-        req.platform = decoded?.platform;
-        res.loggedIn = true
-        next();
-    })
-}
-
-let checkIfUserIsLoggedIn = (req, res, next) => {
-    let token  = req.session.token;
-    if (!token) {
-        res.loggedIn = false
-        return next()
-    }
-    jwt.verify(token, jwt_settings.secret, (err, decoded) => {
-        if (err) {
-            res.loggedIn = false
-            return next()
-            
-        }
-        res.loggedIn = true
-        return next();
-    })
-}
-
-
-let verifyUserExists = async (req, res, next) => {
-    try {
-        let user = await User.findOne({
-            platform: req.platform,
-            userId: req.userId
-        })
-        if (!user){
-            res.status(401).send({message: "User does not exist!"})
-            return
-        }
-        req.user = user
-        next();
-    } catch (err) {
-        res.status(500).send({ message: "Error during login" });
-    }
-    
-
-}
- 
-// Returns a middleware function that checks if a user has a specific role.
-/**
- * Checks if the user has a certain role. If not send 403 (Forbidden)
- * @param role 
- * @returns 
- */
-let roleCheck = (role) => {
-    return (req, res, next) => {
-        User.findOne({
-            userId: req.userId, 
-            platform: req.platform})
-        .exec().then((user) => {
-            if (!user){
-                return res.status(500).send({message: "User does not exist"})
-            }
-            for (let i = 0; i < user.roles.length; i++) {
-                if (user.roles[i].name === role) {
-                    next();
-                    return;
-                }
-            }
-            res.status(403).send({ message: "You do not have the authority to access this route!" });
-            return;
-        }, (err) => {
-            res.status(500).send({message: "User does not exist"}
-        )})
-        .catch((err) => {
-            if (err){
-                res.status(500).send({message: "User does not exist"})
-            }
+    return new Promise((resolve) => {
+        jwt.verify(token, jwt_settings.secret, (err, decoded) => {
+            resolve(err || !decoded || typeof decoded === "string" ? null : decoded as LoginToken);
         });
-  }
+    });
 }
 
-export { verifyToken, verifyTokenAjax, roleCheck, verifyUserExists, checkIfUserIsLoggedIn }
+const requireUser = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+    const claims = await readToken(req);
+    if (!claims?.id || !claims.platform) {
+        res.locals.loggedIn = false;
+        throw notLoggedIn();
+    }
+    const user = await User.findOne({ platform: claims.platform, userId: claims.id });
+    if (!user) {
+        res.locals.loggedIn = false;
+        throw notLoggedIn("User does not exist!");
+    }
+    req.userId = claims.id;
+    req.platform = claims.platform;
+    req.user = user as Request["user"];
+    res.locals.loggedIn = true;
+    next();
+});
+
+/**
+ * Checks that the user (set by requireUser) has a certain role, or answers 403.
+ */
+const roleCheck = (role: string) => (req: Request, res: Response, next: NextFunction) => {
+    if (!(req.user?.roles ?? []).some((r) => r.name === role)) {
+        return next(forbidden("You do not have the authority to access this route!"));
+    }
+    next();
+};
+
+/** For pages: without a valid login, go to the login page and come back afterwards. */
+const verifyToken = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+    const claims = await readToken(req);
+    if (!claims) {
+        const originalRequestInfo = JSON.stringify({
+            originalTarget: req.originalUrl,
+            originalQuery: new URLSearchParams(req.query as Record<string, string>).toString(),
+        });
+        res.locals.loggedIn = false;
+        return res.redirect(`${settings.serverUrl}/dashboard?originalRequestInfo=${encodeURIComponent(originalRequestInfo)}`);
+    }
+    req.userId = claims.id;
+    req.platform = claims.platform;
+    res.locals.loggedIn = true;
+    next();
+});
+
+/** For pages that work with and without a login: only sets res.locals.loggedIn. */
+const checkIfUserIsLoggedIn = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+    res.locals.loggedIn = Boolean(await readToken(req));
+    next();
+});
+
+export { requireUser, roleCheck, verifyToken, checkIfUserIsLoggedIn }

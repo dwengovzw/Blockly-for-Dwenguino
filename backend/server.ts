@@ -33,6 +33,7 @@ import { portfolioRouter } from './routes/portfolio.router.js';
 import { rejectOperatorKeys } from './middleware/reject_operator_keys.js';
 import { staticFileGuard } from './middleware/static_file_guard.js';
 import { settings } from './config/settings.js';
+import { errorHandler } from './middleware/errors.js';
 
 let corsOptions = {
     origin: settings.corsOrigin,
@@ -179,8 +180,8 @@ if (settings.classroomFeatures) {
 }
 
 
-// Add default route
-app.get("/", (req, res) => res.send('Welcome to blockly'));
+// Turns every error of a handler into a status with {message} as JSON (middleware/errors.ts).
+app.use(errorHandler);
 
 export { app, port }
 
