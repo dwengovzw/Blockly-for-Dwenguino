@@ -8,6 +8,7 @@
 import { z } from "zod";
 import { ENVIRONMENT_VIEW } from "../../shared/types/saved_state.types.js";
 import { ITEMTYPES } from "../../shared/constants/itemtypes.config.js";
+import { isEventName } from "../../shared/constants/event_names.js";
 
 const KB = 1024;
 const name = z.string().trim().min(1).max(200);
@@ -66,7 +67,7 @@ export const MAX_EVENT_DATA = 256 * KB;
 
 export const eventBody = z.object({
     timestamp: z.union([z.number(), z.string().max(50)]),
-    eventName: z.string().max(100),
+    eventName: z.string().refine(isEventName, "unknown event name (shared/constants/event_names.ts)"),
     sessionId: optionalText(100),
     activityId: z.number().optional(),
     data: z.string().max(MAX_EVENT_DATA).optional(),
