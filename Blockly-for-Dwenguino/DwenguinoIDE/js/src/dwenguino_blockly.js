@@ -572,8 +572,12 @@ let DwenguinoBlockly = {
   saveStateHandler: async function (notify = true, inCloud = false, name = "") {
     name = name.trim() || "no name";
     let view = DwenguinoBlockly.currentProgrammingContext;
-    let scenario =
-      DwenguinoBlockly.simulationEnvironment.getCurrentScenario().name;
+    const currentScenario = DwenguinoBlockly.simulationEnvironment.getCurrentScenario();
+    if (!currentScenario) {
+      // Still loading (switching the view of an opened program saves): the autosave saves later.
+      return;
+    }
+    let scenario = currentScenario.name;
     let blocklyXml = Blockly.Xml.domToText(
       Blockly.Xml.workspaceToDom(DwenguinoBlockly.workspace)
     );
