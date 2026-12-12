@@ -166,7 +166,8 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
   `textual_editor.ts` (puts the editor, Output and serial monitor into `<dwengo-code-view>` and handles its
   toolbar), `editor_pane.ts` (tabs and editor; tells the view which files are open and acts on its events,
   see `code_view_element.ts`), `tab_info.ts`, `error_log.ts` (the Output), `monaco_theme.ts` (colours from the
-  design tokens), `dwenguino_code_samples.ts`, `cpp_completions.ts` (the completion list). Monaco is
+  design tokens), `dwenguino_code_samples.ts`, and IntelliSense: `catalog/` (what each board offers, the
+  C++ scans and the providers) connected to Monaco by `monaco_intellisense.ts`. Monaco is
   loaded the first time the code view opens (`monaco_loader.ts` → `monaco_setup.ts`, which picks Monaco's
   features and the C++ language). Emits "has become unsaved" events back to the IDE.
 - **Supporting modules** — `logging/` (event logger + event names), `user/` (cookie consent/info),

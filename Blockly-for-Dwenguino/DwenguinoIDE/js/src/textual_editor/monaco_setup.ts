@@ -37,13 +37,13 @@ import "monaco-editor/features/wordPartOperations/register";
 
 import "monaco-editor/languages/definitions/cpp/register";
 
-import { registerCppCompletions } from "./cpp_completions";
+import { registerIntelliSense } from "./monaco_intellisense";
 
 // The editor worker (word suggestions, diffs) is the only worker: C++ has no language worker.
 (self as any).MonacoEnvironment = {
     getWorker: () => new Worker(new URL("monaco-editor/editor/editor.worker", import.meta.url)),
 };
 
-registerCppCompletions(monaco);
+registerIntelliSense(monaco);
 
 export { monaco };

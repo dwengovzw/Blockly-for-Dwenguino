@@ -8,6 +8,7 @@
  * to xliff/<lang>.xlf and run `npx lit-localize build`.
  */
 import { msg } from "@lit/localize";
+import { CODE_MESSAGES } from "./ide_code_messages";
 
 export const IDE_MESSAGES: Record<string, () => string> = {
     "uf2HelpTitle": () => msg("Put the program on your board", { id: "uf2HelpTitle" }),
@@ -428,6 +429,7 @@ export const IDE_MESSAGES: Record<string, () => string> = {
     "unsavedChangesInCloud": () => msg("There are unsaved changes in the cloud. Click the save button to save your changes.", { id: "unsavedChangesInCloud" }),
     "rotation": () => msg("Rotation", { id: "rotation" }),
     "scale": () => msg("Scale", { id: "scale" }),
+    ...CODE_MESSAGES,
 };
 
 /** Texts Dwengo sets in Blockly.Msg, by Blockly.Msg key. */

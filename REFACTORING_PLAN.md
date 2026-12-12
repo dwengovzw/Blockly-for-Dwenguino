@@ -48,7 +48,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A6 Privacy | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. |
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
-| A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5–A9.7 not started. |
+| A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on branch `feat/a9.5-intellisense`. A9.6–A9.7 not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -429,7 +429,7 @@ left out of A8. It is still jQuery with inline styles, and the editor itself is 
 | A9.2 | ✅ **Monaco current and smaller.** Upgrade `monaco-editor` (0.58 now) and its webpack plugin. If the plugin does not support the new version, use Monaco's own worker setup. Build only `cpp` and the features in use. Load Monaco with a dynamic `import()` the first time the code view opens, or when a program opens in text mode. | `npm audit` shows no Monaco/dompurify advisory; `dist` has one worker and no other language chunks; the IDE in blocks mode loads no Monaco code (bytes before and after in the PR); smoke test passes. |
 | A9.3 | ✅ **One editor with a model per tab.** One Monaco editor, one text model per tab, and each tab's cursor and scroll position kept when switching. Models are disposed on close. The editor follows its container (a `ResizeObserver` calling `editor.layout()`, as Blockly does since A8.4), and `fixedOverflowWidgets` keeps suggestions from being clipped. Blocks → Code reuses `blocks.cpp` while the student hasn't changed it, otherwise opens `blocks (2).cpp`. Remove the dead code and the broken copy fallback (the clipboard API works on https in every supported browser). The saved-state schema stays the same. | Unit tests for opening, renaming, closing and saving tabs and for a save/load round trip; in the browser check the editor always has its pane's size. |
 | A9.4 | ✅ **The code view in Lit + Vaadin, for every screen size.** A `dwengo-code-view` component with: a toolbar (copy, examples, font size − / +); file tabs (`vaadin-tabs`, keyboard-reachable, a labelled close button, rename in a text field, an unsaved marker); the editor; and below it an Output / Serial monitor panel (`vaadin-tabsheet`), resizable with the A8.4 split handle. Below 768 px the panel becomes a tab next to the editor, and Monaco drops the minimap and uses a larger font. A Monaco theme from the A8.2 tokens; the unsaved-tab question uses the A8.3 dialog. Document Monaco's Ctrl+M (Tab moves focus) next to the editor, so keyboard users are not trapped. All texts through `msg()`. | Usable at 360, 768 and 1024 px and on desktop (screenshots in the PR); the code view works with the keyboard alone; smoke test passes. |
-| A9.5 | **IntelliSense from a board catalog.** A typed catalog per board: functions, constants, classes with their public methods, signatures and a one-line description. A script generates a first version once from the board's headers (`backend/compilation/hardware/dwengo/<arch>/`, `board_libraries/`, the Arduino core), then it is curated by hand. Descriptions go through `msg()`, English and Dutch first. Providers: completion (global names; after `x.` the methods of `x`'s class, found by a simple scan for declarations such as `Servo x;` plus the library objects such as `dwenguinoLCD`), signature help on `(` and `,`, and hover. Keep the snippets (setup/loop skeleton, control structures). The catalog follows the board selector. Replaces the 199-item list. | Unit tests for the declaration scan and the providers; after `Servo s;`, typing `s.` lists only Servo's methods; `SW_N` and `LEDS` are suggested; V3-only libraries appear only for the V3. |
+| A9.5 | ✅ **IntelliSense from a board catalog.** A typed catalog per board: functions, constants, classes with their public methods, signatures and a one-line description. A script generates a first version once from the board's headers (`backend/compilation/hardware/dwengo/<arch>/`, `board_libraries/`, the Arduino core), then it is curated by hand. Descriptions go through `msg()`, English and Dutch first. Providers: completion (global names; after `x.` the methods of `x`'s class, found by a simple scan for declarations such as `Servo x;` plus the library objects such as `dwenguinoLCD`), signature help on `(` and `,`, and hover. Keep the snippets (setup/loop skeleton, control structures). The catalog follows the board selector. Replaces the 199-item list. | Unit tests for the declaration scan and the providers; after `Servo s;`, typing `s.` lists only Servo's methods; `SW_N` and `LEDS` are suggested; V3-only libraries appear only for the V3. |
 | A9.6 | **Compile errors in the editor.** After a compile, turn the parsed errors (`explainCompileErrors`) into Monaco markers on the right tab: a squiggle on the line, with the student-friendly text on hover. Clicking an error in Output moves the cursor to its line. Markers clear at the next compile. Check that the line numbers match on all boards (arduino-cli adds `#line` directives when it preprocesses `.ino` files). | Unit tests for the mapping; a wrong program shows a squiggle on the right line for all three boards. |
 | A9.7 | *Optional:* Monaco's own menus in the IDE language, for the languages Monaco has translations for, if the Monaco version in use supports loading them. | The editor's context menu is in Dutch on the Dutch page. |
 
@@ -539,6 +539,42 @@ one editor that resizes. A9.5 and A9.6 are independent of A9.4.
 >     on narrow screens.
 >   - Cost: the dashboards bundle grows by 20 KB (4.4 KB gzipped).
 > - **Not done:** the serial monitor is still the prebuilt, English element (its source is not in this repo).
+
+> **How A9.5 was done (12 December):**
+> - **The catalog** (`textual_editor/catalog/catalog.ts`, types in `types.ts`): functions with their overloads,
+>   constants, classes (constructors, public methods, base class, header) and the library objects (`Serial`,
+>   `dwenguinoLCD`, `Wire`, `EEPROM`, `WiFi`). An entry or a method can list the boards that have it. Classes that
+>   students only reach through an object (`HardwareSerial`, `BufferedLCD`, ...) are marked internal, so they are
+>   not suggested as types. Signatures use readable parameter names. The snippets of the old list are kept.
+> - **The script** `backend/compilation/scripts/extract_code_catalog.mjs` lists what each board's headers declare
+>   (core, variant and the bundled libraries), as text or JSON. It was used once for the first version; run it
+>   again after adding a board or a library, and compare by hand. It misses names that are only macros, such as
+>   `Serial` on the V3 and the Halberd.
+> - **Reading the program** (`catalog/cpp_text.ts`): no parser, a few scans. Comments and strings are blanked
+>   first. Declarations such as `Servo s;`, `Servo a, b;`, `NewPing sonar(...);` and `DCMotor m[2];` give each
+>   variable its class; parameter lists don't count, because a declaration must end with `;`. Also: `x.` or
+>   `x->` before the cursor, and the call the cursor is in, with the argument it is at.
+> - **Providers** (`catalog/intellisense.ts`, without Monaco; `monaco_intellisense.ts` connects it):
+>   - Completion: after `x.`, only the methods of `x`'s class, base classes included, and nothing when the
+>     class is unknown. Otherwise functions, constants, classes, objects, the board's pins (their C++ names, with
+>     what each pin can do), keywords and snippets. After `#include <`, the board's headers. Nothing inside
+>     comments and strings.
+>   - Signature help on `(` and `,`: overloads, the active parameter, and constructors for `NewPing sonar(`.
+>   - Hover: the signatures as C++ and the description; for `s.write`, the method of `s`'s class.
+> - **The board:** each request reads the board from `DwenguinoPins` (`catalog/board_context.ts`).
+>   `setCurrentBoard` already passes the selected board there, so the IDE code needed no change.
+> - **Texts:** 180 descriptions in `dashboards/js/src/localization/ide_code_messages.ts` (ids `code.<name>` and
+>   `code.<Class>.<method>`), part of `IDE_MESSAGES`, in English and Dutch.
+> - **Removed:** `cpp_completions.ts`. Its `LiquidCrystal`, `SPIClass`, `SoftwareSerial` and `dht` entries are
+>   not in the catalog; add a class there if students need one.
+> - **Checks:**
+>   - Unit tests (50): the scans, the providers per board, the Monaco side with a fake Monaco, and the catalog
+>     itself (every entry has a text; bases and objects name existing classes).
+>   - In the browser (Dutch page): after `Servo s;`, `s.` lists Servo's six methods. Parameter hints show while
+>     typing `tone(` and `s.write(`, and close after leaving the call. `SW_` lists the five buttons and `LED`
+>     includes `LEDS`. `WiFi` appears only after switching the board selector to the V3. Nothing is suggested in
+>     a comment. Hovering `delay` shows its signature and Dutch description.
+>   - Cost: the lazily loaded Monaco chunk (dev build) is 79 KB; the main bundles are unchanged.
 
 ## What we are deliberately **not** doing
 - No new editor shell or framework rewrite. No microservices beyond the compile worker. No Kubernetes.

@@ -2109,6 +2109,546 @@ Intentas dibujar fuera de la página</target>
 <trans-unit id="codeEditorLabel">
   <source>Code editor. Ctrl+M (on a Mac: Ctrl+Shift+M) switches the Tab key between indenting and moving to the next button.</source>
 </trans-unit>
+<trans-unit id="code.pin">
+  <source>Pin: %1</source>
+</trans-unit>
+<trans-unit id="code.pin.digital">
+  <source>digital in/out</source>
+</trans-unit>
+<trans-unit id="code.pin.pwm">
+  <source>PWM (analogWrite)</source>
+</trans-unit>
+<trans-unit id="code.pin.analog">
+  <source>analog input (analogRead)</source>
+</trans-unit>
+<trans-unit id="code.pin.servo">
+  <source>servo</source>
+</trans-unit>
+<trans-unit id="code.pin.tone">
+  <source>tone</source>
+</trans-unit>
+<trans-unit id="code.pinMode">
+  <source>Makes a pin an INPUT, an OUTPUT or an INPUT_PULLUP.</source>
+</trans-unit>
+<trans-unit id="code.digitalWrite">
+  <source>Turns a digital pin on (HIGH) or off (LOW).</source>
+</trans-unit>
+<trans-unit id="code.digitalRead">
+  <source>Reads a digital pin: HIGH or LOW.</source>
+</trans-unit>
+<trans-unit id="code.analogRead">
+  <source>Reads the voltage on an analog pin as a number (0 to 1023 on the Dwenguino).</source>
+</trans-unit>
+<trans-unit id="code.analogReadMilliVolts">
+  <source>Reads the voltage on an analog pin in millivolts.</source>
+</trans-unit>
+<trans-unit id="code.analogWrite">
+  <source>Sends a PWM signal from 0 (always off) to 255 (always on) to a PWM pin.</source>
+</trans-unit>
+<trans-unit id="code.analogReference">
+  <source>Chooses the reference voltage of analogRead.</source>
+</trans-unit>
+<trans-unit id="code.tone">
+  <source>Plays a tone with this frequency (in hertz) on a pin, such as BUZZER, optionally for a number of milliseconds.</source>
+</trans-unit>
+<trans-unit id="code.noTone">
+  <source>Stops the tone on a pin.</source>
+</trans-unit>
+<trans-unit id="code.delay">
+  <source>Waits this many milliseconds.</source>
+</trans-unit>
+<trans-unit id="code.delayMicroseconds">
+  <source>Waits this many microseconds.</source>
+</trans-unit>
+<trans-unit id="code.millis">
+  <source>The number of milliseconds since the program started.</source>
+</trans-unit>
+<trans-unit id="code.micros">
+  <source>The number of microseconds since the program started.</source>
+</trans-unit>
+<trans-unit id="code.pulseIn">
+  <source>Measures how long a pulse (HIGH or LOW) on a pin lasts, in microseconds.</source>
+</trans-unit>
+<trans-unit id="code.shiftIn">
+  <source>Reads a byte one bit at a time, with a clock pin.</source>
+</trans-unit>
+<trans-unit id="code.shiftOut">
+  <source>Sends a byte one bit at a time, with a clock pin.</source>
+</trans-unit>
+<trans-unit id="code.bitRead">
+  <source>The value (0 or 1) of one bit of a number.</source>
+</trans-unit>
+<trans-unit id="code.bitWrite">
+  <source>Sets one bit of a variable to 0 or 1.</source>
+</trans-unit>
+<trans-unit id="code.bitSet">
+  <source>Sets one bit of a variable to 1.</source>
+</trans-unit>
+<trans-unit id="code.bitClear">
+  <source>Sets one bit of a variable to 0.</source>
+</trans-unit>
+<trans-unit id="code.bit">
+  <source>The number with only bit n set: 1, 2, 4, 8, ...</source>
+</trans-unit>
+<trans-unit id="code.lowByte">
+  <source>The lowest byte of a number.</source>
+</trans-unit>
+<trans-unit id="code.highByte">
+  <source>The second-lowest byte of a number.</source>
+</trans-unit>
+<trans-unit id="code.attachInterrupt">
+  <source>Runs a function as soon as a pin changes (CHANGE, RISING or FALLING).</source>
+</trans-unit>
+<trans-unit id="code.detachInterrupt">
+  <source>Stops the interrupt set with attachInterrupt.</source>
+</trans-unit>
+<trans-unit id="code.digitalPinToInterrupt">
+  <source>The interrupt number of a pin, for attachInterrupt.</source>
+</trans-unit>
+<trans-unit id="code.interrupts">
+  <source>Turns interrupts back on.</source>
+</trans-unit>
+<trans-unit id="code.noInterrupts">
+  <source>Turns interrupts off.</source>
+</trans-unit>
+<trans-unit id="code.min">
+  <source>The smaller of two numbers.</source>
+</trans-unit>
+<trans-unit id="code.max">
+  <source>The larger of two numbers.</source>
+</trans-unit>
+<trans-unit id="code.abs">
+  <source>The absolute value of a number: without its minus sign.</source>
+</trans-unit>
+<trans-unit id="code.constrain">
+  <source>Keeps a number between a lowest and a highest value.</source>
+</trans-unit>
+<trans-unit id="code.map">
+  <source>Converts a number from one range to another, e.g. 0 to 1023 into 0 to 255.</source>
+</trans-unit>
+<trans-unit id="code.pow">
+  <source>A number to a power.</source>
+</trans-unit>
+<trans-unit id="code.sqrt">
+  <source>The square root of a number.</source>
+</trans-unit>
+<trans-unit id="code.sq">
+  <source>The square of a number.</source>
+</trans-unit>
+<trans-unit id="code.round">
+  <source>A number rounded to the nearest whole number.</source>
+</trans-unit>
+<trans-unit id="code.sin">
+  <source>The sine of an angle in radians.</source>
+</trans-unit>
+<trans-unit id="code.cos">
+  <source>The cosine of an angle in radians.</source>
+</trans-unit>
+<trans-unit id="code.tan">
+  <source>The tangent of an angle in radians.</source>
+</trans-unit>
+<trans-unit id="code.radians">
+  <source>Converts degrees to radians.</source>
+</trans-unit>
+<trans-unit id="code.degrees">
+  <source>Converts radians to degrees.</source>
+</trans-unit>
+<trans-unit id="code.random">
+  <source>A random whole number from min up to, but not including, max.</source>
+</trans-unit>
+<trans-unit id="code.randomSeed">
+  <source>Starts the random numbers from a value, e.g. analogRead of a free pin.</source>
+</trans-unit>
+<trans-unit id="code.isDigit">
+  <source>Whether a character is a digit (0 to 9).</source>
+</trans-unit>
+<trans-unit id="code.isAlpha">
+  <source>Whether a character is a letter.</source>
+</trans-unit>
+<trans-unit id="code.isAlphaNumeric">
+  <source>Whether a character is a letter or a digit.</source>
+</trans-unit>
+<trans-unit id="code.isSpace">
+  <source>Whether a character is white space: a space, a tab or a new line.</source>
+</trans-unit>
+<trans-unit id="code.isUpperCase">
+  <source>Whether a character is a capital letter.</source>
+</trans-unit>
+<trans-unit id="code.isLowerCase">
+  <source>Whether a character is a small letter.</source>
+</trans-unit>
+<trans-unit id="code.initDwenguino">
+  <source>Prepares the board: the LCD, the LEDs, the buttons and the buzzer. Call it first in setup().</source>
+</trans-unit>
+<trans-unit id="code.HIGH">
+  <source>On: the pin is at the supply voltage.</source>
+</trans-unit>
+<trans-unit id="code.LOW">
+  <source>Off: the pin is at 0 V.</source>
+</trans-unit>
+<trans-unit id="code.INPUT">
+  <source>pinMode: the pin reads.</source>
+</trans-unit>
+<trans-unit id="code.OUTPUT">
+  <source>pinMode: the pin drives something, such as a LED.</source>
+</trans-unit>
+<trans-unit id="code.INPUT_PULLUP">
+  <source>pinMode: the pin reads and is HIGH when nothing pulls it low.</source>
+</trans-unit>
+<trans-unit id="code.CHANGE">
+  <source>attachInterrupt: whenever the pin changes.</source>
+</trans-unit>
+<trans-unit id="code.RISING">
+  <source>attachInterrupt: when the pin goes from LOW to HIGH.</source>
+</trans-unit>
+<trans-unit id="code.FALLING">
+  <source>attachInterrupt: when the pin goes from HIGH to LOW.</source>
+</trans-unit>
+<trans-unit id="code.LSBFIRST">
+  <source>shiftIn and shiftOut: the lowest bit first.</source>
+</trans-unit>
+<trans-unit id="code.MSBFIRST">
+  <source>shiftIn and shiftOut: the highest bit first.</source>
+</trans-unit>
+<trans-unit id="code.DEC">
+  <source>print: in decimal.</source>
+</trans-unit>
+<trans-unit id="code.HEX">
+  <source>print: in hexadecimal.</source>
+</trans-unit>
+<trans-unit id="code.BIN">
+  <source>print: in binary.</source>
+</trans-unit>
+<trans-unit id="code.PI">
+  <source>The number pi: 3.14159...</source>
+</trans-unit>
+<trans-unit id="code.HALF_PI">
+  <source>Half of pi.</source>
+</trans-unit>
+<trans-unit id="code.TWO_PI">
+  <source>Twice pi.</source>
+</trans-unit>
+<trans-unit id="code.PRESSED">
+  <source>What digitalRead gives for a button that is pressed, such as SW_N.</source>
+</trans-unit>
+<trans-unit id="code.LEDS">
+  <source>The eight LEDs as one byte: LEDS = 0b10101010 turns on every other LED.</source>
+</trans-unit>
+<trans-unit id="code.MOTOR_PWM">
+  <source>The speed (PWM) pin of a motor connector, for DCMotor.</source>
+</trans-unit>
+<trans-unit id="code.MOTOR_DIR">
+  <source>The direction pin of a motor connector, for DCMotor.</source>
+</trans-unit>
+<trans-unit id="code.Print">
+  <source>Printing text and numbers.</source>
+</trans-unit>
+<trans-unit id="code.Print.print">
+  <source>Prints a value: text, a number or a character. A second value chooses DEC, HEX or BIN, or the decimals of a float.</source>
+</trans-unit>
+<trans-unit id="code.Print.println">
+  <source>Prints a value and then goes to a new line.</source>
+</trans-unit>
+<trans-unit id="code.Print.write">
+  <source>Sends one byte as it is.</source>
+</trans-unit>
+<trans-unit id="code.Stream">
+  <source>Reading incoming data.</source>
+</trans-unit>
+<trans-unit id="code.Stream.available">
+  <source>The number of bytes that came in and were not read yet.</source>
+</trans-unit>
+<trans-unit id="code.Stream.read">
+  <source>Reads the next byte, or -1 if there is none.</source>
+</trans-unit>
+<trans-unit id="code.Stream.peek">
+  <source>The next byte, without reading it.</source>
+</trans-unit>
+<trans-unit id="code.Stream.setTimeout">
+  <source>How long parseInt, readString, ... wait for data, in milliseconds.</source>
+</trans-unit>
+<trans-unit id="code.Stream.parseInt">
+  <source>Reads the next whole number.</source>
+</trans-unit>
+<trans-unit id="code.Stream.parseFloat">
+  <source>Reads the next decimal number.</source>
+</trans-unit>
+<trans-unit id="code.Stream.readString">
+  <source>Reads all incoming characters as a String.</source>
+</trans-unit>
+<trans-unit id="code.Stream.readStringUntil">
+  <source>Reads characters up to this character.</source>
+</trans-unit>
+<trans-unit id="code.HardwareSerial">
+  <source>The serial port.</source>
+</trans-unit>
+<trans-unit id="code.HardwareSerial.begin">
+  <source>Opens the serial port at this speed in baud, e.g. 9600.</source>
+</trans-unit>
+<trans-unit id="code.HardwareSerial.end">
+  <source>Closes the serial port.</source>
+</trans-unit>
+<trans-unit id="code.HardwareSerial.flush">
+  <source>Waits until everything is sent.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD">
+  <source>The LCD of the board.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.clear">
+  <source>Clears the screen and puts the cursor top left.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.home">
+  <source>Puts the cursor top left.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.setCursor">
+  <source>Puts the cursor at a column (0 to 15) and a row (0 or 1).</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.backlightOn">
+  <source>Turns the backlight on.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.backlightOff">
+  <source>Turns the backlight off.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.display">
+  <source>Shows the text again after noDisplay.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.noDisplay">
+  <source>Hides the text, without clearing it.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.cursor">
+  <source>Shows the cursor as a line.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.noCursor">
+  <source>Hides the cursor.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.blink">
+  <source>Shows the cursor as a blinking block.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.noBlink">
+  <source>Stops the blinking cursor.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.scrollDisplayLeft">
+  <source>Moves all text one position to the left.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.scrollDisplayRight">
+  <source>Moves all text one position to the right.</source>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.createChar">
+  <source>Makes a character of your own (location 0 to 7) from eight rows of five pixels.</source>
+</trans-unit>
+<trans-unit id="code.DCMotor">
+  <source>A DC motor on a motor connector: DCMotor motor(MOTOR_1_0, MOTOR_1_1);</source>
+</trans-unit>
+<trans-unit id="code.DCMotor.init">
+  <source>Prepares the motor's pins. Call it in setup().</source>
+</trans-unit>
+<trans-unit id="code.DCMotor.setSpeed">
+  <source>Sets the speed from -255 (full speed backwards) to 255 (full speed forwards); 0 stops.</source>
+</trans-unit>
+<trans-unit id="code.Servo">
+  <source>A servo motor: Servo servo; then servo.attach(SERVO_1);</source>
+</trans-unit>
+<trans-unit id="code.Servo.attach">
+  <source>Connects the servo to a pin, such as SERVO_1.</source>
+</trans-unit>
+<trans-unit id="code.Servo.write">
+  <source>Turns the servo to an angle from 0 to 180 degrees.</source>
+</trans-unit>
+<trans-unit id="code.Servo.writeMicroseconds">
+  <source>Sets the servo's pulse width in microseconds (about 1000 to 2000).</source>
+</trans-unit>
+<trans-unit id="code.Servo.read">
+  <source>The last angle written to the servo.</source>
+</trans-unit>
+<trans-unit id="code.Servo.attached">
+  <source>Whether the servo is connected to a pin.</source>
+</trans-unit>
+<trans-unit id="code.Servo.detach">
+  <source>Disconnects the servo from its pin.</source>
+</trans-unit>
+<trans-unit id="code.NewPing">
+  <source>An ultrasonic distance sensor: NewPing sonar(SONAR_1_TRIG, SONAR_1_ECHO, 200);</source>
+</trans-unit>
+<trans-unit id="code.NewPing.ping">
+  <source>Sends a ping: the echo time in microseconds, 0 when nothing is in range.</source>
+</trans-unit>
+<trans-unit id="code.NewPing.ping_cm">
+  <source>The distance in centimetres, 0 when nothing is in range.</source>
+</trans-unit>
+<trans-unit id="code.NewPing.ping_in">
+  <source>The distance in inches, 0 when nothing is in range.</source>
+</trans-unit>
+<trans-unit id="code.NewPing.ping_median">
+  <source>The median echo time of several pings, in microseconds: steadier than one ping.</source>
+</trans-unit>
+<trans-unit id="code.NewPing.convert_cm">
+  <source>Converts an echo time to centimetres.</source>
+</trans-unit>
+<trans-unit id="code.TwoWire">
+  <source>The I2C bus.</source>
+</trans-unit>
+<trans-unit id="code.TwoWire.begin">
+  <source>Starts the I2C bus.</source>
+</trans-unit>
+<trans-unit id="code.TwoWire.setClock">
+  <source>Sets the speed of the bus in hertz, e.g. 400000.</source>
+</trans-unit>
+<trans-unit id="code.TwoWire.beginTransmission">
+  <source>Starts a message to the device with this address.</source>
+</trans-unit>
+<trans-unit id="code.TwoWire.endTransmission">
+  <source>Sends the message: 0 when it worked.</source>
+</trans-unit>
+<trans-unit id="code.TwoWire.requestFrom">
+  <source>Asks a device for a number of bytes; read them with available() and read().</source>
+</trans-unit>
+<trans-unit id="code.TwoWire.onReceive">
+  <source>Runs a function when this board receives data as an I2C device.</source>
+</trans-unit>
+<trans-unit id="code.TwoWire.onRequest">
+  <source>Runs a function when this board is asked for data as an I2C device.</source>
+</trans-unit>
+<trans-unit id="code.EEPROMClass">
+  <source>Memory that keeps its values when the board is off.</source>
+</trans-unit>
+<trans-unit id="code.EEPROMClass.read">
+  <source>Reads the byte at an address.</source>
+</trans-unit>
+<trans-unit id="code.EEPROMClass.write">
+  <source>Writes a byte to an address.</source>
+</trans-unit>
+<trans-unit id="code.EEPROMClass.update">
+  <source>Writes a byte to an address only if it differs, which saves the memory.</source>
+</trans-unit>
+<trans-unit id="code.EEPROMClass.begin">
+  <source>Prepares this many bytes of memory. Call it before read and write.</source>
+</trans-unit>
+<trans-unit id="code.EEPROMClass.commit">
+  <source>Saves what write changed.</source>
+</trans-unit>
+<trans-unit id="code.String">
+  <source>A piece of text you can change.</source>
+</trans-unit>
+<trans-unit id="code.String.length">
+  <source>The number of characters.</source>
+</trans-unit>
+<trans-unit id="code.String.charAt">
+  <source>The character at a position (from 0).</source>
+</trans-unit>
+<trans-unit id="code.String.indexOf">
+  <source>The position of a character or text, -1 when it is not there.</source>
+</trans-unit>
+<trans-unit id="code.String.substring">
+  <source>The part from a position, up to but not including the second position.</source>
+</trans-unit>
+<trans-unit id="code.String.toInt">
+  <source>The text as a whole number.</source>
+</trans-unit>
+<trans-unit id="code.String.toFloat">
+  <source>The text as a decimal number.</source>
+</trans-unit>
+<trans-unit id="code.String.trim">
+  <source>Removes spaces at the start and the end.</source>
+</trans-unit>
+<trans-unit id="code.String.toUpperCase">
+  <source>Makes all letters capitals.</source>
+</trans-unit>
+<trans-unit id="code.String.toLowerCase">
+  <source>Makes all letters small letters.</source>
+</trans-unit>
+<trans-unit id="code.String.equals">
+  <source>Whether two texts are the same.</source>
+</trans-unit>
+<trans-unit id="code.String.startsWith">
+  <source>Whether the text starts with another text.</source>
+</trans-unit>
+<trans-unit id="code.WiFiClass">
+  <source>The Wi-Fi of the board.</source>
+</trans-unit>
+<trans-unit id="code.WiFiClass.begin">
+  <source>Connects to a Wi-Fi network with its name and password.</source>
+</trans-unit>
+<trans-unit id="code.WiFiClass.status">
+  <source>The state of the connection: WL_CONNECTED when connected.</source>
+</trans-unit>
+<trans-unit id="code.WiFiClass.localIP">
+  <source>The board's IP address on the network.</source>
+</trans-unit>
+<trans-unit id="code.WiFiClass.disconnect">
+  <source>Ends the connection.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper">
+  <source>Controls a gripper over Bluetooth (the Airo Gripper Protocol).</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.begin">
+  <source>Starts Bluetooth with a name that is unique in your lab, e.g. "gripper-left".</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.update">
+  <source>Handles commands and messages. Call it in every loop().</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.isConnected">
+  <source>Whether a computer is connected.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.configureAxis">
+  <source>Declares an axis the gripper moves, before begin().</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.reportPosition">
+  <source>Reports the current position of an axis.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.setGrasped">
+  <source>Reports whether the gripper holds an object.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.setMoving">
+  <source>Reports whether the gripper is moving.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.commandDone">
+  <source>Reports that the current command is done.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.onOpen">
+  <source>Runs a function when the gripper must open.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.onClose">
+  <source>Runs a function when the gripper must close.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.onStop">
+  <source>Runs a function when the gripper must stop.</source>
+</trans-unit>
+<trans-unit id="code.Serial">
+  <source>The serial port to the computer: Serial.begin(9600); then Serial.println(...). See the serial monitor.</source>
+</trans-unit>
+<trans-unit id="code.dwenguinoLCD">
+  <source>The LCD of the board: dwenguinoLCD.print("Hello");</source>
+</trans-unit>
+<trans-unit id="code.Wire">
+  <source>The I2C bus, for sensors and other chips.</source>
+</trans-unit>
+<trans-unit id="code.EEPROM">
+  <source>Memory that keeps its values when the board is off.</source>
+</trans-unit>
+<trans-unit id="code.WiFi">
+  <source>The Wi-Fi of the Dwenguino V3.</source>
+</trans-unit>
+<trans-unit id="code.snippet.program">
+  <source>A program: setup() runs once, then loop() runs again and again.</source>
+</trans-unit>
+<trans-unit id="code.snippet.if">
+  <source>Does something only if a condition is true.</source>
+</trans-unit>
+<trans-unit id="code.snippet.ifElse">
+  <source>Does one thing if a condition is true, and another if not.</source>
+</trans-unit>
+<trans-unit id="code.snippet.for">
+  <source>Repeats something a number of times.</source>
+</trans-unit>
+<trans-unit id="code.snippet.while">
+  <source>Repeats something as long as a condition is true.</source>
+</trans-unit>
+<trans-unit id="code.snippet.switch">
+  <source>Chooses what to do from the value of a variable.</source>
+</trans-unit>
+<trans-unit id="code.snippet.function">
+  <source>A function of your own.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>
