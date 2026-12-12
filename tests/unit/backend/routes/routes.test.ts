@@ -5,7 +5,7 @@
 // Route tests (REFACTORING_PLAN.md, A4.2) with the app set up as in production: routes need a
 // login, and saved programs stay with their owners.
 
-import { describe, expect, it, beforeEach } from '@jest/globals';
+import { describe, expect, it, beforeEach, jest } from '@jest/globals';
 import request from 'supertest';
 import { ctx, useApp, sessionCookie, loginCookie, signToken, createUser, program } from './route_helpers';
 
@@ -120,6 +120,17 @@ describe('error answers (A10.5): a status with {message} as JSON', () => {
         expectError(await request(app()).post('/openTextualProgram').type('form').send({ state: '{not json' }), 400);
     });
 
+    it('answers 500 when an async handler fails unexpectedly (Express 5 passes it on, A10.10)', async () => {
+        const find = jest.spyOn(ctx.SavedState, 'find').mockImplementationOnce((() => Promise.reject(new Error('database down'))) as any);
+        try {
+            const res = await request(app()).get('/savedstates/all').set('Cookie', loginCookie(alice));
+            expectError(res, 500);
+            expect(res.body.message).not.toContain('database down');
+        } finally {
+            find.mockRestore();
+        }
+    });
+
     it('answers 400 for a body that is not valid JSON', async () => {
         const res = await request(app()).post('/savedstates/save').set('Cookie', loginCookie(alice))
             .set('Content-Type', 'application/json').send('{"name": ');
@@ -206,6 +217,12 @@ describe('routes switched off in production', () => {
 describe('dashboard page in production', () => {
     it('tells the dashboard that class groups and portfolios are off', async () => {
         const res = await request(app()).get('/dashboard/home');
+        expect(res.text).toContain('features: { classroom: false }');
+    });
+
+    it.each(['/dashboard', '/dashboard/', '/dashboard/portfolios/mine'])('serves the dashboard app at %s', async (path) => {
+        const res = await request(app()).get(path);
+        expect(res.status).toBe(200);
         expect(res.text).toContain('features: { classroom: false }');
     });
 });

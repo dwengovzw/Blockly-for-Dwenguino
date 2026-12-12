@@ -10,8 +10,8 @@ let dashboardRouter = express.Router();
 dashboardRouter.use('/assets', express.static(path.resolve("Blockly-for-Dwenguino", "dashboards", "assets" )))
 
 
-dashboardRouter.get(":splat(*)", (req, res) => {
-  // req.params.rest contains the path
+// Every other path under /dashboard is a page of the dashboard app, which routes on the client.
+dashboardRouter.get("/{*splat}", (req, res) => {
   res.render("dashboard.ejs", {
     base_url: settings.serverUrl,
     classroom: settings.classroomFeatures,

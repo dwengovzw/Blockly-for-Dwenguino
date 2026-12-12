@@ -21,8 +21,9 @@ function routes(stack, prefix = ''): { method: string, path: string, handlers: s
                 found.push({ method, path: prefix + layer.route.path, handlers: layer.route.stack.map((l) => l.name) });
             }
         } else if (layer.name === 'router' && layer.handle?.stack) {
-            const mount = layer.regexp.source.replace('^\\', '').replace('\\/?(?=\\/|$)', '').replace(/\\\//g, '/');
-            found.push(...routes(layer.handle.stack, prefix + (mount === '^' ? '' : mount)));
+            // Express 5 keeps the path a router is mounted at in rawPath ("/" for app.use(router)).
+            const mount = typeof layer.rawPath === 'string' && layer.rawPath !== '/' ? layer.rawPath : '';
+            found.push(...routes(layer.handle.stack, prefix + mount));
         }
     }
     return found;
@@ -33,7 +34,7 @@ describe('schemas on every route with a body', () => {
     const withoutSchema = (path: string) => path.includes('/utilities/');
 
     it('puts validateBody on every POST and PUT route, and on DELETE /user/account', () => {
-        const all = routes(app()._router.stack);
+        const all = routes(app().router.stack);
         expect(all.length).toBeGreaterThan(20);
         const needing = all.filter((r) => (['post', 'put'].includes(r.method) || r.path === '/user/account') && !withoutSchema(r.path));
         const missing = needing.filter((r) => !r.handlers.includes('validateRequestBody')).map((r) => `${r.method} ${r.path}`);
