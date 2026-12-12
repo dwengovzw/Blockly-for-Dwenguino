@@ -381,11 +381,13 @@ img, svg {
     opacity: 0;
     pointer-events: none;
 }
+/* The pictures are not square (most are portrait): fit them in the box instead of stretching them. */
 #sim_scenarios .scenario_image {
     width: 40px;
     height: 40px;
     min-width: 0;
     min-height: 0;
+    object-fit: contain;
 }
 
 /* Question about analytics, until the user chooses */
@@ -640,6 +642,44 @@ img, svg {
     background: var(--dwengo-primary-hover);
 }
 
+/* Social robot: the "− 0 +" under each component. It is a <fieldset>, whose browser border, padding and
+   margin Bootstrap's reset used to remove (gone since A8.3). A gap keeps it off the picture. */
+.rc_options {
+    margin-top: var(--dwengo-space-xs);
+}
+.rc_options fieldset {
+    display: flex;
+    align-items: stretch;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.rc_options .component_item_input {
+    margin: 0;
+    padding: 2px var(--dwengo-space-xs);
+    font: inherit;
+    font-size: var(--dwengo-font-size-s);
+    line-height: 1.5;
+}
+.rc_options .component_item_input.input-number {
+    flex: 1 1 auto;
+    width: 2.5em;
+    min-width: 0;
+    text-align: center;
+}
+.rc_options .btn-number {
+    flex: none;
+    cursor: pointer;
+}
+.rc_options .btn-number:hover:not(:disabled) {
+    background: var(--dwengo-green-light);
+}
+.rc_options .btn-number:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
 /* The code view (A9.4): <dwengo-code-view> lays it out; these are the parts the IDE puts in it. */
 #editor_pane_editor {
     position: relative;
@@ -687,8 +727,11 @@ img, svg {
     outline: 2px solid var(--dwengo-green);
     outline-offset: 2px;
 }
+/* The serial monitor is a column of its own (menu bar, output, send/connect bar): keep it a flex column,
+   so the output takes the free height and the connect bar stays at the bottom even without data. */
 #db_code_pane serial-monitor {
-    display: block;
+    display: flex;
+    flex-direction: column;
     overflow: auto;
 }
 

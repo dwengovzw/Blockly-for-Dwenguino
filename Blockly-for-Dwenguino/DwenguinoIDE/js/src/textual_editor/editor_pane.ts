@@ -35,7 +35,9 @@ class EditorPane{
         // The editor fills this box whatever its size: the box gets its size from the layout, never
         // from the editor inside it, so the editor can follow the pane when it grows or shrinks.
         this._editorHost = document.createElement("div");
-        this._editorHost.className = "textual-editor-host";
+        // "monaco-component": Monaco defines its theme colours (--vscode-*) on that class. Its context menu
+        // lives in a shadow root hosted in this box, outside .monaco-editor, and inherits them only from here.
+        this._editorHost.className = "textual-editor-host monaco-component";
         this._editorHost.style.visibility = "hidden";
         editorContainer.append(this._editorHost);
 
