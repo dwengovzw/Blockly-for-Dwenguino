@@ -3,7 +3,9 @@ import { ClassGroup, IClassGroup } from "../models/class_group.model.js";
 import { AssignmentGroup } from "../models/assignment_group.model.js";
 import { User } from "../models/user.model.js"
 import { makeSharingCode } from "../utils/utils.js"
-import { badRequest, notFound } from "../middleware/errors.js";
+import { notFound } from "../middleware/errors.js";
+import type { Body } from "../validation/validate.js";
+import type { classGroupBody } from "../validation/schemas.js";
 
 // The fields of a user that a teacher sees in a class group.
 const MEMBER_FIELDS = ["firstname", "lastname", "uuid"];
@@ -47,12 +49,10 @@ class ClassGroupController {
 
     /** Adds a class group with the logged-in teacher as owner. */
     static async add(req: Request, res: Response){
-        if (typeof req.body?.name !== "string" || req.body.name.trim() === "") {
-            throw badRequest("A class group needs a name")
-        }
+        const body: Body<typeof classGroupBody> = req.body
         const cg: IClassGroup = {
-            name: req.body.name.trim(),
-            description: typeof req.body.description === "string" ? req.body.description : "",
+            name: body.name,
+            description: body.description ?? "",
             createdAt: new Date(),
             sharingCode: await getUniqueClassCode(),
             ownedBy: [req.user._id],
