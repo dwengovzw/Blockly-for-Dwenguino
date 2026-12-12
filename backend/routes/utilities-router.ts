@@ -1,7 +1,6 @@
 import express from 'express';
 import UtilController from '../controllers/util.controller.js';
 import { compileRateLimit } from '../middleware/rate_limits.js';
-import { asyncHandler } from '../middleware/errors.js';
 import type { BoardKey } from '../compile/compiler.js';
 
 let utilitiesRouter = express.Router();
@@ -17,8 +16,8 @@ const routes: [string, BoardKey][] = [
     ['/getDwenguinoV3Binary', 'dwenguino_v3'], // a file for the Dwenguino V3's TinyUF2 bootloader
 ];
 for (const [path, board] of routes) {
-    utilitiesRouter.get(path, asyncHandler((req, res) => UtilController.compileAndSend(req.query?.["code"], res, board)));
-    utilitiesRouter.post(path, asyncHandler((req, res) => UtilController.compileAndSend(req.body?.["code"], res, board)));
+    utilitiesRouter.get(path, (req, res) => UtilController.compileAndSend(req.query?.["code"], res, board));
+    utilitiesRouter.post(path, (req, res) => UtilController.compileAndSend(req.body?.["code"], res, board));
 }
 
 export { utilitiesRouter }

@@ -11,7 +11,7 @@ import type { NextFunction, Request, Response } from "express"
 import jwt_settings from "../config/jwt.config.js";
 import { settings } from "../config/settings.js";
 import { User } from "../models/user.model.js"
-import { asyncHandler, forbidden, notLoggedIn } from "./errors.js"
+import { forbidden, notLoggedIn } from "./errors.js"
 
 interface LoginToken {
     id?: string,
@@ -31,7 +31,7 @@ function readToken(req: Request): Promise<LoginToken | null> {
     });
 }
 
-const requireUser = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+const requireUser = async (req: Request, res: Response, next: NextFunction) => {
     const claims = await readToken(req);
     if (!claims?.id || !claims.platform) {
         res.locals.loggedIn = false;
@@ -47,7 +47,7 @@ const requireUser = asyncHandler(async (req: Request, res: Response, next: NextF
     req.user = user as Request["user"];
     res.locals.loggedIn = true;
     next();
-});
+};
 
 /**
  * Checks that the user (set by requireUser) has a certain role, or answers 403.
@@ -60,7 +60,7 @@ const roleCheck = (role: string) => (req: Request, res: Response, next: NextFunc
 };
 
 /** For pages: without a valid login, go to the login page and come back afterwards. */
-const verifyToken = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+const verifyToken = async (req: Request, res: Response, next: NextFunction) => {
     const claims = await readToken(req);
     if (!claims) {
         const originalRequestInfo = JSON.stringify({
@@ -74,12 +74,12 @@ const verifyToken = asyncHandler(async (req: Request, res: Response, next: NextF
     req.platform = claims.platform;
     res.locals.loggedIn = true;
     next();
-});
+};
 
 /** For pages that work with and without a login: only sets res.locals.loggedIn. */
-const checkIfUserIsLoggedIn = asyncHandler(async (req: Request, res: Response, next: NextFunction) => {
+const checkIfUserIsLoggedIn = async (req: Request, res: Response, next: NextFunction) => {
     res.locals.loggedIn = Boolean(await readToken(req));
     next();
-});
+};
 
 export { requireUser, roleCheck, verifyToken, checkIfUserIsLoggedIn }

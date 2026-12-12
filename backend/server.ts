@@ -109,6 +109,9 @@ if (settings.securityHeaders) {
 app.use(cookieParser());
 // Express's default of 100 kB refused larger saved programs and compile requests (BODY_LIMIT_KB).
 const bodyLimit = `${settings.bodyLimitKb}kb`;
+// Express 5 parses queries "simple" by default; keep "extended" (nested keys, as in Express 4), so
+// rejectOperatorKeys still sees ?uuid[$ne]=x as an operator and refuses it.
+app.set("query parser", "extended");
 app.use(express.json({ limit: bodyLimit })); //Used to parse JSON bodies
 app.use(express.urlencoded({ extended: true, limit: bodyLimit })); //Parse URL-encoded bodies
 app.use(rejectOperatorKeys); // Refuse MongoDB operators like ?uuid[$ne]=x in any input
