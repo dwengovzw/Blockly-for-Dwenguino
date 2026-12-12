@@ -2450,6 +2450,726 @@ Je probeert buiten het papier te tekenen</source>
   <source>Code editor. Ctrl+M (on a Mac: Ctrl+Shift+M) switches the Tab key between indenting and moving to the next button.</source>
   <target>Code-editor. Ctrl+M (op een Mac: Ctrl+Shift+M) laat de Tab-toets wisselen tussen inspringen en naar de volgende knop gaan.</target>
 </trans-unit>
+<trans-unit id="code.pin">
+  <source>Pin: %1</source>
+  <target>Pin: %1</target>
+</trans-unit>
+<trans-unit id="code.pin.digital">
+  <source>digital in/out</source>
+  <target>digitaal in/uit</target>
+</trans-unit>
+<trans-unit id="code.pin.pwm">
+  <source>PWM (analogWrite)</source>
+  <target>PWM (analogWrite)</target>
+</trans-unit>
+<trans-unit id="code.pin.analog">
+  <source>analog input (analogRead)</source>
+  <target>analoge ingang (analogRead)</target>
+</trans-unit>
+<trans-unit id="code.pin.servo">
+  <source>servo</source>
+  <target>servo</target>
+</trans-unit>
+<trans-unit id="code.pin.tone">
+  <source>tone</source>
+  <target>toon</target>
+</trans-unit>
+<trans-unit id="code.pinMode">
+  <source>Makes a pin an INPUT, an OUTPUT or an INPUT_PULLUP.</source>
+  <target>Maakt van een pin een INPUT, een OUTPUT of een INPUT_PULLUP.</target>
+</trans-unit>
+<trans-unit id="code.digitalWrite">
+  <source>Turns a digital pin on (HIGH) or off (LOW).</source>
+  <target>Zet een digitale pin aan (HIGH) of uit (LOW).</target>
+</trans-unit>
+<trans-unit id="code.digitalRead">
+  <source>Reads a digital pin: HIGH or LOW.</source>
+  <target>Leest een digitale pin: HIGH of LOW.</target>
+</trans-unit>
+<trans-unit id="code.analogRead">
+  <source>Reads the voltage on an analog pin as a number (0 to 1023 on the Dwenguino).</source>
+  <target>Leest de spanning op een analoge pin als een getal (0 tot 1023 op de Dwenguino).</target>
+</trans-unit>
+<trans-unit id="code.analogReadMilliVolts">
+  <source>Reads the voltage on an analog pin in millivolts.</source>
+  <target>Leest de spanning op een analoge pin in millivolt.</target>
+</trans-unit>
+<trans-unit id="code.analogWrite">
+  <source>Sends a PWM signal from 0 (always off) to 255 (always on) to a PWM pin.</source>
+  <target>Stuurt een PWM-signaal van 0 (altijd uit) tot 255 (altijd aan) naar een PWM-pin.</target>
+</trans-unit>
+<trans-unit id="code.analogReference">
+  <source>Chooses the reference voltage of analogRead.</source>
+  <target>Kiest de referentiespanning van analogRead.</target>
+</trans-unit>
+<trans-unit id="code.tone">
+  <source>Plays a tone with this frequency (in hertz) on a pin, such as BUZZER, optionally for a number of milliseconds.</source>
+  <target>Speelt een toon met deze frequentie (in hertz) op een pin, zoals BUZZER, eventueel gedurende een aantal milliseconden.</target>
+</trans-unit>
+<trans-unit id="code.noTone">
+  <source>Stops the tone on a pin.</source>
+  <target>Stopt de toon op een pin.</target>
+</trans-unit>
+<trans-unit id="code.delay">
+  <source>Waits this many milliseconds.</source>
+  <target>Wacht zoveel milliseconden.</target>
+</trans-unit>
+<trans-unit id="code.delayMicroseconds">
+  <source>Waits this many microseconds.</source>
+  <target>Wacht zoveel microseconden.</target>
+</trans-unit>
+<trans-unit id="code.millis">
+  <source>The number of milliseconds since the program started.</source>
+  <target>Het aantal milliseconden sinds het programma startte.</target>
+</trans-unit>
+<trans-unit id="code.micros">
+  <source>The number of microseconds since the program started.</source>
+  <target>Het aantal microseconden sinds het programma startte.</target>
+</trans-unit>
+<trans-unit id="code.pulseIn">
+  <source>Measures how long a pulse (HIGH or LOW) on a pin lasts, in microseconds.</source>
+  <target>Meet hoelang een puls (HIGH of LOW) op een pin duurt, in microseconden.</target>
+</trans-unit>
+<trans-unit id="code.shiftIn">
+  <source>Reads a byte one bit at a time, with a clock pin.</source>
+  <target>Leest een byte bit per bit in, met een klokpin.</target>
+</trans-unit>
+<trans-unit id="code.shiftOut">
+  <source>Sends a byte one bit at a time, with a clock pin.</source>
+  <target>Stuurt een byte bit per bit uit, met een klokpin.</target>
+</trans-unit>
+<trans-unit id="code.bitRead">
+  <source>The value (0 or 1) of one bit of a number.</source>
+  <target>De waarde (0 of 1) van één bit van een getal.</target>
+</trans-unit>
+<trans-unit id="code.bitWrite">
+  <source>Sets one bit of a variable to 0 or 1.</source>
+  <target>Zet één bit van een variabele op 0 of 1.</target>
+</trans-unit>
+<trans-unit id="code.bitSet">
+  <source>Sets one bit of a variable to 1.</source>
+  <target>Zet één bit van een variabele op 1.</target>
+</trans-unit>
+<trans-unit id="code.bitClear">
+  <source>Sets one bit of a variable to 0.</source>
+  <target>Zet één bit van een variabele op 0.</target>
+</trans-unit>
+<trans-unit id="code.bit">
+  <source>The number with only bit n set: 1, 2, 4, 8, ...</source>
+  <target>Het getal met alleen bit n op 1: 1, 2, 4, 8, ...</target>
+</trans-unit>
+<trans-unit id="code.lowByte">
+  <source>The lowest byte of a number.</source>
+  <target>De laagste byte van een getal.</target>
+</trans-unit>
+<trans-unit id="code.highByte">
+  <source>The second-lowest byte of a number.</source>
+  <target>De op één na laagste byte van een getal.</target>
+</trans-unit>
+<trans-unit id="code.attachInterrupt">
+  <source>Runs a function as soon as a pin changes (CHANGE, RISING or FALLING).</source>
+  <target>Voert een functie uit zodra een pin verandert (CHANGE, RISING of FALLING).</target>
+</trans-unit>
+<trans-unit id="code.detachInterrupt">
+  <source>Stops the interrupt set with attachInterrupt.</source>
+  <target>Stopt de interrupt die met attachInterrupt ingesteld werd.</target>
+</trans-unit>
+<trans-unit id="code.digitalPinToInterrupt">
+  <source>The interrupt number of a pin, for attachInterrupt.</source>
+  <target>Het interruptnummer van een pin, voor attachInterrupt.</target>
+</trans-unit>
+<trans-unit id="code.interrupts">
+  <source>Turns interrupts back on.</source>
+  <target>Zet interrupts weer aan.</target>
+</trans-unit>
+<trans-unit id="code.noInterrupts">
+  <source>Turns interrupts off.</source>
+  <target>Zet interrupts uit.</target>
+</trans-unit>
+<trans-unit id="code.min">
+  <source>The smaller of two numbers.</source>
+  <target>Het kleinste van twee getallen.</target>
+</trans-unit>
+<trans-unit id="code.max">
+  <source>The larger of two numbers.</source>
+  <target>Het grootste van twee getallen.</target>
+</trans-unit>
+<trans-unit id="code.abs">
+  <source>The absolute value of a number: without its minus sign.</source>
+  <target>De absolute waarde van een getal: zonder minteken.</target>
+</trans-unit>
+<trans-unit id="code.constrain">
+  <source>Keeps a number between a lowest and a highest value.</source>
+  <target>Houdt een getal tussen een laagste en een hoogste waarde.</target>
+</trans-unit>
+<trans-unit id="code.map">
+  <source>Converts a number from one range to another, e.g. 0 to 1023 into 0 to 255.</source>
+  <target>Zet een getal om van het ene bereik naar het andere, bv. 0 tot 1023 naar 0 tot 255.</target>
+</trans-unit>
+<trans-unit id="code.pow">
+  <source>A number to a power.</source>
+  <target>Een getal tot een macht.</target>
+</trans-unit>
+<trans-unit id="code.sqrt">
+  <source>The square root of a number.</source>
+  <target>De vierkantswortel van een getal.</target>
+</trans-unit>
+<trans-unit id="code.sq">
+  <source>The square of a number.</source>
+  <target>Het kwadraat van een getal.</target>
+</trans-unit>
+<trans-unit id="code.round">
+  <source>A number rounded to the nearest whole number.</source>
+  <target>Een getal afgerond op het dichtste gehele getal.</target>
+</trans-unit>
+<trans-unit id="code.sin">
+  <source>The sine of an angle in radians.</source>
+  <target>De sinus van een hoek in radialen.</target>
+</trans-unit>
+<trans-unit id="code.cos">
+  <source>The cosine of an angle in radians.</source>
+  <target>De cosinus van een hoek in radialen.</target>
+</trans-unit>
+<trans-unit id="code.tan">
+  <source>The tangent of an angle in radians.</source>
+  <target>De tangens van een hoek in radialen.</target>
+</trans-unit>
+<trans-unit id="code.radians">
+  <source>Converts degrees to radians.</source>
+  <target>Zet graden om naar radialen.</target>
+</trans-unit>
+<trans-unit id="code.degrees">
+  <source>Converts radians to degrees.</source>
+  <target>Zet radialen om naar graden.</target>
+</trans-unit>
+<trans-unit id="code.random">
+  <source>A random whole number from min up to, but not including, max.</source>
+  <target>Een willekeurig geheel getal van min tot, maar zonder, max.</target>
+</trans-unit>
+<trans-unit id="code.randomSeed">
+  <source>Starts the random numbers from a value, e.g. analogRead of a free pin.</source>
+  <target>Laat de willekeurige getallen starten van een waarde, bv. analogRead van een vrije pin.</target>
+</trans-unit>
+<trans-unit id="code.isDigit">
+  <source>Whether a character is a digit (0 to 9).</source>
+  <target>Of een teken een cijfer is (0 tot 9).</target>
+</trans-unit>
+<trans-unit id="code.isAlpha">
+  <source>Whether a character is a letter.</source>
+  <target>Of een teken een letter is.</target>
+</trans-unit>
+<trans-unit id="code.isAlphaNumeric">
+  <source>Whether a character is a letter or a digit.</source>
+  <target>Of een teken een letter of een cijfer is.</target>
+</trans-unit>
+<trans-unit id="code.isSpace">
+  <source>Whether a character is white space: a space, a tab or a new line.</source>
+  <target>Of een teken witruimte is: een spatie, een tab of een nieuwe regel.</target>
+</trans-unit>
+<trans-unit id="code.isUpperCase">
+  <source>Whether a character is a capital letter.</source>
+  <target>Of een teken een hoofdletter is.</target>
+</trans-unit>
+<trans-unit id="code.isLowerCase">
+  <source>Whether a character is a small letter.</source>
+  <target>Of een teken een kleine letter is.</target>
+</trans-unit>
+<trans-unit id="code.initDwenguino">
+  <source>Prepares the board: the LCD, the LEDs, the buttons and the buzzer. Call it first in setup().</source>
+  <target>Maakt het bord klaar: het lcd-scherm, de leds, de knoppen en de zoemer. Roep het als eerste op in setup().</target>
+</trans-unit>
+<trans-unit id="code.HIGH">
+  <source>On: the pin is at the supply voltage.</source>
+  <target>Aan: de pin staat op de voedingsspanning.</target>
+</trans-unit>
+<trans-unit id="code.LOW">
+  <source>Off: the pin is at 0 V.</source>
+  <target>Uit: de pin staat op 0 V.</target>
+</trans-unit>
+<trans-unit id="code.INPUT">
+  <source>pinMode: the pin reads.</source>
+  <target>pinMode: de pin leest.</target>
+</trans-unit>
+<trans-unit id="code.OUTPUT">
+  <source>pinMode: the pin drives something, such as a LED.</source>
+  <target>pinMode: de pin stuurt iets aan, zoals een led.</target>
+</trans-unit>
+<trans-unit id="code.INPUT_PULLUP">
+  <source>pinMode: the pin reads and is HIGH when nothing pulls it low.</source>
+  <target>pinMode: de pin leest en is HIGH als niets hem laag trekt.</target>
+</trans-unit>
+<trans-unit id="code.CHANGE">
+  <source>attachInterrupt: whenever the pin changes.</source>
+  <target>attachInterrupt: telkens de pin verandert.</target>
+</trans-unit>
+<trans-unit id="code.RISING">
+  <source>attachInterrupt: when the pin goes from LOW to HIGH.</source>
+  <target>attachInterrupt: als de pin van LOW naar HIGH gaat.</target>
+</trans-unit>
+<trans-unit id="code.FALLING">
+  <source>attachInterrupt: when the pin goes from HIGH to LOW.</source>
+  <target>attachInterrupt: als de pin van HIGH naar LOW gaat.</target>
+</trans-unit>
+<trans-unit id="code.LSBFIRST">
+  <source>shiftIn and shiftOut: the lowest bit first.</source>
+  <target>shiftIn en shiftOut: de laagste bit eerst.</target>
+</trans-unit>
+<trans-unit id="code.MSBFIRST">
+  <source>shiftIn and shiftOut: the highest bit first.</source>
+  <target>shiftIn en shiftOut: de hoogste bit eerst.</target>
+</trans-unit>
+<trans-unit id="code.DEC">
+  <source>print: in decimal.</source>
+  <target>print: decimaal.</target>
+</trans-unit>
+<trans-unit id="code.HEX">
+  <source>print: in hexadecimal.</source>
+  <target>print: hexadecimaal.</target>
+</trans-unit>
+<trans-unit id="code.BIN">
+  <source>print: in binary.</source>
+  <target>print: binair.</target>
+</trans-unit>
+<trans-unit id="code.PI">
+  <source>The number pi: 3.14159...</source>
+  <target>Het getal pi: 3,14159...</target>
+</trans-unit>
+<trans-unit id="code.HALF_PI">
+  <source>Half of pi.</source>
+  <target>De helft van pi.</target>
+</trans-unit>
+<trans-unit id="code.TWO_PI">
+  <source>Twice pi.</source>
+  <target>Tweemaal pi.</target>
+</trans-unit>
+<trans-unit id="code.PRESSED">
+  <source>What digitalRead gives for a button that is pressed, such as SW_N.</source>
+  <target>Wat digitalRead geeft voor een knop die ingedrukt is, zoals SW_N.</target>
+</trans-unit>
+<trans-unit id="code.LEDS">
+  <source>The eight LEDs as one byte: LEDS = 0b10101010 turns on every other LED.</source>
+  <target>De acht leds als één byte: LEDS = 0b10101010 zet om de andere led aan.</target>
+</trans-unit>
+<trans-unit id="code.MOTOR_PWM">
+  <source>The speed (PWM) pin of a motor connector, for DCMotor.</source>
+  <target>De snelheidspin (PWM) van een motoraansluiting, voor DCMotor.</target>
+</trans-unit>
+<trans-unit id="code.MOTOR_DIR">
+  <source>The direction pin of a motor connector, for DCMotor.</source>
+  <target>De richtingspin van een motoraansluiting, voor DCMotor.</target>
+</trans-unit>
+<trans-unit id="code.Print">
+  <source>Printing text and numbers.</source>
+  <target>Tekst en getallen afdrukken.</target>
+</trans-unit>
+<trans-unit id="code.Print.print">
+  <source>Prints a value: text, a number or a character. A second value chooses DEC, HEX or BIN, or the decimals of a float.</source>
+  <target>Drukt een waarde af: tekst, een getal of een teken. Een tweede waarde kiest DEC, HEX of BIN, of de decimalen van een float.</target>
+</trans-unit>
+<trans-unit id="code.Print.println">
+  <source>Prints a value and then goes to a new line.</source>
+  <target>Drukt een waarde af en gaat dan naar een nieuwe regel.</target>
+</trans-unit>
+<trans-unit id="code.Print.write">
+  <source>Sends one byte as it is.</source>
+  <target>Stuurt één byte zoals hij is.</target>
+</trans-unit>
+<trans-unit id="code.Stream">
+  <source>Reading incoming data.</source>
+  <target>Binnenkomende gegevens lezen.</target>
+</trans-unit>
+<trans-unit id="code.Stream.available">
+  <source>The number of bytes that came in and were not read yet.</source>
+  <target>Het aantal bytes dat binnenkwam en nog niet gelezen werd.</target>
+</trans-unit>
+<trans-unit id="code.Stream.read">
+  <source>Reads the next byte, or -1 if there is none.</source>
+  <target>Leest de volgende byte, of -1 als er geen is.</target>
+</trans-unit>
+<trans-unit id="code.Stream.peek">
+  <source>The next byte, without reading it.</source>
+  <target>De volgende byte, zonder hem te lezen.</target>
+</trans-unit>
+<trans-unit id="code.Stream.setTimeout">
+  <source>How long parseInt, readString, ... wait for data, in milliseconds.</source>
+  <target>Hoelang parseInt, readString, ... op gegevens wachten, in milliseconden.</target>
+</trans-unit>
+<trans-unit id="code.Stream.parseInt">
+  <source>Reads the next whole number.</source>
+  <target>Leest het volgende gehele getal.</target>
+</trans-unit>
+<trans-unit id="code.Stream.parseFloat">
+  <source>Reads the next decimal number.</source>
+  <target>Leest het volgende kommagetal.</target>
+</trans-unit>
+<trans-unit id="code.Stream.readString">
+  <source>Reads all incoming characters as a String.</source>
+  <target>Leest alle binnenkomende tekens als een String.</target>
+</trans-unit>
+<trans-unit id="code.Stream.readStringUntil">
+  <source>Reads characters up to this character.</source>
+  <target>Leest tekens tot aan dit teken.</target>
+</trans-unit>
+<trans-unit id="code.HardwareSerial">
+  <source>The serial port.</source>
+  <target>De seriële poort.</target>
+</trans-unit>
+<trans-unit id="code.HardwareSerial.begin">
+  <source>Opens the serial port at this speed in baud, e.g. 9600.</source>
+  <target>Opent de seriële poort aan deze snelheid in baud, bv. 9600.</target>
+</trans-unit>
+<trans-unit id="code.HardwareSerial.end">
+  <source>Closes the serial port.</source>
+  <target>Sluit de seriële poort.</target>
+</trans-unit>
+<trans-unit id="code.HardwareSerial.flush">
+  <source>Waits until everything is sent.</source>
+  <target>Wacht tot alles verstuurd is.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD">
+  <source>The LCD of the board.</source>
+  <target>Het lcd-scherm van het bord.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.clear">
+  <source>Clears the screen and puts the cursor top left.</source>
+  <target>Maakt het scherm leeg en zet de cursor linksboven.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.home">
+  <source>Puts the cursor top left.</source>
+  <target>Zet de cursor linksboven.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.setCursor">
+  <source>Puts the cursor at a column (0 to 15) and a row (0 or 1).</source>
+  <target>Zet de cursor op een kolom (0 tot 15) en een rij (0 of 1).</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.backlightOn">
+  <source>Turns the backlight on.</source>
+  <target>Zet de achtergrondverlichting aan.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.backlightOff">
+  <source>Turns the backlight off.</source>
+  <target>Zet de achtergrondverlichting uit.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.display">
+  <source>Shows the text again after noDisplay.</source>
+  <target>Toont de tekst weer na noDisplay.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.noDisplay">
+  <source>Hides the text, without clearing it.</source>
+  <target>Verbergt de tekst, zonder hem te wissen.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.cursor">
+  <source>Shows the cursor as a line.</source>
+  <target>Toont de cursor als een streepje.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.noCursor">
+  <source>Hides the cursor.</source>
+  <target>Verbergt de cursor.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.blink">
+  <source>Shows the cursor as a blinking block.</source>
+  <target>Toont de cursor als een knipperend blokje.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.noBlink">
+  <source>Stops the blinking cursor.</source>
+  <target>Stopt de knipperende cursor.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.scrollDisplayLeft">
+  <source>Moves all text one position to the left.</source>
+  <target>Schuift alle tekst één plaats naar links.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.scrollDisplayRight">
+  <source>Moves all text one position to the right.</source>
+  <target>Schuift alle tekst één plaats naar rechts.</target>
+</trans-unit>
+<trans-unit id="code.BufferedLCD.createChar">
+  <source>Makes a character of your own (location 0 to 7) from eight rows of five pixels.</source>
+  <target>Maakt een eigen teken (plaats 0 tot 7) uit acht rijen van vijf pixels.</target>
+</trans-unit>
+<trans-unit id="code.DCMotor">
+  <source>A DC motor on a motor connector: DCMotor motor(MOTOR_1_0, MOTOR_1_1);</source>
+  <target>Een gelijkstroommotor op een motoraansluiting: DCMotor motor(MOTOR_1_0, MOTOR_1_1);</target>
+</trans-unit>
+<trans-unit id="code.DCMotor.init">
+  <source>Prepares the motor's pins. Call it in setup().</source>
+  <target>Maakt de pinnen van de motor klaar. Roep het op in setup().</target>
+</trans-unit>
+<trans-unit id="code.DCMotor.setSpeed">
+  <source>Sets the speed from -255 (full speed backwards) to 255 (full speed forwards); 0 stops.</source>
+  <target>Stelt de snelheid in van -255 (volle snelheid achteruit) tot 255 (volle snelheid vooruit); 0 stopt.</target>
+</trans-unit>
+<trans-unit id="code.Servo">
+  <source>A servo motor: Servo servo; then servo.attach(SERVO_1);</source>
+  <target>Een servomotor: Servo servo; dan servo.attach(SERVO_1);</target>
+</trans-unit>
+<trans-unit id="code.Servo.attach">
+  <source>Connects the servo to a pin, such as SERVO_1.</source>
+  <target>Verbindt de servo met een pin, zoals SERVO_1.</target>
+</trans-unit>
+<trans-unit id="code.Servo.write">
+  <source>Turns the servo to an angle from 0 to 180 degrees.</source>
+  <target>Draait de servo naar een hoek van 0 tot 180 graden.</target>
+</trans-unit>
+<trans-unit id="code.Servo.writeMicroseconds">
+  <source>Sets the servo's pulse width in microseconds (about 1000 to 2000).</source>
+  <target>Stelt de pulsbreedte van de servo in, in microseconden (ongeveer 1000 tot 2000).</target>
+</trans-unit>
+<trans-unit id="code.Servo.read">
+  <source>The last angle written to the servo.</source>
+  <target>De laatste hoek die naar de servo geschreven werd.</target>
+</trans-unit>
+<trans-unit id="code.Servo.attached">
+  <source>Whether the servo is connected to a pin.</source>
+  <target>Of de servo met een pin verbonden is.</target>
+</trans-unit>
+<trans-unit id="code.Servo.detach">
+  <source>Disconnects the servo from its pin.</source>
+  <target>Verbreekt de verbinding van de servo met zijn pin.</target>
+</trans-unit>
+<trans-unit id="code.NewPing">
+  <source>An ultrasonic distance sensor: NewPing sonar(SONAR_1_TRIG, SONAR_1_ECHO, 200);</source>
+  <target>Een ultrasone afstandssensor: NewPing sonar(SONAR_1_TRIG, SONAR_1_ECHO, 200);</target>
+</trans-unit>
+<trans-unit id="code.NewPing.ping">
+  <source>Sends a ping: the echo time in microseconds, 0 when nothing is in range.</source>
+  <target>Stuurt een ping: de echotijd in microseconden, 0 als er niets binnen bereik is.</target>
+</trans-unit>
+<trans-unit id="code.NewPing.ping_cm">
+  <source>The distance in centimetres, 0 when nothing is in range.</source>
+  <target>De afstand in centimeter, 0 als er niets binnen bereik is.</target>
+</trans-unit>
+<trans-unit id="code.NewPing.ping_in">
+  <source>The distance in inches, 0 when nothing is in range.</source>
+  <target>De afstand in inch, 0 als er niets binnen bereik is.</target>
+</trans-unit>
+<trans-unit id="code.NewPing.ping_median">
+  <source>The median echo time of several pings, in microseconds: steadier than one ping.</source>
+  <target>De mediaan van de echotijd van meerdere pings, in microseconden: stabieler dan één ping.</target>
+</trans-unit>
+<trans-unit id="code.NewPing.convert_cm">
+  <source>Converts an echo time to centimetres.</source>
+  <target>Zet een echotijd om naar centimeter.</target>
+</trans-unit>
+<trans-unit id="code.TwoWire">
+  <source>The I2C bus.</source>
+  <target>De I2C-bus.</target>
+</trans-unit>
+<trans-unit id="code.TwoWire.begin">
+  <source>Starts the I2C bus.</source>
+  <target>Start de I2C-bus.</target>
+</trans-unit>
+<trans-unit id="code.TwoWire.setClock">
+  <source>Sets the speed of the bus in hertz, e.g. 400000.</source>
+  <target>Stelt de snelheid van de bus in, in hertz, bv. 400000.</target>
+</trans-unit>
+<trans-unit id="code.TwoWire.beginTransmission">
+  <source>Starts a message to the device with this address.</source>
+  <target>Start een bericht naar het toestel met dit adres.</target>
+</trans-unit>
+<trans-unit id="code.TwoWire.endTransmission">
+  <source>Sends the message: 0 when it worked.</source>
+  <target>Verstuurt het bericht: 0 als het lukte.</target>
+</trans-unit>
+<trans-unit id="code.TwoWire.requestFrom">
+  <source>Asks a device for a number of bytes; read them with available() and read().</source>
+  <target>Vraagt een toestel een aantal bytes; lees ze met available() en read().</target>
+</trans-unit>
+<trans-unit id="code.TwoWire.onReceive">
+  <source>Runs a function when this board receives data as an I2C device.</source>
+  <target>Voert een functie uit als dit bord als I2C-toestel gegevens ontvangt.</target>
+</trans-unit>
+<trans-unit id="code.TwoWire.onRequest">
+  <source>Runs a function when this board is asked for data as an I2C device.</source>
+  <target>Voert een functie uit als dit bord als I2C-toestel om gegevens gevraagd wordt.</target>
+</trans-unit>
+<trans-unit id="code.EEPROMClass">
+  <source>Memory that keeps its values when the board is off.</source>
+  <target>Geheugen dat zijn waarden houdt als het bord uit is.</target>
+</trans-unit>
+<trans-unit id="code.EEPROMClass.read">
+  <source>Reads the byte at an address.</source>
+  <target>Leest de byte op een adres.</target>
+</trans-unit>
+<trans-unit id="code.EEPROMClass.write">
+  <source>Writes a byte to an address.</source>
+  <target>Schrijft een byte naar een adres.</target>
+</trans-unit>
+<trans-unit id="code.EEPROMClass.update">
+  <source>Writes a byte to an address only if it differs, which saves the memory.</source>
+  <target>Schrijft een byte naar een adres alleen als die verschilt, wat het geheugen spaart.</target>
+</trans-unit>
+<trans-unit id="code.EEPROMClass.begin">
+  <source>Prepares this many bytes of memory. Call it before read and write.</source>
+  <target>Maakt zoveel bytes geheugen klaar. Roep het op voor read en write.</target>
+</trans-unit>
+<trans-unit id="code.EEPROMClass.commit">
+  <source>Saves what write changed.</source>
+  <target>Bewaart wat write veranderde.</target>
+</trans-unit>
+<trans-unit id="code.String">
+  <source>A piece of text you can change.</source>
+  <target>Een stuk tekst dat je kunt veranderen.</target>
+</trans-unit>
+<trans-unit id="code.String.length">
+  <source>The number of characters.</source>
+  <target>Het aantal tekens.</target>
+</trans-unit>
+<trans-unit id="code.String.charAt">
+  <source>The character at a position (from 0).</source>
+  <target>Het teken op een positie (vanaf 0).</target>
+</trans-unit>
+<trans-unit id="code.String.indexOf">
+  <source>The position of a character or text, -1 when it is not there.</source>
+  <target>De positie van een teken of tekst, -1 als het er niet in staat.</target>
+</trans-unit>
+<trans-unit id="code.String.substring">
+  <source>The part from a position, up to but not including the second position.</source>
+  <target>Het deel vanaf een positie, tot maar zonder de tweede positie.</target>
+</trans-unit>
+<trans-unit id="code.String.toInt">
+  <source>The text as a whole number.</source>
+  <target>De tekst als geheel getal.</target>
+</trans-unit>
+<trans-unit id="code.String.toFloat">
+  <source>The text as a decimal number.</source>
+  <target>De tekst als kommagetal.</target>
+</trans-unit>
+<trans-unit id="code.String.trim">
+  <source>Removes spaces at the start and the end.</source>
+  <target>Verwijdert spaties aan het begin en het einde.</target>
+</trans-unit>
+<trans-unit id="code.String.toUpperCase">
+  <source>Makes all letters capitals.</source>
+  <target>Maakt van alle letters hoofdletters.</target>
+</trans-unit>
+<trans-unit id="code.String.toLowerCase">
+  <source>Makes all letters small letters.</source>
+  <target>Maakt van alle letters kleine letters.</target>
+</trans-unit>
+<trans-unit id="code.String.equals">
+  <source>Whether two texts are the same.</source>
+  <target>Of twee teksten gelijk zijn.</target>
+</trans-unit>
+<trans-unit id="code.String.startsWith">
+  <source>Whether the text starts with another text.</source>
+  <target>Of de tekst begint met een andere tekst.</target>
+</trans-unit>
+<trans-unit id="code.WiFiClass">
+  <source>The Wi-Fi of the board.</source>
+  <target>De wifi van het bord.</target>
+</trans-unit>
+<trans-unit id="code.WiFiClass.begin">
+  <source>Connects to a Wi-Fi network with its name and password.</source>
+  <target>Maakt verbinding met een wifinetwerk met zijn naam en wachtwoord.</target>
+</trans-unit>
+<trans-unit id="code.WiFiClass.status">
+  <source>The state of the connection: WL_CONNECTED when connected.</source>
+  <target>De toestand van de verbinding: WL_CONNECTED als er verbinding is.</target>
+</trans-unit>
+<trans-unit id="code.WiFiClass.localIP">
+  <source>The board's IP address on the network.</source>
+  <target>Het IP-adres van het bord op het netwerk.</target>
+</trans-unit>
+<trans-unit id="code.WiFiClass.disconnect">
+  <source>Ends the connection.</source>
+  <target>Verbreekt de verbinding.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper">
+  <source>Controls a gripper over Bluetooth (the Airo Gripper Protocol).</source>
+  <target>Bestuurt een grijper via Bluetooth (het Airo Gripper Protocol).</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.begin">
+  <source>Starts Bluetooth with a name that is unique in your lab, e.g. "gripper-left".</source>
+  <target>Start Bluetooth met een naam die uniek is in je labo, bv. "gripper-left".</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.update">
+  <source>Handles commands and messages. Call it in every loop().</source>
+  <target>Verwerkt opdrachten en berichten. Roep het op in elke loop().</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.isConnected">
+  <source>Whether a computer is connected.</source>
+  <target>Of er een computer verbonden is.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.configureAxis">
+  <source>Declares an axis the gripper moves, before begin().</source>
+  <target>Declareert een as die de grijper beweegt, voor begin().</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.reportPosition">
+  <source>Reports the current position of an axis.</source>
+  <target>Meldt de huidige positie van een as.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.setGrasped">
+  <source>Reports whether the gripper holds an object.</source>
+  <target>Meldt of de grijper een voorwerp vasthoudt.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.setMoving">
+  <source>Reports whether the gripper is moving.</source>
+  <target>Meldt of de grijper beweegt.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.commandDone">
+  <source>Reports that the current command is done.</source>
+  <target>Meldt dat de huidige opdracht klaar is.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.onOpen">
+  <source>Runs a function when the gripper must open.</source>
+  <target>Voert een functie uit als de grijper moet openen.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.onClose">
+  <source>Runs a function when the gripper must close.</source>
+  <target>Voert een functie uit als de grijper moet sluiten.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.onStop">
+  <source>Runs a function when the gripper must stop.</source>
+  <target>Voert een functie uit als de grijper moet stoppen.</target>
+</trans-unit>
+<trans-unit id="code.Serial">
+  <source>The serial port to the computer: Serial.begin(9600); then Serial.println(...). See the serial monitor.</source>
+  <target>De seriële poort naar de computer: Serial.begin(9600); dan Serial.println(...). Zie de seriële monitor.</target>
+</trans-unit>
+<trans-unit id="code.dwenguinoLCD">
+  <source>The LCD of the board: dwenguinoLCD.print("Hello");</source>
+  <target>Het lcd-scherm van het bord: dwenguinoLCD.print("Hallo");</target>
+</trans-unit>
+<trans-unit id="code.Wire">
+  <source>The I2C bus, for sensors and other chips.</source>
+  <target>De I2C-bus, voor sensoren en andere chips.</target>
+</trans-unit>
+<trans-unit id="code.EEPROM">
+  <source>Memory that keeps its values when the board is off.</source>
+  <target>Geheugen dat zijn waarden houdt als het bord uit is.</target>
+</trans-unit>
+<trans-unit id="code.WiFi">
+  <source>The Wi-Fi of the Dwenguino V3.</source>
+  <target>De wifi van de Dwenguino V3.</target>
+</trans-unit>
+<trans-unit id="code.snippet.program">
+  <source>A program: setup() runs once, then loop() runs again and again.</source>
+  <target>Een programma: setup() loopt één keer, daarna loopt loop() telkens opnieuw.</target>
+</trans-unit>
+<trans-unit id="code.snippet.if">
+  <source>Does something only if a condition is true.</source>
+  <target>Doet iets alleen als een voorwaarde waar is.</target>
+</trans-unit>
+<trans-unit id="code.snippet.ifElse">
+  <source>Does one thing if a condition is true, and another if not.</source>
+  <target>Doet het ene als een voorwaarde waar is, en het andere als dat niet zo is.</target>
+</trans-unit>
+<trans-unit id="code.snippet.for">
+  <source>Repeats something a number of times.</source>
+  <target>Herhaalt iets een aantal keer.</target>
+</trans-unit>
+<trans-unit id="code.snippet.while">
+  <source>Repeats something as long as a condition is true.</source>
+  <target>Herhaalt iets zolang een voorwaarde waar is.</target>
+</trans-unit>
+<trans-unit id="code.snippet.switch">
+  <source>Chooses what to do from the value of a variable.</source>
+  <target>Kiest wat te doen op basis van de waarde van een variabele.</target>
+</trans-unit>
+<trans-unit id="code.snippet.function">
+  <source>A function of your own.</source>
+  <target>Een eigen functie.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
