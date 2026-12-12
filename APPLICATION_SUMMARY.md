@@ -170,7 +170,8 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
   C++ scans and the providers) connected to Monaco by `monaco_intellisense.ts`, and `compile_markers.ts` (compile
   errors as squiggles on the compiled tab). Monaco is
   loaded the first time the code view opens (`monaco_loader.ts` → `monaco_setup.ts`, which picks Monaco's
-  features and the C++ language). Emits "has become unsaved" events back to the IDE.
+  features and the C++ language), after its own texts in the page language (`monaco_language.ts`; Dutch is
+  ours, in `nls/`, regenerated with `npm run monaco-messages`). Emits "has become unsaved" events back to the IDE.
 - **Supporting modules** — `logging/` (event logger + event names), `user/` (cookie consent/info),
   `utils/` (`file_io_controller.js`, `bindmethods.js`), `graphics_lib/` (`point.js`, `line.js`).
 
