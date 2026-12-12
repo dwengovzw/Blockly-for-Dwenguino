@@ -95,7 +95,8 @@
         "pwa-helpers": "^0.9.1",
         "redux": "^5.0.1",
         "urlpattern-polyfill": "^10.1.0",
-        "uuid": "^13.0.0"
+        "uuid": "^13.0.0",
+        "zod": "^3.25.76"
     },
     "devDependencies": {
         "@babel/core": "^7.28.6",

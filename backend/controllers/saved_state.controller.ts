@@ -3,7 +3,9 @@ import { IUserDoc } from "../models/user.model.js"
 import { ISavedStateDoc, SavedState, SavedTextualProgram } from "../models/saved_state.model.js"
 import { emptySocialRobotDesign } from "../../shared/types/saved_state.types.js"
 import { renderIdePage } from "../utils/ide_page.js"
-import { badRequest, forbidden, notFound } from "../middleware/errors.js"
+import { forbidden, notFound } from "../middleware/errors.js"
+import type { Body } from "../validation/validate.js"
+import type { saveProgramBody } from "../validation/schemas.js"
 import { languageOrDefault } from "../../shared/constants/languages.js"
 import { emptyProgramXml } from "../../shared/types/saved_state.types.js"
 import { DEFAULT_BOARD, isBoardKey } from "../../shared/types/boards.js"
@@ -36,14 +38,11 @@ async function canOpenSavedState(user: IUserDoc, savedState: ISavedStateDoc): Pr
     return false
 }
 
-/** The fields of a program the IDE sends, as stored. */
-function programFields(body) {
-    if (!Array.isArray(body?.cppCode ?? [])) {
-        throw badRequest("cppCode must be a list of code tabs")
-    }
+/** The fields of a program the IDE sends (checked by saveProgramBody), as stored. */
+function programFields(body: Body<typeof saveProgramBody>) {
     return {
         blocklyXml: body.blocklyXml || emptyProgramXml,
-        cppCode: (body.cppCode ?? []).map(codeInfo => new SavedTextualProgram({filename: codeInfo?.filename, cppCode: codeInfo?.cppCode})),
+        cppCode: body.cppCode.map(codeInfo => new SavedTextualProgram({filename: codeInfo.filename, cppCode: codeInfo.cppCode})),
         socialRobotXml: body.socialRobotXml || emptySocialRobotDesign,
         view: body.view,
         scenario: body.scenario,
@@ -81,9 +80,6 @@ class SavedStateController {
     }
 
     static async updateName(req: Request, res: Response){
-        if (typeof req.body?.name !== "string") {
-            throw badRequest("A name is needed")
-        }
         const prog = await SavedState.findOneAndUpdate({uuid: String(req.body.uuid), user: req.user._id}, {name: req.body.name})
         if (!prog) {
             throw notFound("Saved program not found")

@@ -7,6 +7,8 @@ import { checkIfUserIsLoggedIn } from '../middleware/authJwt.js';
 import { badRequest } from '../middleware/errors.js';
 import { loggingRouter } from "./logging-routes.js"
 import { utilitiesRouter } from "./utilities-router.js"
+import { validateBody } from "../validation/validate.js"
+import { blocksFormBody, textualProgramFormBody } from "../validation/schemas.js"
 
 let router = express.Router();
 
@@ -27,12 +29,12 @@ router.get("/simulator", [checkIfUserIsLoggedIn], function(req, res) {
 })
 
 // load the application with a program from xml
-router.post("/simulator", [checkIfUserIsLoggedIn], function(req, res) {
+router.post("/simulator", [checkIfUserIsLoggedIn, validateBody(blocksFormBody)], function(req, res) {
     handleSimulatorRequest({blocks_xml: req.body.xml, req: req, res: res});
 })
 
 // Open a program from another site in the code view (a form with state={"code", "filename"}).
-router.post("/openTextualProgram", [checkIfUserIsLoggedIn], function(req, res) {
+router.post("/openTextualProgram", [checkIfUserIsLoggedIn, validateBody(textualProgramFormBody)], function(req, res) {
     let requestBody
     try {
         requestBody = JSON.parse(req.body.state);
@@ -63,7 +65,7 @@ router.get("/", [checkIfUserIsLoggedIn], function(req, res) {
 })
 
 // load the application with a program from xml
-router.post("/", [checkIfUserIsLoggedIn], function(req, res) {
+router.post("/", [checkIfUserIsLoggedIn, validateBody(blocksFormBody)], function(req, res) {
     handleSimulatorRequest({blocks_xml: req.body.xml, req: req, res: res});
 })
 
@@ -73,7 +75,7 @@ router.get("/readonly", function(req, res) {
 })
 
 // load the application with a program from xml
-router.post("/readonly", function(req, res) {
+router.post("/readonly", validateBody(blocksFormBody), function(req, res) {
     handleSimulatorRequest({blocks_xml: req.body.xml, req: req, res: res, view: "readonly.ejs"});
 })
 
@@ -83,7 +85,7 @@ router.get("/portfolioitem", function(req, res) {
 })
 
 // load the application with a program from xml
-router.post("/portfolioitem", function(req, res) {
+router.post("/portfolioitem", validateBody(blocksFormBody), function(req, res) {
     handleSimulatorRequest({blocks_xml: req.body.xml, req: req, res: res, view: "readonly.ejs", hidebutton: true});
 })
 

@@ -6,6 +6,8 @@ import { Portfolio } from "../models/portfolio.model.js"
 import { StudentTeam } from "../models/student_team.model.js"
 import { User } from "../models/user.model.js"
 import { badRequest, notFound } from "../middleware/errors.js"
+import type { Body } from "../validation/validate.js"
+import type { assignmentBody, favoriteBody } from "../validation/schemas.js"
 
 // The fields of a student that a teacher sees in an assignment.
 const STUDENT_FIELDS = "firstname lastname uuid acceptedTerms"
@@ -85,13 +87,11 @@ class AssignmentGroupController {
     /** Creates an assignment in a class group the teacher owns, or changes one of its assignments. */
     static async createForClassGroup(req: Request, res: Response) {
         const classGroup = await ownedClassGroup(req, req.params.classGroupUUID)
-        if (typeof req.body?.name !== "string" || req.body.name.trim() === "" || !Array.isArray(req.body.studentTeams ?? [])) {
-            throw badRequest("An assignment needs a name and a list of teams")
-        }
+        const body: Body<typeof assignmentBody> = req.body
         let assignment
-        if (req.body.uuid){
+        if (body.uuid){
             // Only an assignment of this class group can be changed here.
-            assignment = await AssignmentGroup.findOne({uuid: String(req.body.uuid), inClassGroup: classGroup._id})
+            assignment = await AssignmentGroup.findOne({uuid: body.uuid, inClassGroup: classGroup._id})
             if (!assignment) {
                 throw notFound("Assignment not found")
             }
@@ -99,11 +99,11 @@ class AssignmentGroupController {
             assignment = new AssignmentGroup({inClassGroup: classGroup._id})
         }
         assignment.studentTeams = await updateStudentTeams(
-            assignment.studentTeams as Types.ObjectId[], req.body.studentTeams ?? [], classGroup.students as Types.ObjectId[],
-            req.user._id, req.body.name)
-        assignment.name = req.body.name.trim()
-        assignment.description = typeof req.body.description === "string" ? req.body.description : ""
-        assignment.starred = req.body.starred === true
+            assignment.studentTeams as Types.ObjectId[], body.studentTeams, classGroup.students as Types.ObjectId[],
+            req.user._id, body.name)
+        assignment.name = body.name
+        assignment.description = body.description ?? ""
+        assignment.starred = body.starred === true
         const savedAssignment = await assignment.save()
         res.status(200).json({message: "Assignment successfuly created", uuid: savedAssignment.uuid})
     }
@@ -116,7 +116,7 @@ class AssignmentGroupController {
 
     static async favorite(req: Request, res: Response){
         const assignment = await ownedAssignment(req, req.params.uuid)
-        assignment.starred = req.body?.favorite === true
+        assignment.starred = (req.body as Body<typeof favoriteBody>).favorite
         await assignment.save()
         res.status(200).json({message: "Assignment succesfully favorited."})
     }

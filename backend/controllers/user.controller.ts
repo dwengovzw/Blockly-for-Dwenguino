@@ -2,7 +2,9 @@ import type { Request, Response } from "express"
 import { User } from "../models/user.model.js"
 import { ClassGroup } from "../models/class_group.model.js"
 import { StudentTeam } from "../models/student_team.model.js"
-import { badRequest, notFound } from "../middleware/errors.js"
+import { notFound } from "../middleware/errors.js"
+import type { Body } from "../validation/validate.js"
+import type { profileBody } from "../validation/schemas.js"
 
 /** True when the two users are the same, or share a class group or a student team. */
 async function sharesAGroup(a, b): Promise<boolean> {
@@ -34,20 +36,17 @@ class UserController {
         res.status(200).json(userInfo(req.user))
     }
 
-    /** Changes the user's own profile. Roles cannot be changed here. */
+    /** Changes the user's own profile (the fields the request has). Roles cannot be changed here. */
     static async putInfo(req: Request, res: Response) {
-        const info = req.body ?? {}
+        const info: Body<typeof profileBody> = req.body
         const user = req.user
-        user.email = info.email
-        user.firstname = info.firstname
-        user.lastname = info.lastname
-        user.acceptedTerms = info.acceptedTerms
-        if (info.birthdate){
-            const birthdate = new Date(info.birthdate)
-            if (isNaN(birthdate.getTime())) {
-                throw badRequest("The birthdate is not a date")
+        for (const field of ["email", "firstname", "lastname", "acceptedTerms"] as const) {
+            if (info[field] !== undefined) {
+                user.set(field, info[field] ?? undefined)
             }
-            user.birthdate = birthdate
+        }
+        if (info.birthdate !== undefined) {
+            user.birthdate = info.birthdate ? new Date(info.birthdate) : undefined
         }
         await user.save();
         res.status(200).json(userInfo(user))
