@@ -165,8 +165,8 @@ app.use("/user", userRouter);
 // Use saved program routes
 app.use("/savedstates", savedProgramsRouter)
 
-// Not finished (REFACTORING_PLAN.md A10.3): only mounted with UNFINISHED_ROUTES=true.
-if (settings.unfinishedRoutes) {
+// Class groups, assignments and portfolios (REFACTORING_PLAN.md A10.3): CLASSROOM_FEATURES.
+if (settings.classroomFeatures) {
     
     // Use classgroup routes
     app.use("/classgroup", classGroupRouter)

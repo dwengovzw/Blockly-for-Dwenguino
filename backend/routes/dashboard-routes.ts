@@ -14,6 +14,7 @@ dashboardRouter.get(":splat(*)", (req, res) => {
   // req.params.rest contains the path
   res.render("dashboard.ejs", {
     base_url: settings.serverUrl,
+    classroom: settings.classroomFeatures,
   });
 });
 

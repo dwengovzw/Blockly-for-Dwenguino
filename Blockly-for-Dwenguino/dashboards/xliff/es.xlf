@@ -2649,6 +2649,18 @@ Intentas dibujar fuera de la página</target>
 <trans-unit id="code.snippet.function">
   <source>A function of your own.</source>
 </trans-unit>
+<trans-unit id="s6734fc335773dab4">
+  <source>My Portfolios</source>
+  <target>Mis portafolios</target>
+</trans-unit>
+<trans-unit id="se9b6457a7e2ccd25">
+  <source>Class groups</source>
+  <target>Grupos de clase</target>
+</trans-unit>
+<trans-unit id="sfa4c943d573358f5">
+  <source>Shared Portfolios</source>
+  <target>Portafolios compartidos</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

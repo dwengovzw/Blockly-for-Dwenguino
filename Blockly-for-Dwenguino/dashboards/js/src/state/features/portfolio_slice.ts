@@ -13,7 +13,6 @@ import {
   BlocklyProgramItemInfo,
   TextItemInfo,
   SocialRobotDesignItemInfo,
-  PortfolioFilter
 } from '../../../../../../shared/types/portfolio'
 
 
@@ -111,13 +110,6 @@ const savePortfolioItem = (portfolioUuid: string, item: MinimalPortfolioItemInfo
     }, item, msg("Error while saving portfolio item"))
 }
 
-const getPortfolios = (filter: PortfolioFilter) => {
-    return createRequestMiddleware(`${globalSettings.hostname}/portfolio/filter`, "POST", (dispatch, getState, json) => {
-        console.log(json)
-        dispatch(setPortfolioList(json))
-    }, filter, msg("Error while fetching portfolios"))
-}
-
 const getMyPortfolios = () => {
     return createRequestMiddleware(`${globalSettings.hostname}/portfolio/mine`, "GET", (dispatch, getState, json) => {
         console.log(json)
@@ -160,7 +152,6 @@ const { setPortfolioList, setSelectedPortfolio, setSelectedPortfolioItems, updat
 const portfolioReducer = portfolioSlice.reducer
 
 export { 
-    getPortfolios, 
     getMyPortfolios, 
     getPortfolio, 
     PortfolioItemInfo, 

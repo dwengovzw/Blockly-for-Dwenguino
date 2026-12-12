@@ -100,7 +100,7 @@ describe('saved programs belong to their owner', () => {
 
     it('opens a program for its owner only', async () => {
         expect((await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie)).status).toBe(200);
-        expect((await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', bobCookie)).status).toBe(401);
+        expect((await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', bobCookie)).status).toBe(403);
     });
 
     it('does not let another user overwrite, rename or delete it', async () => {
@@ -127,11 +127,18 @@ describe('saved programs belong to their owner', () => {
 
 
 describe('routes switched off in production', () => {
-    // UNFINISHED_ROUTES defaults to off outside development (config/settings.ts).
+    // CLASSROOM_FEATURES defaults to off outside development (config/settings.ts).
     it.each(['/classgroup/all', '/assignment/all/x', '/portfolio/mine'])('%s does not exist', async (path) => {
         const teacher = await createUser('tess', ['user', 'teacher']);
         const res = await request(app()).get(path).set('Cookie', loginCookie(teacher));
         expect(res.status).toBe(404);
+    });
+});
+
+describe('dashboard page in production', () => {
+    it('tells the dashboard that class groups and portfolios are off', async () => {
+        const res = await request(app()).get('/dashboard/home');
+        expect(res.text).toContain('features: { classroom: false }');
     });
 });
 

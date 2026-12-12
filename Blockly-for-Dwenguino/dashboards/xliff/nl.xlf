@@ -3170,6 +3170,18 @@ Je probeert buiten het papier te tekenen</source>
   <source>A function of your own.</source>
   <target>Een eigen functie.</target>
 </trans-unit>
+<trans-unit id="s6734fc335773dab4">
+  <source>My Portfolios</source>
+  <target>Mijn portfolio's</target>
+</trans-unit>
+<trans-unit id="se9b6457a7e2ccd25">
+  <source>Class groups</source>
+  <target>Klasgroepen</target>
+</trans-unit>
+<trans-unit id="sfa4c943d573358f5">
+  <source>Shared Portfolios</source>
+  <target>Gedeelde portfolio's</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

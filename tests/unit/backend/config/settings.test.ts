@@ -15,24 +15,24 @@ describe('defaults', () => {
         const s = loadSettings({ ...base, NODE_ENV: 'production' });
         expect(s.problems).toEqual([]);
         expect(s).toMatchObject({
-            testLogins: false, seedMockData: false, unfinishedRoutes: false,
+            testLogins: false, seedMockData: false, classroomFeatures: false,
             securityHeaders: true, hsts: true, cookieSecure: true, serveSourceMaps: false, trustProxyHops: 1,
         });
         expect(s.serverUrl).toBe('https://blockly.example.org');
     });
 
-    it('development: test logins, mock data and unfinished routes, but still the security headers', () => {
+    it('development: test logins, mock data and the classroom features, but still the security headers', () => {
         const s = loadSettings({ ...base, NODE_ENV: 'development' });
         expect(s.problems).toEqual([]);
         expect(s).toMatchObject({
-            testLogins: true, seedMockData: true, unfinishedRoutes: true,
+            testLogins: true, seedMockData: true, classroomFeatures: true,
             securityHeaders: true, hsts: false, cookieSecure: false, serveSourceMaps: true,
         });
     });
 
     it('each switch can be set on its own', () => {
         const s = loadSettings({ ...base, NODE_ENV: 'development', TEST_LOGINS: 'false', SEED_MOCK_DATA: 'false', SECURITY_HEADERS: 'false', TRUST_PROXY_HOPS: '0' });
-        expect(s).toMatchObject({ testLogins: false, seedMockData: false, unfinishedRoutes: true, securityHeaders: false, trustProxyHops: 0 });
+        expect(s).toMatchObject({ testLogins: false, seedMockData: false, classroomFeatures: true, securityHeaders: false, trustProxyHops: 0 });
     });
 
     it('uses a local database outside production', () => {

@@ -42,16 +42,12 @@ const AssignmentGroupSchema = new Schema<IAssignmentGroup>(AssignmentGroupFields
 AssignmentGroupSchema.index({ uuid: 1 })
 
 /**
- * Recursively delete the student teams in this assignment group
+ * Delete the student teams in this assignment group, one by one, so each team's own hook runs.
  */
-AssignmentGroupSchema.pre('deleteOne', {document:true, query: false}, async function(next) {
-    try{
-        this.studentTeams.forEach(async element => {
-            let bybyTeam = await StudentTeam.findOne({_id: element})
-            if (bybyTeam) await bybyTeam.deleteOne()
-        })
-    } catch (e) {
-        console.log(e)
+AssignmentGroupSchema.pre('deleteOne', {document:true, query: false}, async function() {
+    for (const teamId of this.studentTeams) {
+        const team = await StudentTeam.findById(teamId)
+        if (team) await team.deleteOne()
     }
 })
 

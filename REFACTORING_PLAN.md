@@ -50,7 +50,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
-| A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
+| A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -642,7 +642,7 @@ one editor that resizes. A9.5 and A9.6 are independent of A9.4.
 >   `LOG_LEVEL` (`utils/logger.ts`). The compile worker uses them and runs without the web app's settings and
 >   secrets. Each is read in one function there.
 > - **`NODE_ENV` still picks the defaults**, in `settings.ts` only. `development` turns on test logins, mock data
->   and the unfinished routes. `production` turns on HSTS and secure cookies, blocks the source maps, and refuses
+>   and the class groups and portfolios (`CLASSROOM_FEATURES`, renamed from `UNFINISHED_ROUTES` in A10.3). `production` turns on HSTS and secure cookies, blocks the source maps, and refuses
 >   test logins and mock data. The security headers are on everywhere unless `SECURITY_HEADERS=false`.
 >   `TRUST_PROXY_HOPS` defaults to 1 everywhere.
 > - **Production behaves as before.** The dev site gains the CSP and the other security headers, without HSTS, and
@@ -670,6 +670,33 @@ one editor that resizes. A9.5 and A9.6 are independent of A9.4.
 > - The dev site's database may still hold the duplicates and orphan portfolios that earlier starts left behind.
 >   They do no harm; remove them by hand if they get in the way.
 >
+> **A10.3 decided and done** (on `develop`). Decision (12 December): **keep** class groups, assignments and
+> portfolios, and finish them. Done:
+> - **Access checks.** Every uuid in a request is checked against the logged-in user.
+>   - One rule for portfolios (`queries/portfolio_access.ts`): the owner, the users it is shared with, the
+>     student team, and the teachers of the team's class group.
+>   - An item is saved or deleted only through the portfolio that holds it. Children from another portfolio are
+>     not linked. Only the editable fields are copied from the request.
+>   - An assignment is changed only in its own class group. Its teams hold only students of that class, and only
+>     the assignment's own teams are reused.
+>   - A shared program opens for everyone who can open its portfolio. Before, this never worked: ObjectIds were
+>     compared as objects, and the aggregation was passed a string.
+>   - `/user/publicInfo` gives a name only to users who share a class group or a team.
+>   - Populated users show only their name and uuid.
+>   - Class group codes come from `crypto.randomInt`.
+> - **Built:** `GET /classgroup/students/:uuid` and `GET /classgroup/pending/:uuid`.
+> - **Removed:** `POST /portfolio/filter`. No screen used it, and it listed every portfolio to any logged-in user.
+> - **Fixed:**
+>   - Unawaited saves.
+>   - A crash (500) for every unknown uuid; these now answer 404.
+>   - The delete hooks of assignments and teams: a team's portfolio with items now really goes to its students.
+>   - Deleting a class group now deletes its assignments.
+> - **Switch:** `CLASSROOM_FEATURES` (was `UNFINISHED_ROUTES`) mounts the routes and shows the dashboard menu
+>   items. It defaults to on in development and off elsewhere. Production behaves as before until it is turned
+>   on there.
+> - **Tests:** `tests/unit/backend/routes/classroom.test.ts` has route tests per role. They replace the mock test
+>   of the assignment controller.
+
 > **Request size fixed** (12 December, ahead of A10.6). Saving a large program in the account failed with "saving
 > failed": Express refused every body over its default of 100 kB with a 413. That also capped compile requests
 > far below the 512 kB of source that `compile_guard.ts` allows. The limit is now `BODY_LIMIT_KB`, 2048 (2 MB) by
@@ -742,7 +769,7 @@ its own way, `NODE_ENV` switches unrelated things, and the type checker is off.
 |---|------|-------|-----------|
 | A10.1 | **Explicit settings instead of `NODE_ENV`.** One `backend/config/env.ts` reads every variable, checks it at start-up and exports typed settings; a missing required one stops the app with a clear message. Separate switches: `TEST_LOGINS=true`, `SEED_MOCK_DATA=true` and a flag for the routes that are not finished (A10.3). Helmet with the CSP, compression, `trust proxy` and secure cookies are on everywhere unless a variable turns them off. The app refuses to start with test logins on when `NODE_ENV=production`. New names `*_OAUTH_CLIENT_SECRET`; the old names keep working, with a warning. Update `.env.example` and the dev and staging env files in `ci_setup`. | `server.ts`, `index.ts`, `config/`, `routes/oauth-routes.ts`, `.env.example` | `grep process.env` only finds `config/`. The dev site has test logins *and* the CSP. Starting without `JWT_SECRET` fails at once. |
 | A10.2 | **Delete dead code and unused packages.** Remove `GET /user/`, `POST /lang` (and its two calls in `dwenguino_blockly.js`), `getLogItem`, the unused variables in `server.ts`, the `bin` entry, and `i18n`, `i18n-x`, `@types/i18n`, `mkdirp`, `open`, `regenerator`, `ts-node`. Move the `@types/*` packages to `devDependencies`. | `routes/`, `controllers/util.controller.ts`, `package.json` | Builds, unit tests and the smoke test pass; `npm ls` no longer lists them. |
-| A10.3 | **Decide: finish or delete class groups, assignments and portfolios.** This is your decision, with the research team. **Finish:** build the two missing endpoints, review every access check (each uuid taken from a request must be checked against the logged-in user), add route tests per role, then turn the routes on with the A10.1 flag. **Delete:** remove the routes, controllers, models, aggregations, mock data and dashboard screens. Leave the data in the database, and adapt `saved_state.controller.ts` `open` and the A6 export and deletion. Delete first if in doubt: the feature has been switched off since 2023. | `routes/`, `controllers/`, `models/`, `queries/aggregation.ts`, `dashboards/` | The decision is written here, and no route is mounted only in development. |
+| A10.3 | ✅ **Decided: finish** (see the status above). **Decide: finish or delete class groups, assignments and portfolios.** This is your decision, with the research team. **Finish:** build the two missing endpoints, review every access check (each uuid taken from a request must be checked against the logged-in user), add route tests per role, then turn the routes on with the A10.1 flag. **Delete:** remove the routes, controllers, models, aggregations, mock data and dashboard screens. Leave the data in the database, and adapt `saved_state.controller.ts` `open` and the A6 export and deletion. Delete first if in doubt: the feature has been switched off since 2023. | `routes/`, `controllers/`, `models/`, `queries/aggregation.ts`, `dashboards/` | The decision is written here, and no route is mounted only in development. |
 | A10.4 | **Seed data and test accounts that can be rerun.** Create the test users with an upsert by `userId`, and their demo data only when the user is new. `npm run seed` fills a local database. Seed at start-up only with `SEED_MOCK_DATA=true`. | `utils/add_mock_database_data.ts`, `index.ts`, `package.json` | Restarting the dev site twice leaves the same number of documents; the test logins work on an empty and on an existing database. |
 | A10.5 | **One way to handle a request.** A `requireUser` middleware (token plus user) sets a typed `req.user`. `roleCheck` and the controllers use it instead of querying again. A central error handler with an `HttpError(status, message)`, and an async wrapper (until A10.10). Await every `save()`. Status codes: 400 invalid input, 401 not logged in, 403 no access, 404 not found, always `{message}` as JSON. Keep the formats the frontend depends on (the compile error as a 200 with `error.log`, the redirect after the first save), or change them together with their callers. Move `processStartBlocks` from `routes/` to a module of its own. | `middleware/authJwt.ts`, `controllers/`, `routes/blockly-routes.ts` | No controller calls `User.findOne({userId, platform})`. Route tests check 400, 403 and 404 for saved states and users. |
 | A10.6 | **Check request bodies.** One small schema per route with a body (`zod`, or plain checks in `backend/validation/`), typed with `shared/types/`. Copy only allowed fields into documents: no `Object.assign(doc, req.body)`. Choose the JSON size limit on purpose: today it is Express's default of 100 kB, including for saved programs. | `routes/`, `controllers/`, `server.ts` | Each route with a body has a schema and a test that a bad body gives 400. |

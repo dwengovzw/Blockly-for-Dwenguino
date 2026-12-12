@@ -1,210 +1,154 @@
 import { ClassGroup, IClassGroup } from "../models/class_group.model.js";
+import { AssignmentGroup } from "../models/assignment_group.model.js";
 import { User } from "../models/user.model.js"
 import { makeSharingCode } from "../utils/utils.js"
 
-
-
+// The fields of a user that a teacher sees in a class group.
+const MEMBER_FIELDS = ["firstname", "lastname", "uuid"];
 
 let getUniqueClassCode = async () => {
-    let found = false
-    let code = ""
-    let iter = 0
-    while (!found && iter < 10000) {
-        code = makeSharingCode()
-        let exists = await ClassGroup.exists({sharingCode: code})
-        if (!exists){
-            found = true;
+    for (let iter = 0; iter < 10000; iter++) {
+        const code = makeSharingCode()
+        if (!await ClassGroup.exists({sharingCode: code})) {
+            return code
         }
-        iter++
     }
-    return code
+    throw new Error("No free sharing code found")
 }
 
-/**
- * Get classgroup with UUID classGroupUUID and check if the requesting user is the owner
- * @param userId 
- * @param platform 
- * @param classGroupUUID 
- * @returns 
- */
-let getClassGroupForUser = async (userId, platform, classGroupUUID) => {
-    let user = await User.findOne({userId: userId, platform: platform})
-    let classGroup = await ClassGroup.findOne({
-        ownedBy: {
-            $in: [ user._id ]
-        },
-        uuid: classGroupUUID
-    })
-    return classGroup
-}
+/** The class group with this uuid, if the logged-in user owns it. */
+let ownedClassGroup = (req, uuid: unknown) => ClassGroup.findOne({
+    uuid: String(uuid),
+    ownedBy: req.user._id,
+})
+
+const sameId = (a: unknown, b: unknown) => String(a) === String(b);
 
 class ClassGroupController {
-    constructor() {
-
-    }
 
     /**
      * Get all classgroups owned by a teacher
-     * @param req 
-     * @param res 
      */
-    // TODO: check to filter out unneeded data from classes 
     async all(req, res){
         try {
-            let user = await User.findOne({
-                userId: req.userId,
-                platform: req.platform
-            })
-            let classGroups = await ClassGroup.aggregate([
-                {
-                    $match: {
-                        ownedBy: {
-                            $in: [ user._id ]
-                        }
-                    }
-                }
-            ])
+            let classGroups = await ClassGroup.find({ownedBy: req.user._id}, {__v: 0})
             res.status(200).json(classGroups)
         } catch (err) {
-            console.log(err)
             res.status(500).send({message: "Failed to get classgroups"})
         }
     }
 
     /**
      * Add a classgroup with the current logged in user as owner
-     * @param req 
-     * @param res 
      */
     async add(req, res){
         try {
-            let user = await User.findOne({userId: req.userId, platform: req.platform})
-            let sharingCode = await getUniqueClassCode()
+            if (typeof req.body?.name !== "string" || req.body.name.trim() === "") {
+                return res.status(400).send({message: "A class group needs a name"})
+            }
             const cg: IClassGroup = {
-                name: req.body.name,
-                description: req.body.description,
+                name: req.body.name.trim(),
+                description: typeof req.body.description === "string" ? req.body.description : "",
                 createdAt: new Date(),
-                sharingCode: sharingCode,
-                ownedBy: [user._id],
+                sharingCode: await getUniqueClassCode(),
+                ownedBy: [req.user._id],
                 awaitingStudents: [],
                 students: []
             }
-            let classGroup = new ClassGroup(cg)
-            cg.uuid = classGroup.uuid
-            await classGroup.save()
+            await new ClassGroup(cg).save()
             res.status(200).json({message: "Classgroup successfuly created"})
         } catch (err) {
-            console.log(err)
-            res.status(500).send("Failed to create classgroup")
+            res.status(500).send({message: "Failed to create classgroup"})
         }
     }
 
     /**
      * Delete a classgroup, only possible if the logged in user is one of the owners of the group.
-     * @param req 
-     * @param res 
+     * Its assignments go with it (each removes its teams; a team portfolio with items goes to the
+     * team's students).
      */
     async delete(req, res){
         try {
-            let user = await User.findOne({userId: req.userId, platform: req.platform})
-            await ClassGroup.findOneAndDelete({
-                ownedBy: {
-                    $in: [ user._id ]
-                },
-                uuid: req.params.uuid
-            })
+            const classGroup = await ownedClassGroup(req, req.params.uuid)
+            if (!classGroup) {
+                return res.status(404).send({message: "Class group not found"})
+            }
+            for (const assignment of await AssignmentGroup.find({inClassGroup: classGroup._id})) {
+                await assignment.deleteOne()
+            }
+            await classGroup.deleteOne()
             res.status(200).send({message: "Classgroup successfuly removed"})
         } catch (err) {
-            console.log(err)
-            res.status(500).send("Failed to remove classgroup")
+            res.status(500).send({message: "Failed to remove classgroup"})
         }
-    } 
+    }
 
     /**
      * Get a specific classgroup based on its uuid, check ownership and populate its fields
-     * @param req 
-     * @param res 
      */
     async get(req, res){
         try {
-            let classGroup = await getClassGroupForUser(req.userId, req.platform, req.params.uuid)
-            classGroup = await classGroup.populate(["ownedBy", "students", "awaitingStudents"])
-            classGroup = await (await (await classGroup
-                .populate("ownedBy", ["firstname", "lastname", "uuid"]))
-                .populate("students", ["firstname", "lastname", "uuid"]))
-                .populate("awaitingStudents", ["firstname", "lastname", "uuid"])
+            let classGroup = await ownedClassGroup(req, req.params.uuid)
+            if (!classGroup) {
+                return res.status(404).send({message: "Class group not found"})
+            }
+            classGroup = await classGroup.populate([
+                {path: "ownedBy", select: MEMBER_FIELDS},
+                {path: "students", select: MEMBER_FIELDS},
+                {path: "awaitingStudents", select: MEMBER_FIELDS},
+            ])
             res.status(200).json(classGroup)
         } catch (err) {
-            console.log(err)
-            res.status(500).send("Failed to get classgroup")
+            res.status(500).send({message: "Failed to get classgroup"})
         }
     }
 
     /**
      * Get all the class groups for a student (both approved and pending)
-     * @param req 
-     * @param res 
      */
     async mine(req, res) {
         try {
-            let user = await User.findOne({userId: req.userId, platform: req.platform})
-            let classGroups = await ClassGroup.find({
-                students: {
-                    $in: [ user._id ]
-                }
-            }).select("name description uuid")
-            let pendingClassGroups = await ClassGroup.find({
-                awaitingStudents: {
-                    $in: [ user._id ]
-                }
-            }).select("name description uuid")
+            let classGroups = await ClassGroup.find({students: req.user._id}).select("name description uuid")
+            let pendingClassGroups = await ClassGroup.find({awaitingStudents: req.user._id}).select("name description uuid")
             res.status(200).json({
                     classGroups: classGroups,
                     pendingClassGroups: pendingClassGroups
             })
         } catch (e) {
-            res.status(500).send("Error requesting class groups.")
+            res.status(500).send({message: "Error requesting class groups."})
         }
-        
     }
 
     /**
      * A student removes itself from a class group.
-     * @param req 
-     * @param res 
      */
     async leave(req, res) {
         try {
-            let user = await User.findOne({userId: req.userId, platform: req.platform})
-            let uuid = req.params.uuid
-            let classGroup = await ClassGroup.findOne({uuid: uuid})
-            let indexToRemove = classGroup.students.indexOf(user._id)
-            if (indexToRemove !== -1) {
-                classGroup.students.splice(indexToRemove, 1)
+            const result = await ClassGroup.updateOne(
+                {uuid: String(req.params.uuid), $or: [{students: req.user._id}, {awaitingStudents: req.user._id}]},
+                {$pull: {students: req.user._id, awaitingStudents: req.user._id}})
+            if (result.matchedCount === 0) {
+                return res.status(404).send({message: "Class group not found"})
             }
-            indexToRemove = classGroup.awaitingStudents.indexOf(user._id)
-            if (indexToRemove !== -1) {
-                classGroup.awaitingStudents.splice(indexToRemove, 1)
-            }
-            classGroup.save()
             res.status(200).send({message: "Left classgroup"})
         } catch (e) {
-            res.status(500).send("Error requesting class groups.")
+            res.status(500).send({message: "Error leaving the class group."})
         }
     }
 
     /**
      * A student joins a classgroup using its sharingcode
-     * @param req 
-     * @param res 
      */
     async join(req, res) {
         try {
-            let student = await User.findOne({userId: req.userId, platform: req.platform})
-            let sharingCode = req.params.sharingCode
-            let classGroup = await ClassGroup.findOne({sharingCode: sharingCode})
-            classGroup.awaitingStudents.push(student._id)
-            classGroup.save()
+            const classGroup = await ClassGroup.findOne({sharingCode: String(req.params.sharingCode)})
+            if (!classGroup) {
+                return res.status(404).send({message: "No class group with this code"})
+            }
+            if (classGroup.students.some((id) => sameId(id, req.user._id))) {
+                return res.status(200).send({message: "Already in this class group."})
+            }
+            await ClassGroup.updateOne({_id: classGroup._id}, {$addToSet: {awaitingStudents: req.user._id}})
             res.status(200).send({message: "Joined classgroup awaiting approval."})
         } catch (e) {
             res.status(500).send({message: "Error joining class groups."})
@@ -213,8 +157,6 @@ class ClassGroupController {
 
     /**
      * Router wrapper to return router function with approval parameter.
-     * @param approve 
-     * @returns 
      */
     changeApprovalStatusRouterWrapper(approve: boolean){
         return (req, res, next) => {
@@ -224,74 +166,67 @@ class ClassGroupController {
 
     /**
      * Approve or reject a student that has joined a class group.
-     * @param req 
-     * @param res 
-     * @param approve 
-     * @returns 
      */
     async changeApprovalStatus(req, res, approve: boolean) {
         try {
-            let classUuid = req.params.uuid
-            let studentUuid = req.params.studentUuid
-            let teacher = await User.findOne({userId: req.userId, platform: req.platform})
-            let student = await User.findOne({uuid: studentUuid})
-            let classGroup = await ClassGroup.findOne({
-                uuid: classUuid, 
-                ownedBy: {
-                    $in: [ teacher._id ]
-                }
-            })
-            let index = classGroup.awaitingStudents.indexOf(student._id)
-            if (index === -1){
-                return res.status(500).send({message: "Student not in approval list."})
+            const classGroup = await ownedClassGroup(req, req.params.uuid)
+            const student = await User.findOne({uuid: String(req.params.studentUuid)}, {_id: 1})
+            if (!classGroup || !student) {
+                return res.status(404).send({message: "Class group or student not found"})
             }
-            classGroup.awaitingStudents.splice(index, 1)  // Remove student from awaiting list
-            if (approve){
-                classGroup.students.push(student._id)  // Add the student to the students list if approved
+            if (!classGroup.awaitingStudents.some((id) => sameId(id, student._id))) {
+                return res.status(404).send({message: "Student not in approval list."})
             }
-            classGroup.save()
-            res.status(200).send({message: "Successfuly approved student"})
+            await ClassGroup.updateOne({_id: classGroup._id}, approve
+                ? {$pull: {awaitingStudents: student._id}, $addToSet: {students: student._id}}
+                : {$pull: {awaitingStudents: student._id}})
+            res.status(200).send({message: approve ? "Successfuly approved student" : "Rejected student"})
         } catch (e) {
-            res.status(500).send({message: "Unable to approve student"})
+            res.status(500).send({message: "Unable to change the approval of the student"})
         }
     }
 
     async deleteStudent(req, res){
         try {
-            let classUuid = req.params.uuid
-            let studentUuid = req.params.studentUuid
-            let teacher = await User.findOne({userId: req.userId, platform: req.platform})
-            let student = await User.findOne({uuid: studentUuid})
-            let classGroup = await ClassGroup.findOne({
-                uuid: classUuid, 
-                ownedBy: {
-                    $in: [ teacher._id ]
-                }
-            })
-            let index = classGroup.students.indexOf(student._id)
-            if (index === -1){
-                return res.status(500).send({message: "Student not in classgroup."})
+            const classGroup = await ownedClassGroup(req, req.params.uuid)
+            const student = await User.findOne({uuid: String(req.params.studentUuid)}, {_id: 1})
+            if (!classGroup || !student) {
+                return res.status(404).send({message: "Class group or student not found"})
             }
-            classGroup.students.splice(index, 1)  // Remove student from students list
-
-            classGroup.save()
-            res.status(200).send({message: "Successfuly approved student"})
+            if (!classGroup.students.some((id) => sameId(id, student._id))) {
+                return res.status(404).send({message: "Student not in classgroup."})
+            }
+            await ClassGroup.updateOne({_id: classGroup._id}, {$pull: {students: student._id}})
+            res.status(200).send({message: "Removed student from the class group"})
         } catch (e) {
-            res.status(500).send({message: "Unable to approve student"})
+            res.status(500).send({message: "Unable to remove the student"})
         }
     }
 
-    /**
-     * 
-     * @param req 
-     * @param res 
-     */
+    /** The approved students of a class group the teacher owns. */
     async getStudents(req, res) {
-        res.status(500).send({message: "Not implemented"})
+        return ClassGroupController.sendMembers(req, res, "students")
     }
 
+    /** The students waiting for approval in a class group the teacher owns. */
     async getPending(req, res) {
-        res.status(500).send({message: "Not implemented"})
+        return ClassGroupController.sendMembers(req, res, "awaitingStudents")
+    }
+
+    static async sendMembers(req, res, field: "students" | "awaitingStudents") {
+        try {
+            const classGroup = await ownedClassGroup(req, req.params.uuid)
+            if (!classGroup) {
+                return res.status(404).send({message: "Class group not found"})
+            }
+            await classGroup.populate({path: field, select: MEMBER_FIELDS})
+            const members = (classGroup[field] as any[]).map((user) => ({
+                uuid: user.uuid, firstname: user.firstname, lastname: user.lastname,
+            }))
+            res.status(200).json(members)
+        } catch (e) {
+            res.status(500).send({message: "Unable to get the students"})
+        }
     }
 }
 

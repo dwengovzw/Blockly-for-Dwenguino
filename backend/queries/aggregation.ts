@@ -1,10 +1,10 @@
-import { PortfolioFilter } from "../controllers/portfolio.controller.js"
+import { Types } from "mongoose"
 import { AssignmentGroup } from "../models/assignment_group.model.js"
 import { IPortfolio, Portfolio } from "../models/portfolio.model.js"
 import { StudentTeam } from "../models/student_team.model.js"
 import { IUser, User } from "../models/user.model.js"
 
-const getAllPortfoliosOwnedByUser = async (userId: string) => {
+const getAllPortfoliosOwnedByUser = async (userId: Types.ObjectId) => {
   let user = await User.findOne({_id: userId}).populate<IPortfolio[]>("portfolios")
   if (!user){
     return []
@@ -43,7 +43,9 @@ const getAllPortfoliosOwnedByUser = async (userId: string) => {
 
 
 
-const getAllPortfoliosSharedWithUser = async (userId: string) => {
+const getAllPortfoliosSharedWithUser = async (userIdOrString: Types.ObjectId | string) => {
+    // An aggregation does not cast: match on an ObjectId, never on its string.
+    const userId = new Types.ObjectId(String(userIdOrString))
     const sharedPortfolios = await Portfolio.aggregate([
       {
         $match: {
@@ -145,105 +147,7 @@ const getAllPortfoliosSharedWithUser = async (userId: string) => {
 
 
 
-const getPortfoliosForFilter = async (filter: PortfolioFilter) => {
-    let sharedWithUsersIds = (await User.find({uuid: {$in: filter.sharedWithUUID ?? []}})).map(user => user._id)
-    let pipeline = [
-        {
-            "$match": {
-                uuid: filter.uuid ?? {$exists: true}, // If uuid is not specified, match all portfolios
-                isPublic: filter.isPublic ?? {$exists: true}, // If isPublic is not specified, match all portfolios
-                lastEdited: {$gte: filter.startDate ?? new Date(0), $lte: filter.endDate ?? new Date()}, // If startDate or endDate are not specified, match all portfolios
-                sharedWith: sharedWithUsersIds.length > 0 ? { $in: sharedWithUsersIds } : {$exists: true} , // If sharedWithUUIDs is not specified, match all portfolios
-            },
-        }, {
-            "$lookup": {    // Get the owner of the portfolio
-                from: "users",
-                let: {portfolioId: "$_id"},
-                pipeline: [
-                    {
-                        "$match": {
-                            "$expr": {
-                                "$in": ["$$portfolioId", "$portfolios"]
-                            }
-                        }
-                    }
-                ],
-                as: "userOwners"
-            }
-        }, {
-            "$lookup": {    // Get the student teams that have this portfolio       
-                from: "studentteams",
-                localField: "_id",
-                foreignField: "portfolio",
-                as: "teamOwners"
-            }
-        },{
-            //convert array of objects to array of ids
-            $addFields: {
-                userOwnerUUIDs: {
-                    $map: {
-                        input: '$userOwners',
-                        as: 'obj',
-                        in: '$$obj.uuid',
-                    },
-                },
-                teamOwnerUUIDs: {
-                    $map: {
-                        input: '$teamOwners',
-                        as: 'obj',
-                        in: '$$obj.uuid',
-                    }
-                }
-            },
-        },
-        {
-            $unwind: {
-                path: "$userOwnerUUIDs",
-                preserveNullAndEmptyArrays: true
-            }
-        },
-        {
-            $unwind: {
-                path: "$teamOwnerUUIDs",
-                preserveNullAndEmptyArrays: true
-            }
-        },
-        {
-            $match: filter.ofStudentsUUID || filter.ofStudentTeamsUUID ?
-                {
-                    $or: [
-                        {userOwnerUUIDs: {$in: filter.ofStudentsUUID ?? []}},
-                        {teamOwnerUUIDs: {$in: filter.ofStudentTeamsUUID ?? []}}
-                    ]
-                } : 
-                {uuid: {$exists: true}}
-        },
-        {
-            "$group": {
-                "_id": "$_id",
-                "name": { "$first": "$name" },
-                "description": { "$first": "$description" },
-                "created": { "$first": "$created" },
-                "isPublic": { "$first": "$isPublic" },
-                "items": { "$first": "$items" },
-                "lastEdited": { "$first": "$lastEdited" },
-                "sharedWith": { "$first": "$sharedWith" },
-                "teamOwners": { "$first": "$teamOwners" },
-                "userOwners": { "$first": "$userOwners" },
-                "uuid": { "$first": "$uuid" },
-            }
-        },
-        {
-            $unset: ["_id"]
-        }
-
-    ]
-    let portfolios = await Portfolio.aggregate(pipeline);
-    return portfolios
-}
-
 export { 
     getAllPortfoliosSharedWithUser, 
-    getPortfoliosForFilter,
     getAllPortfoliosOwnedByUser
 }

@@ -3,7 +3,8 @@
  */
 
 // Route tests (REFACTORING_PLAN.md, A4.2) for the class group, assignment and portfolio routes,
-// which server.ts only mounts in development: role checks and portfolio owners.
+// mounted with CLASSROOM_FEATURES (on in development): role checks and portfolio owners. More per
+// role in classroom.test.ts.
 
 import { describe, expect, it } from '@jest/globals';
 import request from 'supertest';
@@ -93,6 +94,13 @@ describe('portfolios belong to their owner', () => {
         const alice = await createUser('alice', ['user', 'student']);
         const res = await request(app()).get('/portfolio/no-such-uuid').set('Cookie', loginCookie(alice));
         expect(res.status).toBe(404);
+    });
+});
+
+describe('dashboard page in development', () => {
+    it('tells the dashboard that class groups and portfolios are on', async () => {
+        const res = await request(app()).get('/dashboard/home');
+        expect(res.text).toContain('features: { classroom: true }');
     });
 });
 

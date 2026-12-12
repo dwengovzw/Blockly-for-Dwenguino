@@ -5,9 +5,33 @@ import { processStartBlocks } from "../routes/blockly-routes.js"
 import { ISavedState, emptyProgramXml } from "../../shared/types/saved_state.types.js"
 import { DEFAULT_BOARD, isBoardKey } from "../../shared/types/boards.js"
 import { BlocklyProgramItem } from "../models/portfolio_items/blockly_program.model.js"
-import { getAllPortfoliosOwnedByUser, getAllPortfoliosSharedWithUser } from "../queries/aggregation.js"
-import { PopulatedDoc } from "mongoose"
+import { Portfolio } from "../models/portfolio.model.js"
+import { PortfolioItem } from "../models/portfolio_items/portfolio_item.model.js"
+import { canAccessPortfolio } from "../queries/portfolio_access.js"
 import { settings } from "../config/settings.js"
+
+/**
+ * The owner may open a saved program, and so may everyone who can open a portfolio with an item
+ * that holds it (an item can also hang as a child under another item of the portfolio).
+ */
+async function canOpenSavedState(user: IUserDoc, savedState: ISavedStateDoc): Promise<boolean> {
+    if (String(savedState.user) === String(user._id)) {
+        return true
+    }
+    // The model types savedState as the populated document; in the database it is the id.
+    const holdsProgram: Record<string, unknown> = {savedState: savedState._id}
+    let itemIds = (await BlocklyProgramItem.find(holdsProgram, {_id: 1}).lean()).map((item) => item._id)
+    for (let depth = 0; depth < 20 && itemIds.length > 0; depth++) {
+        const portfolios = await Portfolio.find({items: {$in: itemIds}}, {_id: 1}).lean()
+        for (const portfolio of portfolios) {
+            if (await canAccessPortfolio(user, portfolio._id)) {
+                return true
+            }
+        }
+        itemIds = (await PortfolioItem.find({children: {$in: itemIds}}, {_id: 1}).lean()).map((item) => item._id)
+    }
+    return false
+}
 
 class SavedStateController {
     constructor(){
@@ -103,26 +127,17 @@ class SavedStateController {
 
 
     async open(req, res){
-        let uuid = req.query.uuid
+        let uuid = String(req.query.uuid)
         try{
             let user = req.user as IUserDoc
-            let savedState = await SavedState.findOne({uuid: uuid}).populate<IUserDoc>({path: "user", model: "User"})
-            const portfoliosOwnedByUser = await getAllPortfoliosOwnedByUser(user._id.toString())
-            const portfoliosSharedWithUser = await getAllPortfoliosSharedWithUser(user._id.toString())
-            const portfoliosWithAllowedAccess = [...portfoliosOwnedByUser, ...portfoliosSharedWithUser]//.map(p => p.items).flat().map(i => i._id)
-            const portfolioItemIdsWithAllowedAccess = portfoliosWithAllowedAccess.map(p => p.items).flat().map(i => i._id)
-            const portfolioItemsSavedProgramIdsWithAllowedAccess = (await BlocklyProgramItem.find({_id: {$in: portfolioItemIdsWithAllowedAccess}})
-                .populate<{savedState: ISavedStateDoc}>({path: "savedState", model: "SavedState"}))
-                .map(i => (i.savedState as ISavedStateDoc)._id)
-            
-            const isOwner = (savedState.user as IUserDoc)._id.equals(user._id)
-            const hasPortfolioAccess = portfolioItemsSavedProgramIdsWithAllowedAccess.includes(savedState._id)
-            const hasAccess = isOwner || hasPortfolioAccess
-            
-            if (!hasAccess){
-                return res.status(401).send({message: "You do not have access to this program"})
+            let savedState = await SavedState.findOne({uuid: uuid})
+            if (!savedState){
+                return res.status(404).send({message: "Saved program not found"})
             }
-            // The populated owner (name, email, ...) is not needed in the page: leave it out.
+            if (!await canOpenSavedState(user, savedState)){
+                return res.status(403).send({message: "You do not have access to this program"})
+            }
+            // The owner is not needed in the page: leave it out.
             const { user: _owner, ...editorState } = savedState.toObject()
             processStartBlocks({
                 startblock_xml: "", // No start code in editor, this is set using the savedState
