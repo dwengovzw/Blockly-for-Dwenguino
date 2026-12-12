@@ -1,17 +1,13 @@
 import { rateLimit } from "express-rate-limit";
+import { settings } from "../config/settings.js";
 
 // Limits per client IP address. A whole class usually shares one school IP address, so the
 // limits are generous: they stop floods, not normal classroom use. All can be tuned with env.
 
-const perMinute = (name: string, fallback: number) => {
-    const value = parseInt(process.env[name] || "", 10);
-    return Number.isInteger(value) && value > 0 ? value : fallback;
-};
-
 /** Compiling is CPU-heavy: about 30 students compiling every 30 s is 60 a minute. */
 const compileRateLimit = rateLimit({
     windowMs: 60 * 1000,
-    limit: perMinute("RATE_LIMIT_COMPILE_PER_MINUTE", 120),
+    limit: settings.rateLimitCompilePerMinute,
     standardHeaders: "draft-7",
     legacyHeaders: false,
     // The IDE shows a compile error only for a 200 response with an error.log attachment
@@ -35,7 +31,7 @@ const compileRateLimit = rateLimit({
 /** Activity logging sends an event for most clicks in the editor. */
 const loggingRateLimit = rateLimit({
     windowMs: 60 * 1000,
-    limit: perMinute("RATE_LIMIT_LOGGING_PER_MINUTE", 3000),
+    limit: settings.rateLimitLoggingPerMinute,
     standardHeaders: "draft-7",
     legacyHeaders: false,
 });

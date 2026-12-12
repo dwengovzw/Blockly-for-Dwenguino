@@ -4,6 +4,7 @@ import { User, IUser } from "../models/user.model.js"
 import { IRole, Role } from "../models/role.model.js"
 import crypto from "crypto"
 import { cookieSecure } from "../config/session.config.js"
+import { settings } from "../config/settings.js"
 
 /** Cookie that holds the OAuth nonce between login() and redirect(). */
 const OAUTH_NONCE_COOKIE = "oauth_nonce"
@@ -24,7 +25,7 @@ export function safeRedirectPath(target: unknown): string {
 /** The URL to send the user back to after login, on this site only. */
 export function redirectUrlAfterLogin(authState): string {
     const query = typeof authState?.originalQuery === "string" && authState.originalQuery !== "" ? "?" + authState.originalQuery : ""
-    return `${process.env.SERVER_URL}${safeRedirectPath(authState?.originalTarget)}${query}`
+    return `${settings.serverUrl}${safeRedirectPath(authState?.originalTarget)}${query}`
 }
 
 
@@ -119,7 +120,7 @@ class AbstractOAuthController {
             if (user.acceptedTerms) {
                 return res.redirect(redirectUrlAfterLogin(authState))
             } else {
-                return res.redirect(`${process.env.SERVER_URL}/dashboard`)
+                return res.redirect(`${settings.serverUrl}/dashboard`)
             }
         }, (err)=>{
             console.log(`Promise rejected with ${err}`);

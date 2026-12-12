@@ -96,3 +96,22 @@ describe('portfolios belong to their owner', () => {
     });
 });
 
+describe('settings in development (A10.1)', () => {
+    it('offers the test logins', async () => {
+        const res = await request(app()).get('/oauth/platforms');
+        expect(Object.values(res.body)).toContain('test');
+    });
+
+    it('logs in as a test user', async () => {
+        await ctx.User.create({ userId: 'teacher1', platform: 'test', roles: [{ name: 'teacher' }], acceptedTerms: true });
+        const res = await request(app()).get('/oauth/login?platform=test&userId=teacher1');
+        expect(res.status).toBe(302);
+        expect(res.headers['set-cookie']?.join(';')).toContain('routes-test=');
+    });
+
+    it('sends the same security headers as production, without HSTS', async () => {
+        const res = await request(app()).get('/healthz');
+        expect(res.headers['content-security-policy']).toContain("default-src 'self'");
+        expect(res.headers['strict-transport-security']).toBeUndefined();
+    });
+});

@@ -4,6 +4,7 @@ import AbstractOAuthController from "./abstract.oauth.controller.js";
 import MinimalUserInfo from "../datatypes/minimalUserInfo.js";
 import db from "../config/db.config.js"
 import oauthConfig from "../config/oauth.config.js";
+import { settings } from "../config/settings.js"
 
 
 
@@ -53,7 +54,7 @@ class GithubOAuthController extends AbstractOAuthController{
 
     logout(req, res){
         // Github does not support logout, so we just redirect to the homepage
-        res.redirect(`${process.env.SERVER_URL}`)
+        res.redirect(`${settings.serverUrl}`)
     }
 }
 

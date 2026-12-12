@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken"
 import oauthConfig from "../config/oauth.config.js";
 import jwt_settings from "../config/jwt.config.js";
 import { redirectUrlAfterLogin } from "./abstract.oauth.controller.js";
+import { settings } from "../config/settings.js"
 
 class MockAuthController extends AbstractOAuthController{
     constructor(){
@@ -19,6 +20,10 @@ class MockAuthController extends AbstractOAuthController{
      * @param authState 
      */
     login(req, res, authState){
+        // Second lock: the route only exists with TEST_LOGINS=true, which settings.ts refuses in production.
+        if (!settings.testLogins){
+            return res.status(404).send({message: "Not found"})
+        }
         let userId = req.query?.userId
         if (typeof userId !== "string" || !userId){
             return res.status(401).send({message: "Authentication failed"})
@@ -41,7 +46,7 @@ class MockAuthController extends AbstractOAuthController{
             if (user.acceptedTerms) {
                 res.redirect(redirectUrlAfterLogin(authState))
             } else {
-                res.redirect(`${process.env.SERVER_URL}/dashboard`)
+                res.redirect(`${settings.serverUrl}/dashboard`)
             }
         }, (err) => {
             res.status(500).send({message: err})
@@ -65,7 +70,7 @@ class MockAuthController extends AbstractOAuthController{
     }
 
     logout(req, res){
-        res.redirect(`${process.env.SERVER_URL}`)
+        res.redirect(`${settings.serverUrl}`)
     }
 }
 

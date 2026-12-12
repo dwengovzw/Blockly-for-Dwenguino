@@ -22,7 +22,7 @@ import helmet from 'helmet';
 
 // For keeping track of sessions
 import cookieSession from "cookie-session"
-import { cookieSecure, SESSION_MAX_AGE_MS } from "./config/session.config.js"
+import { SESSION_MAX_AGE_MS } from "./config/session.config.js"
 
 // For profiling the application in development
 
@@ -32,18 +32,14 @@ import assignmentGroupRouter from './routes/assignmentgroup.router.js';
 import { portfolioRouter } from './routes/portfolio.router.js';
 import { rejectOperatorKeys } from './middleware/reject_operator_keys.js';
 import { staticFileGuard } from './middleware/static_file_guard.js';
+import { settings } from './config/settings.js';
 
 let corsOptions = {
-    origin: process.env.CORS_ORIGIN,
+    origin: settings.corsOrigin,
 };
 
-let options = {}
-
 // Setup server port
-var port = parseInt(process.env.PORT || "12032", 10);
-
-
-let sslPort = process.env.SSLPORT || 443;
+var port = settings.port;
 
 const defaultViewDirectories = [
     "backend/views",
@@ -76,38 +72,37 @@ app.use(cors(corsOptions));
 
 // Set view engine
 app.set('view engine', 'ejs');
-let viewDirs = resolveViewDirectories(process.env.VIEWS_DIR)
+let viewDirs = resolveViewDirectories(settings.viewsDir)
 app.set('views', viewDirs);   // For debug
 
 
-// Optimizations for production
-if (process.env.NODE_ENV === 'production') {
-    app.use(compression());
+app.use(compression());
+
+// Security headers, in every environment (SECURITY_HEADERS=false turns them off). The CSP lists
+// CORS_ORIGIN only when it is set.
+if (settings.securityHeaders) {
+    const origin = settings.corsOrigin ? [settings.corsOrigin] : [];
     app.use(helmet({
         frameguard: false, // Allow use in iframe
-        crossOriginResourcePolicy: { policy: "same-site" }
+        crossOriginResourcePolicy: { policy: "same-site" },
+        strictTransportSecurity: settings.hsts,
       }));
     app.use(helmet.contentSecurityPolicy({
     directives: {
         defaultSrc: ["'self'"],
-        formAction: ["'self'", `${process.env.CORS_ORIGIN}`],
-        scriptSrcAttr: ["'self'", "'unsafe-inline'", `${process.env.CORS_ORIGIN}`],
-        scriptSrc: ["'self'", "www.googletagmanager.com", "'unsafe-eval'", "'unsafe-inline'", `${process.env.CORS_ORIGIN}`],
-        frameSrc: ["'self'", "www.googletagmanager.com", "'unsafe-eval'", "'unsafe-inline'", `${process.env.CORS_ORIGIN}`],
-        styleSrc: ["'self'", "'unsafe-inline'", process.env.CORS_ORIGIN, "fonts.googleapis.com"],
-        imgSrc: ["'self'", `${process.env.CORS_ORIGIN}`, "data:", "https://blockly-demo.appspot.com"],
-        connectSrc: ["'self'", `${process.env.CORS_ORIGIN}`, "*.google-analytics.com"],
-        fontSrc: ["'self'", "fonts.googleapis.com", `${process.env.CORS_ORIGIN}`, "https:", "data:"],
+        formAction: ["'self'", ...origin],
+        scriptSrcAttr: ["'self'", "'unsafe-inline'", ...origin],
+        scriptSrc: ["'self'", "www.googletagmanager.com", "'unsafe-eval'", "'unsafe-inline'", ...origin],
+        frameSrc: ["'self'", "www.googletagmanager.com", "'unsafe-eval'", "'unsafe-inline'", ...origin],
+        styleSrc: ["'self'", "'unsafe-inline'", ...origin, "fonts.googleapis.com"],
+        imgSrc: ["'self'", ...origin, "data:", "https://blockly-demo.appspot.com"],
+        connectSrc: ["'self'", ...origin, "*.google-analytics.com"],
+        fontSrc: ["'self'", "fonts.googleapis.com", ...origin, "https:", "data:"],
         objectSrc: ["'none'"],
         mediaSrc: ["'self'"],
-        frameAncestors: ["'self'", "https://dwengo.org", "https://www.dwengo.org", `${process.env.CORS_ORIGIN}`],
+        frameAncestors: ["'self'", "https://dwengo.org", "https://www.dwengo.org", ...origin],
     }
     }));
-}else{
-    app.use(cors({
-        origin: '*',
-        credentials: true
-      }));
 }
 
 app.use(cookieParser());
@@ -117,30 +112,23 @@ app.use(rejectOperatorKeys); // Refuse MongoDB operators like ?uuid[$ne]=x in an
 
 app.use(
     cookieSession({
-        name: process.env.COOKIE_NAME,
-        secret: process.env.COOKIE_SECRET,
+        name: settings.cookieName,
+        secret: settings.cookieSecret,
         sameSite: true,
-        secure: cookieSecure(),
+        secure: settings.cookieSecure,
         maxAge: SESSION_MAX_AGE_MS,
     })
 )
 
-if (process.env.NODE_ENV === 'production') {
-    // Trust only the proxy in front of the app (Apache), so clients cannot fake their IP address
-    // with an X-Forwarded-For header and dodge the rate limits. TRUST_PROXY_HOPS overrides it.
-    app.set('trust proxy', parseInt(process.env.TRUST_PROXY_HOPS || "1", 10))
+// Trust only the proxies in front of the app (Apache, nginx), so clients cannot fake their IP address
+// with an X-Forwarded-For header and dodge the rate limits. TRUST_PROXY_HOPS=0: no proxy.
+if (settings.trustProxyHops > 0) {
+    app.set('trust proxy', settings.trustProxyHops)
 }
 
     // Setup static file serving (the guard keeps source code, notes and backups private)
 app.use('/dwenguinoblockly', staticFileGuard);
-if (process.env.NODE_ENV === 'production') {
-    app.use('/dwenguinoblockly', express.static(path.join(__dirname, 'Blockly-for-Dwenguino')));
-} else if (process.env.NODE_ENV === 'standalone') {
-    app.use('/dwenguinoblockly', express.static(path.join(__dirname, '..', 'Blockly-for-Dwenguino')));
-} else {
-    // Debug setup
-    app.use('/dwenguinoblockly', express.static(path.join(__dirname, 'Blockly-for-Dwenguino')));
-}
+app.use('/dwenguinoblockly', express.static(path.join(__dirname, settings.frontendDir)));
 
 // Health check for Docker and uptime monitors: 200 when the database is reachable, else 503.
 app.get("/healthz", async (req, res) => {
@@ -175,8 +163,8 @@ app.use("/user", userRouter);
 // Use saved program routes
 app.use("/savedstates", savedProgramsRouter)
 
-// Disable these routes for next release
-if (process.env.NODE_ENV === 'development') {
+// Not finished (REFACTORING_PLAN.md A10.3): only mounted with UNFINISHED_ROUTES=true.
+if (settings.unfinishedRoutes) {
     
     // Use classgroup routes
     app.use("/classgroup", classGroupRouter)
@@ -192,6 +180,6 @@ if (process.env.NODE_ENV === 'development') {
 // Add default route
 app.get("/", (req, res) => res.send('Welcome to blockly'));
 
-export { app, port, sslPort, options }
+export { app, port }
 
 

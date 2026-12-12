@@ -6,6 +6,7 @@ import ACMOAuthController from '../controllers/oauth.acm.controller.js';
 import GithubOAuthController from '../controllers/oauth.github.controller.js';
 import LeerIdOAuthController from '../controllers/oauth.leerid.controller.js';
 import MockAuthController from '../controllers/oauth.mock.controller.js';
+import { settings } from '../config/settings.js';
 
 const oauthControllers = {}
 const githubOAuthController = new GithubOAuthController();
@@ -15,7 +16,7 @@ const mockOAuthController = new MockAuthController();
 oauthControllers[db.PLATFORMS.github] = githubOAuthController;
 oauthControllers[db.PLATFORMS.leerId] = leerIdOAuthController;
 oauthControllers[db.PLATFORMS.beACM] = acmOAuthController;
-if (process.env.NODE_ENV == "development" && (db.PLATFORMS as Record<string, string>).test){
+if (settings.testLogins && (db.PLATFORMS as Record<string, string>).test){
     oauthControllers[(db.PLATFORMS as Record<string, string>).test] = mockOAuthController;
 }
 
