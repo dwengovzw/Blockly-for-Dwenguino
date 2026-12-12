@@ -1,28 +1,18 @@
-// Filename: api-routes.js
-// Initialize express router
 import express from 'express';
-import { verifyTokenAjax, verifyUserExists } from "../middleware/middleware.js"
+import { requireUser } from "../middleware/middleware.js"
+import { asyncHandler } from "../middleware/errors.js"
 import UserController from "../controllers/user.controller.js"
 import AccountController from "../controllers/account.controller.js"
 
 let userRouter = express.Router();
-const userController =  new UserController();
 
-userRouter.get("/info", [verifyTokenAjax, verifyUserExists], userController.getInfo)
-userRouter.put("/info", [verifyTokenAjax, verifyUserExists], userController.putInfo)
+userRouter.get("/info", [requireUser], asyncHandler(UserController.getInfo))
+userRouter.put("/info", [requireUser], asyncHandler(UserController.putInfo))
 
-userRouter.get("/publicInfo/:uuid", [verifyTokenAjax, verifyUserExists], userController.publicInfo)
+userRouter.get("/publicInfo/:uuid", [requireUser], asyncHandler(UserController.publicInfo))
 
 // The user's own data (GDPR): download all of it, or delete the account with it.
-userRouter.get("/export", [verifyTokenAjax, verifyUserExists], AccountController.exportData)
-userRouter.delete("/account", [verifyTokenAjax, verifyUserExists], AccountController.deleteAccount)
-
-
-
-
-
-
-
-
+userRouter.get("/export", [requireUser], AccountController.exportData)
+userRouter.delete("/account", [requireUser], AccountController.deleteAccount)
 
 export default userRouter;

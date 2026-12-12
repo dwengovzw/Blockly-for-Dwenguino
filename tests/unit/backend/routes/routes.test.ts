@@ -59,6 +59,74 @@ describe('login', () => {
 });
 
 
+describe('error answers (A10.5): a status with {message} as JSON', () => {
+    let alice, bob, uuid;
+    const expectError = (res, status: number) => {
+        expect(res.status).toBe(status);
+        expect(res.headers['content-type']).toContain('application/json');
+        expect(typeof res.body.message).toBe('string');
+    };
+
+    beforeEach(async () => {
+        alice = await createUser('alice', ['user', 'student']);
+        bob = await createUser('bob', ['user', 'student']);
+        const save = await request(app()).post('/savedstates/save').set('Cookie', loginCookie(alice)).send(program('Alice program'));
+        uuid = new URL(save.body.redirectUrl).searchParams.get('uuid');
+    });
+
+    it('answers 401 without a login', async () => {
+        expectError(await request(app()).get('/user/info'), 401);
+    });
+
+    it('answers 400 for an invalid saved program', async () => {
+        const res = await request(app()).post('/savedstates/save').set('Cookie', loginCookie(alice))
+            .send({ ...program('x'), cppCode: 'not a list' });
+        expectError(res, 400);
+        expectError(await request(app()).put('/savedstates/updateName').set('Cookie', loginCookie(alice)).send({ uuid }), 400);
+    });
+
+    it("answers 403 for another user's program and 404 for one that does not exist", async () => {
+        expectError(await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', loginCookie(bob)), 403);
+        expectError(await request(app()).get('/savedstates/open').query({ uuid: 'nope' }).set('Cookie', loginCookie(bob)), 404);
+        expectError(await request(app()).delete(`/savedstates/delete/${uuid}`).set('Cookie', loginCookie(bob)), 404);
+        expectError(await request(app()).put('/savedstates/updateName').set('Cookie', loginCookie(bob)).send({ uuid, name: 'Mine' }), 404);
+        const alices = await request(app()).get('/savedstates/all').set('Cookie', loginCookie(alice));
+        expect(alices.body.map((p) => p.name)).toEqual(['Alice program']);
+    });
+
+    it('keeps answering an update of a deleted program with 204, as the IDE expects', async () => {
+        await request(app()).delete(`/savedstates/delete/${uuid}`).set('Cookie', loginCookie(alice));
+        const res = await request(app()).post('/savedstates/save').set('Cookie', loginCookie(alice)).send({ ...program('x'), uuid });
+        expect(res.status).toBe(204);
+    });
+
+    it('answers 400 and 404 for users', async () => {
+        expectError(await request(app()).put('/user/info').set('Cookie', loginCookie(alice)).send({ birthdate: 'not a date' }), 400);
+        expectError(await request(app()).get(`/user/publicInfo/${bob.uuid}`).set('Cookie', loginCookie(alice)), 404);
+        expectError(await request(app()).get('/user/publicInfo/nobody').set('Cookie', loginCookie(alice)), 404);
+    });
+
+    it('changes the own profile, not the roles', async () => {
+        const res = await request(app()).put('/user/info').set('Cookie', loginCookie(alice))
+            .send({ firstname: 'Alicia', lastname: 'T', email: 'a@example.org', acceptedTerms: true, roles: [{ name: 'admin' }] });
+        expect(res.status).toBe(200);
+        expect(res.body.firstname).toBe('Alicia');
+        expect(res.body.roles.map((r) => r.name)).toEqual(['user', 'student']);
+    });
+
+    it('answers 400 for a bad event or a page request without code', async () => {
+        expectError(await request(app()).post('/logging/event').send({ eventName: 'noSuchEvent' }), 400);
+        expectError(await request(app()).post('/openTextualProgram').type('form').send({ state: '{}' }), 400);
+        expectError(await request(app()).post('/openTextualProgram').type('form').send({ state: '{not json' }), 400);
+    });
+
+    it('answers 400 for a body that is not valid JSON', async () => {
+        const res = await request(app()).post('/savedstates/save').set('Cookie', loginCookie(alice))
+            .set('Content-Type', 'application/json').send('{"name": ');
+        expectError(res, 400);
+    });
+});
+
 describe('request size', () => {
     // A large program used to fail with 413 at Express's default limit of 100 kB.
     const withComment = (kb: number) => ({ ...program('Large program'),

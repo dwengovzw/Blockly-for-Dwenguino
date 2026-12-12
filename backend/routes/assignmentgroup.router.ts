@@ -1,14 +1,15 @@
 import express from 'express';
-import { verifyTokenAjax, roleCheck, verifyUserExists } from "../middleware/middleware.js"
-import { AssignmentGroupController } from "../controllers/assignmentgroup.controller.js"
+import { requireUser, roleCheck } from "../middleware/middleware.js"
+import { asyncHandler } from "../middleware/errors.js"
+import { AssignmentGroupController as A } from "../controllers/assignmentgroup.controller.js"
 
-const assignmentGroupController = new AssignmentGroupController();
+const teacher = [requireUser, roleCheck("teacher")]
 
 let assignmentGroupRouter = express.Router()
 
-assignmentGroupRouter.get("/all/:classGroupUUID", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], assignmentGroupController.all)
-assignmentGroupRouter.put("/add/:classGroupUUID", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], assignmentGroupController.createForClassGroup)
-assignmentGroupRouter.delete("/:uuid", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], assignmentGroupController.delete)
-assignmentGroupRouter.put("/favorite/:uuid", [verifyTokenAjax, verifyUserExists, roleCheck("teacher")], assignmentGroupController.favorite)
+assignmentGroupRouter.get("/all/:classGroupUUID", teacher, asyncHandler(A.all))
+assignmentGroupRouter.put("/add/:classGroupUUID", teacher, asyncHandler(A.createForClassGroup))
+assignmentGroupRouter.delete("/:uuid", teacher, asyncHandler(A.delete))
+assignmentGroupRouter.put("/favorite/:uuid", teacher, asyncHandler(A.favorite))
 
 export default assignmentGroupRouter

@@ -1,17 +1,18 @@
 import express from 'express';
-import { verifyTokenAjax, verifyUserExists } from "../middleware/middleware.js"
-import { PortfolioController } from '../controllers/portfolio.controller.js';
-
-const portfolioController = new PortfolioController();
+import { requireUser } from "../middleware/middleware.js"
+import { asyncHandler } from "../middleware/errors.js"
+import { PortfolioController as P } from '../controllers/portfolio.controller.js';
 
 const portfolioRouter = express.Router();
 
-portfolioRouter.get("/mine", [verifyTokenAjax, verifyUserExists], portfolioController.mine);
-portfolioRouter.get("/sharedWithMe", [verifyTokenAjax, verifyUserExists], portfolioController.sharedWithMe);
-portfolioRouter.put("/:uuid/saveItem", [verifyTokenAjax, verifyUserExists, portfolioController.checkIfUserHasAccessToPortfolio], portfolioController.saveItem)
-portfolioRouter.put("/:uuid/createItem", [verifyTokenAjax, verifyUserExists, portfolioController.checkIfUserHasAccessToPortfolio, portfolioController.checkIfUserCanCreateItemType], portfolioController.createItem)
-portfolioRouter.delete("/:uuid/deleteItem/:itemUUID", [verifyTokenAjax, verifyUserExists, portfolioController.checkIfUserHasAccessToPortfolio], portfolioController.deleteItem)
-portfolioRouter.get("/:uuid", [verifyTokenAjax, verifyUserExists,portfolioController.checkIfUserHasAccessToPortfolio], portfolioController.get);
+// The routes with a portfolio uuid first check that the user may open it.
+const access = [requireUser, asyncHandler(P.checkIfUserHasAccessToPortfolio)];
 
+portfolioRouter.get("/mine", [requireUser], asyncHandler(P.mine));
+portfolioRouter.get("/sharedWithMe", [requireUser], asyncHandler(P.sharedWithMe));
+portfolioRouter.put("/:uuid/saveItem", access, asyncHandler(P.saveItem))
+portfolioRouter.put("/:uuid/createItem", [...access, asyncHandler(P.checkIfUserCanCreateItemType)], asyncHandler(P.createItem))
+portfolioRouter.delete("/:uuid/deleteItem/:itemUUID", access, asyncHandler(P.deleteItem))
+portfolioRouter.get("/:uuid", access, asyncHandler(P.get));
 
 export { portfolioRouter }
