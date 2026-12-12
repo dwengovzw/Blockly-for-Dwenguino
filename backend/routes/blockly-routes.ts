@@ -127,14 +127,6 @@ router.post("/portfolioitem", function(req, res) {
 
 
 
-// Import contact controller
-
-import UtilController from '../controllers/util.controller.js';
-
-router.route('/lang')
-    .post(UtilController.setLanguage);
-
-
 /* Data collection */
 import { loggingRouter } from "./logging-routes.js"
 

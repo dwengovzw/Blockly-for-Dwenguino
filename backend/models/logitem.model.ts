@@ -56,10 +56,6 @@ LogItemSchema.index({ timestamp: 1 });
 LogItemSchema.index({ userId: 1 });
 const LogItem = model<ILogItem>('loggings', LogItemSchema);
 
-let getLogItem = function (callback, limit) {
-    LogItem.find(callback).limit(limit);
-}
-
-export { getLogItem, type ILogItem, LogSchemaFields, LogItemSchema }
+export { type ILogItem, LogSchemaFields, LogItemSchema }
 
 export default LogItem;

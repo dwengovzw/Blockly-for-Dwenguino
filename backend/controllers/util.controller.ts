@@ -1,4 +1,4 @@
-// The utilities controller: compiling programs for the boards, and the language cookie.
+// The utilities controller: compiling programs for the boards.
 // Compiling itself happens in backend/compile/; this file turns its result into a response.
 
 import { getCompiler, type BoardKey, type CompileResult } from '../compile/compiler.js';
@@ -57,36 +57,6 @@ class UtilController{
         res.end(response, 'utf8');
     }
 
-    /**
-     * Sets the preferred language of the user as a language cookie, used for email communication.
-     * The language should be included as a two-letter country code. This request should be made every
-     * time the user changes the language in the frontend application.
-     * @param {*} req 
-     * @param {*} res 
-     */
-    static setLanguage(req, res) {
-        const { 
-            lang
-        } = req.body;
-
-        let errors:object[] = [];
-
-        if (!lang) {
-            errors.push({msg: "no-lang-included"});
-        }
-
-        if (errors.length > 0) {
-            res.status(401).send(errors);
-        } else {
-            res.cookie('lang', lang, { maxAge: 900000, httpOnly: true });
-            res.status(200).send(lang);    
-        }
-        res.status(200);
-    };
-
-
-
 }
 
 export default UtilController;
-

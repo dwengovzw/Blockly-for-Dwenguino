@@ -1345,18 +1345,6 @@ let DwenguinoBlockly = {
       search = search.replace(/\?/, "?lang=" + newLang + "&");
     }
 
-    let data = { lang: newLang };
-    $.ajax({
-      type: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      url: settings.hostname + "/lang",
-      data: JSON.stringify(data),
-    })
-      .done(function (data) {})
-      .fail(function (response, status) {});
-
     window.location =
       window.location.protocol +
       "//" +
@@ -1383,23 +1371,6 @@ let DwenguinoBlockly = {
     var rtl = DwenguinoBlockly.isRtl();
     document.dir = rtl ? "rtl" : "ltr";
     document.head.parentElement.setAttribute("lang", DwenguinoBlockly.LANG);
-
-    // Set the language for the backend.
-    let data = { lang: DwenguinoBlockly.LANG };
-    $.ajax({
-      type: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      url: settings.hostname + "/lang",
-      data: JSON.stringify(data),
-    })
-      .done(function (data) {
-        console.info(data)
-      })
-      .fail(function (response, status) {
-        console.error(status, response);
-      });
 
     // Sort languages alphabetically, by their own names ('Deutsch', 'English', 'Ελληνικά', ...).
     var languages = Object.entries(DwengoUI.languages).map(([lang, name]) => [name, lang]);
