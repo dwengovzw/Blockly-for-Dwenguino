@@ -16,6 +16,13 @@ import '@vaadin/button';
 import { getLocale, setLocaleFromUrl } from "../../localization/localization";
 import { buttonStyles } from "../../styles/shared";
 
+/**
+ * The backend lists this platform (and serves its login route) only when it runs with
+ * NODE_ENV=development. The frontend asks instead of checking its own build mode, so a server
+ * that runs a production bundle (the Docker image) still offers the test logins in development.
+ */
+const TEST_PLATFORM = "test";
+
 @localized()
 @customElement("dwengo-login-menu")
 class LoginMenu extends connect(store)(LitElement) {
@@ -106,7 +113,7 @@ class LoginMenu extends connect(store)(LitElement) {
         return html`<div>
             <span class="login-title">${msg("Login with")}</span>
             <ul>
-                ${this.platforms.map(p => {
+                ${this.platforms.filter(p => p !== TEST_PLATFORM).map(p => {
                     return html`<li class="${this.platformToIconClass[p]}">
                         <a class="login_link" rel="external" href="${this.getLoginURI(p, this.originalRequestInfo)}">
                             <img class="login_button_logo" src="${globalSettings.hostname}/dashboard/assets/img/login_logos/${this.platformToIconMap[p]}" alt="${msg("logo")} ${this.platformToLabelMap[p]}">
@@ -114,13 +121,14 @@ class LoginMenu extends connect(store)(LitElement) {
                         </a>
                     </li>`
                 })}
-                ${__DEV__ === 'development' ? this.renderTestLoginOptions() : html``}
+                ${this.platforms.includes(TEST_PLATFORM) ? this.renderTestLoginOptions() : html``}
             </ul>
         </div>`
     }
 
     /**
-     * This funciton is only for testing purpouses
+     * Log in as one of the mock users (backend/utils/add_mock_database_data.ts) without OAuth.
+     * Shown when the backend offers the "test" platform, which it does only with NODE_ENV=development.
      */
     renderTestLoginOptions(){
         return html`

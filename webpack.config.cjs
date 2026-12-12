@@ -1,6 +1,5 @@
 const path = require("path");
 const CompressionPlugin = require("compression-webpack-plugin");
-const webpack = require("webpack");
 
 const blocklyConfig = require("./webpack.blockly.cjs");
 
@@ -208,9 +207,6 @@ module.exports = [
         },
         plugins: [
             new CompressionPlugin(),
-            new webpack.DefinePlugin({
-              "__DEV__": JSON.stringify("production"),
-            })
         ],
         optimization: {
             minimize: true,

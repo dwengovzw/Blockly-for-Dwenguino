@@ -1,5 +1,3 @@
-declare const __DEV__: string;
-
 interface GlobalSettings {
     basepath:string,
     hostname:string,
