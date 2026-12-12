@@ -138,6 +138,19 @@ describe('error answers (A10.5): a status with {message} as JSON', () => {
     });
 });
 
+describe('code view files', () => {
+    // "New file" in the code view adds an empty file; saving a new program with it failed with 400.
+    it('saves a new program with an empty file, and opens it with that file', async () => {
+        const alice = await createUser('alice', ['student']);
+        const body = { ...program('Two files'), view: 'text', cppCode: [{ filename: 'blocks.cpp', cppCode: 'void setup(){}' }, { filename: 'program.cpp', cppCode: '' }] };
+        const res = await request(app()).post('/savedstates/save').set('Cookie', loginCookie(alice)).send(body);
+        expect(res.status).toBe(302);
+        const uuid = new URL(res.body.redirectUrl).searchParams.get('uuid');
+        const saved = await ctx.SavedState.findOne({ uuid });
+        expect(saved.cppCode.map((tab) => [tab.filename, tab.cppCode])).toEqual([['blocks.cpp', 'void setup(){}'], ['program.cpp', '']]);
+    });
+});
+
 describe('request size', () => {
     // A large program used to fail with 413 at Express's default limit of 100 kB.
     const withComment = (kb: number) => ({ ...program('Large program'),

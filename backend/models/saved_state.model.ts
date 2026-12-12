@@ -32,9 +32,9 @@ const SavedTextualProgramFieldsSchema = new Schema<ISavedTextualProgram>({
     default: DEFAULT_FILE_NAME,
     set: safeFileName // shown in the page when the program is opened
   },
+  // Not "required": Mongoose counts "" as missing, and a new file in the code view is empty.
   cppCode: {
     type: String,
-    required: true,
     default: ""
   }
 });
