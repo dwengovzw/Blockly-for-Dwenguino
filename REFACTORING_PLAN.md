@@ -50,7 +50,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
-| A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. A10.5 (one way to handle a request) ✅ done, on `develop`. A10.6 (request bodies) ✅ done, on `develop`. A10.7 (one OAuth flow) ✅ done in code, on `develop`; logging in with all three providers still has to be tried on staging. A10.8 (event names) ✅ one list, on `develop`; whether logs carry the user is still the research team's decision, until then they stay anonymous. A10.9 (type checker) ✅ `noImplicitAny` on, on `develop`; `strict` is a later step. A10.10 (Express 5) ✅ done, on `develop`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
+| A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. A10.5 (one way to handle a request) ✅ done, on `develop`. A10.6 (request bodies) ✅ done, on `develop`. A10.7 (one OAuth flow) ✅ done in code, on `develop`; logging in with all three providers still has to be tried on staging. A10.8 (event names) ✅ one list, on `develop`; whether logs carry the user is still the research team's decision, until then they stay anonymous. A10.9 (type checker) ✅ `noImplicitAny` on, on `develop`; `strict` is a later step. A10.10 (Express 5) ✅ done, on `develop`. A10.11 (server packages only in the image) ✅ done, on `develop`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -782,6 +782,19 @@ one editor that resizes. A9.5 and A9.6 are independent of A9.4.
 > - No route used the removed APIs (`req.param()`, `res.send(status)`, `redirect("back")`, ...), and none writes to
 >   `req.query`. `webpack-dev-server` keeps its own Express 4.
 
+> **A10.11 done** (on `develop`).
+> - `dependencies` holds only what the server loads: `compression`, `cookie-parser`, `cookie-session`, `cors`,
+>   `dotenv` (for `npm start` and `npm run seed`), `ejs` (loaded by Express by name), `express`,
+>   `express-rate-limit`, `helmet`, `jsonwebtoken`, `mongoose` and `zod`. The built backend imports nothing else,
+>   and no page is served from `node_modules`. The other 38 packages (Blockly, Monaco, Lit, Vaadin, Redux, jQuery,
+>   ...) moved to `devDependencies`; no version changed.
+> - `npm ci --omit=dev` now installs 27 MB (114 packages) instead of 240 MB (221). The Dockerfile already runs
+>   `npm prune --omit=dev` after the build, so the image shrinks without other changes.
+> - Checked: the built server, run from a folder with only those packages, passes the smoke test (compiling
+>   included).
+> - The npm package `debugjs` is not used: the IDE loads its own copy, `DwenguinoIDE/js/lib/debugjs.js`. It is now a
+>   dev package and could be removed.
+
 > **Request size fixed** (12 December, ahead of A10.6). Saving a large program in the account failed with "saving
 > failed": Express refused every body over its default of 100 kB with a 413. That also capped compile requests
 > far below the 512 kB of source that `compile_guard.ts` allows. The limit is now `BODY_LIMIT_KB`, 2048 (2 MB) by
@@ -862,7 +875,7 @@ its own way, `NODE_ENV` switches unrelated things, and the type checker is off.
 | A10.8 | ✅ (list done, decision open) **Activity logs: anonymous or not.** Decide with the research team. Either `/logging/event` reads the session and stores the user, or new logs stay anonymous and `userId` goes, together with the A6 texts that mention it. Keep one list of event names in `shared/constants/`, used by the IDE and the backend. Limit the size of `data`. | `controllers/log.controller.ts`, `utils/`, `DwenguinoIDE/js/src/logging/` | The decision is written here; there is one event list. |
 | A10.9 | ✅ (`strict` later) **Turn on the type checker.** Backend `tsconfig`: `lib` ES2023 and `types: ["node"]`, then `noImplicitAny: true`, then `strict` folder by folder. Type the Express `Request` (`user`, `userId`, `platform`). Replace `uuid` with `crypto.randomUUID`. | `backend/tsconfig.json`, `backend/types/` | `tsc -p backend` passes with `noImplicitAny`. |
 | A10.10 | ✅ **Express 5.** After A10.5, so there are fewer kinds of handlers to check. Fix the route patterns (`":splat(*)"` in `dashboard-routes.ts`), the read-only `req.query`, and the removed APIs. Drop the async wrapper. | `routes/`, `server.ts` | Unit tests and the smoke test pass on Express 5. |
-| A10.11 | **Only server packages in the image.** Move the packages that only webpack uses (Blockly, Monaco, Vaadin, Lit, Redux, …) to `devDependencies`, so `npm prune --omit=dev` removes them from the runtime image. Check first that the backend and `shared/` import none of them. | `package.json`, `Dockerfile` | The image's `node_modules` is much smaller, and the image passes the smoke test. |
+| A10.11 | ✅ **Only server packages in the image.** Move the packages that only webpack uses (Blockly, Monaco, Vaadin, Lit, Redux, …) to `devDependencies`, so `npm prune --omit=dev` removes them from the runtime image. Check first that the backend and `shared/` import none of them. | `package.json`, `Dockerfile` | The image's `node_modules` is much smaller, and the image passes the smoke test. |
 
 A10.1, A10.2 and A10.4 are small and make the dev site useful for testing. Decide A10.3 before A10.5–A10.7, so no
 time goes into code that will be deleted.

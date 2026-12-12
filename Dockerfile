@@ -15,7 +15,8 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 
 COPY . .
-# The frontend build needs ~6 GB of memory.
+# The frontend build needs ~6 GB of memory. After it, only "dependencies" stay: the server's
+# packages. Everything webpack bundles belongs in "devDependencies" (REFACTORING_PLAN.md A10.11).
 RUN NODE_OPTIONS=--max-old-space-size=6144 npm run build \
  && npm prune --omit=dev --ignore-scripts \
  && rm -rf Blockly-for-Dwenguino/*/js/dist/*.map
