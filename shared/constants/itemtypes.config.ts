@@ -15,7 +15,7 @@ export const ITEMTYPES = {
     SocialRobotDesignItem: "SocialRobotDesignItem",
 };
 
-const ALLOWEDITEMTYPES_FOR_ITEMTYPE = {
+const ALLOWEDITEMTYPES_FOR_ITEMTYPE: Record<string, string[]> = {
     [ITEMTYPES.None]: [ITEMTYPES.TextItem, ITEMTYPES.BlocklyProgram],
     [ITEMTYPES.AnnotatedDrawing]: [ITEMTYPES.TextItem],
     [ITEMTYPES.BlocklyQuestion]: [ITEMTYPES.TextItem, ITEMTYPES.BlocklyProgram],
@@ -30,20 +30,17 @@ const ALLOWEDITEMTYPES_FOR_ITEMTYPE = {
     [ITEMTYPES.SocialRobotDesignItem]: [/*ITEMTYPES.TextItem, */ITEMTYPES.OpenQuestion, ITEMTYPES.MCQuestionItem, ITEMTYPES.BlocklyQuestion, ITEMTYPES.None],
 }
 
-export const ALLOWEDITEMS = {
+export const ALLOWEDITEMS: Record<string, string[]> = {
     [ROLES.user]: [ITEMTYPES.TextItem, ITEMTYPES.BlocklyProgram],
     [ROLES.student]: [ITEMTYPES.MCAnswerItem, ITEMTYPES.SocialRobotDesignItem, ITEMTYPES.AnnotatedDrawing, ITEMTYPES.BlocklyProgSequenceItem],
     [ROLES.teacher]: [ITEMTYPES.MCQuestionItem, ITEMTYPES.OpenQuestion, ITEMTYPES.BlocklyQuestion],
     [ROLES.admin]: [],
 }
 
-export const getAllowedItemsForRoles = (roles) => {
-    console.log(roles.map(role => ALLOWEDITEMS[role]).flat())
-    return roles.map(role => ALLOWEDITEMS[role]).flat()
+export const getAllowedItemsForRoles = (roles: string[]): string[] => {
+    return roles.flatMap(role => ALLOWEDITEMS[role] ?? [])
 }
 
-export const getAllowedItemsForSourceItemType = (itemType) => {
-    itemType = itemType || ITEMTYPES.None
-    console.log(ALLOWEDITEMTYPES_FOR_ITEMTYPE[itemType])
-    return ALLOWEDITEMTYPES_FOR_ITEMTYPE[itemType]
+export const getAllowedItemsForSourceItemType = (itemType?: string): string[] => {
+    return ALLOWEDITEMTYPES_FOR_ITEMTYPE[itemType || ITEMTYPES.None]
 }

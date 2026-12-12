@@ -14,10 +14,9 @@ const AssignmentSchemaFields: Record<keyof IAssignmentItemExtraFields, any> = {
     }
 }
 
-let AssignmentItemSchema = (props) => {
-    const params = AssignmentSchemaFields
-    if (props) Object.assign(params, props);
-    return new Schema(params)
+/** The schema of an assignment item type: the shared fields plus the type's own (a copy, so types don't share fields). */
+let AssignmentItemSchema = (props?: Record<string, unknown>) => {
+    return new Schema({ ...AssignmentSchemaFields, ...props })
 }
 
 export {

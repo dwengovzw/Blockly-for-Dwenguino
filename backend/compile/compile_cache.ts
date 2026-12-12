@@ -77,7 +77,7 @@ export class CompileCache {
         if (!entry) return;
         this.index.delete(key);
         this.totalBytes -= entry.size;
-        fs.promises.rm(path.join(this.dir, key), { force: true }).catch(() => undefined);
+        fs.promises.rm(path.join(this.dir, key), { force: true }).catch(() => {});
     }
 
     get stats() {

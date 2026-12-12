@@ -1,4 +1,5 @@
 // Login with GitHub. Pupils get the student role.
+import type { Request, Response } from "express";
 import AbstractOAuthController from "./abstract.oauth.controller.js";
 import MinimalUserInfo from "../datatypes/minimalUserInfo.js";
 import db from "../config/db.config.js"
@@ -31,7 +32,7 @@ class GithubOAuthController extends AbstractOAuthController {
     }
 
     // GitHub has no logout page: back to the IDE.
-    logout(req, res){
+    logout(req: Request, res: Response){
         res.redirect(settings.serverUrl)
     }
 }

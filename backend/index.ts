@@ -67,7 +67,7 @@ const shutdown = (signal: string) => {
         process.exit(1);
     }, timeoutMs).unref();
     httpServer.close(async () => {
-        await mongoose.disconnect().catch(() => undefined);
+        await mongoose.disconnect().catch(() => {});
         logger.info("Shutdown complete.");
         process.exit(0);
     });

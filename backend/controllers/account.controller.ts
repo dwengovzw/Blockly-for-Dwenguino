@@ -10,6 +10,7 @@
 // Deleting removes the first four and the memberships. A class group the user owns alone goes
 // too, with its assignment groups, student teams and team portfolios: no one could reach them.
 
+import type { Request, Response } from "express";
 import type { Types } from "mongoose";
 import { User } from "../models/user.model.js";
 import { SavedState } from "../models/saved_state.model.js";
@@ -56,12 +57,13 @@ class AccountController {
      * GET /user/export: everything stored about the user, as a JSON download. Logs can be many,
      * so they are streamed.
      */
-    static async exportData(req, res) {
+    static async exportData(req: Request, res: Response) {
         const user = req.user;
+        const portfolioIds = (user.portfolios ?? []) as Id[]; // requireUser does not populate them
         try {
             const savedPrograms = await SavedState.find({ user: user._id }, { user: 0 }).lean();
-            const portfolios = await Portfolio.find({ _id: { $in: user.portfolios } }).lean();
-            const portfolioItems = await PortfolioItem.find({ _id: { $in: await itemIdsOfPortfolios(user.portfolios) } }).lean();
+            const portfolios = await Portfolio.find({ _id: { $in: portfolioIds } }).lean();
+            const portfolioItems = await PortfolioItem.find({ _id: { $in: await itemIdsOfPortfolios(portfolioIds) } }).lean();
             const classGroups = await ClassGroup.find(
                 { $or: [{ ownedBy: user._id }, { students: user._id }, { awaitingStudents: user._id }] },
                 { name: 1, uuid: 1, ownedBy: 1, students: 1, awaitingStudents: 1 }).lean();
@@ -83,8 +85,8 @@ class AccountController {
             const memberships = classGroups.map((group) => ({
                 uuid: group.uuid,
                 name: group.name,
-                as: (group.ownedBy ?? []).some((id) => user._id.equals(id)) ? "teacher"
-                    : (group.students ?? []).some((id) => user._id.equals(id)) ? "student" : "waiting for approval",
+                as: (group.ownedBy ?? []).some((id) => user._id.equals(id as Id)) ? "teacher"
+                    : (group.students ?? []).some((id) => user._id.equals(id as Id)) ? "student" : "waiting for approval",
             }));
 
             res.status(200);
@@ -123,14 +125,14 @@ class AccountController {
      * {"confirm": "DELETE"}, so no request deletes an account by accident. Every step can run
      * again: if one fails, the user can retry.
      */
-    static async deleteAccount(req, res) {
+    static async deleteAccount(req: Request, res: Response) {
         if (req.body?.confirm !== "DELETE") {
             return res.status(400).send({ message: 'Confirm with {"confirm": "DELETE"}.' });
         }
         const user = req.user;
         const id: Id = user._id;
         try {
-            await AccountController.deleteUserData(id, user.portfolios ?? []);
+            await AccountController.deleteUserData(id, (user.portfolios ?? []) as Id[]);
             req.session = null;
             return res.status(200).send({ message: "Your account has been deleted." });
         } catch (error) {

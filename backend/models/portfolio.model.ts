@@ -1,5 +1,5 @@
 import { Schema, model } from "mongoose"
-import { v4 } from 'uuid';
+import { randomUUID } from "crypto";
 import { IPortfolioItem } from "./portfolio_items/portfolio_item.model.js";
 import { PopulatedDoc } from 'mongoose';
 import { IUser } from "./user.model.js";
@@ -22,7 +22,7 @@ const PortfolioFields: Record<keyof IPortfolio, any> = {
     uuid: {
         type: String,
         required: true,
-        default: v4
+        default: () => randomUUID()
     },
     created: {
         type: Date,

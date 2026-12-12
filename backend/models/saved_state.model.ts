@@ -1,5 +1,5 @@
 import { Schema, model, Document, PopulatedDoc } from "mongoose";
-import { v4 as uuidv4 } from "uuid";
+import { randomUUID } from "crypto";
 
 import {
   ISavedState,
@@ -45,7 +45,7 @@ const SavedStateSchema = new Schema<ISavedStateDoc>({
   uuid: {
     type: String,
     required: true,
-    default: () => uuidv4()
+    default: () => randomUUID()
   },
   blocklyXml: {
     type: String,

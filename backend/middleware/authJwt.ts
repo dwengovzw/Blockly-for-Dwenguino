@@ -25,7 +25,7 @@ function readToken(req: Request): Promise<LoginToken | null> {
         return Promise.resolve(null);
     }
     return new Promise((resolve) => {
-        jwt.verify(token, jwt_settings.secret, (err, decoded) => {
+        jwt.verify(token, jwt_settings.secret, (err: jwt.VerifyErrors | null, decoded?: string | jwt.JwtPayload) => {
             resolve(err || !decoded || typeof decoded === "string" ? null : decoded as LoginToken);
         });
     });

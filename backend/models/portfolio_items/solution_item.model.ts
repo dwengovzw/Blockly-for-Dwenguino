@@ -7,10 +7,9 @@ const SolutionSchemaFields: Record<keyof ISolutionItemExtraFields, any> = {
     
 }
 
-let SolutionItemSchema = (props) => {
-    const params = SolutionSchemaFields
-    if(props) Object.assign(params, props);
-	return new Schema(params);
+/** The schema of a solution item type: the shared fields plus the type's own (a copy, so types don't share fields). */
+let SolutionItemSchema = (props?: Record<string, unknown>) => {
+    return new Schema({ ...SolutionSchemaFields, ...props });
 }
 
 export {

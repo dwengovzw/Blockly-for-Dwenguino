@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
-import { Types } from "mongoose";
+import { Types, type HydratedDocument } from "mongoose";
 import { Portfolio } from "../models/portfolio.model.js"
-import { PortfolioItem } from "../models/portfolio_items/portfolio_item.model.js";
+import { PortfolioItem, type IPortfolioItem } from "../models/portfolio_items/portfolio_item.model.js";
 import { TextItem } from "../models/portfolio_items/text_item.model.js";
 import { getAllPortfoliosOwnedByUser, getAllPortfoliosSharedWithUser } from "../queries/aggregation.js";
 import { canAccessPortfolio, itemIdsInPortfolio } from "../queries/portfolio_access.js";
@@ -20,6 +20,8 @@ const EDITABLE_ITEM_FIELDS = [
     "mdText", "socialRobotDesignXml", "annotations", "eventSequence",
 ];
 
+type ItemDocument = HydratedDocument<IPortfolioItem>;
+
 /** The id of a child as the client sends it: an id, or an item object with its _id. */
 function childId(child: unknown): string | undefined {
     const id = typeof child === "object" && child !== null ? (child as { _id?: unknown })._id : child;
@@ -30,15 +32,15 @@ function childId(child: unknown): string | undefined {
  * Copies the editable fields of the body onto the item. Children must be items of the same
  * portfolio: an item of another portfolio would be shown to everyone who can open this one.
  */
-async function applyItemFields(item, body, portfolioId: Types.ObjectId) {
+async function applyItemFields(item: ItemDocument, body: Record<string, unknown>, portfolioId: Types.ObjectId) {
     for (const field of EDITABLE_ITEM_FIELDS) {
         if (body[field] !== undefined) {
-            item[field] = body[field];
+            item.set(field, body[field]);
         }
     }
     if (Array.isArray(body.children)) {
         const allowed = new Set((await itemIdsInPortfolio(portfolioId)).map(String));
-        item.children = body.children.map(childId).filter((id) => id && allowed.has(id) && id !== String(item._id));
+        item.set("children", body.children.map(childId).filter((id) => id && allowed.has(id) && id !== String(item._id)));
     }
 }
 
@@ -101,7 +103,7 @@ class PortfolioController {
 
     static async createItem(req: Request, res: Response) {
         const portfolio = res.locals.portfolio
-        let item
+        let item: ItemDocument
         // TODO: Add other item types + rethink this. Maybe use a factory pattern?
         if (req.body.__t === ITEMTYPES.AnnotatedDrawing){
             item = new AnnotatedDrawingItem()
@@ -119,8 +121,7 @@ class PortfolioController {
             newSavedState.inPortfolio = true
             newSavedState.inSavedItemList = false
             await newSavedState.save()
-            item = new BlocklyProgramItem()
-            item.savedState = newSavedState._id
+            item = new BlocklyProgramItem({ savedState: newSavedState._id })
         } else {
             throw badRequest("Item type not found.")
         }
