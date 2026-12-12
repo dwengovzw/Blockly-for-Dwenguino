@@ -1,7 +1,7 @@
 import { Schema, model } from "mongoose"
 import { IStudentTeam, StudentTeam } from "./student_team.model.js"
 import { IClassGroup } from "./class_group.model.js"
-import { v4 } from 'uuid';
+import { randomUUID } from "crypto";
 import { PopulatedDoc } from 'mongoose';
 
 interface IAssignmentGroup {
@@ -16,7 +16,7 @@ const AssignmentGroupFields: Record<keyof IAssignmentGroup, any> = {
     uuid: {
         type: String,
         required: true,
-        default: v4
+        default: () => randomUUID()
     },
     name: {
         type: String,

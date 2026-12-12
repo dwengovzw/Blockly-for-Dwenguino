@@ -7,8 +7,9 @@ import GithubOAuthController from '../controllers/oauth.github.controller.js';
 import LeerIdOAuthController from '../controllers/oauth.leerid.controller.js';
 import MockAuthController from '../controllers/oauth.mock.controller.js';
 import { settings } from '../config/settings.js';
+import type AbstractOAuthController from '../controllers/abstract.oauth.controller.js';
 
-const oauthControllers = {}
+const oauthControllers: Record<string, AbstractOAuthController> = {}
 const githubOAuthController = new GithubOAuthController();
 const leerIdOAuthController = new LeerIdOAuthController();
 const acmOAuthController = new ACMOAuthController();
@@ -16,8 +17,8 @@ const mockOAuthController = new MockAuthController();
 oauthControllers[db.PLATFORMS.github] = githubOAuthController;
 oauthControllers[db.PLATFORMS.leerId] = leerIdOAuthController;
 oauthControllers[db.PLATFORMS.beACM] = acmOAuthController;
-if (settings.testLogins && (db.PLATFORMS as Record<string, string>).test){
-    oauthControllers[(db.PLATFORMS as Record<string, string>).test] = mockOAuthController;
+if (settings.testLogins && db.PLATFORMS.test){
+    oauthControllers[db.PLATFORMS.test] = mockOAuthController;
 }
 
 let oauthRouter = express.Router();
@@ -32,7 +33,7 @@ oauthRouter.get("/login", (req, res) => {
 })
 
 
-oauthRouter.get("/logout", [verifyToken], (req, res) => {
+oauthRouter.get("/logout", verifyToken, (req, res) => {
     oauthController.logout(req, res);
 })
 

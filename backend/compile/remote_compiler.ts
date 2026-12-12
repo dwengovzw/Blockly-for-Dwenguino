@@ -47,7 +47,7 @@ export class RemoteCompiler {
             };
         }
         if (type.startsWith("application/json")) {
-            const report: any = await response.json().catch(() => null);
+            const report: any = await response.json().catch((): null => null);
             if (report && report.ok === false) {
                 return {
                     ok: false,

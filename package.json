@@ -93,7 +93,6 @@
         "pwa-helpers": "^0.9.1",
         "redux": "^5.0.1",
         "urlpattern-polyfill": "^10.1.0",
-        "uuid": "^13.0.0",
         "zod": "^3.25.76"
     },
     "devDependencies": {
@@ -120,6 +119,7 @@
         "@types/express": "^5.0.6",
         "@types/jest": "^30.0.0",
         "@types/jquery": "^3.5.33",
+        "@types/jsonwebtoken": "^9.0.10",
         "@types/marked": "^5.0.2",
         "@types/node": "^25.0.10",
         "@types/w3c-web-serial": "^1.0.8",

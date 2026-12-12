@@ -46,7 +46,7 @@ export interface SeedResult {
 
 /** Creates the missing test users, and the demo data when all of them were missing. */
 export async function mockDatabaseData(): Promise<SeedResult> {
-    if (!(Object.values(db.PLATFORMS) as string[]).includes(TEST_PLATFORM)) {
+    if (!Object.values(db.PLATFORMS).includes(TEST_PLATFORM)) {
         throw new Error("The test users need the test platform: set TEST_LOGINS=true.")
     }
     const users: Record<string, IUserDoc> = {}

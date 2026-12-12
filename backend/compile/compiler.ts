@@ -209,7 +209,7 @@ export class Compiler {
                 if (entry.startsWith("sketch-") || entry.startsWith(".")) continue;
                 const link = path.join(workDir, entry);
                 const target = path.join(compilationDir, entry);
-                const existing = await fs.promises.readlink(link).catch(() => null);
+                const existing = await fs.promises.readlink(link).catch((): null => null);
                 if (existing === target) continue;
                 await fs.promises.rm(link, { recursive: true, force: true });
                 await fs.promises.symlink(target, link);

@@ -1,4 +1,5 @@
-let PLATFORMS = {
+/** The login platforms; the backend adds "test" when test logins are on. Keys and values are the same. */
+const PLATFORMS: { github: string, leerId: string, beACM: string, [platform: string]: string } = {
     "github": "github",
     "leerId": "leerId",
     "beACM": "beACM",

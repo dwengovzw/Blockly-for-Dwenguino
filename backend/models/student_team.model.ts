@@ -1,7 +1,7 @@
 import { Schema, model, Types } from "mongoose"
 import { IUser, User } from "./user.model.js"
 import { IPortfolio } from "./portfolio.model.js"
-import { v4 } from 'uuid';
+import { randomUUID } from "crypto";
 import { PopulatedDoc } from 'mongoose';
 import { Portfolio } from "./portfolio.model.js"
 interface IStudentTeam {
@@ -13,7 +13,7 @@ const StudentTeamFields: Record<keyof IStudentTeam, any> = {
     uuid: {
         type: String,
         required: true,
-        default: v4
+        default: () => randomUUID()
     },
     students: [
         {

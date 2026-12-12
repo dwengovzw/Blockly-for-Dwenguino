@@ -3,6 +3,7 @@
 
 import { getCompiler, type BoardKey, type CompileResult } from '../compile/compiler.js';
 import { getRemoteCompiler } from '../compile/remote_compiler.js';
+import type { Response } from 'express';
 
 class UtilController{
 
@@ -12,7 +13,7 @@ class UtilController{
     }
 
     /** Compiles the code for the board and sends the file, or the compile errors as error.log. */
-    static async compileAndSend(code: unknown, res, board: BoardKey) {
+    static async compileAndSend(code: unknown, res: Response, board: BoardKey) {
         const result: CompileResult = await UtilController.compiler().compile(board, code);
         if (result.ok === false) {
             UtilController.sendErrorMessage(res, "error", result.info, result.message, result.trace);
@@ -28,7 +29,7 @@ class UtilController{
      * error.log attachment, so every refusal is sent this way. The trace must not hold server
      * paths (the compiler removes them).
      */
-    static sendErrorMessage(res, status, info, message, trace){
+    static sendErrorMessage(res: Response, status: string, info: string, message?: unknown, trace?: unknown){
         let response = JSON.stringify({
             status: status,
             info: info,

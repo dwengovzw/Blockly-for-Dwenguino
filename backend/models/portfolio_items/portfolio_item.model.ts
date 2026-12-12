@@ -1,5 +1,5 @@
 import { Document, PopulatedDoc, Schema, model } from "mongoose"
-import { v4 } from 'uuid';
+import { randomUUID } from "crypto";
 import { ITEMTYPES } from "../../../shared/constants/itemtypes.config.js"
 
 
@@ -45,7 +45,7 @@ const PortfolioItemFields: Record<keyof IPortfolioItem, any> = {
     uuid: {
         type: String,
         required: true,
-        default: v4
+        default: () => randomUUID()
     },
     name: String,
     children: [{

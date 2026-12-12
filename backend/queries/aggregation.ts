@@ -5,11 +5,11 @@ import { StudentTeam } from "../models/student_team.model.js"
 import { IUser, User } from "../models/user.model.js"
 
 const getAllPortfoliosOwnedByUser = async (userId: Types.ObjectId) => {
-  let user = await User.findOne({_id: userId}).populate<IPortfolio[]>("portfolios")
+  let user = await User.findOne({_id: userId}).populate<{ portfolios: IPortfolio[] }>("portfolios")
   if (!user){
     return []
   }
-  let studentTeams = await StudentTeam.find({students: {$in: [user._id]}}).populate<IPortfolio>("portfolio").populate<IUser>("students")
+  let studentTeams = await StudentTeam.find({students: {$in: [user._id]}}).populate<{ portfolio: IPortfolio }>("portfolio").populate<{ students: IUser[] }>("students")
   let ownPortfolios = user?.portfolios.map(portfolio => { 
       return {
           shared: false,
@@ -27,15 +27,15 @@ const getAllPortfoliosOwnedByUser = async (userId: Types.ObjectId) => {
   let sharedPortfolios = studentTeams.map(team => {
       return {
           shared: true,
-          ownedBy: team.students.map(student => `${(student as IUser)?.firstname || ""} ${(student as IUser)?.lastname || ""}`),
-          created: (team.portfolio as IPortfolio).created,
-          lastEdited: (team.portfolio as IPortfolio).lastEdited,
-          isPublic: (team.portfolio as IPortfolio).isPublic,
-          uuid: (team.portfolio as IPortfolio).uuid,
-          name: (team.portfolio as IPortfolio).name, 
-          description: (team.portfolio as IPortfolio).description,
-          items: (team.portfolio as IPortfolio).items,
-          sharedWith: (team.portfolio as IPortfolio).sharedWith,}
+          ownedBy: team.students.map(student => `${student?.firstname || ""} ${student?.lastname || ""}`),
+          created: team.portfolio.created,
+          lastEdited: team.portfolio.lastEdited,
+          isPublic: team.portfolio.isPublic,
+          uuid: team.portfolio.uuid,
+          name: team.portfolio.name, 
+          description: team.portfolio.description,
+          items: team.portfolio.items,
+          sharedWith: team.portfolio.sharedWith,}
       })
   let portfolios = [...ownPortfolios, ...sharedPortfolios]
   return portfolios
@@ -135,10 +135,10 @@ const getAllPortfoliosSharedWithUser = async (userIdOrString: Types.ObjectId | s
     )
     const propNames = ['created', 'lastEdited', 'isPublic', 'uuid', 'name', 'description', 'items', 'sharedWith']
     const portfoliosSharedWithMe = sharedPortfolios.map(portfolio => {
-      return Object.assign({}, ...propNames.map(prop => ({[prop]: portfolio[prop]})), {shared: true, ownedBy: portfolio.owner.map(o => `${o?.firstname || ""} ${o.lastname || ""}`) })
+      return Object.assign({}, ...propNames.map(prop => ({[prop]: portfolio[prop]})), {shared: true, ownedBy: portfolio.owner.map((o: Partial<IUser>) => `${o?.firstname || ""} ${o.lastname || ""}`) })
     })
     const portfoliosInMyClassGroups = classGroupPortfolios.map(portfolio => {
-      return Object.assign({}, ...propNames.map(prop => ({[prop]: portfolio.portfolio[prop]})), {shared: true, ownedBy: portfolio.portfolio.ownedBy.map(o => `${o?.firstname || ""} ${o.lastname || ""}`)})
+      return Object.assign({}, ...propNames.map(prop => ({[prop]: portfolio.portfolio[prop]})), {shared: true, ownedBy: portfolio.portfolio.ownedBy.map((o: Partial<IUser>) => `${o?.firstname || ""} ${o.lastname || ""}`)})
     })
     let portfolios = [...portfoliosSharedWithMe, ...portfoliosInMyClassGroups]
     return portfolios

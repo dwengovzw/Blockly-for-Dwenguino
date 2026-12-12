@@ -3,7 +3,7 @@ import { PopulatedDoc } from 'mongoose';
 import { Document, Schema, model } from "mongoose"
 import db from "../config/db.config.js"
 import { IRole, RoleSchema } from './role.model.js'
-import { v4 } from 'uuid';
+import { randomUUID } from "crypto";
 import { logger } from "../utils/logger.js"
 import { IPortfolio } from "./portfolio.model.js"
 
@@ -41,7 +41,7 @@ const UserSchemaFields: Record<keyof IUser, any> =
     uuid: {
         type: String,
         required: true,
-        default: v4
+        default: () => randomUUID()
     },
     userId:{
         type: String,

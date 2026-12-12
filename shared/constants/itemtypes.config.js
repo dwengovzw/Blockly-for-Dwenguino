@@ -34,12 +34,9 @@ export const ALLOWEDITEMS = {
     [ROLES.admin]: [],
 };
 export const getAllowedItemsForRoles = (roles) => {
-    console.log(roles.map(role => ALLOWEDITEMS[role]).flat());
-    return roles.map(role => ALLOWEDITEMS[role]).flat();
+    return roles.flatMap(role => ALLOWEDITEMS[role] ?? []);
 };
 export const getAllowedItemsForSourceItemType = (itemType) => {
-    itemType = itemType || ITEMTYPES.None;
-    console.log(ALLOWEDITEMTYPES_FOR_ITEMTYPE[itemType]);
-    return ALLOWEDITEMTYPES_FOR_ITEMTYPE[itemType];
+    return ALLOWEDITEMTYPES_FOR_ITEMTYPE[itemType || ITEMTYPES.None];
 };
 //# sourceMappingURL=itemtypes.config.js.map

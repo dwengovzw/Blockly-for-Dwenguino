@@ -1,6 +1,6 @@
 import mongoose, { Document, Schema, model } from "mongoose"
 import { IUser } from "./user.model.js"
-import { v4 } from 'uuid';
+import { randomUUID } from "crypto";
 import { PopulatedDoc } from 'mongoose';
 
 interface IClassGroup {
@@ -17,7 +17,7 @@ const ClassGroupFields: Record<keyof IClassGroup, any> = {
     uuid: {      // UUID (different from the automatically generated _id)
         type: String,
         required: true,
-        default: v4, // Use automatically generated uuid as identifier (unique in combination with version and language)
+        default: () => randomUUID(), // Use automatically generated uuid as identifier (unique in combination with version and language)
     },
     name: {
         type: String,

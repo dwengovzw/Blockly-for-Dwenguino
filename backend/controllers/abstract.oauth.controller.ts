@@ -4,6 +4,7 @@
 //   3. signin(): find or create the user, put a login token in the session, go back.
 // A provider (oauth.github.controller.ts, ...) only adds its settings and reads its user info.
 
+import type { Request, Response } from "express"
 import jwt from "jsonwebtoken"
 import crypto from "crypto"
 import jwt_settings from "../config/jwt.config.js";
@@ -13,6 +14,7 @@ import { cookieSecure } from "../config/session.config.js"
 import { settings, type OAuthProviderSettings } from "../config/settings.js"
 import MinimalUserInfo from "../datatypes/minimalUserInfo.js"
 import { logger } from "../utils/logger.js"
+import type OAuthState from "../datatypes/oauthState.js"
 
 /** Cookie that holds the OAuth nonce between login() and redirect(). */
 const OAUTH_NONCE_COOKIE = "oauth_nonce"
@@ -34,7 +36,7 @@ export function safeRedirectPath(target: unknown): string {
 }
 
 /** The URL to send the user back to after login, on this site only. */
-export function redirectUrlAfterLogin(authState): string {
+export function redirectUrlAfterLogin(authState: Partial<OAuthState> | undefined): string {
     const query = typeof authState?.originalQuery === "string" && authState.originalQuery !== "" ? "?" + authState.originalQuery : ""
     return `${settings.serverUrl}${safeRedirectPath(authState?.originalTarget)}${query}`
 }
@@ -73,9 +75,10 @@ abstract class AbstractOAuthController {
      * Redirect the user to the OAuth login url of the platform they have chosen
      * @param authState where to go back to after login; gets a nonce here.
      */
-    login(req, res, authState){
+    login(req: Request, res: Response, authState: OAuthState): void | Promise<void> {
         if (authState.platform !== this.platform){
-            return res.status(500).send({message: "Internal server error: platform name does not match controller."})
+            res.status(500).send({message: "Internal server error: platform name does not match controller."})
+            return
         }
         // Put a random nonce in both a cookie and the OAuth state; redirect() checks they match.
         // The session cookie is SameSite=Strict, so the browser leaves it out when the provider
@@ -103,7 +106,7 @@ abstract class AbstractOAuthController {
      * be the one stored in this browser's cookie at login (protects against login CSRF).
      * Sends an error response and returns false when a check fails: the caller must stop then.
      */
-    verifyRedirect(req, res, authState): boolean {
+    verifyRedirect(req: Request, res: Response, authState: OAuthState): boolean {
         if (authState.platform !== this.platform){
             res.status(500).send({message: "Internal server error: platform name does not match controller."})
             return false
@@ -118,7 +121,7 @@ abstract class AbstractOAuthController {
     }
 
     /** Handles the redirect back from the OAuth provider. */
-    async redirect(req, res, authState) {
+    async redirect(req: Request, res: Response, authState: OAuthState) {
         if (!this.verifyRedirect(req, res, authState)) return
         try {
             const code = req.query?.code
@@ -177,7 +180,7 @@ abstract class AbstractOAuthController {
     }
 
     /** After logout: the provider's logout page when it has one, else the IDE. */
-    logout(req, res){
+    logout(req: Request, res: Response){
         const provider = this.providerSettings()
         if (!provider.logoutUrl) {
             return res.redirect(settings.serverUrl)
@@ -187,7 +190,7 @@ abstract class AbstractOAuthController {
     }
 
     /** Finds or creates the user, puts a login token in the session and goes back. */
-    async signin(req, res, minUserInfo: MinimalUserInfo, authState) {
+    async signin(req: Request, res: Response, minUserInfo: MinimalUserInfo, authState: OAuthState) {
         let user: IUser = await User.findOne({ userId: minUserInfo.getUserId(), platform: minUserInfo.getPlatform() })
         if (!user){
             try {
