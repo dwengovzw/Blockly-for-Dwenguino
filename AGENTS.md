@@ -51,7 +51,9 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 - **Frontend build:** `npm run build-dev-frontend` (webpack, 3 bundles) — prod: `npm run build-frontend`.
 - **Backend build:** `npm run build-dev-backend` (`tsc` → `backend/dist/`) — prod: `npm run build-backend`.
 - **Full:** `npm run build-dev` / `npm run build`.
-- **Run backend:** `npm start` (serves `backend/dist/backend/index.js`; needs `MONGODB_URI`; port `12032`).
+- **Run backend:** `npm start` (serves `backend/dist/backend/index.js`; settings in `backend/.env`, see
+  `backend/.env.example`; port `12032`). With `NODE_ENV=development` the login menu offers test logins, and
+  the test users are created at start-up (or with `npm run seed`).
 - **Tests:** `npm test` · backend only: `npm run test-backend` · frontend only: `npm run test-frontend`
   (includes the generator snapshots: after an intended change to generated C++, update them with
   `npm run test-frontend -- -u` and review the diff) · browser smoke test: `npm run test-smoke` (needs the builds).

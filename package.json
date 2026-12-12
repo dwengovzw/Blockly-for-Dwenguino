@@ -32,6 +32,7 @@
         "devstart": "npm run build-dev-backend && npm run start:dev",
         "start": "node -r dotenv/config backend/dist/backend/index.js dotenv_config_path=backend/.env",
         "start:dev": "node -r dotenv/config backend/dist/backend/index.js dotenv_config_path=backend/.env",
+        "seed": "node -r dotenv/config backend/dist/backend/seed.js dotenv_config_path=backend/.env",
         "docs": "jsdoc -c jsdoc-conf.json -r -d docs",
         "monaco-messages": "node Blockly-for-Dwenguino/scripts/monaco_messages.mjs"
     },

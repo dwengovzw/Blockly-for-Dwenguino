@@ -22,7 +22,6 @@ mongoose.connect(settings.mongodbUri).then(async () => {
     }
     logger.info("Connected to the MongoDB database.");
     if (settings.seedMockData){
-        logger.info("Creating mock data (SEED_MOCK_DATA).");
         await initDb();
     }
     launch();
@@ -38,8 +37,14 @@ let dropDb = async () => {
     await mongoose.connection.dropDatabase();
 }
 
+// The test users and demo data (SEED_MOCK_DATA). A failure is logged, but the app still starts.
 let initDb = async () => {
-    await mockDatabaseData()
+    try {
+        const { createdUsers, demoData } = await mockDatabaseData();
+        logger.info(`Mock data: ${createdUsers} test users created${demoData ? ", with the demo data" : ""}.`);
+    } catch (err) {
+        logger.error(`Mock data could not be created: ${err?.message ?? err}`);
+    }
 }
 
 let launch = () => {

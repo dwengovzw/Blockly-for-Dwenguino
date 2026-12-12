@@ -50,7 +50,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
-| A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on branch `feat/a10.2-dead-code`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
+| A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on branch `feat/a10.4-seed`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -650,13 +650,25 @@ one editor that resizes. A9.5 and A9.6 are independent of A9.4.
 > - **Not done here:** renaming the secrets in the env files on the servers (`*_OAUTH_CLIENT_SECRET`). Until then
 >   the app logs a warning at start-up.
 >
-> **A10.2 done** (branch `feat/a10.2-dead-code`). Removed:
+> **A10.2 done** (on `develop`). Removed:
 > - `GET /user/`, `POST /lang` with `setLanguage` and the IDE's two calls to it, and `getLogItem`.
 > - The `bin` entry.
 > - The unused packages, plus four more no code imports: `open-cli`, `@types/uuid4`, `@types/validator` and
 >   `@types/morgan`. 87 packages left the lockfile, and no remaining package changed version.
 > - `options` and `sslPort` in `server.ts` were already removed in A10.1.
 > - The four backend `@types/*` packages are now `devDependencies`.
+>
+> **A10.4 done** (branch `feat/a10.4-seed`).
+> - The eight test users are only created when they are missing. Existing users are never changed, so a tester's
+>   profile and accepted terms stay.
+> - The demo data is only created together with all the users. On a database that already has some test users,
+>   it would belong to no one or be there twice.
+> - `npm run seed` (`backend/seed.ts`) does the same on its own, and is refused in production.
+> - Fixed on the way: two assignment saves were not awaited, the class groups had no creation date ("Invalid
+>   Date"), and errors were swallowed. A seed failure is now logged, and the app still starts.
+> - Checked: two restarts and a seed on one database leave the same documents, and the test login works each time.
+> - The dev site's database may still hold the duplicates and orphan portfolios that earlier starts left behind.
+>   They do no harm; remove them by hand if they get in the way.
 
 The backend is small: about 5,400 lines in `backend/` without the toolchains. A1, A2, A5 and A6 already fixed its
 security, deployment, compile and privacy problems, and 216 route, model and compile tests cover it. What is left
