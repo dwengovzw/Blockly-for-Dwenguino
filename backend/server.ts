@@ -106,8 +106,10 @@ if (settings.securityHeaders) {
 }
 
 app.use(cookieParser());
-app.use(express.json()); //Used to parse JSON bodies
-app.use(express.urlencoded({extended: true})); //Parse URL-encoded bodies
+// Express's default of 100 kB refused larger saved programs and compile requests (BODY_LIMIT_KB).
+const bodyLimit = `${settings.bodyLimitKb}kb`;
+app.use(express.json({ limit: bodyLimit })); //Used to parse JSON bodies
+app.use(express.urlencoded({ extended: true, limit: bodyLimit })); //Parse URL-encoded bodies
 app.use(rejectOperatorKeys); // Refuse MongoDB operators like ?uuid[$ne]=x in any input
 
 app.use(

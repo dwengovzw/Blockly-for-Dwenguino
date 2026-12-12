@@ -50,7 +50,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
-| A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on branch `feat/a10.4-seed`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
+| A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -658,7 +658,7 @@ one editor that resizes. A9.5 and A9.6 are independent of A9.4.
 > - `options` and `sslPort` in `server.ts` were already removed in A10.1.
 > - The four backend `@types/*` packages are now `devDependencies`.
 >
-> **A10.4 done** (branch `feat/a10.4-seed`).
+> **A10.4 done** (on `develop`).
 > - The eight test users are only created when they are missing. Existing users are never changed, so a tester's
 >   profile and accepted terms stay.
 > - The demo data is only created together with all the users. On a database that already has some test users,
@@ -669,6 +669,12 @@ one editor that resizes. A9.5 and A9.6 are independent of A9.4.
 > - Checked: two restarts and a seed on one database leave the same documents, and the test login works each time.
 > - The dev site's database may still hold the duplicates and orphan portfolios that earlier starts left behind.
 >   They do no harm; remove them by hand if they get in the way.
+>
+> **Request size fixed** (12 December, ahead of A10.6). Saving a large program in the account failed with "saving
+> failed": Express refused every body over its default of 100 kB with a 413. That also capped compile requests
+> far below the 512 kB of source that `compile_guard.ts` allows. The limit is now `BODY_LIMIT_KB`, 2048 (2 MB) by
+> default, for JSON and forms. A proxy in front can have its own limit (nginx: `client_max_body_size`, 1 MB by
+> default).
 
 The backend is small: about 5,400 lines in `backend/` without the toolchains. A1, A2, A5 and A6 already fixed its
 security, deployment, compile and privacy problems, and 216 route, model and compile tests cover it. What is left

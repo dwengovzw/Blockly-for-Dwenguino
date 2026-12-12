@@ -59,6 +59,25 @@ describe('login', () => {
 });
 
 
+describe('request size', () => {
+    // A large program used to fail with 413 at Express's default limit of 100 kB.
+    const withComment = (kb: number) => ({ ...program('Large program'),
+        blocklyXml: `<xml xmlns="https://developers.google.com/blockly/xml"><!--${'x'.repeat(kb * 1024)}--></xml>` });
+
+    it('saves a program of 500 kB', async () => {
+        const alice = await createUser('alice', ['student']);
+        const res = await request(app()).post('/savedstates/save').set('Cookie', loginCookie(alice)).send(withComment(500));
+        expect(res.status).toBe(302);
+    });
+
+    it('refuses a body over the limit (2 MB by default)', async () => {
+        const alice = await createUser('alice', ['student']);
+        const res = await request(app()).post('/savedstates/save').set('Cookie', loginCookie(alice)).send(withComment(2100));
+        expect(res.status).toBe(413);
+    });
+});
+
+
 describe('saved programs belong to their owner', () => {
     let alice, bob, aliceCookie, bobCookie, uuid;
 
