@@ -536,8 +536,9 @@ export class CodeView extends LitElement {
             color: var(--dwengo-code-text, #d4d4d4);
             box-shadow: inset 0 2px 0 var(--dwengo-green, #87c544);
         }
+        /* Unsaved: red, a warning (green read as "all is well"). On the dark tab a lighter red keeps 3:1. */
         .files vaadin-tab[selected] .unsaved {
-            background: var(--dwengo-green, #87c544);
+            background: #ef5350;
         }
         .files vaadin-tab[selected] .close {
             color: inherit;
@@ -550,7 +551,7 @@ export class CodeView extends LitElement {
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: var(--dwengo-primary, #4e7d24);
+            background: var(--dwengo-error, #c62828);
             flex: none;
         }
         .close {
