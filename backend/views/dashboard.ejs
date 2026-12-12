@@ -34,7 +34,8 @@
     <script>
         let globalSettings = {
             basepath: "<%- base_url %>/dwenguinoblockly/",
-            hostname: "<%- base_url %>"
+            hostname: "<%- base_url %>",
+            features: { classroom: <%- classroom ? "true" : "false" %> }
         }
         let settings = globalSettings // Mismatch between global settings var in dashboard and dwenguinoIDE
     </script>

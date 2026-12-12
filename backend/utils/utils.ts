@@ -1,13 +1,12 @@
+import { randomInt } from "crypto"
 
-//https://stackoverflow.com/questions/1349404/generate-random-string-characters-in-javascript?page=1&tab=modifieddesc#tab-top
-let makeSharingCode = (length=8 ) => {
+// A code a teacher gives to students to join a class group. Without 0 and O, which look alike.
+const SHARING_CODE_CHARACTERS = 'ABCDEFGHIJKLMNPQRSTUVWXYZ123456789';
+
+let makeSharingCode = (length = 8) => {
     let result = '';
-    const characters = 'ABCDEFGHIJKLMNPQRSTUVWXYZ123456789';
-    const charactersLength = characters.length;
-    let counter = 0;
-    while (counter < length) {
-      result += characters.charAt(Math.floor(Math.random() * charactersLength));
-      counter += 1;
+    for (let i = 0; i < length; i++) {
+        result += SHARING_CODE_CHARACTERS.charAt(randomInt(SHARING_CODE_CHARACTERS.length));
     }
     return result;
 }

@@ -30,22 +30,19 @@ const StudentTeamSchema = new Schema<IStudentTeam>(StudentTeamFields)
 StudentTeamSchema.index({ uuid: 1 })
 
 /**
- * When a student team is deleted the corresponding portfolio is attached to each student in the team.
+ * When a student team is deleted, a portfolio with items goes to each student in the team (it
+ * stays theirs); an empty one is deleted.
  */
 StudentTeamSchema.pre("deleteOne", {document:true, query: false}, async function() {
-    try {
-        let teamWithStudents = await this.populate<{students: IUser[], portfolio: IPortfolio}>("students portfolio")
-        if (teamWithStudents.portfolio.items.length > 0) { // If the portfolio has items, attach it to each student in the team
-            teamWithStudents.students.forEach(student => {
-                    student.portfolios.push(teamWithStudents.portfolio)
-            })
-        } else { // Otherwise, delete the portfolio
-            Portfolio.deleteOne({uuid: teamWithStudents.portfolio.uuid})
-        }
-    } catch (e) {
-        console.log(e)
+    const portfolio = await Portfolio.findById(this.portfolio, {items: 1}).lean()
+    if (!portfolio) {
+        return
     }
-    
+    if ((portfolio.items ?? []).length > 0) {
+        await User.updateMany({_id: {$in: this.students}}, {$addToSet: {portfolios: portfolio._id}})
+    } else {
+        await Portfolio.deleteOne({_id: portfolio._id})
+    }
 })
 
 const StudentTeam = model<IStudentTeam>('StudentTeam', StudentTeamSchema)

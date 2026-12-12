@@ -5,17 +5,6 @@ import { LogItemInfo } from "./log_item.js"
 import { SavedStateInfo } from "./saved_state.js"
 
 
-// TODO: I might need to update this depending on the data we want to request (f.e. startDate, endDate, description keyword, ..)
-export interface PortfolioFilter {
-    uuid?: string,
-    isPublic?: boolean,
-    sharedWithUUID?: string[],
-    ofStudentsUUID?: string[],
-    ofStudentTeamsUUID?: string[],
-    startDate?: Date,
-    endDate?: Date
-}
-
 export interface MinimalPortfolioItemInfo {
     name: string
     __t: string

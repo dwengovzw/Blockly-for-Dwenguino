@@ -1,4 +1,18 @@
 import { User } from "../models/user.model.js"
+import { ClassGroup } from "../models/class_group.model.js"
+import { StudentTeam } from "../models/student_team.model.js"
+
+/** True when the two users are the same, or share a class group or a student team. */
+async function sharesAGroup(a, b): Promise<boolean> {
+    if (String(a) === String(b)) {
+        return true
+    }
+    const member = (id) => [{students: id}, {awaitingStudents: id}]
+    return Boolean(
+        await ClassGroup.exists({ownedBy: a, $or: member(b)})
+        || await ClassGroup.exists({ownedBy: b, $or: member(a)})
+        || await StudentTeam.exists({students: {$all: [a, b]}}))
+}
 
 class UserController {
     constructor(){
@@ -74,15 +88,20 @@ class UserController {
         return res.status(401).send({message: "You are not logged in"})
     }
 
+    /**
+     * The name of another user, for users who share a class group (teacher and student, either
+     * way) or a student team. 404 for everyone else, so no one learns which uuids exist.
+     */
     async publicInfo(req, res) {
         try {
-            let user = await User.findOne({uuid: req.params.uuid}).select("firstname lastname")
-            return res.status(200).json(user)
+            let user = await User.findOne({uuid: String(req.params.uuid)}).select("firstname lastname uuid")
+            if (!user || !await sharesAGroup(req.user._id, user._id)) {
+                return res.status(404).send({message: "User not found"})
+            }
+            return res.status(200).json({firstname: user.firstname, lastname: user.lastname, uuid: user.uuid})
         } catch (err) {
             return res.status(500).send({message: "Unable to complete request"})
         }
-        
-
     }
 
 }

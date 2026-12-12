@@ -36,6 +36,8 @@ class Menu extends connect(store)(LitElement){
     menuItemOptions: Record<string, MenuItem[]> = {}
 
     intitMenuItemOptions(){
+        // Class groups and portfolios only when the backend has them on (CLASSROOM_FEATURES).
+        const classroom = globalSettings.features?.classroom === true
         this.menuItemOptions = {
             "all": [
                 {id: "home", label: msg("Home"), href: `${globalSettings.hostname}/dashboard/home?lang=${getLocale()}`, icon: "home", external: false},
@@ -44,15 +46,17 @@ class Menu extends connect(store)(LitElement){
             "user": [
                 {id: "profile", label: msg("Profile"), href: `${globalSettings.hostname}/dashboard/profile?lang=${getLocale()}`, icon: "person", external: false},
                 {id: "savedstates", label: msg("Saved projects"), href: `${globalSettings.hostname}/dashboard/savedstates?lang=${getLocale()}`, icon: "folder_open", external: false},
-                //{id: "portfolios", label: msg("My Portfolios"), href: `${globalSettings.hostname}/dashboard/portfolios/mine?lang=${getLocale()}`, icon: "menu_book", external: false},
+                ...(classroom ? [
+                    {id: "portfolios", label: msg("My Portfolios"), href: `${globalSettings.hostname}/dashboard/portfolios/mine?lang=${getLocale()}`, icon: "menu_book", external: false},
+                ] : []),
             ],
-            "student": [
-                //{id: "studentclassgroups", label: msg("Class groups"), href: `${globalSettings.hostname}/dashboard/studentclasses?lang=${getLocale()}`, icon: "groups", external: false},
-            ],
-            "teacher": [
-                //{id: "classgroups", label: msg("Class groups"), href: `${globalSettings.hostname}/dashboard/classes?lang=${getLocale()}`, icon: "groups", external: false},
-                //{id: "portfolios", label: msg("Shared Portfolios"), href: `${globalSettings.hostname}/dashboard/portfolios/sharedWithMe?lang=${getLocale()}`, icon: "menu_book", external: false},
-            ],
+            "student": classroom ? [
+                {id: "studentclassgroups", label: msg("Class groups"), href: `${globalSettings.hostname}/dashboard/studentclasses?lang=${getLocale()}`, icon: "groups", external: false},
+            ] : [],
+            "teacher": classroom ? [
+                {id: "classgroups", label: msg("Class groups"), href: `${globalSettings.hostname}/dashboard/classes?lang=${getLocale()}`, icon: "groups", external: false},
+                {id: "portfolios", label: msg("Shared Portfolios"), href: `${globalSettings.hostname}/dashboard/portfolios/sharedWithMe?lang=${getLocale()}`, icon: "menu_book", external: false},
+            ] : [],
             "admin": []
         }
     }

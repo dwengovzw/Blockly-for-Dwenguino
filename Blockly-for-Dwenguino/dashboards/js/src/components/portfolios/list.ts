@@ -8,7 +8,7 @@ import { store } from "../../state/store"
 import { localized, msg } from '@lit/localize';
 import { connect } from "pwa-helpers"
 import { getGoogleMateriaIconsLinkTag } from "../../util"
-import { PortfolioInfo, getMyPortfolios, getPortfolios } from "../../state/features/portfolio_slice";
+import { PortfolioInfo, getMyPortfolios } from "../../state/features/portfolio_slice";
 
 
 import { columnBodyRenderer } from '@vaadin/grid/lit.js';

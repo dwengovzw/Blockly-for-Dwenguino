@@ -52,8 +52,11 @@ export interface Settings {
     testLogins: boolean;
     /** Put the mock users and their demo data in the database at start-up. Never in production. */
     seedMockData: boolean;
-    /** Mount the routes that are not finished: class groups, assignments, portfolios (A10.3). */
-    unfinishedRoutes: boolean;
+    /**
+     * Class groups, assignments and portfolios (A10.3): their routes and their dashboard menu items.
+     * Off in production until the research team turns them on.
+     */
+    classroomFeatures: boolean;
 
     rateLimitCompilePerMinute: number;
     rateLimitLoggingPerMinute: number;
@@ -178,7 +181,7 @@ export function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
 
         testLogins,
         seedMockData,
-        unfinishedRoutes: flag("UNFINISHED_ROUTES", development),
+        classroomFeatures: flag("CLASSROOM_FEATURES", development),
 
         rateLimitCompilePerMinute: integer("RATE_LIMIT_COMPILE_PER_MINUTE", 120, 1),
         rateLimitLoggingPerMinute: integer("RATE_LIMIT_LOGGING_PER_MINUTE", 3000, 1),
@@ -204,7 +207,7 @@ export function describeSettings(s: Settings): string {
         on("secure cookies", s.cookieSecure),
         on("test logins", s.testLogins),
         on("mock data", s.seedMockData),
-        on("unfinished routes", s.unfinishedRoutes),
+        on("class groups and portfolios", s.classroomFeatures),
     ].join(", ");
 }
 
