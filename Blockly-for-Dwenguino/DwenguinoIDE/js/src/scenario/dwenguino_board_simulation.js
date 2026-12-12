@@ -2,6 +2,9 @@ import ButtonMap from "../simulation/button_map.js"
 import Slider from "./utilities/slider.js"
 import DwenguinoSimulationScenario from "./dwenguino_simulation_scenario.js"
 
+/** Height / width of the board picture (img/board/dwenguino.png, 2358 x 1887). */
+const BOARD_PICTURE_RATIO = 1887 / 2358;
+
 /**
  * This class implements the DwenguinoSimulationScenario
  * 
@@ -95,7 +98,10 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         let containerHack = $("<div>").css(
             {"position": "absolute", "display": "inline-block", "width": this.boardDisplayWidth, "max-width": "30vw", "right": 0}
             );
-        let containerHackDummy = $("<div>").attr("id", "dummy").css({"margin-top": "70%"});
+        // The dummy's margin (a percentage of the width) gives the box its height. #sim_board takes the
+        // same share of both sides, so this ratio keeps the picture, and the LEDs and buttons placed on it
+        // in percentages, unstretched.
+        let containerHackDummy = $("<div>").attr("id", "dummy").css({"margin-top": `${(BOARD_PICTURE_RATIO * 100).toFixed(2)}%`});
         let boardContainer =$("<div>").attr("id", "sim_board"); //.css({"position": "absolute", "right": 0, "bottom": 0, "left": 0});
         containerHack.append(containerHackDummy);
         containerHack.append(boardContainer);
