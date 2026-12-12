@@ -24,4 +24,5 @@ export interface CodeViewElement extends HTMLElement {
     readonly compact?: boolean;
     showStatus?(text: string): void;
     revealPanel?(panel: CodePanel): void;
+    revealEditor?(): void;
 }

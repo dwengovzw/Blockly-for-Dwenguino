@@ -48,7 +48,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A6 Privacy | ✅ Done, on `develop` (merged 11 December); not yet on `unified`. |
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
-| A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6–A9.7 not started. |
+| A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on branch `feat/a9.6-compile-markers`. A9.7 not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -430,7 +430,7 @@ left out of A8. It is still jQuery with inline styles, and the editor itself is 
 | A9.3 | ✅ **One editor with a model per tab.** One Monaco editor, one text model per tab, and each tab's cursor and scroll position kept when switching. Models are disposed on close. The editor follows its container (a `ResizeObserver` calling `editor.layout()`, as Blockly does since A8.4), and `fixedOverflowWidgets` keeps suggestions from being clipped. Blocks → Code reuses `blocks.cpp` while the student hasn't changed it, otherwise opens `blocks (2).cpp`. Remove the dead code and the broken copy fallback (the clipboard API works on https in every supported browser). The saved-state schema stays the same. | Unit tests for opening, renaming, closing and saving tabs and for a save/load round trip; in the browser check the editor always has its pane's size. |
 | A9.4 | ✅ **The code view in Lit + Vaadin, for every screen size.** A `dwengo-code-view` component with: a toolbar (copy, examples, font size − / +); file tabs (`vaadin-tabs`, keyboard-reachable, a labelled close button, rename in a text field, an unsaved marker); the editor; and below it an Output / Serial monitor panel (`vaadin-tabsheet`), resizable with the A8.4 split handle. Below 768 px the panel becomes a tab next to the editor, and Monaco drops the minimap and uses a larger font. A Monaco theme from the A8.2 tokens; the unsaved-tab question uses the A8.3 dialog. Document Monaco's Ctrl+M (Tab moves focus) next to the editor, so keyboard users are not trapped. All texts through `msg()`. | Usable at 360, 768 and 1024 px and on desktop (screenshots in the PR); the code view works with the keyboard alone; smoke test passes. |
 | A9.5 | ✅ **IntelliSense from a board catalog.** A typed catalog per board: functions, constants, classes with their public methods, signatures and a one-line description. A script generates a first version once from the board's headers (`backend/compilation/hardware/dwengo/<arch>/`, `board_libraries/`, the Arduino core), then it is curated by hand. Descriptions go through `msg()`, English and Dutch first. Providers: completion (global names; after `x.` the methods of `x`'s class, found by a simple scan for declarations such as `Servo x;` plus the library objects such as `dwenguinoLCD`), signature help on `(` and `,`, and hover. Keep the snippets (setup/loop skeleton, control structures). The catalog follows the board selector. Replaces the 199-item list. | Unit tests for the declaration scan and the providers; after `Servo s;`, typing `s.` lists only Servo's methods; `SW_N` and `LEDS` are suggested; V3-only libraries appear only for the V3. |
-| A9.6 | **Compile errors in the editor.** After a compile, turn the parsed errors (`explainCompileErrors`) into Monaco markers on the right tab: a squiggle on the line, with the student-friendly text on hover. Clicking an error in Output moves the cursor to its line. Markers clear at the next compile. Check that the line numbers match on all boards (arduino-cli adds `#line` directives when it preprocesses `.ino` files). | Unit tests for the mapping; a wrong program shows a squiggle on the right line for all three boards. |
+| A9.6 | ✅ **Compile errors in the editor.** After a compile, turn the parsed errors (`explainCompileErrors`) into Monaco markers on the right tab: a squiggle on the line, with the student-friendly text on hover. Clicking an error in Output moves the cursor to its line. Markers clear at the next compile. Check that the line numbers match on all boards (arduino-cli adds `#line` directives when it preprocesses `.ino` files). | Unit tests for the mapping; a wrong program shows a squiggle on the right line for all three boards. |
 | A9.7 | *Optional:* Monaco's own menus in the IDE language, for the languages Monaco has translations for, if the Monaco version in use supports loading them. | The editor's context menu is in Dutch on the Dutch page. |
 
 Order: A9.1 first (done, 11 December). A9.2 and A9.3 come before A9.4, because the new component is built on
@@ -575,6 +575,35 @@ one editor that resizes. A9.5 and A9.6 are independent of A9.4.
 >     includes `LEDS`. `WiFi` appears only after switching the board selector to the V3. Nothing is suggested in
 >     a comment. Hovering `delay` shows its signature and Dutch description.
 >   - Cost: the lazily loaded Monaco chunk (dev build) is 79 KB; the main bundles are unchanged.
+
+> **How A9.6 was done (12 December):**
+> - **Line numbers:** a program with three errors was compiled on all three boards. The Dwenguino (make, file
+>   `sketch.cpp`) and the V3 and Halberd (arduino-cli, `sketch-<slot>.ino`) all report the lines as the student
+>   wrote them: arduino-cli's `#line` directives point back to the `.ino`. The three traces are a test fixture
+>   (`tests/unit/.../textual_editor/compile_traces.js`).
+> - **Which file:** `explainCompileErrors` now also gives the file the compiler names, and `isSketchFile` tells
+>   the program from a library's header. Only errors in the program get a marker or a clickable line; the others,
+>   and linker errors, stay in the Output.
+> - **Markers** (`textual_editor/compile_markers.ts`, without Monaco): one per error, under the word at the
+>   compiler's column. The older gcc of the Dwenguino points at the brackets after a name, so then the name is
+>   marked. The message is the student text with the compiler's own words below it. A missing `;` is marked
+>   where the compiler reports it (the next line), because the explanation says to look at the line before.
+> - **The right tab:** a compile in text mode calls `startCompile(code)`. It clears every tab's markers and
+>   remembers the selected tab if that tab holds the compiled code (the IDE's empty program does not). The
+>   markers go on that tab even if the student has selected another tab in the meantime. Monaco moves them
+>   along with later edits.
+> - **Output:** with a handler (the code view only), "Line 8" is a button. It selects the compiled tab, puts the
+>   cursor on that line and column and gives the editor the focus; on a narrow view it switches to Code first
+>   (`revealEditor` on `dwengo-code-view`). The dialog in block mode keeps plain line numbers.
+> - **Checks:**
+>   - Unit tests (21 new): the mapping for the three real traces, the ranges, the buttons, and the pane (right
+>     tab, cleared at the next compile, no markers for other code, going to a line, a closed tab).
+>   - In the browser (Dutch page), for each board: compiling the wrong program from the IDE puts squiggles on
+>     lines 8, 10 and 14. "Regel 14" in the Output puts the cursor on line 14 with the focus in the editor.
+>     Hovering shows the Dutch explanation and the compiler's words. Compiling a correct program removes the
+>     squiggles.
+> - **Left for A9.7:** the bar under a marker's hover ("View Problem", "No quick fixes available") is Monaco's
+>   own English text.
 
 ## What we are deliberately **not** doing
 - No new editor shell or framework rewrite. No microservices beyond the compile worker. No Kubernetes.

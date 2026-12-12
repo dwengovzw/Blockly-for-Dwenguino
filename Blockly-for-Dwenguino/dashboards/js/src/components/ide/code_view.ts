@@ -150,6 +150,13 @@ export class CodeView extends LitElement {
         }
     }
 
+    /** Brings the editor into view: on a narrow view it shares the space with the Output (A9.6). */
+    revealEditor(): void {
+        if (this.narrow) {
+            this.area = "editor";
+        }
+    }
+
     protected updated(changed: Map<string, unknown>): void {
         if (changed.has("narrow") || changed.has("chosenFontSize")) {
             const detail: EditorSettings = { fontSize: this.fontSize, compact: this.compact };

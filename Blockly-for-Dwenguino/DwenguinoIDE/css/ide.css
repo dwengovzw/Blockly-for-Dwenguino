@@ -671,6 +671,22 @@ img, svg {
 .textual-output__warning {
     color: #e2c08d;
 }
+/* "Line 8" of an error in the program: a button that puts the cursor on that line (A9.6). */
+.compile-errors__goto {
+    border: 0;
+    font-family: inherit;
+    line-height: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.compile-errors__goto:hover {
+    text-decoration-thickness: 2px;
+}
+.compile-errors__goto:focus-visible {
+    outline: 2px solid var(--dwengo-green);
+    outline-offset: 2px;
+}
 #db_code_pane serial-monitor {
     display: block;
     overflow: auto;

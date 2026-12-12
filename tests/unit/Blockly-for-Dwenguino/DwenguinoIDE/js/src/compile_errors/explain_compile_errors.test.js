@@ -1,4 +1,4 @@
-import { explainCompileErrors, fillMessage } from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/compile_errors/explain_compile_errors.ts";
+import { explainCompileErrors, fillMessage, isSketchFile } from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/compile_errors/explain_compile_errors.ts";
 
 // Messages as the bundled avr-g++ (and newer gcc versions) print them.
 const CASES = [
@@ -36,7 +36,7 @@ describe("explainCompileErrors", () => {
 
     test("strips server paths and keeps the column", () => {
         const [e] = explainCompileErrors("/compile/work/sketch-1/sketch.cpp:7:12: error: 'x' was not declared in this scope");
-        expect(e).toEqual({ key: "notDeclared", params: ["x"], line: 7, column: 12, raw: "'x' was not declared in this scope" });
+        expect(e).toEqual({ key: "notDeclared", params: ["x"], file: "sketch.cpp", line: 7, column: 12, raw: "'x' was not declared in this scope" });
     });
 
     test("skips notes, warnings and other output; keeps errors in order", () => {
@@ -58,8 +58,22 @@ describe("explainCompileErrors", () => {
 
     test("an unknown error keeps the compiler message", () => {
         expect(explainCompileErrors("sketch.cpp:4:2: error: something new")).toEqual([
-            { key: "unknown", params: [], line: 4, column: 2, raw: "something new" },
+            { key: "unknown", params: [], file: "sketch.cpp", line: 4, column: 2, raw: "something new" },
         ]);
+    });
+
+    test("names the file, so errors in a library's header can be told from errors in the program", () => {
+        const trace = [
+            "sketch-dwenguinov31.ino:8:5: error: 'class Servo' has no member named 'atach'; did you mean 'attach'?",
+            "Servo.h:30:3: error: 'x' was not declared in this scope",
+            "sketch.cpp:30:3: error: 'x' was not declared in this scope",
+            "sketch.cpp:(.text+0x1c): undefined reference to `missing()'",
+        ].join("\n");
+        const errors = explainCompileErrors(trace);
+        expect(errors.map((e) => [e.file, e.line])).toEqual([["sketch-dwenguinov31.ino", 8], ["Servo.h", 30], ["sketch.cpp", 30], [null, null]]);
+        expect(errors.map((e) => isSketchFile(e.file))).toEqual([true, false, true, false]);
+        expect(isSketchFile("sketch-halberd2.ino")).toBe(true);
+        expect(isSketchFile("mysketch.cpp")).toBe(false);
     });
 
     test("works on Windows paths and on empty output", () => {
