@@ -6,6 +6,7 @@ import crypto from "crypto"
 import { jsonForInlineScript } from "../utils/safe_json.js"
 import { DEFAULT_LANGUAGE, languageOrDefault } from "../../shared/constants/languages.js"
 import { safeFileName } from "../../shared/constants/file_names.js"
+import { settings } from "../config/settings.js"
 let router = express.Router();
 
 
@@ -24,8 +25,8 @@ let processStartBlocks = ({startblock_xml, res, view="index.ejs", savedProgramUU
     res.render(view, {
         blocks_xml: blocks_xml, // print with <%= %> (escaped) only
         blocks_xml_json: jsonForInlineScript(blocks_xml),
-        base_url: process.env.SERVER_URL, 
-        form_target: process.env.SERVER_URL + "/simulator",
+        base_url: settings.serverUrl, 
+        form_target: settings.serverUrl + "/simulator",
         savedProgramUUID: savedProgramUUID,
         hidebutton: hidebutton,
         loggedIn: loggedIn,

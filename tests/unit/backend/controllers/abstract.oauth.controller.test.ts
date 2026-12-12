@@ -7,6 +7,7 @@ import { describe, expect, it, jest, beforeEach } from '@jest/globals';
 import AbstractOAuthController, { safeRedirectPath, redirectUrlAfterLogin } from '../../../../backend/controllers/abstract.oauth.controller';
 import { User } from '../../../../backend/models/user.model';
 import jwt from "jsonwebtoken"
+import { settings } from '../../../../backend/config/settings';
 
 const mockPlatform = 'mockPlatform';
   const mockOauthConfig = {
@@ -162,7 +163,7 @@ describe('AbstractOAuthController', () => {
 
     it('builds the URL on SERVER_URL only', () => {
       const url = redirectUrlAfterLogin({ originalTarget: '@evil.com', originalQuery: '' });
-      expect(url).toBe(`${process.env.SERVER_URL}/`);
+      expect(url).toBe(`${settings.serverUrl}/`);
     });
   });
 
@@ -348,12 +349,12 @@ describe('AbstractOAuthController', () => {
         originalTarget: '/mockTarget',
         originalQuery: 'mockQuery',
       };
-      await testAcceptRedirectTest(user, `${process.env.SERVER_URL}${authState.originalTarget}?${authState.originalQuery}`)
+      await testAcceptRedirectTest(user, `${settings.serverUrl}${authState.originalTarget}?${authState.originalQuery}`)
     });
 
 
     it('should set the token in the session and redirect to the dashboard if user has not accepted terms', async () => {
-      await testAcceptRedirectTest(userNoAccept, `${process.env.SERVER_URL}/dashboard`);
+      await testAcceptRedirectTest(userNoAccept, `${settings.serverUrl}/dashboard`);
     });
 
     let testAcceptRedirectTest = async (mockedUser: any, redirect: string) => {

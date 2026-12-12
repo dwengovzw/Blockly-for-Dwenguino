@@ -50,7 +50,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
-| A10 Backend | Analysed 12 December; not started. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
+| A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on branch `feat/a10.1-settings`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -632,10 +632,23 @@ one editor that resizes. A9.5 and A9.6 are independent of A9.4.
 
 ## A10. Backend *(M–L; one task per PR, in the order below)*
 
-> **Status:** analysed 12 December 2026; not started. Separately, the test logins on the dev site were fixed the same
-> day: the login menu now shows them when the backend offers the `test` platform (`/oauth/platforms`), not only
-> in a development webpack build, which the Docker image never makes. Until A10.1 the dev site needs
-> `NODE_ENV=development` in its env file for them.
+> **Status:** analysed 12 December 2026. Separately, the test logins on the dev site were fixed the same day: the
+> login menu now shows them when the backend offers the `test` platform (`/oauth/platforms`), not only in a
+> development webpack build, which the Docker image never makes.
+>
+> **A10.1 done** (branch `feat/a10.1-settings`). Settings live in `backend/config/settings.ts`; `config/check_settings.ts`,
+> imported first by `index.ts`, logs the problems and exits. Deviations from the task:
+> - **Not in `config/`:** the compile settings (`backend/compile/`, `compile_guard.ts`, `compile_worker.ts`) and
+>   `LOG_LEVEL` (`utils/logger.ts`). The compile worker uses them and runs without the web app's settings and
+>   secrets. Each is read in one function there.
+> - **`NODE_ENV` still picks the defaults**, in `settings.ts` only. `development` turns on test logins, mock data
+>   and the unfinished routes. `production` turns on HSTS and secure cookies, blocks the source maps, and refuses
+>   test logins and mock data. The security headers are on everywhere unless `SECURITY_HEADERS=false`.
+>   `TRUST_PROXY_HOPS` defaults to 1 everywhere.
+> - **Production behaves as before.** The dev site gains the CSP and the other security headers, without HSTS, and
+>   trusts one proxy hop (nginx).
+> - **Not done here:** renaming the secrets in the env files on the servers (`*_OAUTH_CLIENT_SECRET`). Until then
+>   the app logs a warning at start-up.
 
 The backend is small: about 5,400 lines in `backend/` without the toolchains. A1, A2, A5 and A6 already fixed its
 security, deployment, compile and privacy problems, and 216 route, model and compile tests cover it. What is left

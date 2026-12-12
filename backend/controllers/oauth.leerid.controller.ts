@@ -3,6 +3,7 @@ import AbstractOAuthController from "./abstract.oauth.controller.js";
 import db from "../config/db.config.js"
 import oauthConfig from "../config/oauth.config.js";
 import MinimalUserInfo from "../datatypes/minimalUserInfo.js";
+import { settings } from "../config/settings.js"
 
 
 class LeerIdOAuthController extends AbstractOAuthController{
@@ -32,7 +33,7 @@ class LeerIdOAuthController extends AbstractOAuthController{
             console.log(`${new Date().toLocaleString()}: Sending new request.`)
             axios({
                 method: "GET",
-                url: process.env.LEERID_OAUTH_USERINFO_URL,
+                url: settings.oauth.leerId.userinfoUrl,
                 headers: {
                     'Authorization': `Bearer ${access_token}`
                 }

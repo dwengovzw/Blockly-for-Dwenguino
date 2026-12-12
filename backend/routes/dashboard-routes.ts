@@ -2,6 +2,7 @@
 // Initialize express router
 import express from 'express';
 import path from "path"
+import { settings } from "../config/settings.js"
 let dashboardRouter = express.Router();
 
 
@@ -12,7 +13,7 @@ dashboardRouter.use('/assets', express.static(path.resolve("Blockly-for-Dwenguin
 dashboardRouter.get(":splat(*)", (req, res) => {
   // req.params.rest contains the path
   res.render("dashboard.ejs", {
-    base_url: process.env.SERVER_URL,
+    base_url: settings.serverUrl,
   });
 });
 

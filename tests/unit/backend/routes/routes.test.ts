@@ -108,11 +108,26 @@ describe('saved programs belong to their owner', () => {
 
 
 describe('routes switched off in production', () => {
-    // server.ts mounts the class group, assignment and portfolio routes only in development.
+    // UNFINISHED_ROUTES defaults to off outside development (config/settings.ts).
     it.each(['/classgroup/all', '/assignment/all/x', '/portfolio/mine'])('%s does not exist', async (path) => {
         const teacher = await createUser('tess', ['user', 'teacher']);
         const res = await request(app()).get(path).set('Cookie', loginCookie(teacher));
         expect(res.status).toBe(404);
+    });
+});
+
+describe('settings in production (A10.1)', () => {
+    it('has no test logins', async () => {
+        const platforms = await request(app()).get('/oauth/platforms');
+        expect(Object.values(platforms.body)).not.toContain('test');
+        const login = await request(app()).get('/oauth/login?platform=test&userId=admin');
+        expect(login.status).toBe(401);
+    });
+
+    it('sends the security headers and HSTS', async () => {
+        const res = await request(app()).get('/healthz');
+        expect(res.headers['content-security-policy']).toContain("default-src 'self'");
+        expect(res.headers['strict-transport-security']).toBeDefined();
     });
 });
 

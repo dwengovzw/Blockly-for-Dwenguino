@@ -1,8 +1,8 @@
 import db from "../../shared/constants/db.config.shared.js"
+import { settings } from "./settings.js"
 
-// only support test platform in dev mode
-if (process.env.NODE_ENV == "development"){
-    console.log("Adding test platform to db config for development")
+// The mock login platform exists only with TEST_LOGINS=true (never in production, see settings.ts).
+if (settings.testLogins){
     db.PLATFORMS["test"] = "test"
 }
 

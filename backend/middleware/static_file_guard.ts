@@ -1,5 +1,6 @@
 import path from "path";
 import { Request, Response, NextFunction } from "express";
+import { settings } from "../config/settings.js";
 
 // The frontend folder holds source code, templates, notes and vendored build tooling next to
 // the files the browser needs. Only the paths below are served from /dwenguinoblockly; the
@@ -35,10 +36,10 @@ const BLOCKED_FILES = [
     /(?:^|\/)(?:package(?:-lock)?|tsconfig[^/]*)\.json$/i,
 ];
 
-/** Source maps are only served outside production: they expose the original source. */
+/** Source maps expose the original source: served only with SERVE_SOURCE_MAPS (default: outside production). */
 const SOURCE_MAP = /\.map$/i;
 
-export function isBlockedStaticPath(urlPath: string, production: boolean): boolean {
+export function isBlockedStaticPath(urlPath: string, blockSourceMaps: boolean): boolean {
     let decoded: string;
     try {
         decoded = decodeURIComponent(urlPath);
@@ -52,11 +53,11 @@ export function isBlockedStaticPath(urlPath: string, production: boolean): boole
         || ALLOWED_FOLDERS.some((folder) => normalized.startsWith(folder));
     if (!allowed) return true;
     if (BLOCKED_FILES.some((pattern) => pattern.test(normalized))) return true;
-    return production && SOURCE_MAP.test(normalized);
+    return blockSourceMaps && SOURCE_MAP.test(normalized);
 }
 
 export function staticFileGuard(req: Request, res: Response, next: NextFunction) {
-    if (isBlockedStaticPath(req.path, process.env.NODE_ENV === "production")) {
+    if (isBlockedStaticPath(req.path, !settings.serveSourceMaps)) {
         return res.status(404).send("Not found");
     }
     next();

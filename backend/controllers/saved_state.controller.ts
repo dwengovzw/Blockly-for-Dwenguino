@@ -7,6 +7,7 @@ import { DEFAULT_BOARD, isBoardKey } from "../../shared/types/boards.js"
 import { BlocklyProgramItem } from "../models/portfolio_items/blockly_program.model.js"
 import { getAllPortfoliosOwnedByUser, getAllPortfoliosSharedWithUser } from "../queries/aggregation.js"
 import { PopulatedDoc } from "mongoose"
+import { settings } from "../config/settings.js"
 
 class SavedStateController {
     constructor(){
@@ -51,7 +52,7 @@ class SavedStateController {
                 })
                 let savedProg = await prog.save()
                 const langParam = req.body.lang ? `&lang=${req.body.lang}` : ""
-                return res.status(302).send({message: "Saved new program", redirectUrl: `${process.env.SERVER_URL}/savedstates/open?uuid=${savedProg.uuid}${langParam}`})
+                return res.status(302).send({message: "Saved new program", redirectUrl: `${settings.serverUrl}/savedstates/open?uuid=${savedProg.uuid}${langParam}`})
             }
             
         } catch (err){

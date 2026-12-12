@@ -1,9 +1,11 @@
+import "./config/check_settings.js"; // first: stops here when a setting is wrong
 import { app, port } from "./server.js";
 import * as http from 'http';
 import { webcrypto } from 'node:crypto';
 import mongoose from 'mongoose';
 import { mockDatabaseData } from './utils/add_mock_database_data.js';
 import { logger } from './utils/logger.js';
+import { settings } from './config/settings.js';
 
 if (!globalThis.crypto) {
     globalThis.crypto = webcrypto as Crypto;
@@ -13,17 +15,14 @@ const httpServer = http.createServer(app);
 
 mongoose.Promise = global.Promise;
 
-let dev_db_url = 'mongodb://localhost/dwenguinoblockly_test_users';
-let mongoDB = process.env.MONGODB_URI || dev_db_url;
 mongoose.set("strictQuery", true)
-mongoose.connect(mongoDB).then(async () => {
-    // Only the exact value "true" erases the database: "false" or "0" must not.
-    if (process.env.ERASE_DATABASE_ON_SYNC === "true"){
+mongoose.connect(settings.mongodbUri).then(async () => {
+    if (settings.eraseDatabaseOnSync){
         await dropDb();
     }
     logger.info("Connected to the MongoDB database.");
-    if (process.env.NODE_ENV == "development"){
-        logger.info("Creating mock data in development mode.");
+    if (settings.seedMockData){
+        logger.info("Creating mock data (SEED_MOCK_DATA).");
         await initDb();
     }
     launch();
@@ -57,7 +56,7 @@ const shutdown = (signal: string) => {
     if (shuttingDown) return;
     shuttingDown = true;
     logger.info(`${signal} received: shutting down.`);
-    const timeoutMs = parseInt(process.env.SHUTDOWN_TIMEOUT_MS || "30000", 10);
+    const timeoutMs = settings.shutdownTimeoutMs;
     setTimeout(() => {
         logger.warn("Shutdown timed out: exiting.");
         process.exit(1);
