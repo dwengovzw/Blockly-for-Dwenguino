@@ -29,6 +29,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | Dec 2026 | A1 security fixes, A2 deployability | — | **Window 1** (short evening slot): backups and disk |
 | Jan 2027 | A3 delete dead weight, A4 tests | B1–B3 GitHub Actions, GHCR, Renovate | — |
 | Feb–Mar 2027 | A5 compile service, A6 privacy | B4–B5 automatic staging, retire Jenkins | **Window 2** (school holiday, e.g. spring break): move to a new server |
+| Jan–Mar 2027 | A10 backend (A10.1–A10.4 first) | — | — |
 | Spring–Summer 2027 | A7 Blockly v12 | — | Shut down the old server |
 | Later, opportunistic | A8 UI refresh; A9 textual editor | — | — |
 
@@ -49,6 +50,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A7 Blockly upgrade | ✅ Done, on `develop` (merged 11 December; Blockly **13**, not 12); not yet on `unified`. Follow-up A7.1 (block and generator files as ES modules) not started. |
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
+| A10 Backend | Analysed 12 December; not started. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -627,6 +629,92 @@ one editor that resizes. A9.5 and A9.6 are independent of A9.4.
 >   - In the browser, each page in a fresh profile: the context menu reads "Alle voorkomens wijzigen, Knippen,
 >     Kopiëren, Plakken" on the Dutch page and "Modifier toutes les occurrences, Couper, Copier, Coller" on the
 >     French one. Find says "Geen resultaten" / "Aucun résultat". English and Greek stay English. No page errors.
+
+## A10. Backend *(M–L; one task per PR, in the order below)*
+
+> **Status:** analysed 12 December 2026; not started. Separately, the test logins on the dev site were fixed the same
+> day: the login menu now shows them when the backend offers the `test` platform (`/oauth/platforms`), not only
+> in a development webpack build, which the Docker image never makes. Until A10.1 the dev site needs
+> `NODE_ENV=development` in its env file for them.
+
+The backend is small: about 5,400 lines in `backend/` without the toolchains. A1, A2, A5 and A6 already fixed its
+security, deployment, compile and privacy problems, and 216 route, model and compile tests cover it. What is left
+is mostly **consistency**: every controller finds the user, checks input, handles errors and picks status codes in
+its own way, `NODE_ENV` switches unrelated things, and the type checker is off.
+
+**Findings**
+
+- **`NODE_ENV` does seven jobs.**
+  - With `development`, it seeds mock data, enables the test logins, and mounts the class group, assignment and
+    portfolio routes.
+  - With `production`, it turns on Helmet with the CSP, compression, `trust proxy`, secure cookies, and the
+    static guard's strict mode.
+  - So the dev site can't have test logins and still run like production: it has no CSP, and its CORS allows
+    every origin.
+- **Settings are read everywhere.** `process.env` is read in about 15 files and nothing is checked at start-up: a
+  missing `JWT_SECRET` only shows at the first login. The production OAuth secrets are in variables named
+  `*_OAUTH_APPLICATION_TEST_SECRET`.
+- **The user is looked up three times per request.**
+  - `verifyUserExists` loads `req.user`.
+  - `roleCheck` loads the same user again.
+  - Most controllers then load it a third time with `User.findOne({userId, platform})`.
+- **There is no shared error handling.**
+  - Every handler has its own `try`/`catch`.
+  - Status codes vary: 401 for invalid input, 500 for "not found", 204 with a body, 302 with a JSON body.
+  - Error responses are sometimes a plain string and sometimes `{message: err}`.
+  - Several `save()` calls are not awaited, so the response goes out before the save and a failed save goes
+    unnoticed.
+- **No input validation.** Request bodies go into the models unchecked. In portfolios, `Object.assign(item,
+  req.body)` copies every field the client sends. A save without `cppCode` answers "Unable to retrieve user".
+- **Three OAuth controllers are near-copies**, each with nested axios promises. GitHub's uses all of `octokit` for
+  one `GET /user`. The ACM controller reads `LEERID_OAUTH_USERINFO_URL`: check whether that is intended.
+- **The layers are crossed.**
+  - `saved_state.controller.ts` imports page rendering (`processStartBlocks`) from `routes/blockly-routes.ts`.
+  - Route files have imports halfway down.
+  - `server.ts` finds its folders from the working directory (`path.resolve()`).
+- **Half-built features.** Class groups, assignments and portfolios are mounted only in development, with the
+  comment "Disable these routes for next release". They span roughly 1,500 lines of controllers, models and
+  aggregations, plus dashboard screens. Two class group endpoints answer "Not implemented". Their access checks
+  need a full review before they can go live.
+- **Activity logs never get a user.** `/logging/event` doesn't read the session, so `req.user` is always empty and
+  every log is anonymous. As a result, A6's export and deletion of a user's logs finds nothing. The list of event
+  names exists three times: in `utils/validator.ts`, in `utils/event_names.ts` and in the IDE.
+- **The mock data isn't idempotent.** It runs at every start in development. On a database that already has the
+  test users, every restart adds orphan portfolios and items, then stops at the unique index on users.
+- **The type checker is mostly off.**
+  - `backend/tsconfig.json` has `strict: false`, `noImplicitAny: false`, `lib: ["es6"]` and `types: ["jquery", …]`.
+  - `req.user`, `req.userId` and `req.platform` are untyped.
+- **Dead code.**
+  - `GET /user/` answers "Success!".
+  - `POST /lang` sets an httpOnly `lang` cookie that nothing reads; the IDE calls it twice.
+  - Also unused: `getLogItem`, and `options` and `sslPort` in `server.ts`.
+  - `"bin": "./cli.js"` points to a file that doesn't exist.
+- **Dependencies.**
+  - One `package.json` serves both sides. The frontend packages (Blockly, Monaco, Vaadin, Lit, …) are
+    `dependencies`, so they stay in the runtime image after `npm prune --omit=dev`.
+  - Unused: `i18n`, `i18n-x`, `@types/i18n`, `mkdirp`, `open`, `regenerator`, `ts-node`. Several `@types/*` are in
+    `dependencies`.
+  - Node's own `fetch` and `crypto.randomUUID` can replace `axios`, `octokit` and `uuid`.
+  - Express is still 4. Express 5 passes errors from async handlers to the error handler by itself.
+
+**Tasks**
+
+| # | Task | Where | Done when |
+|---|------|-------|-----------|
+| A10.1 | **Explicit settings instead of `NODE_ENV`.** One `backend/config/env.ts` reads every variable, checks it at start-up and exports typed settings; a missing required one stops the app with a clear message. Separate switches: `TEST_LOGINS=true`, `SEED_MOCK_DATA=true` and a flag for the routes that are not finished (A10.3). Helmet with the CSP, compression, `trust proxy` and secure cookies are on everywhere unless a variable turns them off. The app refuses to start with test logins on when `NODE_ENV=production`. New names `*_OAUTH_CLIENT_SECRET`; the old names keep working, with a warning. Update `.env.example` and the dev and staging env files in `ci_setup`. | `server.ts`, `index.ts`, `config/`, `routes/oauth-routes.ts`, `.env.example` | `grep process.env` only finds `config/`. The dev site has test logins *and* the CSP. Starting without `JWT_SECRET` fails at once. |
+| A10.2 | **Delete dead code and unused packages.** Remove `GET /user/`, `POST /lang` (and its two calls in `dwenguino_blockly.js`), `getLogItem`, the unused variables in `server.ts`, the `bin` entry, and `i18n`, `i18n-x`, `@types/i18n`, `mkdirp`, `open`, `regenerator`, `ts-node`. Move the `@types/*` packages to `devDependencies`. | `routes/`, `controllers/util.controller.ts`, `package.json` | Builds, unit tests and the smoke test pass; `npm ls` no longer lists them. |
+| A10.3 | **Decide: finish or delete class groups, assignments and portfolios.** This is your decision, with the research team. **Finish:** build the two missing endpoints, review every access check (each uuid taken from a request must be checked against the logged-in user), add route tests per role, then turn the routes on with the A10.1 flag. **Delete:** remove the routes, controllers, models, aggregations, mock data and dashboard screens. Leave the data in the database, and adapt `saved_state.controller.ts` `open` and the A6 export and deletion. Delete first if in doubt: the feature has been switched off since 2023. | `routes/`, `controllers/`, `models/`, `queries/aggregation.ts`, `dashboards/` | The decision is written here, and no route is mounted only in development. |
+| A10.4 | **Seed data and test accounts that can be rerun.** Create the test users with an upsert by `userId`, and their demo data only when the user is new. `npm run seed` fills a local database. Seed at start-up only with `SEED_MOCK_DATA=true`. | `utils/add_mock_database_data.ts`, `index.ts`, `package.json` | Restarting the dev site twice leaves the same number of documents; the test logins work on an empty and on an existing database. |
+| A10.5 | **One way to handle a request.** A `requireUser` middleware (token plus user) sets a typed `req.user`. `roleCheck` and the controllers use it instead of querying again. A central error handler with an `HttpError(status, message)`, and an async wrapper (until A10.10). Await every `save()`. Status codes: 400 invalid input, 401 not logged in, 403 no access, 404 not found, always `{message}` as JSON. Keep the formats the frontend depends on (the compile error as a 200 with `error.log`, the redirect after the first save), or change them together with their callers. Move `processStartBlocks` from `routes/` to a module of its own. | `middleware/authJwt.ts`, `controllers/`, `routes/blockly-routes.ts` | No controller calls `User.findOne({userId, platform})`. Route tests check 400, 403 and 404 for saved states and users. |
+| A10.6 | **Check request bodies.** One small schema per route with a body (`zod`, or plain checks in `backend/validation/`), typed with `shared/types/`. Copy only allowed fields into documents: no `Object.assign(doc, req.body)`. Choose the JSON size limit on purpose: today it is Express's default of 100 kB, including for saved programs. | `routes/`, `controllers/`, `server.ts` | Each route with a body has a schema and a test that a bad body gives 400. |
+| A10.7 | **One OAuth flow, with `fetch`.** `AbstractOAuthController` does the shared steps with async/await: exchange the code, fetch the user info, sign in. Each provider is left with its settings and a mapping from its user info to `MinimalUserInfo`. Remove `axios` and `octokit`. Send client secrets in the request body, not in the URL. Settle the ACM user info URL. | `controllers/oauth.*.ts`, `config/oauth.config.ts` | Tests per provider with a mocked token and user info endpoint. Logging in with all three works on staging. |
+| A10.8 | **Activity logs: anonymous or not.** Decide with the research team. Either `/logging/event` reads the session and stores the user, or new logs stay anonymous and `userId` goes, together with the A6 texts that mention it. Keep one list of event names in `shared/constants/`, used by the IDE and the backend. Limit the size of `data`. | `controllers/log.controller.ts`, `utils/`, `DwenguinoIDE/js/src/logging/` | The decision is written here; there is one event list. |
+| A10.9 | **Turn on the type checker.** Backend `tsconfig`: `lib` ES2023 and `types: ["node"]`, then `noImplicitAny: true`, then `strict` folder by folder. Type the Express `Request` (`user`, `userId`, `platform`). Replace `uuid` with `crypto.randomUUID`. | `backend/tsconfig.json`, `backend/types/` | `tsc -p backend` passes with `noImplicitAny`. |
+| A10.10 | **Express 5.** After A10.5, so there are fewer kinds of handlers to check. Fix the route patterns (`":splat(*)"` in `dashboard-routes.ts`), the read-only `req.query`, and the removed APIs. Drop the async wrapper. | `routes/`, `server.ts` | Unit tests and the smoke test pass on Express 5. |
+| A10.11 | **Only server packages in the image.** Move the packages that only webpack uses (Blockly, Monaco, Vaadin, Lit, Redux, …) to `devDependencies`, so `npm prune --omit=dev` removes them from the runtime image. Check first that the backend and `shared/` import none of them. | `package.json`, `Dockerfile` | The image's `node_modules` is much smaller, and the image passes the smoke test. |
+
+A10.1, A10.2 and A10.4 are small and make the dev site useful for testing. Decide A10.3 before A10.5–A10.7, so no
+time goes into code that will be deleted.
 
 ## What we are deliberately **not** doing
 - No new editor shell or framework rewrite. No microservices beyond the compile worker. No Kubernetes.
