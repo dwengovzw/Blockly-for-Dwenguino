@@ -1,69 +1,24 @@
-import axios from "axios";
+// Login with ACM (the Flemish government's login, for teachers). Teachers get the teacher role.
 import AbstractOAuthController from "./abstract.oauth.controller.js";
-import db from "../config/db.config.js"
-import oauthConfig from "../config/oauth.config.js";
 import MinimalUserInfo from "../datatypes/minimalUserInfo.js";
+import db from "../config/db.config.js"
 import { settings } from "../config/settings.js"
 
 class ACMOAuthController extends AbstractOAuthController {
     constructor() {
-        super(db.PLATFORMS.beACM, oauthConfig)
+        super(db.PLATFORMS.beACM)
     }
 
-    /**
-     * LeerId OAuth API redirects to this route when login is successful. 
-     * Here we request the oauth token and user info.
-     * @param {*} req 
-     * @param {*} res 
-     */
-    redirect(req, res, authState) {
-        if (!this.verifyRedirect(req, res, authState)) return // platform and nonce checks
-        // Get access token
-        axios({
-            method: "POST",
-            url: oauthConfig.accessTokenUrlMap[authState.platform](req.query.code),
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            data: oauthConfig.queryStringMap[authState.platform](req.query.code)
-        }).then(async (response) => {
-            // Get user info
-            let access_token = response.data.access_token
-            console.log(`${new Date().toLocaleString()}: Sending new request.`)
-            axios({
-                method: "GET",
-                url: settings.oauth.beACM.userinfoUrl, // LeerID's URL unless ACM_OAUTH_USERINFO_URL is set
-                headers: {
-                    'Authorization': `Bearer ${access_token}`
-                }
-            }).then(async (id_response) => {
-                try {
-                    let minimalUserInfo = new MinimalUserInfo(
-                        id_response.data.sub,
-                        db.PLATFORMS.beACM,
-                        id_response.data.given_name,
-                        id_response.data.family_name,
-                        "",
-                        [db.ROLES.teacher, db.ROLES.user]
-                    )
-                    this.signin(req, res, minimalUserInfo, authState)
-                } catch (err) {
-                    console.log("Login failed:", err?.message);
-                    res.status(401).send({ message: "Authentication failed!" });
-                }
-                
-            }).catch(err => {
-                // Log only the status: the response can hold personal data of the user.
-                console.log(`${new Date().toLocaleString()}: userinfo request failed with status ${err?.response?.status}`)
-                res.status(401).send({ message: "Authentication failed!" })
-            })
-
-        }).catch((err) => {
-            res.status(401).send({ message: "Authentication failed!" });
-        });
+    /** The user info URL is LeerID's unless ACM_OAUTH_USERINFO_URL is set (config/settings.ts). */
+    providerSettings() {
+        return settings.oauth.beACM
     }
-    logout(req, res){
-        res.redirect(oauthConfig.logoutUrlMap[this.platform])  
+
+    /** OpenID Connect user info: the id is `sub`. */
+    toUserInfo(data: any) {
+        if (typeof data?.sub !== "string" || !data.sub) return null
+        return new MinimalUserInfo(data.sub, db.PLATFORMS.beACM, data.given_name ?? "", data.family_name ?? "", "",
+            [db.ROLES.teacher, db.ROLES.user])
     }
 }
 

@@ -156,6 +156,8 @@ export function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
     }
     // The ACM login has always asked LeerID's user info URL; ACM_OAUTH_USERINFO_URL can override it (A10.7).
     oauth.beACM.userinfoUrl ||= oauth.leerId.userinfoUrl;
+    // GitHub's user info is its REST API; GITHUB_OAUTH_USERINFO_URL can override it.
+    oauth.github.userinfoUrl ||= "https://api.github.com/user";
 
     return {
         nodeEnv,
