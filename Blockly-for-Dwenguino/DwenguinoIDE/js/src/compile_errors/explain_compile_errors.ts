@@ -10,7 +10,9 @@ export interface CompileErrorExplanation {
     key: string;
     /** Parts of the compiler message that the explanation shows, in order (%1, %2, ...). */
     params: string[];
-    /** Line in the program, or null when the compiler gives none (linker errors). */
+    /** The file the compiler names (without its folder), or null (linker errors). See isSketchFile. */
+    file: string | null;
+    /** Line in that file, or null when the compiler gives none (linker errors). */
     line: number | null;
     column: number | null;
     /** The compiler's own message, without the file name. */
@@ -79,11 +81,13 @@ export function explainCompileErrors(trace: string): CompileErrorExplanation[] {
     const explanations: CompileErrorExplanation[] = [];
     const seen = new Set<string>();
     for (const outputLine of (trace ?? "").split(/\r?\n/)) {
+        let file: string | null = null;
         let line: number | null = null;
         let column: number | null = null;
         let raw: string;
         const position = outputLine.match(ERROR_LINE);
         if (position) {
+            file = position[1];
             line = Number(position[2]);
             column = position[3] ? Number(position[3]) : null;
             raw = position[4].trim();
@@ -102,14 +106,23 @@ export function explainCompileErrors(trace: string): CompileErrorExplanation[] {
                 break;
             }
         }
-        const id = `${key}|${line}|${params.join("|")}`;
+        const id = `${key}|${file}|${line}|${params.join("|")}`;
         if (seen.has(id)) {
             continue;
         }
         seen.add(id);
-        explanations.push({ key, params, line, column, raw });
+        explanations.push({ key, params, file, line, column, raw });
     }
     return explanations;
+}
+
+/**
+ * Whether the compiler means the program itself: the backend compiles it as sketch.cpp (Dwenguino, make) or
+ * sketch-<slot>.ino (arduino-cli), and both report the lines of the program as the student wrote it. Errors
+ * can also be in a library's header; their line numbers are not the program's.
+ */
+export function isSketchFile(file: string | null): boolean {
+    return file !== null && /^sketch(?:-[A-Za-z0-9]+)?\.(?:cpp|ino)$/.test(file);
 }
 
 /** Fills %1, %2, ... in a message with the params. */

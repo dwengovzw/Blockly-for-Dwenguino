@@ -1,4 +1,4 @@
-import { explainCompileErrors, fillMessage, type CompileErrorExplanation } from "./explain_compile_errors";
+import { explainCompileErrors, fillMessage, isSketchFile, type CompileErrorExplanation } from "./explain_compile_errors";
 
 /** Looks up a text under `compileErrors` in the message files. */
 type Translate = (key: string) => string;
@@ -6,7 +6,8 @@ type Translate = (key: string) => string;
 /** At most this many errors are explained; the rest are usually caused by the first ones. */
 const MAX_SHOWN = 5;
 
-function explanationText(explanation: CompileErrorExplanation, translate: Translate): string {
+/** The explanation in words, or the compiler's own message for an error the rules don't know. */
+export function explanationText(explanation: CompileErrorExplanation, translate: Translate): string {
     if (explanation.key === "unknown") {
         return explanation.raw;
     }
@@ -16,8 +17,15 @@ function explanationText(explanation: CompileErrorExplanation, translate: Transl
 /**
  * A list that explains the errors in compiler output, or null when the output contains no
  * error the IDE can point at (a timeout, a server problem): then only the raw output is useful.
+ *
+ * With `onLine` (the code view), the line of an error in the program is a button that calls it, to put
+ * the cursor there. Errors in a library's header keep a plain line number.
  */
-export function renderCompileErrors(trace: string, translate: Translate): HTMLElement | null {
+export function renderCompileErrors(
+    trace: string,
+    translate: Translate,
+    onLine?: (line: number, column: number | null) => void,
+): HTMLElement | null {
     const explanations = explainCompileErrors(trace);
     if (explanations.length === 0) {
         return null;
@@ -36,9 +44,16 @@ export function renderCompileErrors(trace: string, translate: Translate): HTMLEl
         const item = document.createElement("li");
         item.className = "compile-errors__item";
         if (explanation.line !== null) {
-            const line = document.createElement("span");
+            const lineNumber = explanation.line;
+            const clickable = onLine !== undefined && isSketchFile(explanation.file);
+            const line = document.createElement(clickable ? "button" : "span");
             line.className = "compile-errors__line";
-            line.textContent = fillMessage(translate("line"), [String(explanation.line)]);
+            line.textContent = fillMessage(translate("line"), [String(lineNumber)]);
+            if (clickable) {
+                (line as HTMLButtonElement).type = "button";
+                line.classList.add("compile-errors__goto");
+                line.addEventListener("click", () => onLine(lineNumber, explanation.column));
+            }
             item.append(line, " ");
         }
         const text = document.createElement("span");

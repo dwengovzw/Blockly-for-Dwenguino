@@ -2,11 +2,12 @@
  * @jest-environment jsdom
  */
 // The code view's files (A9.1–A9.4): one Monaco editor, a text model per tab, Monaco loaded only when the
-// code view is shown, file names that are text, never HTML, and the events of <dwengo-code-view>.
+// code view is shown, file names that are text, never HTML, and the events of <dwengo-code-view>; compile
+// errors as markers (A9.6).
 import { describe, expect, it, jest, beforeAll, beforeEach } from "@jest/globals";
 
 // A fake Monaco: models hold text; the one editor shows one model and has a "view state" (here: a line).
-const fake = { editorsCreated: 0, models: [], editor: null, themes: {}, createOptions: null };
+const fake = { editorsCreated: 0, models: [], editor: null, themes: {}, createOptions: null, markers: new Map() };
 function createModel(value) {
     const listeners = [];
     const model = {
@@ -29,12 +30,19 @@ function createEditor(host, options) {
         saveViewState() { return { line: this.line }; },
         restoreViewState(state) { this.line = state.line; },
         updateOptions(options) { Object.assign(this.options, options); },
+        position: null, revealed: null, focused: false,
+        setPosition(position) { this.position = position; },
+        revealPositionInCenterIfOutsideViewport(position) { this.revealed = position; },
+        focus() { this.focused = true; },
     };
     return fake.editor;
 }
 const defineTheme = (name, data) => { fake.themes[name] = data; };
+/** Markers per model and owner, as monaco.editor.setModelMarkers keeps them. */
+const setModelMarkers = (model, owner, markers) => { fake.markers.set(model, { owner, markers }); };
+const markersOf = (tab) => fake.markers.get(tab._model)?.markers ?? [];
 const SRC = "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/textual_editor";
-jest.unstable_mockModule(`${SRC}/monaco_setup`, () => ({ monaco: { editor: { create: createEditor, createModel, defineTheme } } }));
+jest.unstable_mockModule(`${SRC}/monaco_setup`, () => ({ monaco: { editor: { create: createEditor, createModel, defineTheme, setModelMarkers }, MarkerSeverity: { Error: 8 } } }));
 
 let EditorPane, ErrorLog, TextualEditor, dwengoTheme;
 beforeAll(async () => {
@@ -54,6 +62,7 @@ function makeView(settings = {}) {
 let view, pane;
 beforeEach(() => {
     fake.models.length = 0;
+    fake.markers.clear();
     fake.editor = null;
     view = makeView();
     pane = new EditorPane(view, document.createElement("div"));
@@ -351,5 +360,94 @@ describe("the code view's toolbar", () => {
         await Promise.resolve();
         expect(writeText).toHaveBeenCalledWith("int copied;");
         expect(view.showStatus).toHaveBeenCalledWith("arduinoCodeCopied");
+    });
+});
+
+describe("compile errors in the editor", () => {
+    const PROGRAM = "void setup() {\n  int x = 3\n  delay(x);\n}\n\nvoid loop() {\n  undefinedThing();\n}\n";
+    const TRACE = "sketch.cpp:3:3: error: expected ',' or ';' before 'delay'\nsketch.cpp:7:3: error: 'undefinedThing' was not declared in this scope";
+    const translate = (key) => `[${key}]`;
+
+    it("marks the errors on the compiled tab, as errors, with the explanation", async () => {
+        const tab = pane.openTab(PROGRAM, "a.cpp");
+        await pane.show();
+        pane.startCompile(PROGRAM);
+        pane.showCompileErrors(TRACE, translate);
+        expect(fake.markers.get(tab._model).owner).toBe("dwengo-compile");
+        expect(markersOf(tab).map((m) => [m.startLineNumber, m.startColumn, m.endColumn, m.severity])).toEqual([[3, 3, 8, 8], [7, 3, 17, 8]]);
+        expect(markersOf(tab)[1].message).toBe("[notDeclared]\n'undefinedThing' was not declared in this scope");
+    });
+
+    it("keeps the markers on the compiled tab when another tab is selected meanwhile", async () => {
+        const compiled = pane.openTab(PROGRAM, "a.cpp");
+        await pane.show();
+        pane.startCompile(PROGRAM);
+        const other = pane.openTab("// other", "b.cpp");
+        pane.showCompileErrors(TRACE, translate);
+        expect(markersOf(compiled)).toHaveLength(2);
+        expect(markersOf(other)).toEqual([]);
+    });
+
+    it("clears every tab's markers when the next compile starts", async () => {
+        const tab = pane.openTab(PROGRAM, "a.cpp");
+        await pane.show();
+        pane.startCompile(PROGRAM);
+        pane.showCompileErrors(TRACE, translate);
+        pane.startCompile(PROGRAM);
+        expect(markersOf(tab)).toEqual([]);
+    });
+
+    it("marks nothing when the compiled code is not the selected tab's (the IDE's empty program)", async () => {
+        const tab = pane.openTab(PROGRAM, "a.cpp");
+        await pane.show();
+        pane.startCompile("void setup(){}\nvoid loop(){}\n");
+        pane.showCompileErrors(TRACE, translate);
+        expect(markersOf(tab)).toEqual([]);
+    });
+
+    it("goes to a line of the compiled tab, selecting it first, and gives the editor the focus", async () => {
+        const compiled = pane.openTab(PROGRAM, "a.cpp");
+        await pane.show();
+        pane.startCompile(PROGRAM);
+        pane.openTab("// other", "b.cpp");
+        pane.goToLine(7, 3);
+        expect(view.selected).toBe(compiled.getTabId());
+        expect(shownCode()).toBe(PROGRAM);
+        expect(fake.editor.position).toEqual({ lineNumber: 7, column: 3 });
+        expect(fake.editor.revealed).toEqual({ lineNumber: 7, column: 3 });
+        expect(fake.editor.focused).toBe(true);
+    });
+
+    it("forgets the compiled tab when it is closed", async () => {
+        const compiled = pane.openTab(PROGRAM, "a.cpp");
+        const other = pane.openTab("// other", "b.cpp");
+        await pane.show();
+        pane.selectTab(compiled);
+        pane.startCompile(PROGRAM);
+        pane.closeTab(compiled);
+        pane.showCompileErrors(TRACE, translate);
+        expect(markersOf(other)).toEqual([]);
+        pane.goToLine(1); // the selected tab instead
+        expect(view.selected).toBe(other.getTabId());
+        expect(fake.editor.position).toEqual({ lineNumber: 1, column: 1 });
+    });
+
+    it("explains the errors in the Output, where a line is a button to it, also on a narrow view", async () => {
+        document.body.innerHTML = '<div id="code_view"></div>';
+        const editor = new TextualEditor("code_view");
+        view = document.getElementById("code_view");
+        view.revealPanel = jest.fn();
+        view.revealEditor = jest.fn();
+        const tab = editor.getEditorPane().openTab(PROGRAM, "a.cpp");
+        await editor.show();
+        editor.startCompile(PROGRAM);
+        editor.showCompileErrors(TRACE, (key) => (key === "line" ? "Line %1" : `[${key}]`));
+        expect(view.revealPanel).toHaveBeenCalledWith("output");
+        expect(markersOf(tab)).toHaveLength(2);
+        const buttons = [...view.querySelectorAll("#textual_editor_log_container button.compile-errors__goto")];
+        expect(buttons.map((b) => b.textContent)).toEqual(["Line 3", "Line 7"]);
+        buttons[1].click();
+        expect(view.revealEditor).toHaveBeenCalled();
+        expect(fake.editor.position).toEqual({ lineNumber: 7, column: 3 });
     });
 });

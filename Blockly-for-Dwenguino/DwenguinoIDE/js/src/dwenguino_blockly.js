@@ -876,10 +876,10 @@ let DwenguinoBlockly = {
     blob.text().then((text) => {
       let errorInfo = JSON.parse(text);
       if (DwenguinoBlockly.currentProgrammingContext == "text") {
-        DwenguinoBlockly.textualEditor
-          .getErrorLog()
-          .setContent(errorInfo.trace, DwenguinoBlockly.renderCompileErrors(errorInfo.trace));
-        DwenguinoBlockly.textualEditor.showOutput();
+        // In the Output, with a button per line, and as squiggles in the editor (A9.6).
+        DwenguinoBlockly.textualEditor.showCompileErrors(errorInfo.trace, (key) =>
+          DwengoUI.t("compileErrors." + key)
+        );
       } else {
         DwenguinoBlockly.showModalErrorDialog(errorInfo);
       }
@@ -888,6 +888,9 @@ let DwenguinoBlockly = {
 
   downloadDwenguinoBinaryHandlerAjax: function (code, localfilename = "") {
     DwenguinoBlockly.disableRunButton();
+    if (DwenguinoBlockly.currentProgrammingContext == "text") {
+      DwenguinoBlockly.textualEditor.startCompile(code);
+    }
     let url = DwenguinoBlockly.getCompilationPath(); // + "?code=" + encodeURIComponent(code);
     let res = "success";
     try {

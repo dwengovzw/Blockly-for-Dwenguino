@@ -4,7 +4,11 @@ import { TabInfo } from "./tab_info"
 import { loadMonaco, MonacoApi } from "./monaco_loader";
 import { dwengoTheme, THEME_NAME } from "./monaco_theme";
 import type { CodeViewElement, EditorSettings } from "./code_view_element";
+import { compileMarkers } from "./compile_markers";
 import { DEFAULT_FILE_NAME } from "../../../../../shared/constants/file_names.js";
+
+/** Monaco's owner of the compile markers, so that they are replaced without touching other markers. */
+const COMPILE_MARKER_OWNER = "dwengo-compile";
 
 /**
  * The files of the code view and its one Monaco editor (A9.3). Each tab has its own text model; selecting a
@@ -19,6 +23,8 @@ class EditorPane{
     $_hasBecomeUnsavedEventListeners:Function[] = [];
     _monaco:MonacoApi|null = null; // set by show(); until then tabs keep their code without a model
     _editor:Monaco.editor.IStandaloneCodeEditor|null = null;
+    /** The tab whose code was sent to the compiler last, while it is open (A9.6). */
+    _compiledTab:TabInfo|null = null;
 
     /**
      * view: the <dwengo-code-view> element; editorContainer: its "editor" slot, in which the editor is made.
@@ -221,6 +227,9 @@ class EditorPane{
      */
     closeTab(tabInfo:TabInfo){
         this.$_tabsInfo = this.$_tabsInfo.filter((tab) => tab !== tabInfo);
+        if (this._compiledTab === tabInfo){
+            this._compiledTab = null;
+        }
         if (this.$_selectedTab === tabInfo){
             // Show another tab first, then free the closed tab's model.
             this.$_selectedTab = null;
@@ -232,6 +241,53 @@ class EditorPane{
         }
         this.updateView();
         tabInfo.dispose();
+    }
+
+    /**
+     * A compile starts with this code: clear the markers of the last compile, and remember the tab, if
+     * the code is the selected tab's (the IDE also compiles other code, such as its empty program).
+     */
+    startCompile(code:string){
+        this.$_tabsInfo.forEach((tab) => {
+            if (tab.hasModel() && this._monaco){
+                this._monaco.editor.setModelMarkers(tab.getModel(this._monaco), COMPILE_MARKER_OWNER, []);
+            }
+        });
+        const tab = this.$_selectedTab;
+        this._compiledTab = tab && tab.getCode() === code ? tab : null;
+    }
+
+    /**
+     * The compiler's errors as squiggles on the compiled tab, with the explanation on hover. The lines are
+     * those of the code that was compiled; Monaco moves the markers along when the student edits.
+     */
+    showCompileErrors(trace:string, translate:(key:string) => string){
+        const tab = this._compiledTab;
+        if (!tab || !this._monaco){
+            return;
+        }
+        const model = tab.getModel(this._monaco);
+        const severity = this._monaco.MarkerSeverity.Error;
+        const markers = compileMarkers(trace, model.getValue(), translate).map((marker) => ({ ...marker, severity }));
+        this._monaco.editor.setModelMarkers(model, COMPILE_MARKER_OWNER, markers);
+    }
+
+    /** Puts the cursor on a line of the compiled tab (selecting it first) and gives the editor the focus. */
+    goToLine(line:number, column:number|null = null){
+        const tab = this._compiledTab ?? this.$_selectedTab;
+        if (!tab || !this.$_tabsInfo.includes(tab)){
+            return;
+        }
+        if (tab !== this.$_selectedTab){
+            this.selectTab(tab);
+        }
+        if (!this._editor){
+            return;
+        }
+        const position = { lineNumber: line, column: column ?? 1 };
+        this._editor.setPosition(position);
+        this._editor.revealPositionInCenterIfOutsideViewport(position);
+        this._editor.focus();
     }
 
     getCurrentCode(){

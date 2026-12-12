@@ -3,6 +3,7 @@ import ErrorLog from "./error_log";
 import EditorPane from "./editor_pane";
 import DwenguinoCodeSamples from "./dwenguino_code_samples";
 import type { CodeViewElement } from "./code_view_element";
+import { renderCompileErrors } from "../compile_errors/render_compile_errors";
 
 /**
  * The code view (A9.4). Its layout, toolbar and tabs are <dwengo-code-view> from the dashboards bundle;
@@ -61,6 +62,27 @@ class TextualEditor {
     /** Brings the Output into view, e.g. to show compile errors. */
     showOutput(){
         this._view.revealPanel?.("output");
+    }
+
+    /** A compile of this code starts: the markers of the last compile go (A9.6). */
+    startCompile(code:string){
+        this._editorPane.startCompile(code);
+    }
+
+    /**
+     * The compiler found errors: explain them in the Output, where the line of each error in the program is
+     * a button to it, and mark them in the editor. `translate` gives the texts under compileErrors.
+     */
+    showCompileErrors(trace:string, translate:(key:string) => string){
+        this._errorLog.setContent(trace, renderCompileErrors(trace, translate, (line, column) => this.goToLine(line, column)));
+        this._editorPane.showCompileErrors(trace, translate);
+        this.showOutput();
+    }
+
+    /** Shows the editor with the cursor on this line of the compiled file. */
+    goToLine(line:number, column:number|null = null){
+        this._view.revealEditor?.();
+        this._editorPane.goToLine(line, column);
     }
 
     copyCodeToClipboard(){
