@@ -125,6 +125,7 @@ class SavedStateController {
             editorState: editorState,
             includeEmptyProgram: false,
             loggedIn: true,
+            userKey: res.locals.userKey,
             lang: languageOrDefault(req.query.lang),
         })
     }

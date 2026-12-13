@@ -205,6 +205,22 @@ describe('saved programs belong to their owner', () => {
         expect(stored?.scenario).toBe('moving');
     });
 
+    it('gives the IDE page a key per user for the drafts in the browser, and none for a visitor (A11.3)', async () => {
+        const key = async (cookie?: string[]) => {
+            const req = request(app()).get('/');
+            const page = await (cookie ? req.set('Cookie', cookie) : req);
+            return page.text.match(/userKey: "([^"]*)"/)?.[1];
+        };
+        const alices = await key(aliceCookie);
+        expect(alices).toMatch(/^[0-9a-f]{16}$/);
+        expect(await key(aliceCookie)).toBe(alices);
+        expect(await key(bobCookie)).not.toBe(alices);
+        expect(await key()).toBe('');
+        const opened = await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie);
+        expect(opened.text).toContain(`userKey: "${alices}"`);
+        expect(opened.text).not.toContain('alice'); // the key does not tell who the user is
+    });
+
     it('tells the IDE whether the opened program is the user\'s own', async () => {
         const page = await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie);
         expect(page.text).toContain('ownProgram: true');

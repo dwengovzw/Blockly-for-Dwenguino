@@ -82,8 +82,8 @@ export class ProjectBar extends LitElement {
                     icon: "computer",
                     text: msg("Only in this browser"),
                     tooltip: this.loggedIn
-                        ? msg("This project is only kept in this browser. Choose “Save in your account” in the project menu to keep it.")
-                        : msg("This project is only kept in this browser. Log in to save it in your account."),
+                        ? msg("This project is only kept in this browser, until 30 days after your last change. Choose “Save in your account” in the project menu to keep it.")
+                        : msg("This project is only kept in this browser, until 30 days after your last change. Log in to save it in your account."),
                 };
         }
     }
@@ -94,7 +94,7 @@ export class ProjectBar extends LitElement {
         const inAccount = this.status === "saved" || this.status === "saving" || this.status === "failed";
         return [
             { action: "new" as const, icon: "add", label: msg("New project") },
-            this.loggedIn ? { action: "open" as const, icon: "folder_open", label: msg("Open project…") } : undefined,
+            { action: "open" as const, icon: "folder_open", label: msg("Open project…") },
             null,
             this.loggedIn && inAccount ? { action: "save" as const, icon: "save", label: msg("Save") } : undefined,
             this.loggedIn && this.status === "draft" ? { action: "save" as const, icon: "cloud_upload", label: msg("Save in your account…") } : undefined,

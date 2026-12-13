@@ -3,7 +3,7 @@
  *
  * One window holds one project. It is kept in one of three places:
  * - "account": a saved project of the logged-in user. Every change is saved by itself.
- * - "browser": a draft in this browser's storage, for a project that is in no account (yet).
+ * - "browser": a draft in this browser (see draft_store.ts), for a project that is in no account (yet).
  * - "none": a project of someone else. Nothing is saved; the user can save a copy.
  *
  * The class knows nothing of the page: the IDE gives it the project's content and gets told when
@@ -35,8 +35,7 @@ export interface ProjectContent {
     cppCode: { filename: string; cppCode: string }[];
 }
 
-/** A draft as it is stored in the browser. */
-export type ProjectDraft = Partial<ProjectContent> & { name?: string };
+import type { DraftStore, StoredDraft } from "./draft_store";
 
 export interface ProjectSaverOptions {
     /** The server's address, without a slash at the end. */
@@ -52,8 +51,8 @@ export interface ProjectSaverOptions {
     language: string;
     /** The project as it is now; null while the page is still opening it. */
     getContent: () => ProjectContent | null;
-    /** The browser's storage for the draft; leave out when there is none (a private window). */
-    storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
+    /** The drafts of this browser; leave out on a page that keeps nothing (a read-only page). */
+    drafts?: DraftStore;
     fetch?: typeof fetch;
     /** The project is gone from the account: asks whether to save it again. */
     confirmResave: () => boolean;
@@ -65,11 +64,9 @@ export interface ProjectSaverOptions {
     onSaved?: () => void;
 }
 
-/** The one draft of this browser. A11.3 gives each window its own. */
-export const DRAFT_KEY = "editorState";
 /** Browsers let a request of up to 64 kB finish after its tab is closed. */
 const KEEPALIVE_LIMIT = 60000;
-/** Drafts from before A11.2 have this as their name. */
+/** A project that was saved in an account without a name has this name. */
 const NO_NAME = "no name";
 
 export class ProjectSaver {
@@ -126,7 +123,8 @@ export class ProjectSaver {
 
     /** Called on every change of the project. Opening a project is not a change. */
     markChanged(): void {
-        if (this.loading) return;
+        // A page that keeps nothing (a read-only page) has no changes to save or to ask about.
+        if (this.loading || (this.target === "browser" && !this.options.drafts)) return;
         this.changeCount++;
         if (!this.dirty) {
             this.dirty = true;
@@ -134,29 +132,9 @@ export class ProjectSaver {
         }
     }
 
-    /** The draft in this browser; null when there is none or it cannot be read. */
-    readDraft(): ProjectDraft | null {
-        try {
-            const stored = this.options.storage?.getItem(DRAFT_KEY);
-            if (!stored) return null;
-            const draft = JSON.parse(stored) as ProjectDraft;
-            if (draft.name === NO_NAME) draft.name = "";
-            return draft;
-        } catch {
-            return null;
-        }
-    }
-
-    hasDraft(): boolean {
-        return this.readDraft() !== null;
-    }
-
-    removeDraft(): void {
-        try {
-            this.options.storage?.removeItem(DRAFT_KEY);
-        } catch {
-            // No storage: there was no draft.
-        }
+    /** This window's draft in the browser; null when there is none. */
+    readDraft(): StoredDraft | null {
+        return this.options.drafts?.current() ?? null;
     }
 
     /** Saves the changes, if there are any and the project has a place for them. */
@@ -245,13 +223,8 @@ export class ProjectSaver {
 
     private writeDraft(): SaveResult {
         const content = this.options.getContent();
-        if (!content || !this.options.storage) return "failed";
-        try {
-            this.options.storage.setItem(DRAFT_KEY, JSON.stringify({ ...content, name: this.name, uuid: "" }));
-        } catch {
-            // Storage full or switched off: the page asks before it is left.
-            return "failed";
-        }
+        // Without a place for it (storage full or switched off) the page asks before it is left.
+        if (!content || !this.options.drafts?.write(content, this.name)) return "failed";
         this.dirty = false;
         return "draft";
     }
@@ -306,7 +279,7 @@ export class ProjectSaver {
                 redirectUrl = undefined;
             }
             if (typeof redirectUrl !== "string") return this.failed("saveFailedRejected");
-            if (wasDraft) this.removeDraft(); // the draft is the saved project now
+            if (wasDraft) this.options.drafts?.removeCurrent(); // the draft is the saved project now
             this.dirty = false;
             this.options.redirect(redirectUrl);
             return "redirected";

@@ -105,7 +105,7 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 | A simulation scenario | `DwenguinoIDE/js/src/scenario/<scenario>/` |
 | 3D gripper / kinematics | `DwenguinoIDE/js/src/scenario/gripper/` (+ root kinematics docs) |
 | Textual (Monaco) editor | `DwenguinoIDE/js/src/textual_editor/` |
-| Projects and saving | `DwenguinoIDE/js/src/project/project_saver.ts` (where a project is kept, when it is saved), `dashboards/js/src/components/ide/project_bar.ts` and `project_dialogs.ts` (header and menu); plan part A11 |
+| Projects and saving | `DwenguinoIDE/js/src/project/project_saver.ts` (where a project is kept, when it is saved), `project/draft_store.ts` (the projects kept in the browser, one per window), `dashboards/js/src/components/ide/project_bar.ts` and `project_dialogs.ts` (header and menu); plan part A11 |
 | Dashboards | `Blockly-for-Dwenguino/dashboards/js/src/` (`components/`, `state/features/`) |
 | Backend endpoint | `backend/routes/` → `backend/controllers/` → `backend/models/` |
 | Auth / OAuth | `backend/middleware/`, `backend/controllers/oauth.*` |

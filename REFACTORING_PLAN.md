@@ -52,7 +52,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
 | A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. A10.5 (one way to handle a request) ✅ done, on `develop`. A10.6 (request bodies) ✅ done, on `develop`. A10.7 (one OAuth flow) ✅ done in code, on `develop`; logging in with all three providers still has to be tried on staging. A10.8 (event names) ✅ one list, on `develop`; whether logs carry the user is still the research team's decision, until then they stay anonymous. A10.9 (type checker) ✅ `noImplicitAny` on, on `develop`; `strict` is a later step. A10.10 (Express 5) ✅ done, on `develop`. A10.11 (server packages only in the image) ✅ done, on `develop`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
-| A11 Projects and saving | Audited 13 December. A11.1 (save bugs that need no design choice) ✅ done, on `develop`. A11.2 (the project's name, status and menu in the header) ✅ done, on `develop`. A11.3–A11.5 not started. |
+| A11 Projects and saving | Audited 13 December. A11.1 (save bugs that need no design choice) ✅ done, on `develop`. A11.2 (the project's name, status and menu in the header) ✅ done, on `develop`. A11.3 (one draft per window, kept 30 days) ✅ done, on `develop`. A11.4 and A11.5 not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -884,7 +884,7 @@ time goes into code that will be deleted.
 
 ## A11. Projects and saving *(M–L; one step per PR, in the order below)*
 
-> **Status:** audited 13 December 2026. **A11.1 and A11.2 done** (on `develop`); A11.3–A11.5 not started.
+> **Status:** audited 13 December 2026. **A11.1, A11.2 and A11.3 done** (on `develop`); A11.4 and A11.5 not started.
 
 **The model.** One editor window holds one project. A project is everything a save holds: the blocks, the code
 files, the view, the board, the scenario and its settings. The window shows the project's name and, in words,
@@ -925,7 +925,7 @@ where it is kept. A project of a logged-in user that was saved once is saved by 
 |---|------|-------|-----------|
 | A11.1 | ✅ **Fix what needs no design choice** (findings 4, 6, 10, 12, 13, 14, 16). Opening a project is not a change. The robot design is part of every save. Ask before leaving only when changes would be lost. A failed autosave shows in the status icon; only a save the user asked for opens a dialog, with the cause. Saving someone else's project answers 403 and the IDE saves a copy. | `dwenguino_blockly.js`, `saved_state.controller.ts`, `index.ejs` | Route tests for the 403 and the copy; the browser checks in the note below. |
 | A11.2 | ✅ **Make the project visible** (8, 9, 11, part of 15). A project bar in the header (Lit): the name, renamed with a click, and the status in words ("Saved in your account", "Saving…", "Only in this browser", "Not saved"). The name in the page title. A project menu: New, Open, Save, Save a copy, Download, Open file. Ctrl+S saves the project. A short notice instead of the "saved" dialog. The save logic moves from `dwenguino_blockly.js` to a TypeScript module with unit tests. | `dashboards/js/src/components/ide/`, `DwenguinoIDE/js/src/`, `index.ejs` | A user can tell from the header which project is open and where it is kept, and can start or open another one without the dashboard. |
-| A11.3 | **One draft per window** (1, 2, 3, 7). Each tab has its own draft, with its owner (a user or nobody) and the time of the last change. A link (`?xml=`, `openTextualProgram`) or an opened file becomes a new project instead of replacing the current one. A new window starts empty and offers the recent drafts. Drafts older than 30 days are removed. After logging in the editor offers to save the draft in the account. The social robot's own copy in the browser (`dwenguinoSocialRobot`) becomes part of the window's draft. | the save module of A11.2 | Two tabs keep two projects. A draft made by one user is not shown to another. |
+| A11.3 | ✅ **One draft per window** (1, 2, 3, 7). Each tab has its own draft, with its owner (a user or nobody) and the time of the last change. A link (`?xml=`, `openTextualProgram`) or an opened file becomes a new project instead of replacing the current one. A new window starts empty and offers the recent drafts. Drafts older than 30 days are removed. After logging in the editor offers to save the draft in the account. The social robot's own copy in the browser (`dwenguinoSocialRobot`) becomes part of the window's draft. | the save module of A11.2 | Two tabs keep two projects. A draft made by one user is not shown to another. |
 | A11.4 | **Notice conflicts** (5). The editor warns when the project is already open in another tab (Web Locks). A save carries the revision it is based on; the server answers 409 for an older one, and the editor offers: reload, overwrite or save a copy. Schema: a `revision` number. | `saved_state.controller.ts`, `saved_state.model.ts`, `shared/types/saved_state.types.ts`, the save module | A route test for the 409; two tabs on one project cannot overwrite each other unnoticed. |
 | A11.5 | **The whole project** (15). List the settings each scenario has, and save them per scenario. A project file for download with everything in it; `blocks.xml` and code files stay readable. Schema: the scenario settings. | `scenario/`, the save module, `shared/types/saved_state.types.ts` | A project downloaded and opened again in another browser is the same project. |
 
@@ -985,6 +985,44 @@ where it is kept. A project of a logged-in user that was saved once is saved by 
 >   the bar.
 > - **Not done here:** the read-only pages (`/readonly`, `/portfolioitem`) have no project bar; they still read
 >   and write the browser's draft as before (A11.3).
+
+> **A11.3 done** (on `develop`).
+> - **The drafts** are `DwenguinoIDE/js/src/project/draft_store.ts` (`DraftStore`), with unit tests. A draft is
+>   one key in `localStorage` (`dwengo.draft.<id>`): the project, its name, its owner, the time of the last
+>   change and what it was started from. The tab keeps the id of its draft in `sessionStorage`
+>   (`dwengo.draft`), so a reload and the Back button stay with the same project.
+> - **Two tabs never share a draft.** A tab holds a Web Lock on its draft. A duplicated tab starts with the id of
+>   the tab it came from, finds the lock taken and goes on with a copy. Without Web Locks (old browsers) the
+>   drafts work, without that guard.
+> - **The owner** is a key that the server puts in the page (`globalSettings.userKey`, `backend/utils/user_key.ts`):
+>   an HMAC of the user's id, so the browser's storage holds no user id. A visitor's draft belongs to nobody.
+>   A user sees their own drafts and nobody's; a visitor only nobody's. A visitor's draft that a user changes
+>   becomes that user's.
+> - **After logging in** with a draft of nobody in the tab, the editor asks once whether to save it in the
+>   account ("Not now" keeps it as a draft).
+> - **A new window** starts empty. When the browser keeps drafts that no tab has open, a dialog offers them;
+>   closing it starts a new project. **New project** no longer asks anything: the project that was open stays
+>   where it is kept. **Open project…** is there for visitors too: "In this browser" (with a delete button, after
+>   a confirmation) and, when logged in, "In your account".
+> - **A link** (`?xml=`, a posted form, `openTextualProgram`) starts a project of its own; the tab's draft stays in
+>   the list. Loading the link's page again goes on with the draft that was started from it.
+> - **A file with blocks** becomes a project of its own, named after the file, unless the open project is still
+>   empty and kept nowhere. So a file no longer overwrites a saved project (finding 7). A code file still
+>   becomes a tab of the open project.
+> - **30 days:** a draft that was not changed for 30 days is removed when the editor starts. The status tooltip
+>   and the open dialog say so.
+> - **The draft of before** (`editorState`, with `dwenguinoSocialRobot`) becomes a draft of nobody at the first
+>   visit. The social robot scenario now keeps its working copy in `sessionStorage`, so per tab; the design
+>   itself is in the draft.
+> - **A project from an account** leaves the tab's draft alone: the draft is not that page's project, and
+>   another window may open it. The read-only pages keep nothing in the browser.
+> - **Checked in a browser:** two tabs with two projects, a link in a tab with a draft, the offer in a third tab,
+>   new, open and delete as a visitor, a file in an empty and in a used project, a duplicated tab, five reloads
+>   (no copy), a draft across login and logout (teacher, visitor, another user), accepting the login offer, the
+>   open dialog from an account project, the robot per window, and the A11.1 and A11.2 checks again.
+> - **To know:** a returning student (new browser session) gets the offer dialog instead of the project itself:
+>   one click more than before. On a shared computer, visitors' drafts are offered to the next visitor, as the
+>   one draft was before; a user's drafts are not.
 
 ## What we are deliberately **not** doing
 - No new editor shell or framework rewrite. No microservices beyond the compile worker. No Kubernetes.

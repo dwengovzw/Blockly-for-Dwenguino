@@ -3202,14 +3202,6 @@ Je probeert buiten het papier te tekenen</source>
   <source>Only in this browser</source>
   <target>Alleen in deze browser</target>
 </trans-unit>
-<trans-unit id="se79951a61526a5fc">
-  <source>This project is only kept in this browser. Choose “Save in your account” in the project menu to keep it.</source>
-  <target>Dit project wordt alleen in deze browser bewaard. Kies ‘Opslaan in je account’ in het projectmenu om het te bewaren.</target>
-</trans-unit>
-<trans-unit id="sba60a8b499e61cfc">
-  <source>This project is only kept in this browser. Log in to save it in your account.</source>
-  <target>Dit project wordt alleen in deze browser bewaard. Log in om het in je account op te slaan.</target>
-</trans-unit>
 <trans-unit id="sf28d171a302d2b60">
   <source>New project</source>
   <target>Nieuw project</target>
@@ -3290,18 +3282,6 @@ Je probeert buiten het papier te tekenen</source>
   <source>Rename or delete projects in your dashboard</source>
   <target>Namen wijzigen of projecten verwijderen doe je in je dashboard</target>
 </trans-unit>
-<trans-unit id="se2a68688659331bc">
-  <source>“<x id="0" equiv-text="${name}"/>” is only kept in this browser. A new project takes its place: download it or save it in your account first if you want to keep it.</source>
-  <target>‘<x id="0" equiv-text="${name}"/>’ wordt alleen in deze browser bewaard. Een nieuw project komt in de plaats: download het of sla het eerst op in je account als je het wilt houden.</target>
-</trans-unit>
-<trans-unit id="sf9134196692b262d">
-  <source>This browser still keeps a project that is not saved in an account: “<x id="0" equiv-text="${name}"/>”. A new project takes its place.</source>
-  <target>In deze browser staat nog een project dat niet in een account is opgeslagen: ‘<x id="0" equiv-text="${name}"/>’. Een nieuw project komt in de plaats.</target>
-</trans-unit>
-<trans-unit id="s60567e9c5f87053f">
-  <source>Open that project</source>
-  <target>Dat project openen</target>
-</trans-unit>
 <trans-unit id="s1585b6e73aaf88bf">
   <source>Start a new project</source>
   <target>Nieuw project starten</target>
@@ -3309,6 +3289,62 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="saveFailedBrowser">
   <source>Your project could not be kept in this browser: its storage is full or switched off. Download your work as a file to keep it.</source>
   <target>Je project kon niet in deze browser bewaard worden: de opslag is vol of uitgeschakeld. Download je werk als bestand om het te houden.</target>
+</trans-unit>
+<trans-unit id="sf82b3251869c6f4d">
+  <source>This project is only kept in this browser, until 30 days after your last change. Choose “Save in your account” in the project menu to keep it.</source>
+  <target>Dit project wordt alleen in deze browser bewaard, tot 30 dagen na je laatste wijziging. Kies “Opslaan in je account” in het projectmenu om het te houden.</target>
+</trans-unit>
+<trans-unit id="sc835bfcf7b96876f">
+  <source>This project is only kept in this browser, until 30 days after your last change. Log in to save it in your account.</source>
+  <target>Dit project wordt alleen in deze browser bewaard, tot 30 dagen na je laatste wijziging. Log in om het in je account op te slaan.</target>
+</trans-unit>
+<trans-unit id="sdb0b82de0769cfca">
+  <source>Save in your account?</source>
+  <target>Opslaan in je account?</target>
+</trans-unit>
+<trans-unit id="sd339a44728a43d83">
+  <source>This project was made before you logged in and is only kept in this browser. Save it in your account to keep it and to open it on another computer.</source>
+  <target>Je maakte dit project voor je inlogde, en het wordt alleen in deze browser bewaard. Sla het op in je account om het te houden en om het op een andere computer te openen.</target>
+</trans-unit>
+<trans-unit id="s275772c501fb3b2e">
+  <source>Not now</source>
+  <target>Nu niet</target>
+</trans-unit>
+<trans-unit id="sa4a056d92c1a5dab">
+  <source>Go on with a project?</source>
+  <target>Verder werken aan een project?</target>
+</trans-unit>
+<trans-unit id="se84bf9df099e039f">
+  <source>Delete project</source>
+  <target>Project verwijderen</target>
+</trans-unit>
+<trans-unit id="s81693752a595d5c8">
+  <source>“<x id="0" equiv-text="${name}"/>” is only kept in this browser. Once deleted, it cannot be brought back.</source>
+  <target>“<x id="0" equiv-text="${name}"/>” wordt alleen in deze browser bewaard. Na het verwijderen kun je het niet meer terughalen.</target>
+</trans-unit>
+<trans-unit id="sb49c367758a5d8af">
+  <source>Delete “<x id="0" equiv-text="${draft.name || untitled}"/>”</source>
+  <target>“<x id="0" equiv-text="${draft.name || untitled}"/>” verwijderen</target>
+</trans-unit>
+<trans-unit id="s092dab020755924d">
+  <source>A project that is only kept in this browser is removed 30 days after its last change.</source>
+  <target>Een project dat alleen in deze browser wordt bewaard, wordt 30 dagen na de laatste wijziging verwijderd.</target>
+</trans-unit>
+<trans-unit id="s14cfc5e88260a5a3">
+  <source>This browser keeps projects that are not saved in an account. Open one to go on with it, or start a new project.</source>
+  <target>Deze browser bewaart projecten die niet in een account zijn opgeslagen. Open er een om eraan verder te werken, of start een nieuw project.</target>
+</trans-unit>
+<trans-unit id="s66e0ad6f1585d552">
+  <source>In this browser</source>
+  <target>In deze browser</target>
+</trans-unit>
+<trans-unit id="sdcf1110cf02ba644">
+  <source>This browser keeps no other projects.</source>
+  <target>Deze browser bewaart geen andere projecten.</target>
+</trans-unit>
+<trans-unit id="sb44b4400f4142cca">
+  <source>In your account</source>
+  <target>In je account</target>
 </trans-unit>
 </body>
 </file>
