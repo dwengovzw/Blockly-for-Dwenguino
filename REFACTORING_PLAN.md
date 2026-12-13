@@ -31,13 +31,14 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | Feb–Mar 2027 | A5 compile service, A6 privacy | B4–B5 automatic staging, retire Jenkins | **Window 2** (school holiday, e.g. spring break): move to a new server |
 | Jan–Mar 2027 | A10 backend (A10.1–A10.4 first) | — | — |
 | Spring–Summer 2027 | A7 Blockly v12 | — | Shut down the old server |
+| Dec 2026–Jan 2027 | A11 projects and saving | — | — |
 | Later, opportunistic | A8 UI refresh; A9 textual editor | — | — |
 
 > ⚠️ The one exception to "application first": **Window 1 (backups) should be scheduled as soon as possible.**
 > Today the only database backup is a single copy on the same disk as the database, and it is deleted before each
 > new dump. The off-site backup container has never run successfully. Window 1 needs almost no downtime.
 
-### Status (11 December 2026)
+### Status (13 December 2026)
 
 | Part | Status |
 |------|--------|
@@ -51,6 +52,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A8 UI refresh | ✅ Done (A8.1–A8.6), on `develop` (merged 11 December); not yet on `unified`. The merge also brought a fix for two Blockly 13 API changes (commit `af4d2f7a`). |
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
 | A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. A10.5 (one way to handle a request) ✅ done, on `develop`. A10.6 (request bodies) ✅ done, on `develop`. A10.7 (one OAuth flow) ✅ done in code, on `develop`; logging in with all three providers still has to be tried on staging. A10.8 (event names) ✅ one list, on `develop`; whether logs carry the user is still the research team's decision, until then they stay anonymous. A10.9 (type checker) ✅ `noImplicitAny` on, on `develop`; `strict` is a later step. A10.10 (Express 5) ✅ done, on `develop`. A10.11 (server packages only in the image) ✅ done, on `develop`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
+| A11 Projects and saving | Audited 13 December. A11.1 (save bugs that need no design choice) ✅ done, on `develop`. A11.2–A11.5 not started. |
 | B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
@@ -879,6 +881,79 @@ its own way, `NODE_ENV` switches unrelated things, and the type checker is off.
 
 A10.1, A10.2 and A10.4 are small and make the dev site useful for testing. Decide A10.3 before A10.5–A10.7, so no
 time goes into code that will be deleted.
+
+## A11. Projects and saving *(M–L; one step per PR, in the order below)*
+
+> **Status:** audited 13 December 2026. **A11.1 done** (on `develop`); A11.2–A11.5 not started.
+
+**The model.** One editor window holds one project. A project is everything a save holds: the blocks, the code
+files, the view, the board, the scenario and its settings. The window shows the project's name and, in words,
+where it is kept. A project of a logged-in user that was saved once is saved by itself after every change.
+
+**What the audit found** (13 December; items 1–4, 10 and 12 were seen in a browser, the rest read in the code)
+
+| # | Finding | Step |
+|---|---------|------|
+| 1 | All tabs share one draft (`localStorage.editorState`): a second tab opens with the first tab's draft, and the tab that saves last wins. A save in the account also deleted that draft, whichever tab it came from. | A11.3 (the deleting: A11.1) |
+| 2 | A link with `?xml=` replaces the draft within 5 seconds. | A11.3 |
+| 3 | The draft belongs to nobody: after logging in, the editor shows the draft made while logged out. On a shared computer the next student gets the previous student's work. | A11.3 |
+| 4 | Opening a saved project saved it again within 5 seconds, so "Saved at" meant "last opened". | A11.1 |
+| 5 | The same project open in two tabs or on two devices: the last save overwrites the other, without a warning. | A11.4 |
+| 6 | The social robot design was only sent while that scenario was shown; a save with another scenario reset the design in the account. | A11.1 |
+| 7 | "Open file" in a saved project replaces its blocks, and the autosave then overwrites the saved project. | A11.3 |
+| 8 | The project name is shown nowhere; the page title is "dwengo IDE DwenguinoBlockly DwenguinoBlockly". | A11.2 |
+| 9 | The editor has no "new project" and no "open project"; the only way is the list in the dashboard. | A11.2 |
+| 10 | Chromium asked "leave page?" every time, also when all was saved and on the redirect after the first save. | A11.1 |
+| 11 | A logged-out user sees no status at all; a logged-in user a small cloud icon with a tooltip. | A11.2 |
+| 12 | Without a connection the autosave opened a new "Saving failed" dialog every 5 seconds. | A11.1 |
+| 13 | One message ("Are you logged in?") for every failure. | A11.1 |
+| 14 | Changing a project of someone else (opened through a portfolio) gave "This project no longer exists in your account". | A11.1 |
+| 15 | Settings inside the other scenarios are not saved. Download and upload hold the blocks or one code file, not the project. Ctrl+S downloads a file. | A11.2 (Ctrl+S), A11.5 |
+| 16 | A change made while a save was under way counted as saved. A project saved again after it was deleted got the name "no name". | A11.1 |
+
+**Decided (13 December)**
+- **Autosave stays** for a project saved in an account; the status says so.
+- **Drafts:** one per window, kept for 30 days in the browser.
+- **Someone else's project** opens without saving to the original; the user can save a copy. Teachers editing
+  student work is a separate feature, not planned.
+- **The saved-state schema may change** (A11.4, A11.5). Before each change, check its other users: portfolio
+  items, the A6 export and deletion, the dashboard list, and documents from before the change.
+
+**Tasks**
+
+| # | Task | Where | Done when |
+|---|------|-------|-----------|
+| A11.1 | ✅ **Fix what needs no design choice** (findings 4, 6, 10, 12, 13, 14, 16). Opening a project is not a change. The robot design is part of every save. Ask before leaving only when changes would be lost. A failed autosave shows in the status icon; only a save the user asked for opens a dialog, with the cause. Saving someone else's project answers 403 and the IDE saves a copy. | `dwenguino_blockly.js`, `saved_state.controller.ts`, `index.ejs` | Route tests for the 403 and the copy; the browser checks in the note below. |
+| A11.2 | **Make the project visible** (8, 9, 11, part of 15). A project bar in the header (Lit): the name, renamed with a click, and the status in words ("Saved in your account", "Saving…", "Only in this browser", "Not saved"). The name in the page title. A project menu: New, Open, Save, Save a copy, Download, Open file. Ctrl+S saves the project. A short notice instead of the "saved" dialog. The save logic moves from `dwenguino_blockly.js` to a TypeScript module with unit tests. | `dashboards/js/src/components/ide/`, `DwenguinoIDE/js/src/`, `index.ejs` | A user can tell from the header which project is open and where it is kept, and can start or open another one without the dashboard. |
+| A11.3 | **One draft per window** (1, 2, 3, 7). Each tab has its own draft, with its owner (a user or nobody) and the time of the last change. A link (`?xml=`, `openTextualProgram`) or an opened file becomes a new project instead of replacing the current one. A new window starts empty and offers the recent drafts. Drafts older than 30 days are removed. After logging in the editor offers to save the draft in the account. The social robot's own copy in the browser (`dwenguinoSocialRobot`) becomes part of the window's draft. | the save module of A11.2 | Two tabs keep two projects. A draft made by one user is not shown to another. |
+| A11.4 | **Notice conflicts** (5). The editor warns when the project is already open in another tab (Web Locks). A save carries the revision it is based on; the server answers 409 for an older one, and the editor offers: reload, overwrite or save a copy. Schema: a `revision` number. | `saved_state.controller.ts`, `saved_state.model.ts`, `shared/types/saved_state.types.ts`, the save module | A route test for the 409; two tabs on one project cannot overwrite each other unnoticed. |
+| A11.5 | **The whole project** (15). List the settings each scenario has, and save them per scenario. A project file for download with everything in it; `blocks.xml` and code files stay readable. Schema: the scenario settings. | `scenario/`, the save module, `shared/types/saved_state.types.ts` | A project downloaded and opened again in another browser is the same project. |
+
+> **A11.1 done** (on `develop`).
+> - **A change is a change.** While the page opens its project nothing counts as a change, and an autosave
+>   whose content equals what the account has is not sent (the social robot reports a change after loading).
+> - **Saves do not overlap.** A second save waits for the first, and a change made during a save stays unsaved.
+>   A small save (under 60 kB) may finish after the tab is closed, and leaving the tab saves at once.
+> - **Leaving the page.** A draft is written to the browser at that moment, without a question. With a project
+>   in the account the browser only asks when a change is not saved yet, so within about 5 seconds of it.
+> - **The status icon** has four states for a logged-in user: saved, saving, failed (with the cause as
+>   tooltip) and "not yours". A11.2 replaces it with words.
+> - **Messages:** `saveFailedOffline`, `saveFailedLoggedOut`, `saveFailedRejected`, `savingChanges`,
+>   `saveStatusNotYours`, `saveCopyToProfile`; `saveProjectToProfileFailed` is gone. Like the other save texts
+>   they are translated in Dutch only.
+> - **`POST /savedstates/save`** with the uuid of someone else's program answers 403; 204 now only means "gone".
+>   The page gets `ownProgram` in `globalSettings`.
+> - **The social robot design** is kept by the IDE while another scenario is shown, and given back to the
+>   scenario when it is shown again. `xmlToRobot` skips the text between the tags of the server's empty design.
+> - **Checked in a browser** (local server, test logins): opening a saved project in the blocks view, in the
+>   code view and with the social robot sends no save and leaves "Saved at" alone; no question on leaving a
+>   saved project, on the first save or as a logged-out user; a change made just before leaving is kept;
+>   offline gives no dialog from the autosave and one from the save button, and the change is saved when the
+>   connection is back; the robot design survives a save with another scenario; a deleted project is asked
+>   about once and keeps its name; the admin opens a student's portfolio program, changes it without a save
+>   being sent, and saves a copy.
+> - **Not done here:** the name of a copy is the original's name. The copy is a loose project in the saver's
+>   list, not an item in a portfolio.
 
 ## What we are deliberately **not** doing
 - No new editor shell or framework rewrite. No microservices beyond the compile worker. No Kubernetes.

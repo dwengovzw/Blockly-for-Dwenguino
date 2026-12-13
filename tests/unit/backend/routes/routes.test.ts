@@ -196,12 +196,18 @@ describe('saved programs belong to their owner', () => {
     });
 
     it('does not let another user overwrite, rename or delete it', async () => {
-        const overwrite = await request(app()).post('/savedstates/save').set('Cookie', bobCookie).send({ ...program('Bob was here'), uuid });
-        expect(overwrite.status).toBe(204);
+        const overwrite = await request(app()).post('/savedstates/save').set('Cookie', bobCookie).send({ ...program('Bob was here'), scenario: 'wall', uuid });
+        expect(overwrite.status).toBe(403); // not 204: that would tell the IDE the program is gone
         await request(app()).put('/savedstates/updateName').set('Cookie', bobCookie).send({ uuid, name: 'Renamed by Bob' });
         await request(app()).delete(`/savedstates/delete/${uuid}`).set('Cookie', bobCookie);
         const stored = await ctx.SavedState.findOne({ uuid });
         expect(stored?.name).toBe('Alice program');
+        expect(stored?.scenario).toBe('moving');
+    });
+
+    it('tells the IDE whether the opened program is the user\'s own', async () => {
+        const page = await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie);
+        expect(page.text).toContain('ownProgram: true');
     });
 
     it('lets the owner rename and delete it', async () => {

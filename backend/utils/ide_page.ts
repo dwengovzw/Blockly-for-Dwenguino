@@ -16,6 +16,8 @@ interface IdePageOptions {
     res: Response,
     view?: string,
     savedProgramUUID?: string,
+    /** False when the saved program belongs to someone else: the IDE then only saves a copy. */
+    ownProgram?: boolean,
     hidebutton?: boolean,
     editorState?: object | null,
     /** Start with the setup/loop block when there are no blocks. */
@@ -25,7 +27,7 @@ interface IdePageOptions {
     lang?: string,
 }
 
-export function renderIdePage({startblock_xml, res, view = "index.ejs", savedProgramUUID = "", hidebutton = false,
+export function renderIdePage({startblock_xml, res, view = "index.ejs", savedProgramUUID = "", ownProgram = true, hidebutton = false,
                                editorState = null, includeEmptyProgram = false, loggedIn = false, lang = DEFAULT_LANGUAGE}: IdePageOptions) {
     let blocks_xml = typeof startblock_xml === "string" ? querystring.unescape(startblock_xml) : "";
     if (!blocks_xml && includeEmptyProgram){
@@ -38,6 +40,7 @@ export function renderIdePage({startblock_xml, res, view = "index.ejs", savedPro
         base_url: settings.serverUrl,
         form_target: settings.serverUrl + "/simulator",
         savedProgramUUID: savedProgramUUID,
+        ownProgram: ownProgram,
         hidebutton: hidebutton,
         loggedIn: loggedIn,
         editorState: editorState ? jsonForInlineScript(editorState) : "''",

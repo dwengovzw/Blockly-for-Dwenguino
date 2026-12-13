@@ -44,54 +44,46 @@ let DwenguinoBlockly = {
   programSavedIntoAccount: true,
   programSavedIntoLocalstorage: true,
   internalRedirect: false,
-
-  resaveInProgress: false,
+  /** True while the page opens its project: that is not a change, so nothing is saved (A11.1). */
+  loadingState: true,
+  /** Counts the changes, so a save that was under way during a change does not count as saving it. */
+  changeCount: 0,
+  /** The message id of the last save in the account that failed; "" after one that worked. */
+  saveFailure: "",
+  /** The project as the account has it (see projectContent), to tell a real change from a report of one. */
+  savedSnapshot: "",
+  /** The save in the account that is under way, if any. */
+  saveInFlight: null,
+  /** The student chose not to save a project again that is gone from the account: do not ask every 5 seconds. */
+  resaveDeclined: false,
+  /** The project's social robot design. The scenario itself only holds it while it is the active one. */
+  socialRobotXml: "",
+  activeScenarioName: "",
 
   initDwenguinoBlockly: function (workspace) {
-    if (DwenguinoBlockly.isUserLoggedIn()) {
-      DwenguinoBlockly.setSavedInCloud(true);
-    } else {
-      $("#db_menu_saved_notification").hide(); // Hide the saved notification if we are not editing a saved program
-    }
-    setInterval(() => {
-      // Save program to cloud every 5 seconds if it has not been saved yet.
-      if ((!DwenguinoBlockly.programSavedIntoAccount && globalSettings.savedProgramUUID) || (!DwenguinoBlockly.programSavedIntoLocalstorage && !globalSettings.savedProgramUUID)) {
-        //setTimeout(() => {
-          DwenguinoBlockly.saveStateHandler(false);
-        //});
+    DwenguinoBlockly.renderSaveStatus();
+    // Changes are saved by themselves: within 5 seconds, and when the student leaves the tab.
+    setInterval(() => DwenguinoBlockly.autosave(), 5000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        DwenguinoBlockly.autosave();
       }
-    }, 5000);
+    });
 
-    /**
-     * Show popup when users close the editor
-     */
-    let leavePageCheck = (e) => {
-      if (e) {
-        // If program has been saved, don't show popup
-        if (
-          DwenguinoBlockly.programSavedIntoAccount ||
-          DwenguinoBlockly.internalRedirect
-        ) {
-          // webkit does not handle this event in the same way as firefox.
-          if (navigator.userAgent.indexOf("AppleWebKit") != -1) {
-            e.preventDefault();
-            return;
-          }
-          const confirmationMessage = "";
-          // Gecko + IE
-          (e || window.event).returnValue = confirmationMessage;
-          return confirmationMessage;
-        }
-        (e || window.event).returnValue =
-          DwengoUI.t("confirm_close");
-      }
-      return DwengoUI.t("confirm_close");
-    };
-    /*window.addEventListener('onbeforeunload', (e) => {
-            return leavePageCheck(e);   
-          })*/
+    // Ask before leaving only when changes would be lost.
     window.addEventListener("beforeunload", (e) => {
-      return leavePageCheck(e);
+      if (DwenguinoBlockly.internalRedirect || !DwenguinoBlockly.hasUnsavedChanges()) {
+        return;
+      }
+      if (DwenguinoBlockly.saveTarget() === "browser") {
+        // The draft in this browser is written at once: nothing to ask.
+        DwenguinoBlockly.saveStateHandler(false);
+        if (!DwenguinoBlockly.hasUnsavedChanges()) {
+          return;
+        }
+      }
+      e.preventDefault();
+      e.returnValue = DwengoUI.t("confirm_close");
     });
 
 
@@ -143,10 +135,7 @@ let DwenguinoBlockly = {
 
     DwenguinoBlockly.textualEditor
       .getEditorPane()
-      .addOnHasBecomeUnsavedEventListener(() => {
-        DwenguinoBlockly.setSavedInCloud(false);
-        DwenguinoBlockly.setSavedInLocalStorage(false);
-      });
+      .addOnHasBecomeUnsavedEventListener(() => DwenguinoBlockly.markUnsaved());
 
 
     //The following code handles the upload of a saved file.
@@ -160,12 +149,7 @@ let DwenguinoBlockly = {
             DwenguinoBlockly.restoreFromXml(
               Blockly.utils.xml.textToDom(result.content)
             );
-            //if (globalSettings.savedProgramUUID !== "") {
-              // If we are editing a saved program and uploaded code, changes are not saved in the cloud yet.
-              DwenguinoBlockly.setSavedInCloud(false);
-            //} else {
-              DwenguinoBlockly.setSavedInLocalStorage(false)
-            //}
+            DwenguinoBlockly.markUnsaved();
           } else if (DwenguinoBlockly.currentProgrammingContext === "text") {
             DwenguinoBlockly.textualEditor
               .getEditorPane()
@@ -184,7 +168,7 @@ let DwenguinoBlockly = {
     //The following code handles saving of the current program in the users' account
     //If it is run in the browser it shows a modal dialog enabeling them to choose a name:
     $("#db_menu_item_save").on("click", function () {
-      if (DwenguinoBlockly.isUserLoggedIn() && globalSettings.savedProgramUUID !== "") {
+      if (DwenguinoBlockly.saveTarget() === "account") {
         setTimeout(() => {
           DwenguinoBlockly.saveStateHandler(true);
         });
@@ -369,34 +353,129 @@ let DwenguinoBlockly = {
       this.workspace
     ); // This is weird, workspace should be created in a different place..
 
+    // Changes in the simulator (another scenario, the robot design) are changes of the project.
+    DwenguinoBlockly.simulationEnvironment.addStateHasChangedListener(() => {
+      DwenguinoBlockly.syncSocialRobot();
+      DwenguinoBlockly.markUnsaved();
+    });
+
     // Load any stored state.
     DwenguinoBlockly.loadStateHandler();
-
-    // Listen for changes in the simulator state and log them.
-    DwenguinoBlockly.simulationEnvironment.addStateHasChangedListener(() => {
-      DwenguinoBlockly.setSavedInCloud(false);
-      DwenguinoBlockly.setSavedInLocalStorage(false);
-    });
+  },
+  /**
+   * Where this window's project is kept: "account" (a saved project of the user), "browser" (a
+   * draft in this browser) or "none" (someone else's project: only a copy can be saved).
+   */
+  saveTarget: function () {
+    if (DwenguinoBlockly.isUserLoggedIn() && globalSettings.savedProgramUUID !== "") {
+      return globalSettings.ownProgram === false ? "none" : "account";
+    }
+    return "browser";
+  },
+  /** The name of the opened project; "" for a project that has none yet. */
+  projectName: function () {
+    return (globalSettings.editorState && globalSettings.editorState.name) || "";
+  },
+  hasUnsavedChanges: function () {
+    return DwenguinoBlockly.saveTarget() === "browser"
+      ? !DwenguinoBlockly.programSavedIntoLocalstorage
+      : !DwenguinoBlockly.programSavedIntoAccount;
+  },
+  /** Called on every change of the project. Opening a project is not a change. */
+  markUnsaved: function () {
+    if (DwenguinoBlockly.loadingState) {
+      return;
+    }
+    DwenguinoBlockly.changeCount++;
+    DwenguinoBlockly.setSavedInLocalStorage(false);
+    DwenguinoBlockly.setSavedInCloud(false);
+  },
+  /** Saves the changes, if there are any and the project has a place to save them. */
+  autosave: function () {
+    if (DwenguinoBlockly.loadingState || DwenguinoBlockly.resaveDeclined || DwenguinoBlockly.saveInFlight) {
+      return;
+    }
+    if (DwenguinoBlockly.saveTarget() !== "none" && DwenguinoBlockly.hasUnsavedChanges()) {
+      DwenguinoBlockly.saveStateHandler(false);
+    }
+  },
+  /**
+   * Keeps the project's robot design when the student switches scenario. The social robot scenario
+   * starts from the robot in the browser's storage, which can be the one of another project.
+   */
+  syncSocialRobot: function () {
+    const scenario = DwenguinoBlockly.simulationEnvironment.getCurrentScenario();
+    const name = scenario ? scenario.name : "";
+    const justOpened = name !== DwenguinoBlockly.activeScenarioName;
+    DwenguinoBlockly.activeScenarioName = name;
+    if (name !== ScenarioNames.SOCIALROBOT) {
+      return;
+    }
+    if (justOpened && DwenguinoBlockly.socialRobotXml) {
+      try {
+        scenario.xmlToRobot(DwenguinoBlockly.socialRobotXml);
+      } catch (e) {
+        console.error("Could not show the project's robot design", e);
+      }
+    } else {
+      DwenguinoBlockly.socialRobotXml = scenario.robotToXml();
+    }
   },
   setSavedInLocalStorage: function (saved) {
     DwenguinoBlockly.programSavedIntoLocalstorage = saved;
   },
   setSavedInCloud: function (saved) {
-    console.info(`Saved in cloud: ${saved}}`);
     DwenguinoBlockly.programSavedIntoAccount = saved;
+    DwenguinoBlockly.renderSaveStatus();
+  },
+  /** A failed save in the account: the status shows why, and a save the student asked for says so. */
+  saveFailed: function (messageId, notify) {
+    DwenguinoBlockly.saveFailure = messageId;
+    DwenguinoBlockly.renderSaveStatus();
+    if (notify) {
+      DwenguinoBlockly.showNotificationModal(
+        DwengoUI.t("saveProjectToProfileFailedTitle"),
+        DwengoUI.t(messageId)
+      );
+    }
+  },
+  /** The icon in the header that tells a logged-in user where the project stands. */
+  renderSaveStatus: function () {
     const status = document.getElementById("db_menu_saved_notification");
     if (!status) {
       return;
     }
-    const text = DwengoUI.t(saved ? "allChangesSavedInCloud" : "unsavedChangesInCloud");
+    if (!DwenguinoBlockly.isUserLoggedIn()) {
+      status.style.display = "none"; // a draft in this browser: nothing to tell yet (A11.2)
+      return;
+    }
+    const target = DwenguinoBlockly.saveTarget();
+    const saved = target === "account" && DwenguinoBlockly.programSavedIntoAccount;
+    let iconName = "cloud_done";
+    let textId = "allChangesSavedInCloud";
+    if (target === "none") {
+      iconName = "visibility";
+      textId = "saveStatusNotYours";
+    } else if (target === "browser") {
+      iconName = "cloud_off";
+      textId = "unsavedChangesInCloud";
+    } else if (!saved && DwenguinoBlockly.saveFailure) {
+      iconName = "cloud_off";
+      textId = DwenguinoBlockly.saveFailure;
+    } else if (!saved) {
+      iconName = "cloud_sync";
+      textId = "savingChanges";
+    }
+    const text = DwengoUI.t(textId);
     const icon = document.createElement("span");
     icon.className = "material-symbols-outlined";
     icon.setAttribute("aria-hidden", "true");
-    icon.textContent = saved ? "cloud_done" : "cloud_off";
+    icon.textContent = iconName;
     status.replaceChildren(icon);
     status.title = text;
     status.setAttribute("aria-label", text);
     status.classList.toggle("unsaved", !saved);
+    status.classList.toggle("failed", target === "account" && !saved && DwenguinoBlockly.saveFailure !== "");
   },
   /** The work area with the editor and the simulator (dwengo-ide-layout). */
   getLayout: function () {
@@ -569,118 +648,138 @@ let DwenguinoBlockly = {
     );
     DwenguinoBlockly.logger.recordEvent(event);
   },
-  saveStateHandler: async function (notify = true, inCloud = false, name = "") {
-    name = name.trim() || "no name";
-    let view = DwenguinoBlockly.currentProgrammingContext;
+  /** What a save holds of the project (see saved_state.types.ts); null while the page is opening. */
+  projectContent: function () {
     const currentScenario = DwenguinoBlockly.simulationEnvironment.getCurrentScenario();
     if (!currentScenario) {
-      // Still loading (switching the view of an opened program saves): the autosave saves later.
+      return null;
+    }
+    if (currentScenario.name === ScenarioNames.SOCIALROBOT) {
+      DwenguinoBlockly.socialRobotXml = currentScenario.robotToXml();
+    }
+    return {
+      blocklyXml: Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(DwenguinoBlockly.workspace)),
+      view: DwenguinoBlockly.currentProgrammingContext,
+      scenario: currentScenario.name,
+      board: DwenguinoBlockly.currentBoard,
+      // The design also when another scenario is shown: a save without it would reset the robot.
+      socialRobotXml: DwenguinoBlockly.socialRobotXml,
+      cppCode: DwenguinoBlockly.textualEditor.getEditorPane().getCurrentTabData()
+        .map((tabInfo) => ({ filename: tabInfo.title, cppCode: tabInfo.code })),
+    };
+  },
+  /**
+   * Saves the project where it belongs (see saveTarget). With inCloud a logged-in user saves it as
+   * a new project in the account: a draft for the first time, or a copy of someone else's project.
+   */
+  saveStateHandler: async function (notify = true, inCloud = false, name = "") {
+    if (DwenguinoBlockly.loadingState) {
+      // Opening a project switches views and scenarios: none of that is a change to save.
       return;
     }
-    let scenario = currentScenario.name;
-    let blocklyXml = Blockly.Xml.domToText(
-      Blockly.Xml.workspaceToDom(DwenguinoBlockly.workspace)
-    );
-    let socialRobotXml = "";
-    if (scenario === ScenarioNames.SOCIALROBOT) {
-      socialRobotXml = DwenguinoBlockly.simulationEnvironment
-        .getCurrentScenario()
-        .robotToXml();
+    const content = DwenguinoBlockly.projectContent();
+    if (!content) {
+      return;
     }
-    let cppCode = this.textualEditor
-      .getEditorPane()
-      .getCurrentTabData()
-      .map((tabInfo) => {
-        return {
-          filename: tabInfo.title,
-          cppCode: tabInfo.code,
-        };
-      });
-
-    let serializedState = JSON.stringify({
-      blocklyXml: blocklyXml,
-      name: name,
-      uuid: globalSettings.savedProgramUUID,
-      view: view,
-      scenario: scenario,
-      board: DwenguinoBlockly.currentBoard,
-      socialRobotXml: socialRobotXml,
-      cppCode: cppCode,
+    const target = DwenguinoBlockly.saveTarget();
+    const snapshot = JSON.stringify(content);
+    if (target === "account" && !notify && snapshot === DwenguinoBlockly.savedSnapshot) {
+      // Something reported a change, but the project is what the account already has.
+      DwenguinoBlockly.saveFailure = "";
+      DwenguinoBlockly.setSavedInCloud(true);
+      return;
+    }
+    const serializedState = JSON.stringify({
+      ...content,
+      name: name.trim() || DwenguinoBlockly.projectName() || "no name",
+      uuid: target === "account" ? globalSettings.savedProgramUUID : "",
       lang: DwengoUI.getLanguage(),
     });
-    // If the user is logged in, save the program in the cloud.
-    if (DwenguinoBlockly.isUserLoggedIn()) {
-      if (globalSettings.savedProgramUUID !== "" || inCloud) { // If we are editing a saved program or want to save the program for the first time, update it.
-        DwenguinoBlockly.saveStateIntoAccount(serializedState, notify);
-      } else { // Save program in local storage
-        DwenguinoBlockly.saveStateIntoLocalstorage(serializedState, notify);
-      }
-    } else {
+    if (target === "account" || (inCloud && DwenguinoBlockly.isUserLoggedIn())) {
+      await DwenguinoBlockly.saveStateIntoAccount(serializedState, notify, snapshot);
+    } else if (target === "browser") {
       DwenguinoBlockly.saveStateIntoLocalstorage(serializedState, notify);
     }
   },
-  saveStateIntoAccount: async function (serializedState, notify = true) {
+  saveStateIntoAccount: async function (serializedState, notify = true, snapshot = "") {
+    // One save at a time: a second one waits, and then sends what is newer.
+    while (DwenguinoBlockly.saveInFlight) {
+      await DwenguinoBlockly.saveInFlight.catch(() => {});
+    }
+    const save = DwenguinoBlockly.sendStateToAccount(serializedState, notify, snapshot);
+    DwenguinoBlockly.saveInFlight = save;
     try {
-      let result = await fetch(`${globalSettings.hostname}/savedstates/save`, {
-        method: "POST", // *GET, POST, PUT, DELETE, etc.
-        cache: "no-cache", // *default, no-cache, reload, force-cache, only-if-cached
+      await save;
+    } finally {
+      DwenguinoBlockly.saveInFlight = null;
+    }
+  },
+  sendStateToAccount: async function (serializedState, notify, snapshot) {
+    const changesAtSend = DwenguinoBlockly.changeCount;
+    const wasDraft = DwenguinoBlockly.saveTarget() === "browser";
+    let result;
+    try {
+      result = await fetch(`${globalSettings.hostname}/savedstates/save`, {
+        method: "POST",
+        cache: "no-cache",
         headers: { "Content-Type": "application/json" },
         body: serializedState,
+        // A small save may finish after the tab is closed (browsers allow 64 kB for that).
+        keepalive: new Blob([serializedState]).size < 60000,
       });
-      // If the program has been deleted from the cloud, save it again?
-      if (result.status == 204){
-        if (DwenguinoBlockly.resaveInProgress){
-          return
-        } 
-        DwenguinoBlockly.resaveInProgress = true;
-        let result = confirm(DwengoUI.t("saveProjectNoLongerExists"))
-        if (result){
-          let state = JSON.parse(serializedState);
-          state.uuid = "";
-          serializedState = JSON.stringify(state);
-          await DwenguinoBlockly.saveStateIntoAccount(serializedState, notify);
-          DwenguinoBlockly.resaveInProgress = false;
-          return;
-        }
-      }
-      // Saved successfully
-      if (result.status == 200) {
-        DwenguinoBlockly.setSavedInCloud(true);
-        DwenguinoBlockly.setSavedInLocalStorage(false);
-        window.localStorage.removeItem("editorState"); // Saved into account now, so remove from local storage.
-        DwenguinoBlockly.textualEditor.getEditorPane().saveAllTabs();
-        if (notify) {
-          DwenguinoBlockly.showNotificationModal(
-            DwengoUI.t("confirmProjectSavedTitle"),
-            DwengoUI.t("confirmProjectSaved")
-          );
-        }
-      // Saved state did not exist yet, redirect to project url
-      } else if (result.status === 302) {
-        window.localStorage.removeItem("editorState"); // Saved into account now, so remove from local storage.
-        let response = await result.json();
-        DwenguinoBlockly.internalRedirect = true;
-        window.location.href = response.redirectUrl;
-      } else {
-        if (notify) {
-          DwenguinoBlockly.showNotificationModal(
-            DwengoUI.t("saveProjectToProfileFailedTitle"),
-            DwengoUI.t("saveProjectToProfileFailed")
-          );
-        }
-      }
     } catch (e) {
-      DwenguinoBlockly.showNotificationModal(
-        DwengoUI.t("saveProjectToProfileFailedTitle"),
-        DwengoUI.t("saveProjectToProfileFailed")
-      );
-      console.log(e);
+      console.debug("Saving failed", e);
+      DwenguinoBlockly.saveFailed("saveFailedOffline", notify);
+      return;
+    }
+    if (result.status === 200) {
+      DwenguinoBlockly.saveFailure = "";
+      DwenguinoBlockly.savedSnapshot = snapshot;
+      // Changes made while the save was under way are not in it: they stay unsaved.
+      if (DwenguinoBlockly.changeCount === changesAtSend) {
+        DwenguinoBlockly.textualEditor.getEditorPane().saveAllTabs();
+        DwenguinoBlockly.setSavedInCloud(true);
+      } else {
+        DwenguinoBlockly.renderSaveStatus();
+      }
+      if (notify) {
+        DwenguinoBlockly.showNotificationModal(
+          DwengoUI.t("confirmProjectSavedTitle"),
+          DwengoUI.t("confirmProjectSaved")
+        );
+      }
+    } else if (result.status === 302) {
+      // A new project in the account: open it at its own address.
+      if (wasDraft) {
+        window.localStorage.removeItem("editorState"); // the draft is the saved project now
+      }
+      let response = await result.json();
+      DwenguinoBlockly.internalRedirect = true;
+      window.location.href = response.redirectUrl;
+    } else if (result.status === 204) {
+      // The project is gone from the account (deleted in the list of saved projects).
+      if (!notify && DwenguinoBlockly.resaveDeclined) {
+        return;
+      }
+      if (!confirm(DwengoUI.t("saveProjectNoLongerExists"))) {
+        DwenguinoBlockly.resaveDeclined = true; // the save button asks again, the autosave does not
+        return;
+      }
+      DwenguinoBlockly.resaveDeclined = false;
+      let state = JSON.parse(serializedState);
+      state.uuid = "";
+      await DwenguinoBlockly.sendStateToAccount(JSON.stringify(state), notify, snapshot);
+    } else {
+      DwenguinoBlockly.saveFailed(result.status === 401 ? "saveFailedLoggedOut" : "saveFailedRejected", notify);
     }
   },
   saveStateIntoLocalstorage: function (serializedState) {
-    if (window.localStorage){
+    try {
       window.localStorage.editorState = serializedState;
       DwenguinoBlockly.setSavedInLocalStorage(true);
+    } catch (e) {
+      // No storage (private window, storage full): the page asks before it is left.
+      console.debug("Could not keep the draft in this browser", e);
     }
   },
 
@@ -709,6 +808,7 @@ let DwenguinoBlockly = {
     }
   },
   loadState: function (state) {
+    DwenguinoBlockly.socialRobotXml = state.socialRobotXml || "";
     if (state.board) {
       DwenguinoBlockly.setCurrentBoard(state.board, true);
     } else {
@@ -734,14 +834,10 @@ let DwenguinoBlockly = {
       .getEditorPane()
       .markGeneratedCode(Blockly.Arduino.workspaceToCode(DwenguinoBlockly.workspace));
     if (state.scenario) {
+      // The social robot gets the project's design when it is shown: see syncSocialRobot.
       DwenguinoBlockly.simulationEnvironment.setCurrentScenario(
         state.scenario
       );
-      if (state.scenario === ScenarioNames.SOCIALROBOT) {
-        DwenguinoBlockly.simulationEnvironment
-          .getCurrentScenario()
-          .xmlToRobot(state.socialRobotXml);
-      }
     } else {
       DwenguinoBlockly.simulationEnvironment.setCurrentScenario(
         ScenarioNames.SPYROGRAPH
@@ -1045,10 +1141,15 @@ let DwenguinoBlockly = {
     field.id = "filename";
     field.label = translate("nameProjectToSave");
     field.style.width = "100%";
+    // Someone else's project: the original stays as it is, the user saves a copy.
+    const copy = DwenguinoBlockly.saveTarget() === "none";
+    if (copy) {
+      field.value = DwenguinoBlockly.projectName();
+    }
     body.append(field);
     const dialog = window.DwengoUI.showDialog({
       id: "saveToProfileModal",
-      title: translate("saveToProfile"),
+      title: translate(copy ? "saveCopyToProfile" : "saveToProfile"),
       body,
       width: "28rem",
       buttons: [
@@ -1147,8 +1248,7 @@ let DwenguinoBlockly = {
         data
       );
       DwenguinoBlockly.logger.recordEvent(eventToRecord);
-      DwenguinoBlockly.setSavedInCloud(false);
-      DwenguinoBlockly.setSavedInLocalStorage(false);
+      DwenguinoBlockly.markUnsaved();
     }
   },
 
@@ -1632,6 +1732,9 @@ let DwenguinoBlockly = {
     }
 
     DwenguinoBlockly.takeSnapshotOfWorkspace();
+    // The project is open: from here on a change is the student's and gets saved.
+    DwenguinoBlockly.loadingState = false;
+    DwenguinoBlockly.savedSnapshot = JSON.stringify(DwenguinoBlockly.projectContent());
 
     let codeViewCheckbox = document.querySelector('input[id="code_checkbox"]');
 

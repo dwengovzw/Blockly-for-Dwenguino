@@ -1750,9 +1750,6 @@ Próbujesz rysować poza papierem</target>
 <trans-unit id="saveProjectToProfileTooltip">
   <source>Save your project to your profile.</source>
 </trans-unit>
-<trans-unit id="saveProjectToProfileFailed">
-  <source>Saving project to profile failed. Are you logged in?</source>
-</trans-unit>
 <trans-unit id="saveProjectToProfileFailedTitle">
   <source>Saving failed</source>
 </trans-unit>
@@ -2668,6 +2665,24 @@ Próbujesz rysować poza papierem</target>
 <trans-unit id="sfa4c943d573358f5">
   <source>Shared Portfolios</source>
   <target>Udostępnione portfolio</target>
+</trans-unit>
+<trans-unit id="saveFailedOffline">
+  <source>The server could not be reached. Check your internet connection and try again.</source>
+</trans-unit>
+<trans-unit id="saveFailedLoggedOut">
+  <source>You are no longer logged in. Log in again in another browser tab, then save again here.</source>
+</trans-unit>
+<trans-unit id="saveFailedRejected">
+  <source>The server could not save your project. Try again later, or download your work as a file.</source>
+</trans-unit>
+<trans-unit id="saveCopyToProfile">
+  <source>Save a copy to your profile</source>
+</trans-unit>
+<trans-unit id="savingChanges">
+  <source>Your changes are being saved…</source>
+</trans-unit>
+<trans-unit id="saveStatusNotYours">
+  <source>This project belongs to someone else, so your changes are not saved. Use the save button to save a copy in your own profile.</source>
 </trans-unit>
 </body>
 </file>
