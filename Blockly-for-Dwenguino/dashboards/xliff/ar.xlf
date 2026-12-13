@@ -1694,12 +1694,6 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="saveProjectToProfileFailedTitle">
   <source>Saving failed</source>
 </trans-unit>
-<trans-unit id="confirmProjectSaved">
-  <source>Your project has been saved to your profile.</source>
-</trans-unit>
-<trans-unit id="confirmProjectSavedTitle">
-  <source>Saved to profile</source>
-</trans-unit>
 <trans-unit id="saveProjectNoLongerExists">
   <source>This project no longer exists in your account. Did you delete it? Do you want to resave this project into your account?</source>
 </trans-unit>
@@ -1774,18 +1768,6 @@ Je probeert buiten het papier te tekenen</source>
 </trans-unit>
 <trans-unit id="lightSensorOptionsLabel">
   <source>Light sensor options</source>
-</trans-unit>
-<trans-unit id="saveToProfile">
-  <source>Save to profile</source>
-</trans-unit>
-<trans-unit id="nameProjectToSave">
-  <source>Give your project a name.</source>
-</trans-unit>
-<trans-unit id="allChangesSavedInCloud">
-  <source>All changes have been saved in the cloud</source>
-</trans-unit>
-<trans-unit id="unsavedChangesInCloud">
-  <source>There are unsaved changes in the cloud. Click the save button to save your changes.</source>
 </trans-unit>
 <trans-unit id="rotation">
   <source>Rotation</source>
@@ -2616,14 +2598,113 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="saveFailedRejected">
   <source>The server could not save your project. Try again later, or download your work as a file.</source>
 </trans-unit>
-<trans-unit id="saveCopyToProfile">
-  <source>Save a copy to your profile</source>
+<trans-unit id="s8b408c4bd9021ffd">
+  <source>Untitled project</source>
 </trans-unit>
-<trans-unit id="savingChanges">
-  <source>Your changes are being saved…</source>
+<trans-unit id="s8f5d4f21670ab5f5">
+  <source>Saved in your account</source>
 </trans-unit>
-<trans-unit id="saveStatusNotYours">
-  <source>This project belongs to someone else, so your changes are not saved. Use the save button to save a copy in your own profile.</source>
+<trans-unit id="s4450bcf642340e34">
+  <source>Every change is saved in your account by itself.</source>
+</trans-unit>
+<trans-unit id="sb060188bb28bfa9f">
+  <source>Saving…</source>
+</trans-unit>
+<trans-unit id="sa2195ccc9e6dccba">
+  <source>Your changes are being saved in your account.</source>
+</trans-unit>
+<trans-unit id="sb6ed432452b5896c">
+  <source>Your last changes are not saved in your account.</source>
+</trans-unit>
+<trans-unit id="sdecf7fe6f30f9beb">
+  <source>Someone else's project</source>
+</trans-unit>
+<trans-unit id="s383b7492c34f720b">
+  <source>Your changes are not saved. Choose “Save a copy” in the project menu to keep them in your own account.</source>
+</trans-unit>
+<trans-unit id="s06b34c37520ed962">
+  <source>Only in this browser</source>
+</trans-unit>
+<trans-unit id="se79951a61526a5fc">
+  <source>This project is only kept in this browser. Choose “Save in your account” in the project menu to keep it.</source>
+</trans-unit>
+<trans-unit id="sba60a8b499e61cfc">
+  <source>This project is only kept in this browser. Log in to save it in your account.</source>
+</trans-unit>
+<trans-unit id="sf28d171a302d2b60">
+  <source>New project</source>
+</trans-unit>
+<trans-unit id="s34f978c6f6a4907a">
+  <source>Open project…</source>
+</trans-unit>
+<trans-unit id="sdaeb8bde07337f15">
+  <source>Save in your account…</source>
+</trans-unit>
+<trans-unit id="s6fc5bcd6b7d9740a">
+  <source>Save a copy…</source>
+</trans-unit>
+<trans-unit id="sa0123c0c4123d4af">
+  <source>Rename…</source>
+</trans-unit>
+<trans-unit id="s4d5f1f5e341eaf32">
+  <source>Download as a file</source>
+</trans-unit>
+<trans-unit id="seb8811ddf223746e">
+  <source>Open a file…</source>
+</trans-unit>
+<trans-unit id="sc62a02d40d8e14fd">
+  <source>Project menu</source>
+</trans-unit>
+<trans-unit id="s199f8f53f4e7766c">
+  <source>Project:</source>
+</trans-unit>
+<trans-unit id="sc36f04a5a34d01a4">
+  <source>Log in to save projects in your account and open them again.</source>
+</trans-unit>
+<trans-unit id="s5c604d5ce7e36831">
+  <source>Save in your account</source>
+</trans-unit>
+<trans-unit id="s878652bfe3efe291">
+  <source>Save a copy in your account</source>
+</trans-unit>
+<trans-unit id="s81f294da3da0b2e8">
+  <source>Save a copy</source>
+</trans-unit>
+<trans-unit id="se0d282ec78f5142b">
+  <source>Copy of <x id="0" equiv-text="${options.name || untitled}"/></source>
+</trans-unit>
+<trans-unit id="sa39601dd0c662be2">
+  <source>Rename project</source>
+</trans-unit>
+<trans-unit id="scb838f8284644cb8">
+  <source>Open project</source>
+</trans-unit>
+<trans-unit id="s5af99c84073e9318">
+  <source>Your projects could not be loaded. Check your internet connection and whether you are still logged in.</source>
+</trans-unit>
+<trans-unit id="s14afaa28dab7cca8">
+  <source>You have no saved projects yet.</source>
+</trans-unit>
+<trans-unit id="s56b9e6ffef6f7a0e">
+  <source>(open now)</source>
+</trans-unit>
+<trans-unit id="s9aa8a917971a68ad">
+  <source>Rename or delete projects in your dashboard</source>
+</trans-unit>
+<trans-unit id="se2a68688659331bc">
+  <source>“<x id="0" equiv-text="${name}"/>” is only kept in this browser. A new project takes its place: download it or save it in your account first if you want to keep it.</source>
+</trans-unit>
+<trans-unit id="sf9134196692b262d">
+  <source>This browser still keeps a project that is not saved in an account: “<x id="0" equiv-text="${name}"/>”. A new project takes its place.</source>
+</trans-unit>
+<trans-unit id="s60567e9c5f87053f">
+  <source>Open that project</source>
+</trans-unit>
+<trans-unit id="s1585b6e73aaf88bf">
+  <source>Start a new project</source>
+</trans-unit>
+<trans-unit id="saveFailedBrowser">
+  <source>Your project could not be kept in this browser: its storage is full or switched off. Download your work as a file to keep it.</source>
 </trans-unit>
 </body>
 </file>

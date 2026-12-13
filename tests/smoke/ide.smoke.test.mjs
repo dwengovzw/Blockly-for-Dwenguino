@@ -194,3 +194,32 @@ test("the code editor (Monaco) is loaded only when the code view is opened", asy
     assert.equal(shown, 0, "the code view stays visible in block mode");
     assert.deepEqual(problems, []);
 });
+
+test("the header shows the project, and a visitor's project is kept in the browser with its name (A11.2)", async () => {
+    const bar = () => page.evaluate(() => {
+        const root = document.getElementById("db_project_bar").shadowRoot;
+        return { name: root.querySelector(".name-text").textContent, status: root.querySelector(".status").className };
+    });
+    // A project without a name is "Untitled project", in the page's language.
+    const untitled = await bar();
+    assert.equal(untitled.status.trim(), "status draft");
+    assert.equal(await page.title(), `${untitled.name} – dwengo IDE`);
+    // The project menu of a visitor: no saving in an account.
+    await page.evaluate(() => document.getElementById("db_project_bar").shadowRoot.querySelector("#project-button").click());
+    const actions = await page.evaluate(() => [...document.getElementById("db_project_bar").shadowRoot.querySelectorAll("[role=menuitem]")].map((item) => item.dataset.action));
+    assert.deepEqual(actions, ["new", "rename", "download", "open-file"]);
+    await page.evaluate(() => document.getElementById("db_project_bar").shadowRoot.querySelector('[data-action="rename"]').click());
+    const field = await page.waitForSelector("#project-name", { visible: true });
+    await field.evaluate((el) => { el.value = "Blink"; el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); });
+    await page.waitForFunction(() => document.title === "Blink – dwengo IDE");
+    // Ctrl+S saves the project: for a visitor, in this browser.
+    await page.keyboard.down("Control");
+    await page.keyboard.press("s");
+    await page.keyboard.up("Control");
+    const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("editorState")));
+    assert.equal(draft.name, "Blink");
+    assert.match(draft.blocklyXml, /setup_loop_structure/);
+    await page.reload({ waitUntil: "networkidle0" });
+    assert.equal((await bar()).name, "Blink");
+    assert.deepEqual(problems, []);
+});

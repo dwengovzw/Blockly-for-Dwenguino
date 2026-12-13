@@ -1,0 +1,411 @@
+/**
+ * <dwengo-project-bar>: the project of this editor window, in the IDE's header (REFACTORING_PLAN.md
+ * A11.2): its name, where it is kept, and a menu with what can be done with it.
+ *
+ * The IDE (DwenguinoIDE/js/src/dwenguino_blockly.js) sets the properties and does the work: the
+ * element only fires "project-action" with {action}.
+ */
+import { LitElement, css, html, nothing } from "lit";
+import { customElement, property, state, query } from "lit/decorators.js";
+import { localized, msg } from "@lit/localize";
+
+/** Where the project stands (SaveStatus in DwenguinoIDE/js/src/project/project_saver.ts). */
+export type ProjectStatus = "saved" | "saving" | "failed" | "draft" | "notYours";
+
+export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file";
+
+declare global {
+    interface HTMLElementTagNameMap {
+        "dwengo-project-bar": ProjectBar;
+    }
+}
+
+// @localized() under @customElement: decorators run from the bottom up, and the element is already
+// in the page when it is defined. The other way round it is created before it listens to the locale.
+@customElement("dwengo-project-bar")
+@localized()
+export class ProjectBar extends LitElement {
+    /** The project's name; "" for a project without one. */
+    @property() name = "";
+    @property() status: ProjectStatus = "draft";
+    /** Why saving failed, shown with the status "failed". */
+    @property() detail = "";
+    @property({ type: Boolean, attribute: "logged-in" }) loggedIn = false;
+
+    @state() private menuOpen = false;
+    @state() private flashing = false;
+
+    @query("#project-button") private button?: HTMLElement;
+    @query("#project-menu") private menu?: HTMLElement;
+
+    private flashTimer?: number;
+
+    /** The name as shown: a project without a name is "Untitled project". */
+    get displayName(): string {
+        return this.name || msg("Untitled project");
+    }
+
+    /** Draws the eye to the status for a moment, after a save the user asked for. */
+    flash(): void {
+        window.clearTimeout(this.flashTimer);
+        this.flashing = true;
+        this.flashTimer = window.setTimeout(() => (this.flashing = false), 1600);
+    }
+
+    connectedCallback(): void {
+        super.connectedCallback();
+        document.addEventListener("pointerdown", this.onDocumentPointerDown);
+    }
+
+    disconnectedCallback(): void {
+        document.removeEventListener("pointerdown", this.onDocumentPointerDown);
+        window.clearTimeout(this.flashTimer);
+        super.disconnectedCallback();
+    }
+
+    private statusInfo(): { icon: string; text: string; tooltip: string } {
+        switch (this.status) {
+            case "saved":
+                return { icon: "cloud_done", text: msg("Saved in your account"), tooltip: msg("Every change is saved in your account by itself.") };
+            case "saving":
+                return { icon: "cloud_sync", text: msg("Saving…"), tooltip: msg("Your changes are being saved in your account.") };
+            case "failed":
+                return { icon: "cloud_off", text: msg("Not saved"), tooltip: this.detail || msg("Your last changes are not saved in your account.") };
+            case "notYours":
+                return {
+                    icon: "visibility",
+                    text: msg("Someone else's project"),
+                    tooltip: msg("Your changes are not saved. Choose “Save a copy” in the project menu to keep them in your own account."),
+                };
+            default:
+                return {
+                    icon: "computer",
+                    text: msg("Only in this browser"),
+                    tooltip: this.loggedIn
+                        ? msg("This project is only kept in this browser. Choose “Save in your account” in the project menu to keep it.")
+                        : msg("This project is only kept in this browser. Log in to save it in your account."),
+                };
+        }
+    }
+
+    /** The menu's entries for this project; null is a line between groups. */
+    private actions(): ({ action: ProjectAction; icon: string; label: string } | null)[] {
+        const own = this.status !== "notYours";
+        const inAccount = this.status === "saved" || this.status === "saving" || this.status === "failed";
+        return [
+            { action: "new" as const, icon: "add", label: msg("New project") },
+            this.loggedIn ? { action: "open" as const, icon: "folder_open", label: msg("Open project…") } : undefined,
+            null,
+            this.loggedIn && inAccount ? { action: "save" as const, icon: "save", label: msg("Save") } : undefined,
+            this.loggedIn && this.status === "draft" ? { action: "save" as const, icon: "cloud_upload", label: msg("Save in your account…") } : undefined,
+            this.loggedIn && (inAccount || !own) ? { action: "save-copy" as const, icon: "file_copy", label: msg("Save a copy…") } : undefined,
+            own ? { action: "rename" as const, icon: "edit", label: msg("Rename…") } : undefined,
+            null,
+            { action: "download" as const, icon: "download", label: msg("Download as a file") },
+            { action: "open-file" as const, icon: "upload_file", label: msg("Open a file…") },
+        ].filter((entry) => entry !== undefined);
+    }
+
+    // The project menu: a menu button (WAI-ARIA APG), as the Examples menu of the code view.
+
+    private async openMenu(focus: "first" | "last" = "first"): Promise<void> {
+        this.menuOpen = true;
+        await this.updateComplete;
+        const items = this.menuItems();
+        (focus === "first" ? items[0] : items[items.length - 1])?.focus();
+    }
+
+    private closeMenu(returnFocus: boolean): void {
+        this.menuOpen = false;
+        if (returnFocus) {
+            this.button?.focus();
+        }
+    }
+
+    private menuItems(): HTMLElement[] {
+        return Array.from(this.menu?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? []);
+    }
+
+    private onButtonKey(event: KeyboardEvent): void {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            this.openMenu(event.key === "ArrowDown" ? "first" : "last");
+        }
+    }
+
+    private onMenuKey(event: KeyboardEvent): void {
+        const items = this.menuItems();
+        const index = items.indexOf(this.renderRoot.querySelector<HTMLElement>("[role=menuitem]:focus") ?? items[0]);
+        const moves: Record<string, number> = {
+            ArrowDown: (index + 1) % items.length,
+            ArrowUp: (index - 1 + items.length) % items.length,
+            Home: 0,
+            End: items.length - 1,
+        };
+        if (event.key in moves) {
+            event.preventDefault();
+            items[moves[event.key]]?.focus();
+        } else if (event.key === "Escape") {
+            event.preventDefault();
+            this.closeMenu(true);
+        } else if (event.key === "Tab") {
+            this.closeMenu(false);
+        }
+    }
+
+    private onDocumentPointerDown = (event: PointerEvent): void => {
+        if (this.menuOpen && !event.composedPath().some((node) => node === this.menu || node === this.button)) {
+            this.closeMenu(false);
+        }
+    };
+
+    private choose(action: ProjectAction): void {
+        this.closeMenu(false);
+        this.dispatchEvent(new CustomEvent<{ action: ProjectAction }>("project-action", { detail: { action }, bubbles: true, composed: true }));
+    }
+
+    render() {
+        const status = this.statusInfo();
+        return html`
+            <span class="menu-anchor">
+                <button
+                    id="project-button"
+                    class="name"
+                    aria-haspopup="menu"
+                    aria-expanded=${String(this.menuOpen)}
+                    aria-controls="project-menu"
+                    title=${`${this.displayName} – ${msg("Project menu")}`}
+                    @click=${() => (this.menuOpen ? this.closeMenu(false) : this.openMenu())}
+                    @keydown=${this.onButtonKey}
+                >
+                    <span class="icon narrow-only ${this.status}" aria-hidden="true">${status.icon}</span
+                    ><span class="sr-only">${msg("Project:")} </span><span class="name-text">${this.displayName}</span
+                    ><span class="icon arrow" aria-hidden="true">arrow_drop_down</span>
+                </button>
+                <div id="project-menu" class="menu" role="menu" aria-label=${msg("Project menu")} ?hidden=${!this.menuOpen} @keydown=${this.onMenuKey}>
+                    <p class="summary narrow-only"><strong>${this.displayName}</strong><span class=${this.status}>${status.text}</span></p>
+                    ${this.actions().map((entry) =>
+                        entry === null
+                            ? html`<hr />`
+                            : html`<button role="menuitem" tabindex="-1" data-action=${entry.action} @click=${() => this.choose(entry.action)}>
+                                  <span class="icon" aria-hidden="true">${entry.icon}</span>${entry.label}
+                              </button>`
+                    )}
+                    ${this.loggedIn ? nothing : html`<p class="hint">${msg("Log in to save projects in your account and open them again.")}</p>`}
+                </div>
+            </span>
+            <span id="status" class="status ${this.status} ${this.flashing ? "flash" : ""}" role="status" title=${status.tooltip}>
+                <span class="icon" aria-hidden="true">${status.icon}</span><span class="status-text">${status.text}</span>
+            </span>
+        `;
+    }
+
+    static styles = css`
+        /* Two lines: the name (the menu button) above, where the project is kept below. */
+        :host {
+            display: inline-flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+            color: var(--dwengo-text, #1e2b11);
+            font-family: var(--dwengo-font, sans-serif);
+            font-size: var(--dwengo-font-size-s, 0.875rem);
+            line-height: 1.2;
+        }
+        [hidden] {
+            display: none !important;
+        }
+        .icon {
+            font-family: "Material Symbols Outlined";
+            font-weight: normal;
+            font-style: normal;
+            font-size: 20px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            white-space: nowrap;
+            direction: ltr;
+            -webkit-font-feature-settings: "liga";
+            font-feature-settings: "liga";
+            -webkit-font-smoothing: antialiased;
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+        .menu-anchor {
+            position: relative;
+            display: inline-flex;
+            min-width: 0;
+        }
+        .name {
+            display: inline-flex;
+            align-items: center;
+            min-width: 0;
+            max-width: 18rem;
+            min-height: 26px;
+            padding: 0 0 0 var(--dwengo-space-s, 8px);
+            border: 1px solid transparent;
+            border-radius: var(--dwengo-radius-m, 8px);
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .name:hover,
+        .name[aria-expanded="true"] {
+            background: var(--dwengo-surface-sunken, #eef1ea);
+        }
+        .name:focus-visible {
+            outline: none;
+            box-shadow: var(--dwengo-focus-ring, 0 0 0 2px #4e7d24);
+        }
+        .name-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .menu {
+            position: absolute;
+            z-index: 10;
+            top: calc(100% + 4px);
+            inset-inline-start: 0;
+            min-width: 16rem;
+            max-width: calc(100vw - 1rem);
+            max-height: min(28rem, 70vh);
+            overflow-y: auto;
+            padding: var(--dwengo-space-xs, 4px) 0;
+            background: var(--dwengo-surface, #fff);
+            border: 1px solid var(--dwengo-border, #d7ddd1);
+            border-radius: var(--dwengo-radius-m, 8px);
+            box-shadow: var(--dwengo-shadow-m, 0 4px 12px rgb(0 0 0 / 0.16));
+        }
+        .menu [role="menuitem"] {
+            display: flex;
+            align-items: center;
+            gap: var(--dwengo-space-m, 12px);
+            width: 100%;
+            min-height: var(--dwengo-touch-target, 44px);
+            padding: 0 var(--dwengo-space-l, 16px);
+            border: none;
+            background: none;
+            color: var(--dwengo-text, #1e2b11);
+            font: inherit;
+            text-align: start;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .menu [role="menuitem"] .icon {
+            color: var(--dwengo-text-secondary, #56614b);
+        }
+        .menu [role="menuitem"]:hover,
+        .menu [role="menuitem"]:focus {
+            background: var(--dwengo-green-light, #eef6e6);
+            outline: none;
+        }
+        .menu [role="menuitem"]:focus-visible {
+            box-shadow: inset 0 0 0 2px var(--dwengo-primary, #4e7d24);
+        }
+        .menu hr {
+            margin: var(--dwengo-space-xs, 4px) 0;
+            border: none;
+            border-top: 1px solid var(--dwengo-border, #d7ddd1);
+        }
+        .menu .hint {
+            max-width: 16rem;
+            margin: 0;
+            padding: var(--dwengo-space-s, 8px) var(--dwengo-space-l, 16px);
+            border-top: 1px solid var(--dwengo-border, #d7ddd1);
+            color: var(--dwengo-text-secondary, #56614b);
+            white-space: normal;
+        }
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--dwengo-space-xs, 4px);
+            align-self: flex-start;
+            max-width: 100%;
+            padding: 1px var(--dwengo-space-s, 8px);
+            border-radius: 999px;
+            color: var(--dwengo-text-secondary, #56614b);
+            font-size: var(--dwengo-font-size-xs, 0.75rem);
+            white-space: nowrap;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .status .icon {
+            font-size: 16px;
+        }
+        .status-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .status.flash {
+            background: var(--dwengo-green-light, #eef6e6);
+            color: var(--dwengo-primary, #4e7d24);
+        }
+        .status.failed.flash {
+            background: var(--dwengo-error-bg, #fbe7e7);
+            color: var(--dwengo-error, #c62828);
+        }
+        .narrow-only {
+            display: none;
+        }
+        .draft,
+        .notYours {
+            color: var(--dwengo-warning-text, #6b4e00);
+        }
+        .failed {
+            color: var(--dwengo-error, #c62828);
+        }
+        /* A phone: one button with the status icon; the menu starts with the name and the status. */
+        @media (max-width: 599.98px) {
+            .narrow-only {
+                display: revert;
+            }
+            .name {
+                min-width: 28px;
+                min-height: 36px;
+                padding: 0;
+                justify-content: center;
+            }
+            .name-text,
+            .arrow,
+            .status {
+                display: none;
+            }
+            .menu {
+                position: fixed;
+                top: calc(var(--dwengo-header-height, 56px) + 4px);
+                inset-inline: var(--dwengo-space-s, 8px);
+                min-width: 0;
+                max-width: none;
+            }
+            .menu .summary {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                margin: 0;
+                padding: var(--dwengo-space-s, 8px) var(--dwengo-space-l, 16px);
+                border-bottom: 1px solid var(--dwengo-border, #d7ddd1);
+            }
+            .menu .summary strong {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .menu .hint {
+                max-width: none;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .status {
+                transition: none;
+            }
+        }
+    `;
+}
