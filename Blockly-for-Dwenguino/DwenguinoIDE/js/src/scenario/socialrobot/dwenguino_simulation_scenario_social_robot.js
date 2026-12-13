@@ -412,6 +412,27 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
   }
 
   /**
+   * Shows the background of a design. The design can be applied before the scenario is drawn: then
+   * there is no image yet, and the scenario must still remember which background it is, or the
+   * copy it keeps of the design would have none. A design without a valid background keeps the one
+   * that is shown.
+   * @param {string | null} id - the Id of the design's background: 1, 2 or 3
+   * @param {string | null} className - its Class; read when the Id is not valid
+   */
+  showBackground(id, className) {
+    let number = parseInt(id);
+    if (!(number >= 1 && number <= 3)) {
+      number = parseInt((/^background([1-3])$/.exec(className || "") || [])[1]);
+    }
+    if (!(number >= 1 && number <= 3)) {
+      return;
+    }
+    this._background = number;
+    this.backgroundClassName = 'background' + number;
+    $('#sim_background_img').removeClass().addClass(this.backgroundClassName);
+  }
+
+  /**
    * Converts an robot xml string into a robot on the screen
    * @param {string} xml - the xml string to be converted
    */
@@ -433,10 +454,7 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
         this.robotComponentsFactory.addRobotComponentFromXml(xmlChild);
         this.simulationComponentsMenu.changeValue(type, 1);
       } else {
-        this._background = parseInt(xmlChild.getAttribute('Id'));
-        $('#sim_background_img').removeClass();
-        $('#sim_background_img').addClass(xmlChild.getAttribute('Class'));
-        //document.getElementById('sim_background_img').className = xmlChild.getAttribute('Class');
+        this.showBackground(xmlChild.getAttribute('Id'), xmlChild.getAttribute('Class'));
       }
     }
     this.fireStateChangedEvent()
