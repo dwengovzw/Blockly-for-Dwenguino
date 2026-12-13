@@ -90,7 +90,9 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
   translate in `xliff/<lang>.xlf`, `npx lit-localize build` (the generated locales are committed).
 - Keep `.js` imports written with explicit extensions where the existing ESM/webpack setup requires it.
 - Add a new simulation by extending `DwenguinoSimulationScenario` and registering it in
-  `DwenguinoIDE/js/src/simulation/dwenguino_simulation.js`.
+  `DwenguinoIDE/js/src/simulation/dwenguino_simulation.js`. What the user can set in it and that belongs
+  to the project goes through `getSettings()` / `applySettings()` (plain values; call
+  `fireStateChangedEvent()` on a change): it is then saved and in the project file without other changes.
 - `/dwenguinoblockly` serves only an allow-list (`backend/middleware/static_file_guard.ts`). A page
   that loads a file from a new folder needs an entry there, or the file returns 404.
 - After edits, run the **narrowest** relevant build + tests and check `get_errors` before reporting.
@@ -105,7 +107,7 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 | A simulation scenario | `DwenguinoIDE/js/src/scenario/<scenario>/` |
 | 3D gripper / kinematics | `DwenguinoIDE/js/src/scenario/gripper/` (+ root kinematics docs) |
 | Textual (Monaco) editor | `DwenguinoIDE/js/src/textual_editor/` |
-| Projects and saving | `DwenguinoIDE/js/src/project/project_saver.ts` (where a project is kept, when it is saved), `project/draft_store.ts` (the projects kept in the browser, one per window), `project/project_lock.ts` (the same project open in two windows), `dashboards/js/src/components/ide/project_bar.ts` and `project_dialogs.ts` (header and menu); plan part A11 |
+| Projects and saving | `DwenguinoIDE/js/src/project/project_saver.ts` (where a project is kept, when it is saved), `project/draft_store.ts` (the projects kept in the browser, one per window), `project/project_lock.ts` (the same project open in two windows), `project/project_file.ts` (the project as one `.dwengo` file), `dashboards/js/src/components/ide/project_bar.ts` and `project_dialogs.ts` (header and menu); plan part A11 |
 | Dashboards | `Blockly-for-Dwenguino/dashboards/js/src/` (`components/`, `state/features/`) |
 | Backend endpoint | `backend/routes/` → `backend/controllers/` → `backend/models/` |
 | Auth / OAuth | `backend/middleware/`, `backend/controllers/oauth.*` |

@@ -386,13 +386,7 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
    * Writes the current scenario state to an Xml document and return it.
    */
   loadToXml() {
-    if (window.sessionStorage) {
-      var storage = window.sessionStorage;
-      if (storage.getItem('dwenguinoSocialRobot')) {
-        return this.robotToXml();
-      }
-    }
-    
+    return this.robotToXml();
   }
 
   /**

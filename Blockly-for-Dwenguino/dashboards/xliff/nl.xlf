@@ -674,14 +674,6 @@
   <source>Blocks</source>
   <target>Blokken</target>
 </trans-unit>
-<trans-unit id="loadBlocksFileTooltip">
-  <source>Load a blocks file you saved before</source>
-  <target>Laad een block bestand in dat je eerder hebt opgeslagen.</target>
-</trans-unit>
-<trans-unit id="saveBlocksFileTooltip">
-  <source>Save the blocks to a local file</source>
-  <target>Sla de blokken op naar een lokaal bestand.</target>
-</trans-unit>
 <trans-unit id="toggleSimulator">
   <source>Toggle simulator view.</source>
   <target>Open of sluit het simulatorvenster.</target>
@@ -3222,10 +3214,6 @@ Je probeert buiten het papier te tekenen</source>
   <source>Rename…</source>
   <target>Naam wijzigen…</target>
 </trans-unit>
-<trans-unit id="s4d5f1f5e341eaf32">
-  <source>Download as a file</source>
-  <target>Downloaden als bestand</target>
-</trans-unit>
 <trans-unit id="seb8811ddf223746e">
   <source>Open a file…</source>
   <target>Een bestand openen…</target>
@@ -3397,6 +3385,34 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="sea2814caf2bc9fa1">
   <source>“<x id="0" equiv-text="${shown}"/>” is also open in another window of this browser. Work in one of the two: a change in one window does not show in the other.</source>
   <target>“<x id="0" equiv-text="${shown}"/>” is ook open in een ander venster van deze browser. Werk in één van de twee: een wijziging in het ene venster verschijnt niet in het andere.</target>
+</trans-unit>
+<trans-unit id="sddc377db40288108">
+  <source>Download project</source>
+  <target>Project downloaden</target>
+</trans-unit>
+<trans-unit id="se0c0c9437e4bc854">
+  <source>Export this code file</source>
+  <target>Dit codebestand exporteren</target>
+</trans-unit>
+<trans-unit id="s38fb4de685ee848a">
+  <source>Export the blocks (blocks.xml)</source>
+  <target>De blokken exporteren (blocks.xml)</target>
+</trans-unit>
+<trans-unit id="openFileTooltip">
+  <source>Open a file: a project, blocks or code</source>
+  <target>Open een bestand: een project, blokken of code</target>
+</trans-unit>
+<trans-unit id="downloadProjectTooltip">
+  <source>Download the project as a file</source>
+  <target>Download het project als bestand</target>
+</trans-unit>
+<trans-unit id="openFileFailedTitle">
+  <source>The file could not be opened</source>
+  <target>Het bestand kon niet geopend worden</target>
+</trans-unit>
+<trans-unit id="openFileFailed">
+  <source>This file holds no project and no blocks that the editor can read. A file with code can be opened in the code view.</source>
+  <target>Dit bestand bevat geen project en geen blokken die de editor kan lezen. Een bestand met code kun je openen in de codeweergave.</target>
 </trans-unit>
 </body>
 </file>

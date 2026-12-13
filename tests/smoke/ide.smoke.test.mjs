@@ -207,7 +207,7 @@ test("the header shows the project, and a visitor's project is kept in the brows
     // The project menu of a visitor: no saving in an account.
     await page.evaluate(() => document.getElementById("db_project_bar").shadowRoot.querySelector("#project-button").click());
     const actions = await page.evaluate(() => [...document.getElementById("db_project_bar").shadowRoot.querySelectorAll("[role=menuitem]")].map((item) => item.dataset.action));
-    assert.deepEqual(actions, ["new", "open", "rename", "download", "open-file"]);
+    assert.deepEqual(actions, ["new", "open", "rename", "download", "open-file", "export"]);
     await page.evaluate(() => document.getElementById("db_project_bar").shadowRoot.querySelector('[data-action="rename"]').click());
     const field = await page.waitForSelector("#project-name", { visible: true });
     await field.evaluate((el) => { el.value = "Blink"; el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); });

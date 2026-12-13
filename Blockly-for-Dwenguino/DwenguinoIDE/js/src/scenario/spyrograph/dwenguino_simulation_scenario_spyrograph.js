@@ -161,10 +161,12 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         //this.createSlidersForSegments(controlscontainer);
 
         // Create color picker
-        let colorpicker = $("<input>").attr("type", "color").attr("value", this.currentColor);
+        let colorpicker = $("<input>").attr("type", "color").attr("id", "spyrograph_color").attr("value", this.currentColor);
         let self = this;
         colorpicker.on("change", function(event){
             self.currentColor = $(this).val();
+            // The colour belongs to the project.
+            self.fireStateChangedEvent();
         });
         controlscontainer.append(colorpicker);
 
@@ -196,6 +198,18 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
     }
 
     
+
+    /** The project's settings of this scenario: the colour that is drawn with. */
+    getSettings() {
+        return { color: this.currentColor };
+    }
+
+    applySettings(settings) {
+        if (settings && typeof settings.color === "string" && /^#[0-9a-fA-F]{6}$/.test(settings.color)) {
+            this.currentColor = settings.color.toLowerCase();
+            $("#spyrograph_color").val(this.currentColor);
+        }
+    }
 
     createSlidersForSegments(controlscontainer){
         for (let i = 0 ; i < this.representationScale.segmentLengths.length - 1 ; ++i){

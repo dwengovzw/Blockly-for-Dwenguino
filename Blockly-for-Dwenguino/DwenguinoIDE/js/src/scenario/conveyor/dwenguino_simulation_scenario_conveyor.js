@@ -57,6 +57,30 @@ class DwenguinoSimulationScenarioConveyor extends DwenguinoSimulationScenario {
 
     }
 
+    /** The project's settings of this scenario: the pins of the five sensors and the five buttons. */
+    getSettings() {
+        return { sensorPins: [...this.sensorPins], buttonPins: [...this.buttonPins] };
+    }
+
+    applySettings(settings) {
+        const pins = (value) => Array.isArray(value) && value.length === this.amount
+            && value.every((pin) => Number.isInteger(pin) && this.conveyorDisplayHelper.pins.includes(pin));
+        if (!settings) {
+            return;
+        }
+        // The lists are shared with the display: change them in place.
+        if (pins(settings.sensorPins)) {
+            this.sensorPins.splice(0, this.amount, ...settings.sensorPins);
+        }
+        if (pins(settings.buttonPins)) {
+            this.buttonPins.splice(0, this.amount, ...settings.buttonPins);
+        }
+        for (let i = 0; i < this.amount; i++) {
+            $("#select_snr_" + i).val(this.sensorPins[i]);
+            $("#select_btn_" + i).val(this.buttonPins[i]);
+        }
+    }
+
     /**
      * Resets the motors to their initial position and recalculates all other points based on that.
      */
@@ -223,15 +247,14 @@ class DwenguinoSimulationScenarioConveyor extends DwenguinoSimulationScenario {
 
         for(let i = 0; i < this.amount; i++) {
             $("#select_snr_" + i).change(function() {
-                var data= $(this).val();  
-                console.log("changed pin for sensor " + i + " to " + data)
-                self.sensorPins[i] = data;
+                self.sensorPins[i] = Number($(this).val());
+                // The pins belong to the project.
+                self.fireStateChangedEvent();
             });
 
             $("#select_btn_" + i).change(function() {
-                var data= $(this).val();  
-                console.log("changed pin for button " + i + " to " + data)
-                self.buttonPins[i] = data;
+                self.buttonPins[i] = Number($(this).val());
+                self.fireStateChangedEvent();
             });
         }
         

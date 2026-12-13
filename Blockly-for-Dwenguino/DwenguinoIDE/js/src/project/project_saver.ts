@@ -41,9 +41,12 @@ export interface ProjectContent {
     board: string;
     socialRobotXml: string;
     cppCode: { filename: string; cppCode: string }[];
+    /** What the user set in each scenario, per scenario name (A11.5). */
+    scenarioSettings?: ScenarioSettings;
 }
 
 import type { DraftStore, StoredDraft } from "./draft_store";
+import type { ScenarioSettings } from "../../../../../shared/types/saved_state.types";
 import { newId } from "./new_id";
 
 export interface ProjectSaverOptions {

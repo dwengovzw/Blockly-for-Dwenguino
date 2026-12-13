@@ -36,7 +36,7 @@ class FileIOController {
         const input = document.createElement("input");
         input.type = "file";
         input.id = "fileInput";
-        input.accept = ".xml,.cpp,.ino,.h,.txt,text/*";
+        input.accept = ".dwengo,.xml,.cpp,.ino,.h,.txt,text/*";
         input.className = "file-drop__input";
         const zone = document.createElement("label");
         zone.htmlFor = input.id;
@@ -65,7 +65,7 @@ class FileIOController {
             if (!file) {
                 return;
             }
-            if (file.type.match(/text.*/) || /\.(cpp|ino|h|xml|txt)$/i.test(file.name)) {
+            if (file.type.match(/text.*/) || /\.(dwengo|cpp|ino|h|xml|txt)$/i.test(file.name)) {
                 const reader = new FileReader();
                 reader.onload = () => {
                     chosen = { filename: file.name, content: reader.result };

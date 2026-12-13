@@ -102,6 +102,11 @@ const SavedStateSchema = new Schema<ISavedStateDoc>({
     required: true,
     default: DEFAULT_BOARD
   },
+  // Per scenario name, what the user set in it (see ScenarioSettings). Checked by saveProgramBody.
+  scenarioSettings: {
+    type: Schema.Types.Mixed,
+    default: {}
+  },
   // Changes with every save; "" (and missing, for programs of before A11.4) until the first one.
   revision: {
     type: String,

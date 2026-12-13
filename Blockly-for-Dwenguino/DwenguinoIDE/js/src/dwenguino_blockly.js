@@ -10,6 +10,7 @@ import { renderCompileErrors } from './compile_errors/render_compile_errors.ts'
 import { ProjectSaver } from './project/project_saver.ts'
 import { DraftStore, sourceOf } from './project/draft_store.ts'
 import { openInAnotherWindow } from './project/project_lock.ts'
+import { toProjectFile, parseProjectFile, projectFileName, nameFromFile, isXmlWithRoot, PROJECT_FILE_EXTENSION } from './project/project_file.ts'
 import { ScenarioNames } from './simulation/dwenguino_simulation.js'
 import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
 
@@ -184,17 +185,7 @@ let DwenguinoBlockly = {
     //2) Using the drag and drop system.
     $("#db_menu_item_upload").on("click", function () {
       FileIOController.uploadTextFile().then(
-        (result) => {
-          if (DwenguinoBlockly.currentProgrammingContext === "blocks") {
-            DwenguinoBlockly.openBlocksFile(result.content, result.filename);
-          } else if (DwenguinoBlockly.currentProgrammingContext === "text") {
-            DwenguinoBlockly.textualEditor
-              .getEditorPane()
-              .openTab(result.content, result.filename);
-          } else {
-            console.error("Error uploading file");
-          }
-        },
+        (result) => DwenguinoBlockly.openFile(result.content, result.filename),
         (err) => {
           // Closing the dialog without a file is a normal choice.
           console.debug(err);
@@ -205,12 +196,9 @@ let DwenguinoBlockly = {
     // The save button (shown to a logged-in user) and Ctrl+S save the project.
     $("#db_menu_item_save").on("click", () => DwenguinoBlockly.saveProject());
 
-    // This code handles the download of the workspace to a local file.
-    // If this is run in the arduino ide, a filechooser is shown. (depricated and removed)
-    // If it is run in the browser, the document is downloaded using the name blocks.xml.
-    $("#db_menu_item_download").on("click", (e) => {
-      DwenguinoBlockly.downloadFileHandler();
-    });
+    // The download button gives the whole project as one file (A11.5). The blocks or a code file
+    // alone: "Export" in the project menu.
+    $("#db_menu_item_download").on("click", () => DwenguinoBlockly.downloadProject());
 
     // The cookie information stays reachable, so a choice about analytics can be changed later.
     $("#db_menu_item_cookies").on("click", () => {
@@ -419,14 +407,15 @@ let DwenguinoBlockly = {
   /** Shows the project's name and where it is kept, in the header and in the page's title. */
   renderProjectBar: function () {
     const bar = document.getElementById("db_project_bar");
-    if (!bar) {
-      return; // a read-only page
-    }
     const saver = DwenguinoBlockly.saver;
+    if (!bar || !saver) {
+      return; // a read-only page, or the page is still starting
+    }
     bar.name = saver.name;
     bar.status = saver.status;
     bar.detail = saver.failure ? DwengoUI.t(saver.failure) : "";
     bar.loggedIn = saver.loggedIn;
+    bar.view = DwenguinoBlockly.currentProgrammingContext;
     document.title = `${bar.displayName} – dwengo IDE`;
   },
   /** Tells the user that the save they asked for worked: the status in the header lights up. */
@@ -449,7 +438,8 @@ let DwenguinoBlockly = {
       "save": () => DwenguinoBlockly.saveProject(),
       "save-copy": () => DwenguinoBlockly.saveProjectAsNew(true),
       "rename": () => DwenguinoBlockly.renameProject(),
-      "download": () => DwenguinoBlockly.downloadFileHandler(),
+      "download": () => DwenguinoBlockly.downloadProject(),
+      "export": () => DwenguinoBlockly.downloadFileHandler(),
       "open-file": () => $("#db_menu_item_upload").trigger("click"),
     };
     if (actions[action]) {
@@ -550,6 +540,43 @@ let DwenguinoBlockly = {
     DwenguinoBlockly.drafts.openNext(id);
     return DwenguinoBlockly.leaveTo(DwenguinoBlockly.homeUrl());
   },
+  /** Downloads the whole project as one file (A11.5): what a save holds, with the project's name. */
+  downloadProject: function () {
+    const content = DwenguinoBlockly.projectContent();
+    if (!content) {
+      return;
+    }
+    const name = DwenguinoBlockly.saver.name;
+    DwenguinoBlockly.download(projectFileName(name), toProjectFile(content, name));
+    DwenguinoBlockly.logger.recordEvent(DwenguinoBlockly.logger.createEvent(EVENT_NAMES.downloadClicked, { project: true }));
+  },
+  /**
+   * Opens a file the user chose. What it is, is read from the file itself: a project, blocks, or
+   * else code (a tab in the code view).
+   */
+  openFile: function (text, filename) {
+    const project = parseProjectFile(text);
+    if (project) {
+      return DwenguinoBlockly.openProjectFile(project, filename);
+    }
+    const isProjectFile = (filename || "").toLowerCase().endsWith(PROJECT_FILE_EXTENSION);
+    if (!isProjectFile && isXmlWithRoot(text, "xml")) {
+      return DwenguinoBlockly.openBlocksFile(text, filename);
+    }
+    if (!isProjectFile && DwenguinoBlockly.currentProgrammingContext === "text") {
+      return DwenguinoBlockly.textualEditor.getEditorPane().openTab(text, filename);
+    }
+    DwenguinoBlockly.showNotificationModal(DwengoUI.t("openFileFailedTitle"), DwengoUI.t("openFileFailed"));
+  },
+  /** A project file becomes a project of its own in this window; the project that was open stays where it is kept. */
+  openProjectFile: function (project, filename) {
+    const id = DwenguinoBlockly.drafts.add(project.content, project.name || nameFromFile(filename));
+    if (!id) {
+      DwenguinoBlockly.showSaveFailure("saveFailedBrowser");
+      return;
+    }
+    DwenguinoBlockly.openDraft(id);
+  },
   /**
    * A file with blocks becomes a project of its own (A11.3): it does not replace the project that
    * is open, unless that is still empty and kept nowhere.
@@ -559,14 +586,13 @@ let DwenguinoBlockly = {
     try {
       xml = Blockly.utils.xml.textToDom(xmlText);
     } catch (e) {
-      console.error("The file does not hold blocks", e);
+      DwenguinoBlockly.showNotificationModal(DwengoUI.t("openFileFailedTitle"), DwengoUI.t("openFileFailed"));
       return;
     }
     const saver = DwenguinoBlockly.saver;
     const fileBoard = xml.getAttribute("board");
-    // The project is called after the file; "blocks" is the name of every download.
-    let name = (filename || "").replace(/\.[^.]*$/, "");
-    name = name === "blocks" ? "" : name;
+    // The project is called after the file.
+    const name = nameFromFile(filename);
     if (saver.target === "browser" && !saver.readDraft() && !saver.hasUnsavedChanges) {
       if (isBoardKey(fileBoard)) {
         DwenguinoBlockly.setCurrentBoard(fileBoard, true);
@@ -765,6 +791,7 @@ let DwenguinoBlockly = {
     }
     return DwenguinoBlockly.compilationPath;
   },
+  /** "Export" in the project menu: the blocks alone (blocks.xml), or in the code view the open code file. */
   downloadFileHandler: function () {
     let data = {};
     if (DwenguinoBlockly.currentProgrammingContext === "blocks") {
@@ -834,6 +861,8 @@ let DwenguinoBlockly = {
       board: DwenguinoBlockly.currentBoard,
       // The design also when another scenario is shown: a save without it would reset the robot.
       socialRobotXml: DwenguinoBlockly.socialRobotXml,
+      // What the user set in each scenario, also in those that are not shown.
+      scenarioSettings: DwenguinoBlockly.simulationEnvironment.getScenarioSettings(),
       cppCode: DwenguinoBlockly.textualEditor.getEditorPane().getCurrentTabData()
         .map((tabInfo) => ({ filename: tabInfo.title, cppCode: tabInfo.code })),
     };
@@ -887,6 +916,7 @@ let DwenguinoBlockly = {
     DwenguinoBlockly.textualEditor
       .getEditorPane()
       .markGeneratedCode(Blockly.Arduino.workspaceToCode(DwenguinoBlockly.workspace));
+    DwenguinoBlockly.simulationEnvironment.applyScenarioSettings(state.scenarioSettings);
     if (state.scenario) {
       // The social robot gets the project's design when it is shown: see syncSocialRobot.
       DwenguinoBlockly.simulationEnvironment.setCurrentScenario(
@@ -1562,8 +1592,8 @@ let DwenguinoBlockly = {
     }
 
     const t = DwengoUI.t;
-    DwenguinoBlockly.setActionLabel("db_menu_item_upload", t("loadBlocksFileTooltip"));
-    DwenguinoBlockly.setActionLabel("db_menu_item_download", t("saveBlocksFileTooltip"));
+    DwenguinoBlockly.setActionLabel("db_menu_item_upload", t("openFileTooltip"));
+    DwenguinoBlockly.setActionLabel("db_menu_item_download", t("downloadProjectTooltip"));
     DwenguinoBlockly.setActionLabel("db_menu_item_save", t("saveProjectToProfileTooltip"));
     DwenguinoBlockly.setActionLabel("db_menu_item_simulator", t("toggleSimulator"));
     DwenguinoBlockly.setActionLabel("db_menu_item_clear", t("compileEmptyProgram"));
@@ -1692,6 +1722,7 @@ let DwenguinoBlockly = {
     }
     $("#db_menu_item_simulator").prop("disabled", true);
     DwenguinoBlockly.currentProgrammingContext = "text";
+    DwenguinoBlockly.renderProjectBar(); // the menu's export entry follows the view
     document.getElementById("blocklyDiv").style.visibility = "hidden";
     document.getElementById("db_code_pane").style.visibility = "visible";
     if (closeCurrentTabs) {
@@ -1714,6 +1745,7 @@ let DwenguinoBlockly = {
   },
   switchToBlockly({saveState}) {
     DwenguinoBlockly.currentProgrammingContext = "blocks";
+    DwenguinoBlockly.renderProjectBar();
     document.getElementById("blocklyDiv").style.visibility = "visible";
     document.getElementById("db_code_pane").style.visibility = "hidden";
     // Ensure simulator is enabled for blockly view

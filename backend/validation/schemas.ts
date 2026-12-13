@@ -28,6 +28,13 @@ const codeTab = z.object({
     cppCode: longText,
 });
 
+/* What the user set in each scenario (ScenarioSettings): small, plain values under plain names. */
+const settingName = z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,49}$/);
+const plainValue = z.union([z.string().max(200), z.number().finite(), z.boolean()]);
+const scenarioSettings = z.record(settingName, z.record(settingName, z.union([plainValue, z.array(plainValue).max(50)]))
+    .refine((settings) => Object.keys(settings).length <= 50, "Too many settings"))
+    .refine((scenarios) => Object.keys(scenarios).length <= 20, "Too many scenarios");
+
 export const saveProgramBody = z.object({
     uuid: z.string().max(100).optional(),     // empty or missing: a new program
     name: z.string().max(200).optional(),
@@ -37,6 +44,7 @@ export const saveProgramBody = z.object({
     view: z.enum([ENVIRONMENT_VIEW.blocks, ENVIRONMENT_VIEW.text]).optional(),
     scenario: z.string().max(100).optional(),
     board: z.string().max(50).optional(),     // unknown boards become the default board
+    scenarioSettings: scenarioSettings.optional(), // left out by an IDE page of before A11.5: kept as it is
     lang: z.string().max(10).optional(),
     // An update only (A11.4). baseRevision: the revision the IDE's content is based on; left out
     // to save whatever the account has now. revision: the name the IDE gives this save.

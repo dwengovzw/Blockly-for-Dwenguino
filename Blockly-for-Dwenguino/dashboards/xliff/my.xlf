@@ -407,14 +407,6 @@
   <source>Blocks</source>
   <target>Blok</target>
 </trans-unit>
-<trans-unit id="loadBlocksFileTooltip">
-  <source>Load a blocks file you saved before</source>
-  <target>Muatkan fail blok yang disimpan sebelum ini</target>
-</trans-unit>
-<trans-unit id="saveBlocksFileTooltip">
-  <source>Save the blocks to a local file</source>
-  <target>Simpan blok ke file lokal</target>
-</trans-unit>
 <trans-unit id="toggleSimulator">
   <source>Toggle simulator view.</source>
   <target>Togol tampilan simulator.</target>
@@ -2549,9 +2541,6 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="sa0123c0c4123d4af">
   <source>Rename…</source>
 </trans-unit>
-<trans-unit id="s4d5f1f5e341eaf32">
-  <source>Download as a file</source>
-</trans-unit>
 <trans-unit id="seb8811ddf223746e">
   <source>Open a file…</source>
 </trans-unit>
@@ -2680,6 +2669,27 @@ Je probeert buiten het papier te tekenen</source>
 </trans-unit>
 <trans-unit id="sea2814caf2bc9fa1">
   <source>“<x id="0" equiv-text="${shown}"/>” is also open in another window of this browser. Work in one of the two: a change in one window does not show in the other.</source>
+</trans-unit>
+<trans-unit id="sddc377db40288108">
+  <source>Download project</source>
+</trans-unit>
+<trans-unit id="se0c0c9437e4bc854">
+  <source>Export this code file</source>
+</trans-unit>
+<trans-unit id="s38fb4de685ee848a">
+  <source>Export the blocks (blocks.xml)</source>
+</trans-unit>
+<trans-unit id="openFileTooltip">
+  <source>Open a file: a project, blocks or code</source>
+</trans-unit>
+<trans-unit id="downloadProjectTooltip">
+  <source>Download the project as a file</source>
+</trans-unit>
+<trans-unit id="openFileFailedTitle">
+  <source>The file could not be opened</source>
+</trans-unit>
+<trans-unit id="openFileFailed">
+  <source>This file holds no project and no blocks that the editor can read. A file with code can be opened in the code view.</source>
 </trans-unit>
 </body>
 </file>
