@@ -96,6 +96,7 @@
             loggedIn: "<%- loggedIn -%>",
             hostname: "<%- base_url -%>",
             savedProgramUUID: "<%= (typeof savedProgramUUID !== 'undefined') ? savedProgramUUID : undefined %>",
+            ownProgram: <%- (typeof ownProgram !== 'undefined' && ownProgram === false) ? 'false' : 'true' %>,
             editorState: <%- (typeof editorState !== 'undefined') ? editorState : undefined %>
         }
     </script>

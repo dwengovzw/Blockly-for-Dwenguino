@@ -2105,10 +2105,6 @@ Je probeert buiten het papier te tekenen</source>
   <source>Save your project to your profile.</source>
   <target>Sla je project op in je account.</target>
 </trans-unit>
-<trans-unit id="saveProjectToProfileFailed">
-  <source>Saving project to profile failed. Are you logged in?</source>
-  <target>Het opslaan van het project is mislukt. Ben je ingelogd?</target>
-</trans-unit>
 <trans-unit id="saveProjectToProfileFailedTitle">
   <source>Saving failed</source>
   <target>Opslaan mislukt</target>
@@ -3181,6 +3177,30 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="sfa4c943d573358f5">
   <source>Shared Portfolios</source>
   <target>Gedeelde portfolio's</target>
+</trans-unit>
+<trans-unit id="saveFailedOffline">
+  <source>The server could not be reached. Check your internet connection and try again.</source>
+  <target>De server is niet bereikbaar. Controleer je internetverbinding en probeer opnieuw.</target>
+</trans-unit>
+<trans-unit id="saveFailedLoggedOut">
+  <source>You are no longer logged in. Log in again in another browser tab, then save again here.</source>
+  <target>Je bent niet meer ingelogd. Log opnieuw in in een ander tabblad van je browser en sla daarna hier opnieuw op.</target>
+</trans-unit>
+<trans-unit id="saveFailedRejected">
+  <source>The server could not save your project. Try again later, or download your work as a file.</source>
+  <target>De server kon je project niet opslaan. Probeer het later opnieuw, of download je werk als bestand.</target>
+</trans-unit>
+<trans-unit id="saveCopyToProfile">
+  <source>Save a copy to your profile</source>
+  <target>Een kopie opslaan in je account</target>
+</trans-unit>
+<trans-unit id="savingChanges">
+  <source>Your changes are being saved…</source>
+  <target>Je wijzigingen worden opgeslagen…</target>
+</trans-unit>
+<trans-unit id="saveStatusNotYours">
+  <source>This project belongs to someone else, so your changes are not saved. Use the save button to save a copy in your own profile.</source>
+  <target>Dit project is van iemand anders, dus je wijzigingen worden niet opgeslagen. Gebruik de knop Opslaan om een kopie in je eigen account op te slaan.</target>
 </trans-unit>
 </body>
 </file>

@@ -230,6 +230,19 @@ describe('portfolio items', () => {
         expect((await as(bob).get(`/savedstates/open?uuid=${uuid}`)).status).toBe(403);
         expect((await as(bob).get('/savedstates/open?uuid=no-such-program')).status).toBe(404);
     });
+
+    it('lets someone a portfolio is shared with save a copy of its program, not the program itself (A11.1)', async () => {
+        const item = (await as(alice).put(`/portfolio/${alicePortfolio.uuid}/createItem`, { __t: 'BlocklyProgram', name: 'prog' })).body;
+        const uuid = item.savedState.uuid;
+        expect((await as(alice).get(`/savedstates/open?uuid=${uuid}`)).text).toContain('ownProgram: true');
+        expect((await as(tess).get(`/savedstates/open?uuid=${uuid}`)).text).toContain('ownProgram: false');
+        const changed = { name: 'x', blocklyXml: '<xml></xml>', cppCode: [], view: 'blocks', scenario: 'wall', board: 'dwenguino' };
+        expect((await as(tess).post('/savedstates/save', { ...changed, uuid })).status).toBe(403);
+        expect((await ctx.SavedState.findOne({ uuid }))?.scenario).not.toBe('wall');
+        const copy = await as(tess).post('/savedstates/save', { ...changed, name: 'My copy' });
+        expect(copy.status).toBe(302);
+        expect(await ctx.SavedState.countDocuments({ user: tess._id, name: 'My copy' })).toBe(1);
+    });
 });
 
 describe('public user info', () => {

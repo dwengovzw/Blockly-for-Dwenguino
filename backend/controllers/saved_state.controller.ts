@@ -55,15 +55,20 @@ class SavedStateController {
 
     /**
      * Saves a program of the user. The IDE depends on the answers:
-     * - an update: 200, or 204 when the program no longer exists (the IDE then offers to save it anew);
+     * - an update: 200, or 204 when the program no longer exists (the IDE then offers to save it anew).
+     *   A program of someone else gives 403: the IDE saves a copy instead (it opens such a program
+     *   with ownProgram false);
      * - a new program: 302 with {redirectUrl}, the address where the IDE opens it.
      */
     static async save(req: Request, res: Response){
         const fields = programFields(req.body)
         if (req.body.uuid){
-            // TODO: a program in a portfolio can also be edited by others who can open it (cfr. open route)
-            const prog = await SavedState.findOneAndUpdate({uuid: String(req.body.uuid), user: req.user._id}, fields)
+            const uuid = String(req.body.uuid)
+            const prog = await SavedState.findOneAndUpdate({uuid, user: req.user._id}, fields)
             if (!prog){
+                if (await SavedState.exists({uuid})){
+                    throw forbidden("This program belongs to someone else")
+                }
                 return res.status(204).end()
             }
             return res.status(200).json({message: "Saved program"})
@@ -116,6 +121,7 @@ class SavedStateController {
             startblock_xml: "", // No start code in editor, this is set using the savedState
             res: res, 
             savedProgramUUID: uuid,
+            ownProgram: String(savedState.user) === String(req.user._id),
             editorState: editorState,
             includeEmptyProgram: false,
             loggedIn: true,

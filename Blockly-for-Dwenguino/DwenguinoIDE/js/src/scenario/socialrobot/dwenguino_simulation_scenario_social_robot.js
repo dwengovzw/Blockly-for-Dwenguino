@@ -426,9 +426,8 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
     this.simulationComponentsMenu.resetButtons()
     this.clearRobot();
 
-    var childCount = data.childNodes.length;
-    for (var i = 0; i < childCount; i++) {
-      var xmlChild = data.childNodes[i];
+    // Elements only: the server's empty design has line breaks between its tags.
+    for (const xmlChild of Array.from(data.children)) {
       let type = xmlChild.getAttribute('Type');
       if(type !== 'background'){
         this.robotComponentsFactory.addRobotComponentFromXml(xmlChild);

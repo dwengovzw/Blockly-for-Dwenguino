@@ -117,6 +117,9 @@ img, svg {
 .ide-saved-status.unsaved {
     color: var(--dwengo-warning-text);
 }
+.ide-saved-status.failed {
+    color: var(--dwengo-error);
+}
 
 /* Actions */
 .ide-actions {
