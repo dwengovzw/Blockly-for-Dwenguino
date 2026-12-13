@@ -1,7 +1,10 @@
 # CI (REFACTORING_PLAN.md, B1): build and test every push to develop or unified and every pull request.
 #
-# It only reads the repository and reports a check. It builds no image and deploys nothing, so it
-# runs next to the Jenkins jobs without touching them.
+# The first job only reads the repository and reports a check. It builds no image and deploys
+# nothing, so it runs next to the Jenkins jobs without touching them.
+#
+# The second job merges one kind of pull request by itself: Dependabot's weekly updates of the
+# build and test tools (B3, .github/dependabot.yml).
 #
 # The actions are pinned to a commit; the comment behind each names the release.
 name: CI
@@ -75,3 +78,50 @@ jobs:
       # Without the compile test: that needs the toolchains and runs against the image (B2).
       - name: Smoke test in a browser
         run: npm run test-smoke
+
+  # Dependabot's "tooling" pull request is merged here when the job above passed. Anything else
+  # is left for a person: another group, a major update, a change to package.json, or a pull
+  # request that someone pushed to.
+  # This job has write access, so it runs no code from the repository or its packages.
+  merge-tooling-updates:
+    name: Merge tooling updates
+    needs: build-and-test
+    if: >-
+      github.event_name == 'pull_request'
+      && github.repository == 'dwengovzw/Blockly-for-Dwenguino'
+      && github.event.pull_request.base.ref == 'develop'
+      && github.event.pull_request.user.login == 'dependabot[bot]'
+      && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      # Reads Dependabot's own description of the update from its commit, and checks that the
+      # commit is Dependabot's.
+      - name: Read what the pull request updates
+        id: update
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - name: Merge when it is the tooling group and only the lock file changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GROUP: ${{ steps.update.outputs.dependency-group }}
+          UPDATE_TYPE: ${{ steps.update.outputs.update-type }}
+        run: |
+          files=$(gh pr view "$PR_URL" --json files --jq '[.files[].path] | sort | join(" ")')
+          if [ "$GROUP" != tooling ] || [ "$UPDATE_TYPE" = version-update:semver-major ] || [ "$files" != package-lock.json ]; then
+            echo "Left for a person. Group: ${GROUP:-none}, update: ${UPDATE_TYPE:-unknown}, files: $files" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Only the commit that was tested.
+          gh pr merge "$PR_URL" --merge --delete-branch --match-head-commit "$HEAD_SHA"
+          echo "Merged $PR_URL" | tee -a "$GITHUB_STEP_SUMMARY"
+          # GitHub starts no workflow for a merge that a workflow did, so the image of develop
+          # is started here.
+          gh workflow run image.yml --repo "$GITHUB_REPOSITORY" --ref develop \
+            || echo "::warning::The image build for develop could not be started. Start the Image workflow by hand."

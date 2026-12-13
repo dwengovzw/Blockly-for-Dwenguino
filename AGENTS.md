@@ -59,7 +59,9 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
   `npm run test-frontend -- -u` and review the diff) · browser smoke test: `npm run test-smoke` (needs the builds).
 - **CI:** `.github/workflows/ci.yml` runs the builds and tests above on every push to `develop` or `unified` and on
   every pull request. `image.yml` builds the Docker image on a push to those branches, runs the smoke test
-  against it (`tests/smoke/run_against_image.sh <image>`, also usable locally) and pushes it to GHCR. Jenkins
+  against it (`tests/smoke/run_against_image.sh <image>`, also usable locally) and pushes it to GHCR. Dependabot
+  (`.github/dependabot.yml`) proposes dependency updates on `develop`; CI merges only its `tooling` group itself.
+  A new build or test tool belongs in that group's patterns. Jenkins
   (repo `ci_setup`) still builds its own image and deploys; both run side by side until Part B of the plan is finished.
 - **Git:** default branch `unified`; active dev on `develop`.
 

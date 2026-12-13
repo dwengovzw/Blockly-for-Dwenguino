@@ -12,6 +12,9 @@
 # The weekly run rebuilds unified from nothing, so the updates of the base image and of its
 # packages arrive without a change in this repository. The schedule only runs from the default
 # branch (unified).
+#
+# It can also be started by hand or by another workflow: CI does that after it merged a pull
+# request with tooling updates (B3).
 name: Image
 
 on:
@@ -20,6 +23,11 @@ on:
   schedule:
     - cron: "23 3 * * 1" # Mondays, 03:23 UTC
   workflow_dispatch:
+    inputs:
+      fresh:
+        description: Build from nothing (reuse no layers of the previous image)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -77,18 +85,18 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
 
-      # A push reuses the layers of the branch's previous image that did not change, such as the
+      # The layers of the branch's previous image that did not change are reused, such as the
       # compile toolchains (2.7 GB): that saves the download and the space in the registry.
-      # The weekly run and a run started by hand reuse nothing.
+      # The weekly run reuses nothing, and neither does a run started with "fresh".
       - name: Build the image
         env:
           SHA_TAG: ${{ steps.tags.outputs.sha }}
           BRANCH_TAG: ${{ steps.tags.outputs.branch }}
-          EVENT: ${{ github.event_name }}
+          FRESH: ${{ github.event_name == 'schedule' || inputs.fresh == true }}
           SOURCE: ${{ github.server_url }}/${{ github.repository }}
         run: |
           cache=(--no-cache)
-          if [ "$EVENT" = push ] && docker pull --quiet "$IMAGE:$BRANCH_TAG"; then
+          if [ "$FRESH" != true ] && docker pull --quiet "$IMAGE:$BRANCH_TAG"; then
             cache=(--cache-from "$IMAGE:$BRANCH_TAG")
           fi
           docker build --pull "${cache[@]}" \

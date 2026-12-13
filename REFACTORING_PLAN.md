@@ -54,8 +54,9 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. A10.5 (one way to handle a request) ✅ done, on `develop`. A10.6 (request bodies) ✅ done, on `develop`. A10.7 (one OAuth flow) ✅ done in code, on `develop`; logging in with all three providers still has to be tried on staging. A10.8 (event names) ✅ one list, on `develop`; whether logs carry the user is still the research team's decision, until then they stay anonymous. A10.9 (type checker) ✅ `noImplicitAny` on, on `develop`; `strict` is a later step. A10.10 (Express 5) ✅ done, on `develop`. A10.11 (server packages only in the image) ✅ done, on `develop`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | A11 Projects and saving | Audited 13 December. A11.1 (save bugs that need no design choice) ✅ done, on `develop`. A11.2 (the project's name, status and menu in the header) ✅ done, on `develop`. A11.3 (one draft per window, kept 30 days) ✅ done, on `develop`. A11.4 (two windows on one project cannot overwrite each other unnoticed) ✅ done, on `develop`. A11.5 (scenario settings saved, the project as one file) ✅ done, on `develop`. **A11 is complete.** |
 | B1 | ✅ Done, on `develop`: `.github/workflows/ci.yml`. The first run on GitHub (13 December) passed in under 2 minutes. Not yet on `unified`. Jenkins is unchanged (see "Jenkins and GitHub Actions side by side" in Part B). |
-| B2 | Workflow `.github/workflows/image.yml` written, on `develop`. The image built from it passes the smoke test on a developer machine; it has not run on GitHub yet. |
-| B3–B5 | Not started. Bridge until B5, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
+| B2 | ✅ Done, on `develop`: `.github/workflows/image.yml`. The first run on GitHub (13 December) built the image, passed the smoke test with compiling and pushed `ghcr.io/dwengovzw/blockly:develop` (private) in 7 minutes. Not yet on `unified`, so no `:prod` image and no weekly rebuild yet. Open: a rule for removing old `:sha-` tags. |
+| B3 | Written, on `develop`: `.github/dependabot.yml` (Dependabot) and the job in `ci.yml` that merges the tooling updates. **Not active:** GitHub reads the file from `unified` only. The merge job has not seen a real pull request yet. |
+| B4–B5 | Not started. Bridge until B5, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
 
 Outside this plan: Dwenguino V3 (ESP32-S3) support, on `develop` and `unified`. The image also compiles for the V3, which makes it
@@ -1147,6 +1148,35 @@ After B2 the image never contains `.env`. Secrets are passed at runtime with `en
 > - **Not done yet: removing old `:sha-` tags.** Every push adds one. Decide on a rule (for example: keep the
 >   last 20) once the size per push is known.
 
+> **B3 (13 December):** Dependabot, with `.github/dependabot.yml` and the job `merge-tooling-updates` in `ci.yml`.
+> - **Dependabot, not Renovate** (decided 13 December): it is part of GitHub, so nothing is installed and no
+>   outside party gets write access. The price is that it does not merge by itself; the job in `ci.yml` does.
+> - **Every Monday, on `develop`**, and no release younger than 7 days:
+>
+>   | Group | What | Minor and patch |
+>   |---|---|---|
+>   | `tooling` | Build and test tools: Babel, webpack and its loaders, TypeScript, Jest, Puppeteer, the type packages (57 packages) | **Merged automatically** when CI passes |
+>   | `browser` | The other development packages: what ends up in the bundles (Blockly, Lit, Vaadin, Monaco, …; 42 packages) | One pull request to review |
+>   | `server` | `dependencies`: the packages of the running server (12 packages) | One pull request to review |
+>   | `actions` | The actions in `.github/workflows` | One pull request to review |
+>
+>   A major update comes as a pull request of its own.
+> - **"Dev-dependency updates" in the row above means the `tooling` group.** Since A10.11 the libraries in the
+>   bundles are development packages too, and those go to pupils' browsers: they are not merged unseen.
+>   To widen it, move patterns from `browser` to `tooling` in `dependabot.yml`.
+> - **The job merges only when all of this holds:** the tests of that same commit passed; the pull request is
+>   Dependabot's and nobody else pushed to it; it is the `tooling` group; no major update is in it; and
+>   `package-lock.json` is the only changed file (`package.json` changes only for an update outside the allowed
+>   range). Anything else is left open, with the reason in the run's summary.
+> - **After a merge the job starts the image build** (`image.yml`) for `develop`: GitHub starts no workflow for
+>   a merge that a workflow did. Jenkins gets its webhook as for any push.
+> - **Not for the Docker base image.** `node:24-bookworm` is a moving tag that the weekly rebuild follows (B2);
+>   a new Node major is a deliberate change.
+> - **To switch it on:** put `.github/dependabot.yml` on `unified`. It is a commit of its own, so it can be
+>   cherry-picked. Dependabot then runs at once and after that every Monday.
+> - **Security updates** are a separate setting of the repository and always target `unified`; the alerts
+>   GitHub reports at a push are about `unified`, which is behind `develop`.
+
 ## Jenkins and GitHub Actions side by side (until B5)
 
 Jenkins keeps doing everything it does today until the new pipeline has proven itself. B1–B4 are built so
@@ -1171,8 +1201,9 @@ Rules while both run:
 - **The schedule (weekly rebuild) and the dependency updates (B3) only work from the default branch**,
   `unified`. They start when `develop` is merged into `unified`; until then only pushes and pull requests
   start a run.
-- **B3 comes after B1 has been green for a while:** it merges on the word of the checks. Every merge
-  into `develop` also starts Jenkins' Dev build, which is why the updates are grouped per week.
+- **B3 merges on the word of the checks**, so it merges only the build and test tools by itself, and only
+  into `develop`. Every merge into `develop` also starts Jenkins' Dev build, which is why the updates are
+  grouped per week.
 - **B4 deploys by pulling.** GitHub's runners cannot log in to the CI server, so the server fetches the
   `:develop` image itself. The site Jenkins deploys stays where it is.
 
