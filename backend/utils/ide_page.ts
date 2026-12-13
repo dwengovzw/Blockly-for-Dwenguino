@@ -23,12 +23,14 @@ interface IdePageOptions {
     /** Start with the setup/loop block when there are no blocks. */
     includeEmptyProgram?: boolean,
     loggedIn?: boolean,
+    /** The logged-in user's key for the drafts in the browser (utils/user_key.ts); "" for a visitor. */
+    userKey?: string,
     /** A code from shared/constants/languages.ts: picks the page's translation files. */
     lang?: string,
 }
 
 export function renderIdePage({startblock_xml, res, view = "index.ejs", savedProgramUUID = "", ownProgram = true, hidebutton = false,
-                               editorState = null, includeEmptyProgram = false, loggedIn = false, lang = DEFAULT_LANGUAGE}: IdePageOptions) {
+                               editorState = null, includeEmptyProgram = false, loggedIn = false, userKey = "", lang = DEFAULT_LANGUAGE}: IdePageOptions) {
     let blocks_xml = typeof startblock_xml === "string" ? querystring.unescape(startblock_xml) : "";
     if (!blocks_xml && includeEmptyProgram){
         blocks_xml = EMPTY_PROGRAM_XML
@@ -43,6 +45,7 @@ export function renderIdePage({startblock_xml, res, view = "index.ejs", savedPro
         ownProgram: ownProgram,
         hidebutton: hidebutton,
         loggedIn: loggedIn,
+        userKey: /^[0-9a-f]*$/.test(userKey) ? userKey : "", // printed in a script: hex only
         editorState: editorState ? jsonForInlineScript(editorState) : "''",
         nonce: crypto.randomBytes(32).toString('hex'),
         lang: lang,

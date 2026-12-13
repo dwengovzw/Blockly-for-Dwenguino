@@ -3,15 +3,20 @@
  */
 // Where the IDE's project is kept and when it is saved (A11.1, A11.2).
 import { describe, expect, it, jest } from "@jest/globals";
-import { ProjectSaver, DRAFT_KEY } from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/project/project_saver.ts";
+import { ProjectSaver } from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/project/project_saver.ts";
+import { DraftStore, DRAFT_PREFIX } from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/project/draft_store.ts";
+import { memoryStorage } from "./memory_storage.js";
 
 const content = (blocks = "<xml/>") => ({ blocklyXml: blocks, view: "blocks", scenario: "moving", board: "dwenguino", socialRobotXml: "", cppCode: [] });
 const answer = (status, body = {}) => ({ status, json: async () => body });
 
-function memoryStorage(initial = {}) {
-    const items = { ...initial };
-    return { items, getItem: (k) => (k in items ? items[k] : null), setItem: (k, v) => { items[k] = v; }, removeItem: (k) => { delete items[k]; } };
+/** The drafts of a browser with these drafts in it, as {id: draft}. */
+function draftsOf(stored = {}, user = "") {
+    const local = memoryStorage(Object.fromEntries(Object.entries(stored).map(([id, draft]) => [DRAFT_PREFIX + id, JSON.stringify({ id, updatedAt: Date.now(), ...draft })])));
+    const session = memoryStorage(Object.keys(stored).length ? { "dwengo.draft": Object.keys(stored)[0] } : {});
+    return { local, drafts: new DraftStore({ local, session, user }) };
 }
+const storedDrafts = (local) => Object.keys(local.items).filter((key) => key.startsWith(DRAFT_PREFIX)).map((key) => JSON.parse(local.items[key]));
 
 /** A saver with a project the test can change, a fake server and a fake storage. */
 function setup(options = {}, answers = []) {
@@ -22,18 +27,18 @@ function setup(options = {}, answers = []) {
         if (next instanceof Error) throw next;
         return typeof next === "function" ? next() : next;
     });
-    const storage = options.storage ?? memoryStorage();
+    const drafts = "drafts" in options ? options.drafts : draftsOf().drafts;
     const redirect = jest.fn();
     const onChange = jest.fn();
     const onSaved = jest.fn();
     const confirmResave = jest.fn(() => true);
     const saver = new ProjectSaver({
         hostname: "http://ide", loggedIn: true, uuid: "abc", ownProject: true, name: "My project", language: "nl",
-        getContent: () => project.content, fetch, redirect, onChange, onSaved, confirmResave, ...options, storage,
+        getContent: () => project.content, fetch, redirect, onChange, onSaved, confirmResave, ...options, drafts,
     });
     const sent = (call = fetch.mock.calls.length - 1) => JSON.parse(fetch.mock.calls[call][1].body);
     const change = (blocks) => { project.content = content(blocks); saver.markChanged(); };
-    return { saver, project, fetch, storage, redirect, onChange, onSaved, confirmResave, sent, change };
+    return { saver, project, fetch, drafts, redirect, onChange, onSaved, confirmResave, sent, change };
 }
 
 describe("where a project is kept", () => {
@@ -176,13 +181,13 @@ describe("a project in the account", () => {
         expect(fetch.mock.calls[0][1].keepalive).toBe(false);
     });
 
-    it("leaves the browser's draft alone", async () => {
-        const storage = memoryStorage({ [DRAFT_KEY]: JSON.stringify({ blocklyXml: "<xml>draft</xml>", name: "Draft" }) });
-        const { saver, change } = setup({ storage });
+    it("leaves the drafts in the browser alone", async () => {
+        const { local, drafts } = draftsOf({ d1: { blocklyXml: "<xml>draft</xml>", name: "Draft" } });
+        const { saver, change } = setup({ drafts });
         saver.finishLoading();
         change("<xml>1</xml>");
         await saver.autosave();
-        expect(JSON.parse(storage.items[DRAFT_KEY]).name).toBe("Draft");
+        expect(storedDrafts(local)).toMatchObject([{ name: "Draft", blocklyXml: "<xml>draft</xml>" }]);
     });
 });
 
@@ -190,48 +195,44 @@ describe("a draft in the browser", () => {
     const draft = { loggedIn: false, uuid: "", name: "" };
 
     it("writes a change to the browser, with the project's name", async () => {
-        const { saver, change, storage, fetch } = setup(draft);
+        const { local, drafts } = draftsOf();
+        const { saver, change, fetch } = setup({ ...draft, drafts });
         saver.finishLoading();
         expect(await saver.autosave()).toBe("skipped");
-        expect(storage.items[DRAFT_KEY]).toBeUndefined();
+        expect(storedDrafts(local)).toEqual([]);
         change("<xml>1</xml>");
         expect(await saver.rename("Lights")).toBe("");
         change("<xml>2</xml>");
         expect(await saver.autosave()).toBe("draft");
-        expect(JSON.parse(storage.items[DRAFT_KEY])).toMatchObject({ blocklyXml: "<xml>2</xml>", name: "Lights", uuid: "" });
+        expect(storedDrafts(local)).toMatchObject([{ blocklyXml: "<xml>2</xml>", name: "Lights" }]);
         expect(saver.readDraft().name).toBe("Lights");
         expect(fetch).not.toHaveBeenCalled();
     });
 
     it("writes the draft when the page is left, without a question", () => {
-        const { saver, change, storage } = setup(draft);
+        const { local, drafts } = draftsOf();
+        const { saver, change } = setup({ ...draft, drafts });
         saver.finishLoading();
         change("<xml>1</xml>");
         expect(saver.leaving()).toBe(false);
-        expect(JSON.parse(storage.items[DRAFT_KEY]).blocklyXml).toBe("<xml>1</xml>");
+        expect(storedDrafts(local)[0].blocklyXml).toBe("<xml>1</xml>");
     });
 
     it("asks before leaving when the browser cannot keep the draft", () => {
-        const storage = { getItem: () => null, removeItem: () => {}, setItem: () => { throw new Error("QuotaExceededError"); } };
-        const { saver, change } = setup({ ...draft, storage });
+        const local = { length: 0, key: () => null, getItem: () => null, removeItem: () => {}, setItem: () => { throw new Error("QuotaExceededError"); } };
+        const { saver, change } = setup({ ...draft, drafts: new DraftStore({ local, session: memoryStorage(), user: "" }) });
         saver.finishLoading();
         change("<xml>1</xml>");
         expect(saver.leaving()).toBe(true);
     });
 
-    it("reads an old draft without the name 'no name', and survives a broken one", () => {
-        expect(setup({ ...draft, storage: memoryStorage({ [DRAFT_KEY]: JSON.stringify({ blocklyXml: "<xml/>", name: "no name" }) }) }).saver.readDraft().name).toBe("");
-        expect(setup({ ...draft, storage: memoryStorage({ [DRAFT_KEY]: "{not json" }) }).saver.readDraft()).toBeNull();
-        expect(setup(draft).saver.hasDraft()).toBe(false);
-    });
-
     it("becomes a project in the account: the draft is removed and the page goes to the project", async () => {
-        const storage = memoryStorage({ [DRAFT_KEY]: "{}" });
-        const { saver, sent, redirect } = setup({ loggedIn: true, uuid: "", name: "", storage }, [answer(302, { redirectUrl: "http://ide/savedstates/open?uuid=new" })]);
+        const { local, drafts } = draftsOf({ d1: { blocklyXml: "<xml/>", name: "" } }, "user1");
+        const { saver, sent, redirect } = setup({ loggedIn: true, uuid: "", name: "", drafts }, [answer(302, { redirectUrl: "http://ide/savedstates/open?uuid=new" })]);
         saver.finishLoading();
         expect(await saver.saveAsNew(" Lights ")).toBe("redirected");
         expect(sent()).toMatchObject({ uuid: "", name: "Lights" });
-        expect(storage.items[DRAFT_KEY]).toBeUndefined();
+        expect(storedDrafts(local)).toEqual([]);
         expect(redirect).toHaveBeenCalledWith("http://ide/savedstates/open?uuid=new");
         expect(saver.hasUnsavedChanges).toBe(false);
     });
@@ -241,6 +242,15 @@ describe("a draft in the browser", () => {
         saver.finishLoading();
         expect(await saver.saveAsNew("x")).toBe("skipped");
         expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it("keeps nothing on a page without drafts (a read-only page), and never asks", async () => {
+        const { saver, change } = setup({ ...draft, drafts: undefined });
+        saver.finishLoading();
+        change("<xml>1</xml>");
+        expect(saver.hasUnsavedChanges).toBe(false);
+        expect(await saver.autosave()).toBe("skipped");
+        expect(saver.leaving()).toBe(false);
     });
 });
 
@@ -258,13 +268,13 @@ describe("a project of someone else", () => {
         expect(saver.leaving()).toBe(true);
     });
 
-    it("can be saved as a copy, which leaves the browser's draft alone", async () => {
-        const storage = memoryStorage({ [DRAFT_KEY]: "{}" });
-        const { saver, sent, redirect } = setup({ ...theirs, storage }, [answer(302, { redirectUrl: "http://ide/copy" })]);
+    it("can be saved as a copy, which leaves the drafts in the browser alone", async () => {
+        const { local, drafts } = draftsOf({ d1: { name: "Draft" } });
+        const { saver, sent, redirect } = setup({ ...theirs, drafts }, [answer(302, { redirectUrl: "http://ide/copy" })]);
         saver.finishLoading();
         expect(await saver.saveAsNew("My copy")).toBe("redirected");
         expect(sent()).toMatchObject({ uuid: "", name: "My copy" });
-        expect(storage.items[DRAFT_KEY]).toBe("{}");
+        expect(storedDrafts(local)).toMatchObject([{ name: "Draft" }]);
         expect(redirect).toHaveBeenCalledWith("http://ide/copy");
     });
 });

@@ -1,20 +1,23 @@
 /**
- * The dialogs of the project menu (REFACTORING_PLAN.md A11.2). The IDE reaches them through
+ * The dialogs of the project menu (REFACTORING_PLAN.md A11.2, A11.3). The IDE reaches them through
  * window.DwengoUI (see ./index.ts).
  */
 import "@vaadin/text-field";
 import type { TextField } from "@vaadin/text-field";
-import { html, nothing } from "lit";
 import { msg, str } from "@lit/localize";
-import { showDialog } from "../util/dialog";
+import { html, nothing, render } from "lit";
+import { confirmDialog, showDialog } from "../util/dialog";
 import { getLocale } from "../../localization/localization";
 
 /** The longest name the server takes (renameProgramBody in backend/validation/schemas.ts). */
 const MAX_NAME_LENGTH = 200;
 
 export interface ProjectNameOptions {
-    /** "save": a draft becomes a project in the account. "copy": a copy of the open project. */
-    kind: "save" | "copy" | "rename";
+    /**
+     * "save": a draft becomes a project in the account. "offer": the same, proposed to a user who
+     * logged in with a draft from before. "copy": a copy of the open project.
+     */
+    kind: "save" | "offer" | "copy" | "rename";
     /** The project's name now; "" when it has none. */
     name: string;
 }
@@ -27,6 +30,7 @@ export async function askProjectName(options: ProjectNameOptions): Promise<strin
     const untitled = msg("Untitled project");
     const texts = {
         save: { title: msg("Save in your account"), confirm: msg("Save"), value: options.name },
+        offer: { title: msg("Save in your account?"), confirm: msg("Save"), value: options.name },
         copy: { title: msg("Save a copy in your account"), confirm: msg("Save a copy"), value: msg(str`Copy of ${options.name || untitled}`) },
         rename: { title: msg("Rename project"), confirm: msg("Rename"), value: options.name },
     }[options.kind];
@@ -37,13 +41,21 @@ export async function askProjectName(options: ProjectNameOptions): Promise<strin
     field.value = texts.value.slice(0, MAX_NAME_LENGTH);
     field.maxlength = MAX_NAME_LENGTH;
     field.style.width = "100%";
+    const body = document.createElement("div");
+    if (options.kind === "offer") {
+        const intro = document.createElement("p");
+        intro.style.marginTop = "0";
+        intro.textContent = msg("This project was made before you logged in and is only kept in this browser. Save it in your account to keep it and to open it on another computer.");
+        body.append(intro);
+    }
+    body.append(field);
     const dialog = showDialog({
         id: "project-name-dialog",
         title: texts.title,
-        body: field,
+        body,
         width: "28rem",
         buttons: [
-            { label: msg("Cancel"), value: "cancel", theme: "tertiary" },
+            { label: options.kind === "offer" ? msg("Not now") : msg("Cancel"), value: "cancel", theme: "tertiary" },
             { label: texts.confirm, value: "confirm", theme: "primary" },
         ],
     });
@@ -72,95 +84,165 @@ interface SavedProjectInfo {
     savedAt: string;
 }
 
-/**
- * Shows the user's saved projects. Resolves to the uuid of the chosen one, or null.
- * @param currentUuid the project that is open in this window, shown as such
- */
-export async function chooseSavedProject(currentUuid = ""): Promise<string | null> {
-    let projects: SavedProjectInfo[] | null = null;
+/** A project that is only kept in this browser (DwenguinoIDE project/draft_store.ts). */
+export interface DraftInfo {
+    id: string;
+    /** "" when it has none. */
+    name: string;
+    /** Time of the last change, in milliseconds. */
+    updatedAt: number;
+}
+
+export interface ChooseProjectOptions {
+    /** The browser's projects that this window can open: not its own, not those open in another window. */
+    drafts: DraftInfo[];
+    loggedIn: boolean;
+    /** The account project that is open in this window, shown as such. */
+    currentUuid?: string;
+    /**
+     * True at the start of a new window: the dialog proposes to go on with one of the browser's
+     * projects, and closing it starts a new one.
+     */
+    offer?: boolean;
+    /** Removes a draft from the browser, after the user confirmed. */
+    deleteDraft(id: string): void;
+}
+
+/** A draft of this browser, a project of the account, or nothing. */
+export type ProjectChoice = { draft: string } | { uuid: string } | null;
+
+async function savedProjects(): Promise<SavedProjectInfo[] | null> {
     try {
         const response = await fetch(`${globalSettings.hostname}/savedstates/all`);
         if (response.status === 200) {
-            projects = ((await response.json()) as SavedProjectInfo[]).sort((a, b) => Date.parse(b.savedAt) - Date.parse(a.savedAt));
+            return ((await response.json()) as SavedProjectInfo[]).sort((a, b) => Date.parse(b.savedAt) - Date.parse(a.savedAt));
         }
     } catch {
-        projects = null;
+        // No connection: the caller says so.
     }
-    const when = (savedAt: string) =>
-        new Date(Date.parse(savedAt)).toLocaleDateString(getLocale(), { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "numeric" });
-    const manageUrl = `${globalSettings.hostname}/dashboard/savedstates?lang=${getLocale()}`;
-    const dialog = showDialog({
-        id: "open-project-dialog",
-        title: msg("Open project"),
-        width: "36rem",
-        buttons: [{ label: msg("Cancel"), value: "cancel", theme: "tertiary" }],
-        body: html`
-            <style>
-                .project-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; max-height: 55vh; overflow-y: auto; }
-                .project-list button { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; width: 100%;
-                    min-height: var(--dwengo-touch-target, 44px); padding: 0 var(--dwengo-space-m, 12px); border: none;
-                    border-radius: var(--dwengo-radius-m, 8px); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
-                .project-list button:hover, .project-list button:focus-visible { background: var(--dwengo-green-light, #eef6e6); outline: none; }
-                .project-list button:focus-visible { box-shadow: inset 0 0 0 2px var(--dwengo-primary, #4e7d24); }
-                .project-list button[disabled] { cursor: default; color: var(--dwengo-text-secondary, #56614b); background: none; }
-                .project-list .project-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-                .project-list .project-date { flex: 0 0 auto; color: var(--dwengo-text-secondary, #56614b); font-size: var(--dwengo-font-size-s, 0.875rem); }
-                .project-manage { margin: var(--dwengo-space-m, 12px) 0 0; font-size: var(--dwengo-font-size-s, 0.875rem); }
-                .project-manage a { color: var(--dwengo-primary, #4e7d24); }
-            </style>
-            ${projects === null
-                ? html`<p role="alert">${msg("Your projects could not be loaded. Check your internet connection and whether you are still logged in.")}</p>`
-                : projects.length === 0
-                  ? html`<p>${msg("You have no saved projects yet.")}</p>`
-                  : html`<ul class="project-list">
-                        ${projects.map(
-                            (project) => html`<li>
-                                <button data-uuid=${project.uuid} ?disabled=${project.uuid === currentUuid} @click=${() => dialog.close(project.uuid)}>
-                                    <span class="project-name">${project.name}${project.uuid === currentUuid ? html` ${msg("(open now)")}` : nothing}</span>
-                                    <span class="project-date">${when(project.savedAt)}</span>
-                                </button>
-                            </li>`
-                        )}
-                    </ul>`}
-            ${projects?.length
-                ? html`<p class="project-manage"><a href=${manageUrl} target="_blank" rel="noopener">${msg("Rename or delete projects in your dashboard")}</a></p>`
-                : nothing}
-        `,
-    });
-    const value = await dialog.closed;
-    return value && value !== "cancel" ? value : null;
-}
-
-export interface NewProjectOptions {
-    /**
-     * True when this window shows the draft that the browser keeps. False when the window shows a
-     * project from an account and the browser still keeps a draft from before.
-     */
-    draftIsThisWindow: boolean;
-    /** The name of the draft; "" when it has none. */
-    draftName: string;
+    return null;
 }
 
 /**
- * The browser keeps one project that is in no account, and a new project takes its place. Asks
- * what to do: "new" (start a new project, the kept one is removed), "draft" (go on with the kept
- * one) or null (cancel).
+ * Shows the projects that this window can open: those that are only kept in this browser and,
+ * for a logged-in user, those in the account.
  */
-export async function confirmNewProject(options: NewProjectOptions): Promise<"new" | "draft" | null> {
-    const name = options.draftName || msg("Untitled project");
+export async function chooseProject(options: ChooseProjectOptions): Promise<ProjectChoice> {
+    const untitled = msg("Untitled project");
+    let drafts = [...options.drafts];
+    const showAccount = options.loggedIn && !options.offer;
+    const projects = showAccount ? await savedProjects() : [];
+    const when = (time: number) =>
+        new Date(time).toLocaleDateString(getLocale(), { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "numeric" });
+    const manageUrl = `${globalSettings.hostname}/dashboard/savedstates?lang=${getLocale()}`;
+    const body = document.createElement("div");
     const dialog = showDialog({
-        id: "new-project-dialog",
-        title: msg("New project"),
-        width: "32rem",
-        body: options.draftIsThisWindow
-            ? html`<p>${msg(str`“${name}” is only kept in this browser. A new project takes its place: download it or save it in your account first if you want to keep it.`)}</p>`
-            : html`<p>${msg(str`This browser still keeps a project that is not saved in an account: “${name}”. A new project takes its place.`)}</p>`,
-        buttons: [
-            { label: msg("Cancel"), value: "cancel", theme: "tertiary" },
-            ...(options.draftIsThisWindow ? [] : [{ label: msg("Open that project"), value: "draft" }]),
-            { label: msg("Start a new project"), value: "new", theme: "primary error" },
-        ],
+        id: "open-project-dialog",
+        title: options.offer ? msg("Go on with a project?") : msg("Open project"),
+        width: "36rem",
+        buttons: options.offer
+            ? [{ label: msg("Start a new project"), value: "cancel", theme: "primary" }]
+            : [{ label: msg("Cancel"), value: "cancel", theme: "tertiary" }],
+        body,
     });
-    const value = await dialog.closed;
-    return value === "new" || value === "draft" ? value : null;
+    const deleteDraft = async (draft: DraftInfo) => {
+        const name = draft.name || untitled;
+        const confirmed = await confirmDialog({
+            title: msg("Delete project"),
+            body: msg(str`“${name}” is only kept in this browser. Once deleted, it cannot be brought back.`),
+            confirmLabel: msg("Delete"),
+            danger: true,
+        });
+        if (!confirmed) {
+            return;
+        }
+        options.deleteDraft(draft.id);
+        drafts = drafts.filter((other) => other.id !== draft.id);
+        if (options.offer && drafts.length === 0) {
+            dialog.close("cancel");
+        } else {
+            show();
+        }
+    };
+    const draftList = () => html`<ul class="project-list">
+        ${drafts.map(
+            (draft) => html`<li>
+                <button class="project-open" data-draft=${draft.id} @click=${() => dialog.close(`draft:${draft.id}`)}>
+                    <span class="project-name">${draft.name || untitled}</span>
+                    <span class="project-date">${when(draft.updatedAt)}</span>
+                </button>
+                <button class="project-delete" data-delete=${draft.id} title=${msg(str`Delete “${draft.name || untitled}”`)}
+                    aria-label=${msg(str`Delete “${draft.name || untitled}”`)} @click=${() => deleteDraft(draft)}>
+                    <span aria-hidden="true" class="material-symbols-outlined">delete</span>
+                </button>
+            </li>`
+        )}
+    </ul>`;
+    const keptNote = html`<p class="project-note">${msg("A project that is only kept in this browser is removed 30 days after its last change.")}</p>`;
+    const show = () =>
+        render(
+            html`
+                <style>
+                    .project-lists { max-height: 60vh; overflow-y: auto; }
+                    .project-lists h3 { margin: var(--dwengo-space-m, 12px) 0 var(--dwengo-space-xs, 4px); font-size: var(--dwengo-font-size-m, 1rem); }
+                    .project-lists h3:first-child, .project-lists p:first-child { margin-top: 0; }
+                    .project-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+                    .project-list li { display: flex; align-items: center; gap: var(--dwengo-space-xs, 4px); }
+                    .project-list button { min-height: var(--dwengo-touch-target, 44px); border: none; border-radius: var(--dwengo-radius-m, 8px);
+                        background: none; color: inherit; font: inherit; cursor: pointer; }
+                    .project-list .project-open { display: flex; flex: 1 1 auto; align-items: center; justify-content: space-between; gap: 1rem;
+                        min-width: 0; padding: 0 var(--dwengo-space-m, 12px); text-align: start; }
+                    .project-list .project-delete { display: flex; flex: 0 0 auto; align-items: center; justify-content: center;
+                        width: var(--dwengo-touch-target, 44px); padding: 0; color: var(--dwengo-text-secondary, #56614b); }
+                    .project-list button:hover, .project-list button:focus-visible { background: var(--dwengo-green-light, #eef6e6); outline: none; }
+                    .project-list button:focus-visible { box-shadow: inset 0 0 0 2px var(--dwengo-primary, #4e7d24); }
+                    .project-list button[disabled] { cursor: default; color: var(--dwengo-text-secondary, #56614b); background: none; }
+                    .project-list .project-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+                    .project-list .project-date { flex: 0 0 auto; color: var(--dwengo-text-secondary, #56614b); font-size: var(--dwengo-font-size-s, 0.875rem); }
+                    .project-note, .project-manage { margin: var(--dwengo-space-xs, 4px) 0 0; color: var(--dwengo-text-secondary, #56614b);
+                        font-size: var(--dwengo-font-size-s, 0.875rem); }
+                    .project-manage a { color: var(--dwengo-primary, #4e7d24); }
+                </style>
+                <div class="project-lists">
+                    ${options.offer
+                        ? html`<p>${msg("This browser keeps projects that are not saved in an account. Open one to go on with it, or start a new project.")}</p>
+                              ${draftList()} ${keptNote}`
+                        : html`
+                              ${showAccount || drafts.length > 0 ? html`<h3>${msg("In this browser")}</h3>` : nothing}
+                              ${drafts.length > 0
+                                  ? html`${draftList()} ${keptNote}`
+                                  : html`<p>${msg("This browser keeps no other projects.")}</p>`}
+                              ${showAccount
+                                  ? html`<h3>${msg("In your account")}</h3>
+                                        ${projects === null
+                                            ? html`<p role="alert">${msg("Your projects could not be loaded. Check your internet connection and whether you are still logged in.")}</p>`
+                                            : projects.length === 0
+                                              ? html`<p>${msg("You have no saved projects yet.")}</p>`
+                                              : html`<ul class="project-list">
+                                                        ${projects.map(
+                                                            (project) => html`<li>
+                                                                <button class="project-open" data-uuid=${project.uuid} ?disabled=${project.uuid === options.currentUuid}
+                                                                    @click=${() => dialog.close(`uuid:${project.uuid}`)}>
+                                                                    <span class="project-name">${project.name}${project.uuid === options.currentUuid ? html` ${msg("(open now)")}` : nothing}</span>
+                                                                    <span class="project-date">${when(Date.parse(project.savedAt))}</span>
+                                                                </button>
+                                                            </li>`
+                                                        )}
+                                                    </ul>
+                                                    <p class="project-manage"><a href=${manageUrl} target="_blank" rel="noopener">${msg("Rename or delete projects in your dashboard")}</a></p>`}`
+                                  : html`<p class="project-note">${msg("Log in to save projects in your account and open them again.")}</p>`}
+                          `}
+                </div>
+            `,
+            body
+        );
+    show();
+    const value = (await dialog.closed) ?? "";
+    if (value.startsWith("draft:")) {
+        return { draft: value.slice("draft:".length) };
+    }
+    if (value.startsWith("uuid:")) {
+        return { uuid: value.slice("uuid:".length) };
+    }
+    return null;
 }

@@ -2681,12 +2681,6 @@ Provi a disegnare fuori dal foglio</target>
 <trans-unit id="s06b34c37520ed962">
   <source>Only in this browser</source>
 </trans-unit>
-<trans-unit id="se79951a61526a5fc">
-  <source>This project is only kept in this browser. Choose “Save in your account” in the project menu to keep it.</source>
-</trans-unit>
-<trans-unit id="sba60a8b499e61cfc">
-  <source>This project is only kept in this browser. Log in to save it in your account.</source>
-</trans-unit>
 <trans-unit id="sf28d171a302d2b60">
   <source>New project</source>
 </trans-unit>
@@ -2747,20 +2741,53 @@ Provi a disegnare fuori dal foglio</target>
 <trans-unit id="s9aa8a917971a68ad">
   <source>Rename or delete projects in your dashboard</source>
 </trans-unit>
-<trans-unit id="se2a68688659331bc">
-  <source>“<x id="0" equiv-text="${name}"/>” is only kept in this browser. A new project takes its place: download it or save it in your account first if you want to keep it.</source>
-</trans-unit>
-<trans-unit id="sf9134196692b262d">
-  <source>This browser still keeps a project that is not saved in an account: “<x id="0" equiv-text="${name}"/>”. A new project takes its place.</source>
-</trans-unit>
-<trans-unit id="s60567e9c5f87053f">
-  <source>Open that project</source>
-</trans-unit>
 <trans-unit id="s1585b6e73aaf88bf">
   <source>Start a new project</source>
 </trans-unit>
 <trans-unit id="saveFailedBrowser">
   <source>Your project could not be kept in this browser: its storage is full or switched off. Download your work as a file to keep it.</source>
+</trans-unit>
+<trans-unit id="sf82b3251869c6f4d">
+  <source>This project is only kept in this browser, until 30 days after your last change. Choose “Save in your account” in the project menu to keep it.</source>
+</trans-unit>
+<trans-unit id="sc835bfcf7b96876f">
+  <source>This project is only kept in this browser, until 30 days after your last change. Log in to save it in your account.</source>
+</trans-unit>
+<trans-unit id="sdb0b82de0769cfca">
+  <source>Save in your account?</source>
+</trans-unit>
+<trans-unit id="sd339a44728a43d83">
+  <source>This project was made before you logged in and is only kept in this browser. Save it in your account to keep it and to open it on another computer.</source>
+</trans-unit>
+<trans-unit id="s275772c501fb3b2e">
+  <source>Not now</source>
+</trans-unit>
+<trans-unit id="sa4a056d92c1a5dab">
+  <source>Go on with a project?</source>
+</trans-unit>
+<trans-unit id="se84bf9df099e039f">
+  <source>Delete project</source>
+</trans-unit>
+<trans-unit id="s81693752a595d5c8">
+  <source>“<x id="0" equiv-text="${name}"/>” is only kept in this browser. Once deleted, it cannot be brought back.</source>
+</trans-unit>
+<trans-unit id="sb49c367758a5d8af">
+  <source>Delete “<x id="0" equiv-text="${draft.name || untitled}"/>”</source>
+</trans-unit>
+<trans-unit id="s092dab020755924d">
+  <source>A project that is only kept in this browser is removed 30 days after its last change.</source>
+</trans-unit>
+<trans-unit id="s14cfc5e88260a5a3">
+  <source>This browser keeps projects that are not saved in an account. Open one to go on with it, or start a new project.</source>
+</trans-unit>
+<trans-unit id="s66e0ad6f1585d552">
+  <source>In this browser</source>
+</trans-unit>
+<trans-unit id="sdcf1110cf02ba644">
+  <source>This browser keeps no other projects.</source>
+</trans-unit>
+<trans-unit id="sb44b4400f4142cca">
+  <source>In your account</source>
 </trans-unit>
 </body>
 </file>

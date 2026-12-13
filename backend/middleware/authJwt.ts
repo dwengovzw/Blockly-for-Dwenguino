@@ -12,6 +12,7 @@ import jwt_settings from "../config/jwt.config.js";
 import { settings } from "../config/settings.js";
 import { User } from "../models/user.model.js"
 import { forbidden, notLoggedIn } from "./errors.js"
+import { userKey } from "../utils/user_key.js"
 
 interface LoginToken {
     id?: string,
@@ -46,6 +47,7 @@ const requireUser = async (req: Request, res: Response, next: NextFunction) => {
     req.platform = claims.platform;
     req.user = user as Request["user"];
     res.locals.loggedIn = true;
+    res.locals.userKey = userKey(claims.id, claims.platform);
     next();
 };
 
@@ -78,7 +80,10 @@ const verifyToken = async (req: Request, res: Response, next: NextFunction) => {
 
 /** For pages that work with and without a login: only sets res.locals.loggedIn. */
 const checkIfUserIsLoggedIn = async (req: Request, res: Response, next: NextFunction) => {
-    res.locals.loggedIn = Boolean(await readToken(req));
+    const claims = await readToken(req);
+    res.locals.loggedIn = Boolean(claims);
+    // For the IDE page: whose drafts in the browser this user may see.
+    res.locals.userKey = claims?.id && claims.platform ? userKey(claims.id, claims.platform) : "";
     next();
 };
 

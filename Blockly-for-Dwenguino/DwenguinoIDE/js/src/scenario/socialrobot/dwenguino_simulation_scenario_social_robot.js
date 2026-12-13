@@ -386,9 +386,9 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
    * Writes the current scenario state to an Xml document and return it.
    */
   loadToXml() {
-    if (window.localStorage) {
-      var localStorage = window.localStorage;
-      if (localStorage.getItem('dwenguinoSocialRobot')) {
+    if (window.sessionStorage) {
+      var storage = window.sessionStorage;
+      if (storage.getItem('dwenguinoSocialRobot')) {
         return this.robotToXml();
       }
     }
@@ -454,10 +454,10 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
   saveRobot(permanent = false, uniqeIdentifier = ""){
     let storageKey = permanent ? "permanentDwenguinoSocialRobot" + uniqeIdentifier : "dwenguinoSocialRobot" + uniqeIdentifier;
     console.log("%c saving robot", "color: green");
-    let localStorage = window.localStorage;
-    if (localStorage) {
+    let storage = window.sessionStorage;
+    if (storage) {
       let robotXml = this.robotToXml();
-      localStorage.setItem(storageKey, robotXml)
+      storage.setItem(storageKey, robotXml)
     }
   }
   /**
@@ -468,9 +468,9 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
   loadRobot(permanent = false, uniqeIdentifier = ""){
     let storageKey = permanent ? "permanentDwenguinoSocialRobot" + uniqeIdentifier : "dwenguinoSocialRobot" + uniqeIdentifier;
     console.log("%c loading robot", "color: green");
-    let localStorage = window.localStorage;
-    if (localStorage) {
-      let robotXml = localStorage.getItem(storageKey);
+    let storage = window.sessionStorage;
+    if (storage) {
+      let robotXml = storage.getItem(storageKey);
       if (robotXml){
         this.xmlToRobot(robotXml);
       }
@@ -483,9 +483,9 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
   clearRobot(uniqeIdentifier = ""){
     let storageKey = "dwenguinoSocialRobot" + uniqeIdentifier;
     console.log("%c clearing robot", "color: green");
-    let localStorage = window.localStorage;
-    if (localStorage) {
-      localStorage.removeItem(storageKey);
+    let storage = window.sessionStorage;
+    if (storage) {
+      storage.removeItem(storageKey);
     }
   }
 

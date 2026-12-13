@@ -27,6 +27,7 @@ let handleSimulatorRequest = ({blocks_xml, req, res, view="index.ejs", hidebutto
         view: view,
         hidebutton: hidebutton,
         loggedIn: res.locals.loggedIn === true,
+        userKey: res.locals.userKey,
         lang: languageOrDefault(req.query.lang)
     });
 }
@@ -62,6 +63,7 @@ router.post("/openTextualProgram", [checkIfUserIsLoggedIn, validateBody(textualP
             blocklyXml: "",
         },
         loggedIn: res.locals.loggedIn === true,
+        userKey: res.locals.userKey,
         lang: languageOrDefault(req.query.lang),
         includeEmptyProgram: true
     });

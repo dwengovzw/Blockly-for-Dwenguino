@@ -195,7 +195,7 @@ test("the code editor (Monaco) is loaded only when the code view is opened", asy
     assert.deepEqual(problems, []);
 });
 
-test("the header shows the project, and a visitor's project is kept in the browser with its name (A11.2)", async () => {
+test("the header shows the project, and a visitor's project is kept in the browser with its name (A11.2, A11.3)", async () => {
     const bar = () => page.evaluate(() => {
         const root = document.getElementById("db_project_bar").shadowRoot;
         return { name: root.querySelector(".name-text").textContent, status: root.querySelector(".status").className };
@@ -207,7 +207,7 @@ test("the header shows the project, and a visitor's project is kept in the brows
     // The project menu of a visitor: no saving in an account.
     await page.evaluate(() => document.getElementById("db_project_bar").shadowRoot.querySelector("#project-button").click());
     const actions = await page.evaluate(() => [...document.getElementById("db_project_bar").shadowRoot.querySelectorAll("[role=menuitem]")].map((item) => item.dataset.action));
-    assert.deepEqual(actions, ["new", "rename", "download", "open-file"]);
+    assert.deepEqual(actions, ["new", "open", "rename", "download", "open-file"]);
     await page.evaluate(() => document.getElementById("db_project_bar").shadowRoot.querySelector('[data-action="rename"]').click());
     const field = await page.waitForSelector("#project-name", { visible: true });
     await field.evaluate((el) => { el.value = "Blink"; el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); });
@@ -216,10 +216,18 @@ test("the header shows the project, and a visitor's project is kept in the brows
     await page.keyboard.down("Control");
     await page.keyboard.press("s");
     await page.keyboard.up("Control");
-    const draft = await page.evaluate(() => JSON.parse(localStorage.getItem("editorState")));
+    // One draft, of this tab.
+    const drafts = await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("dwengo.draft.")).map((key) => JSON.parse(localStorage.getItem(key))));
+    assert.equal(drafts.length, 1);
+    const draft = drafts[0];
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("dwengo.draft")), draft.id);
     assert.equal(draft.name, "Blink");
     assert.match(draft.blocklyXml, /setup_loop_structure/);
     await page.reload({ waitUntil: "networkidle0" });
     assert.equal((await bar()).name, "Blink");
+    // The page that was loaded again goes on with the same draft, not with a copy.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("dwengo.draft")), draft.id);
+    assert.equal(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("dwengo.draft.")).length), 1);
     assert.deepEqual(problems, []);
 });
