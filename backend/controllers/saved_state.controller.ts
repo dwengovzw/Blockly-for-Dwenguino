@@ -1,4 +1,5 @@
 import type { Request, Response } from "express"
+import { randomUUID } from "crypto"
 import { IUserDoc } from "../models/user.model.js"
 import { ISavedStateDoc, SavedState, SavedTextualProgram } from "../models/saved_state.model.js"
 import { emptySocialRobotDesign } from "../../shared/types/saved_state.types.js"
@@ -55,23 +56,41 @@ class SavedStateController {
 
     /**
      * Saves a program of the user. The IDE depends on the answers:
-     * - an update: 200, or 204 when the program no longer exists (the IDE then offers to save it anew).
-     *   A program of someone else gives 403: the IDE saves a copy instead (it opens such a program
-     *   with ownProgram false);
+     * - an update: 200 with {revision}, or 204 when the program no longer exists (the IDE then
+     *   offers to save it anew). A program of someone else gives 403: the IDE saves a copy instead
+     *   (it opens such a program with ownProgram false). With baseRevision, the update is only done
+     *   when that is still the program's revision; else 409 with the {revision} and {savedAt} the
+     *   account has: another window or device saved in between, and the IDE asks the user;
      * - a new program: 302 with {redirectUrl}, the address where the IDE opens it.
      */
     static async save(req: Request, res: Response){
         const fields = programFields(req.body)
         if (req.body.uuid){
             const uuid = String(req.body.uuid)
-            const prog = await SavedState.findOneAndUpdate({uuid, user: req.user._id}, fields)
+            const revision: string = req.body.revision || randomUUID()
+            const baseRevision: string | undefined = req.body.baseRevision
+            const filter: Record<string, unknown> = {uuid, user: req.user._id}
+            if (baseRevision !== undefined) {
+                // A program of before A11.4 has no revision: that counts as "".
+                filter.revision = baseRevision === "" ? {$in: ["", null]} : baseRevision
+            }
+            // One step in the database: of two saves with the same base, only one is done.
+            const prog = await SavedState.findOneAndUpdate(filter, {...fields, revision})
             if (!prog){
-                if (await SavedState.exists({uuid})){
+                const existing = await SavedState.findOne({uuid}, {user: 1, revision: 1, savedAt: 1}).lean()
+                if (!existing){
+                    return res.status(204).end()
+                }
+                if (String(existing.user) !== String(req.user._id)){
                     throw forbidden("This program belongs to someone else")
                 }
-                return res.status(204).end()
+                return res.status(409).json({
+                    message: "This program was saved somewhere else in the meantime",
+                    revision: existing.revision || "",
+                    savedAt: existing.savedAt,
+                })
             }
-            return res.status(200).json({message: "Saved program"})
+            return res.status(200).json({message: "Saved program", revision})
         }
         const savedProg = await new SavedState({
             ...fields,

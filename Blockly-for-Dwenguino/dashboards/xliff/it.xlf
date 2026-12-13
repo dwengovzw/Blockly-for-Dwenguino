@@ -2789,6 +2789,45 @@ Provi a disegnare fuori dal foglio</target>
 <trans-unit id="sb44b4400f4142cca">
   <source>In your account</source>
 </trans-unit>
+<trans-unit id="s484b6da0ae051c9b">
+  <source>Changed in another window</source>
+</trans-unit>
+<trans-unit id="s52061c3d36f5edb6">
+  <source>This project was saved from another window or device. Nothing is saved from this window until you choose which version to keep: choose “Save” in the project menu.</source>
+</trans-unit>
+<trans-unit id="s6cadcfd1f4d2c0b7">
+  <source>Keep both</source>
+</trans-unit>
+<trans-unit id="s3cef4eb27d5732ac">
+  <source>Save this window's version as a copy. The other version stays as it is.</source>
+</trans-unit>
+<trans-unit id="s63315e333fe7cf09">
+  <source>Use the other version</source>
+</trans-unit>
+<trans-unit id="sd567bc01b185dd57">
+  <source>Load it in this window. What you changed in this window is lost.</source>
+</trans-unit>
+<trans-unit id="se54f80c774335e96">
+  <source>Use this window's version</source>
+</trans-unit>
+<trans-unit id="sfb8f1070937bc915">
+  <source>Save it over the other version. What was changed in the other window is lost.</source>
+</trans-unit>
+<trans-unit id="sb27bd57dca8c2f67">
+  <source>Decide later</source>
+</trans-unit>
+<trans-unit id="s5b3224792055ba15">
+  <source>“<x id="0" equiv-text="${name}"/>” was saved from another window or another device (<x id="1" equiv-text="${when}"/>), after you opened it here. This window does not have those changes, so nothing is saved from this window until you choose.</source>
+</trans-unit>
+<trans-unit id="sc22a114badc8fc06">
+  <source>“<x id="0" equiv-text="${name}"/>” was saved from another window or another device, after you opened it here. This window does not have those changes, so nothing is saved from this window until you choose.</source>
+</trans-unit>
+<trans-unit id="sdf08803f674aed51">
+  <source>Already open in another window</source>
+</trans-unit>
+<trans-unit id="sea2814caf2bc9fa1">
+  <source>“<x id="0" equiv-text="${shown}"/>” is also open in another window of this browser. Work in one of the two: a change in one window does not show in the other.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

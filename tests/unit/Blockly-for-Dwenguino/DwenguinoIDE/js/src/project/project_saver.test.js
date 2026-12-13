@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-// Where the IDE's project is kept and when it is saved (A11.1, A11.2).
+// Where the IDE's project is kept and when it is saved (A11.1, A11.2, A11.4).
 import { describe, expect, it, jest } from "@jest/globals";
 import { ProjectSaver } from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/project/project_saver.ts";
 import { DraftStore, DRAFT_PREFIX } from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/project/draft_store.ts";
@@ -188,6 +188,105 @@ describe("a project in the account", () => {
         change("<xml>1</xml>");
         await saver.autosave();
         expect(storedDrafts(local)).toMatchObject([{ name: "Draft", blocklyXml: "<xml>draft</xml>" }]);
+    });
+});
+
+describe("a project that is saved from two windows (A11.4)", () => {
+    /** A saver on revision "r0" whose saves are named s1, s2, … */
+    function opened(answers) {
+        let saves = 0;
+        const onConflict = jest.fn();
+        const test = setup({ revision: "r0", newId: () => `s${++saves}`, onConflict }, answers);
+        test.saver.finishLoading();
+        return { ...test, onConflict };
+    }
+    const conflict = (revision = "theirs") => answer(409, { revision, savedAt: "2026-12-13T10:00:00.000Z" });
+
+    it("names each save and says which revision it is based on", async () => {
+        const { saver, sent, change } = opened();
+        change("<xml>1</xml>");
+        await saver.autosave();
+        expect(sent()).toMatchObject({ baseRevision: "r0", revision: "s1" });
+        change("<xml>2</xml>");
+        await saver.autosave();
+        expect(sent()).toMatchObject({ baseRevision: "s1", revision: "s2" });
+    });
+
+    it("stops saving when another window saved in between, and tells the page once", async () => {
+        const { saver, fetch, change, onConflict, onSaved } = opened([conflict()]);
+        change("<xml>1</xml>");
+        expect(await saver.autosave()).toBe("conflict");
+        expect(saver.status).toBe("conflict");
+        expect(saver.conflict).toEqual({ savedAt: "2026-12-13T10:00:00.000Z" });
+        expect(saver.hasUnsavedChanges).toBe(true);
+        expect(onConflict).toHaveBeenCalledTimes(1);
+        expect(onSaved).not.toHaveBeenCalled();
+        // Not again by itself, and not by the save button either: the user has to choose first.
+        change("<xml>2</xml>");
+        expect(await saver.autosave()).toBe("conflict");
+        expect(await saver.save()).toBe("conflict");
+        expect(fetch).toHaveBeenCalledTimes(1);
+        expect(saver.leaving()).toBe(true);
+        expect(fetch).toHaveBeenCalledTimes(1);
+    });
+
+    it("overwrites the other version when the user chooses that, and saves by itself again", async () => {
+        const { saver, sent, change } = opened([conflict()]);
+        change("<xml>1</xml>");
+        await saver.autosave();
+        expect(await saver.overwrite()).toBe("saved");
+        expect(sent()).toMatchObject({ uuid: "abc", blocklyXml: "<xml>1</xml>", revision: "s2" });
+        expect(sent()).not.toHaveProperty("baseRevision");
+        expect(saver.conflict).toBeNull();
+        expect(saver.status).toBe("saved");
+        change("<xml>2</xml>");
+        expect(await saver.autosave()).toBe("saved");
+        expect(sent()).toMatchObject({ baseRevision: "s2" });
+    });
+
+    it("stays in conflict when overwriting fails", async () => {
+        const { saver, change } = opened([conflict(), new Error("offline")]);
+        change("<xml>1</xml>");
+        await saver.autosave();
+        expect(await saver.overwrite()).toBe("failed");
+        expect(saver.status).toBe("conflict");
+    });
+
+    it("can save this window's version as a copy instead", async () => {
+        const { saver, sent, change, redirect } = opened([conflict(), answer(302, { redirectUrl: "http://ide/savedstates/open?uuid=copy" })]);
+        change("<xml>1</xml>");
+        await saver.autosave();
+        expect(await saver.saveAsNew("Copy of My project")).toBe("redirected");
+        expect(sent()).toMatchObject({ uuid: "", name: "Copy of My project", blocklyXml: "<xml>1</xml>" });
+        expect(sent()).not.toHaveProperty("revision");
+        expect(redirect).toHaveBeenCalledWith("http://ide/savedstates/open?uuid=copy");
+    });
+
+    it("knows its own save again when the answer to it got lost", async () => {
+        // The save s1 reached the account, its answer did not reach the window.
+        const { saver, sent, change, onConflict } = opened([new Error("connection lost"), conflict("s1"), answer(200)]);
+        change("<xml>1</xml>");
+        expect(await saver.autosave()).toBe("failed");
+        expect(await saver.autosave()).toBe("saved");
+        expect(sent()).toMatchObject({ baseRevision: "s1", revision: "s3" });
+        expect(onConflict).not.toHaveBeenCalled();
+        expect(saver.status).toBe("saved");
+    });
+
+    it("does not take another window's save for its own after a lost answer", async () => {
+        const { saver, change, onConflict } = opened([new Error("connection lost"), conflict("theirs")]);
+        change("<xml>1</xml>");
+        await saver.autosave();
+        expect(await saver.autosave()).toBe("conflict");
+        expect(onConflict).toHaveBeenCalledTimes(1);
+    });
+
+    it("saves without a base when the page does not know the revision", async () => {
+        const { saver, sent, change } = setup();
+        saver.finishLoading();
+        change("<xml>1</xml>");
+        await saver.autosave();
+        expect(sent()).not.toHaveProperty("baseRevision");
     });
 });
 

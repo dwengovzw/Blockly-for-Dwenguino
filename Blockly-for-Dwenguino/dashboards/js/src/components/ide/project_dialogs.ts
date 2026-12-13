@@ -1,5 +1,5 @@
 /**
- * The dialogs of the project menu (REFACTORING_PLAN.md A11.2, A11.3). The IDE reaches them through
+ * The dialogs of the project menu (REFACTORING_PLAN.md A11.2 to A11.4). The IDE reaches them through
  * window.DwengoUI (see ./index.ts).
  */
 import "@vaadin/text-field";
@@ -245,4 +245,79 @@ export async function chooseProject(options: ChooseProjectOptions): Promise<Proj
         return { uuid: value.slice("uuid:".length) };
     }
     return null;
+}
+
+export interface SaveConflictOptions {
+    /** The project's name; "" when it has none. */
+    name: string;
+    /** When the other version was saved, as the server gives it; "" when unknown. */
+    savedAt: string;
+}
+
+/**
+ * "copy": keep both, this window's version as a new project. "theirs": load the version the
+ * account has. "mine": this window's version replaces it. null: decide later.
+ */
+export type SaveConflictChoice = "copy" | "theirs" | "mine" | null;
+
+/**
+ * The project was saved from another window or device after this window opened it (A11.4): the
+ * two versions differ, and the user chooses which to keep.
+ */
+export async function resolveSaveConflict(options: SaveConflictOptions): Promise<SaveConflictChoice> {
+    const name = options.name || msg("Untitled project");
+    const time = Date.parse(options.savedAt);
+    const when = Number.isNaN(time)
+        ? ""
+        : new Date(time).toLocaleString(getLocale(), { day: "numeric", month: "long", hour: "numeric", minute: "numeric" });
+    const choices: { value: Exclude<SaveConflictChoice, null>; icon: string; title: string; text: string }[] = [
+        { value: "copy", icon: "file_copy", title: msg("Keep both"), text: msg("Save this window's version as a copy. The other version stays as it is.") },
+        { value: "theirs", icon: "download", title: msg("Use the other version"), text: msg("Load it in this window. What you changed in this window is lost.") },
+        { value: "mine", icon: "upload", title: msg("Use this window's version"), text: msg("Save it over the other version. What was changed in the other window is lost.") },
+    ];
+    const dialog = showDialog({
+        id: "save-conflict-dialog",
+        title: msg("Changed in another window"),
+        width: "34rem",
+        buttons: [{ label: msg("Decide later"), value: "later", theme: "tertiary" }],
+        body: html`
+            <style>
+                .conflict-intro { margin: 0 0 var(--dwengo-space-m, 12px); }
+                .conflict-choices { display: flex; flex-direction: column; gap: var(--dwengo-space-s, 8px); }
+                .conflict-choices button { display: flex; align-items: center; gap: var(--dwengo-space-m, 12px); width: 100%;
+                    padding: var(--dwengo-space-s, 8px) var(--dwengo-space-m, 12px); border: 1px solid var(--dwengo-border, #cfd6c6);
+                    border-radius: var(--dwengo-radius-m, 8px); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+                .conflict-choices button:hover, .conflict-choices button:focus-visible { background: var(--dwengo-green-light, #eef6e6);
+                    border-color: var(--dwengo-primary, #4e7d24); outline: none; }
+                .conflict-choices strong { display: block; }
+                .conflict-choices .conflict-text { color: var(--dwengo-text-secondary, #56614b); font-size: var(--dwengo-font-size-s, 0.875rem); }
+            </style>
+            <p class="conflict-intro">
+                ${when
+                    ? msg(str`“${name}” was saved from another window or another device (${when}), after you opened it here. This window does not have those changes, so nothing is saved from this window until you choose.`)
+                    : msg(str`“${name}” was saved from another window or another device, after you opened it here. This window does not have those changes, so nothing is saved from this window until you choose.`)}
+            </p>
+            <div class="conflict-choices">
+                ${choices.map(
+                    (choice) => html`<button data-choice=${choice.value} @click=${() => dialog.close(choice.value)}>
+                        <span aria-hidden="true" class="material-symbols-outlined">${choice.icon}</span>
+                        <span><strong>${choice.title}</strong><span class="conflict-text">${choice.text}</span></span>
+                    </button>`
+                )}
+            </div>
+        `,
+    });
+    const value = await dialog.closed;
+    return value === "copy" || value === "theirs" || value === "mine" ? value : null;
+}
+
+/** Tells the user that the project is already open in another window of this browser (A11.4). */
+export function warnOpenElsewhere(name: string): void {
+    const shown = name || msg("Untitled project");
+    showDialog({
+        id: "open-elsewhere-dialog",
+        title: msg("Already open in another window"),
+        width: "30rem",
+        body: msg(str`“${shown}” is also open in another window of this browser. Work in one of the two: a change in one window does not show in the other.`),
+    });
 }

@@ -12,7 +12,7 @@ import "./ide_layout";
 import "./code_view";
 import "./project_bar";
 import { showDialog } from "../util/dialog";
-import { askProjectName, chooseProject } from "./project_dialogs";
+import { askProjectName, chooseProject, resolveSaveConflict, warnOpenElsewhere } from "./project_dialogs";
 import { ideLanguage, DwengoLanguage } from "../../localization/ide_page";
 
 /** window.DwengoUI: dialogs, and the page's language and texts (DwengoUI.t(id)). */
@@ -20,6 +20,8 @@ export interface DwengoUI extends DwengoLanguage {
     showDialog: typeof showDialog;
     askProjectName: typeof askProjectName;
     chooseProject: typeof chooseProject;
+    resolveSaveConflict: typeof resolveSaveConflict;
+    warnOpenElsewhere: typeof warnOpenElsewhere;
 }
 
 declare global {
@@ -28,4 +30,4 @@ declare global {
     }
 }
 
-window.DwengoUI = { showDialog, askProjectName, chooseProject, ...ideLanguage() };
+window.DwengoUI = { showDialog, askProjectName, chooseProject, resolveSaveConflict, warnOpenElsewhere, ...ideLanguage() };
