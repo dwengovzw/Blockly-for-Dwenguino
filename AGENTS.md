@@ -57,6 +57,9 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 - **Tests:** `npm test` · backend only: `npm run test-backend` · frontend only: `npm run test-frontend`
   (includes the generator snapshots: after an intended change to generated C++, update them with
   `npm run test-frontend -- -u` and review the diff) · browser smoke test: `npm run test-smoke` (needs the builds).
+- **CI:** `.github/workflows/ci.yml` runs the builds and tests above on every push to `develop` or `unified` and on
+  every pull request. Jenkins (repo `ci_setup`) still builds the image and deploys; both run side by side until
+  Part B of the plan is finished.
 - **Git:** default branch `unified`; active dev on `develop`.
 
 ## Rules for agents

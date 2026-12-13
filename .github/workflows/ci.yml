@@ -1,0 +1,77 @@
+# CI (REFACTORING_PLAN.md, B1): build and test every push to develop or unified and every pull request.
+#
+# It only reads the repository and reports a check. It builds no image and deploys nothing, so it
+# runs next to the Jenkins jobs without touching them.
+#
+# The actions are pinned to a commit; the comment behind each names the release.
+name: CI
+
+on:
+  push:
+    branches: [develop, unified]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request replaces the run that is still busy.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The same Node version as the image (Dockerfile).
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # --ignore-scripts, like the Dockerfile: no package's install script is needed.
+      - name: Install the packages
+        run: npm ci --ignore-scripts
+
+      - name: Build the backend (type check)
+        run: npm run build-backend
+
+      # The tests start an in-memory MongoDB and the smoke test a Chrome. Both are downloaded
+      # here, so no test has to wait for a download.
+      - name: Keep MongoDB and Chrome for the tests
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/mongodb-binaries
+            ~/.cache/puppeteer
+          key: test-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Download MongoDB and Chrome for the tests
+        run: |
+          node --input-type=module -e "
+            import { MongoMemoryServer } from 'mongodb-memory-server';
+            const mongo = await MongoMemoryServer.create();
+            await mongo.stop();
+          "
+          npx puppeteer browsers install chrome
+
+      - name: Backend tests
+        run: npm run test-backend
+
+      - name: Frontend tests (with the generator snapshots)
+        run: npm run test-frontend
+
+      - name: Build the frontend
+        run: npm run build-frontend
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+
+      # Without the compile test: that needs the toolchains and runs against the image (B2).
+      - name: Smoke test in a browser
+        run: npm run test-smoke
