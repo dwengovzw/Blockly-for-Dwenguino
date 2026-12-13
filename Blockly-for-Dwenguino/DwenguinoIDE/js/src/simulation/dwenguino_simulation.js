@@ -21,7 +21,7 @@ const getFeatureFlags = () => {
 const isFeatureEnabled = (featureName) => Boolean(getFeatureFlags()[featureName]);
 
 export const ScenarioNames = {
-    SPYROGRAPH: SCENARIO.SPYROGRAPH,
+    SPYROGRAPH: SCENARIO.spyrograph,
     RIDINGROBOT: SCENARIO.moving,
     RIDINGROBOTWITHWALL: SCENARIO.wall,
     SOCIALROBOT: SCENARIO.socialrobot,
@@ -67,6 +67,38 @@ class DwenguinoSimulation {
 
     setCurrentScenario(scenarioName){
         this.simControlsController.setCurrentScenario(scenarioName);
+    }
+
+    /**
+     * The settings of every scenario that belong to the project (A11.5), per scenario name. A
+     * scenario without settings is left out.
+     */
+    getScenarioSettings(){
+        const all = {};
+        for (let key of Object.keys(this.scenarios)){
+            const settings = this.scenarios[key].getSettings();
+            if (settings && Object.keys(settings).length > 0){
+                all[key] = settings;
+            }
+        }
+        return all;
+    }
+
+    /** Gives every scenario the settings of a project that is opened; see getScenarioSettings. */
+    applyScenarioSettings(all){
+        if (!all || typeof all !== "object"){
+            return;
+        }
+        for (let key of Object.keys(this.scenarios)){
+            const settings = Object.prototype.hasOwnProperty.call(all, key) ? all[key] : null;
+            if (settings && typeof settings === "object"){
+                try {
+                    this.scenarios[key].applySettings(settings);
+                } catch (e) {
+                    console.error(`Could not apply the settings of scenario ${key}`, e);
+                }
+            }
+        }
     }
 
     addStateHasChangedListener(listener){

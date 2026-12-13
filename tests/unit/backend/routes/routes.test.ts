@@ -282,6 +282,54 @@ describe('saved programs belong to their owner', () => {
         });
     });
 
+    describe('what the user set in the scenarios (A11.5)', () => {
+        const save = (body: object) => request(app()).post('/savedstates/save').set('Cookie', aliceCookie).send({ ...program('x'), uuid, ...body });
+        const settings = { spyrograph: { color: '#ff0000' }, conveyor: { sensorPins: [4, 3, 2, 1, 0], buttonPins: [5, 6, 7, 8, 9] } };
+
+        it('saves the settings per scenario and gives them to the page that opens the program', async () => {
+            expect((await ctx.SavedState.findOne({ uuid })).toObject().scenarioSettings ?? {}).toEqual({}); // empty is not stored
+            expect((await save({ scenarioSettings: settings })).status).toBe(200);
+            expect((await ctx.SavedState.findOne({ uuid })).scenarioSettings).toEqual(settings);
+            const page = await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie);
+            expect(page.text).toContain('"scenarioSettings":{"spyrograph":{"color":"#ff0000"}');
+        });
+
+        it('saves them with a new program too', async () => {
+            const created = await request(app()).post('/savedstates/save').set('Cookie', aliceCookie).send({ ...program('With settings'), scenarioSettings: settings });
+            expect(created.status).toBe(302);
+            const newUuid = new URL(created.body.redirectUrl).searchParams.get('uuid');
+            expect((await ctx.SavedState.findOne({ uuid: newUuid })).scenarioSettings).toEqual(settings);
+        });
+
+        it('keeps the settings when an IDE page of before saves without them', async () => {
+            await save({ scenarioSettings: settings });
+            expect((await save({ scenario: 'wall' })).status).toBe(200);
+            const stored = await ctx.SavedState.findOne({ uuid });
+            expect(stored.scenario).toBe('wall');
+            expect(stored.scenarioSettings).toEqual(settings);
+        });
+
+        it('opens a program of before, without settings, with none', async () => {
+            await ctx.SavedState.collection.updateOne({ uuid }, { $unset: { scenarioSettings: '' } });
+            const page = await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie);
+            expect(page.status).toBe(200);
+            expect(page.text).not.toContain('"scenarioSettings"'); // the IDE starts every scenario with its defaults
+        });
+
+        it.each([
+            ['a nested object', { spyrograph: { color: { $gt: '' } } }],
+            ['a name with a dollar', { spyrograph: { $where: 'x' } }],
+            ['a name with a dot', { 'a.b': { color: 'red' } }],
+            ['__proto__ as a name', JSON.parse('{"__proto__": {"color": "red"}}')],
+            ['a long text', { spyrograph: { color: 'x'.repeat(201) } }],
+            ['a long list', { conveyor: { sensorPins: Array(51).fill(1) } }],
+            ['a list instead of scenarios', [1, 2, 3]],
+        ])('refuses %s', async (_what, scenarioSettings) => {
+            expect((await save({ scenarioSettings })).status).toBe(400);
+            expect((await ctx.SavedState.findOne({ uuid })).toObject().scenarioSettings ?? {}).toEqual({}); // empty is not stored
+        });
+    });
+
     it('tells the IDE whether the opened program is the user\'s own', async () => {
         const page = await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie);
         expect(page.text).toContain('ownProgram: true');

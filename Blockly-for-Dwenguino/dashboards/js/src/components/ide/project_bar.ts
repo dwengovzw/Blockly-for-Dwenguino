@@ -12,7 +12,7 @@ import { localized, msg } from "@lit/localize";
 /** Where the project stands (SaveStatus in DwenguinoIDE/js/src/project/project_saver.ts). */
 export type ProjectStatus = "saved" | "saving" | "failed" | "conflict" | "draft" | "notYours";
 
-export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file";
+export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export";
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -31,6 +31,8 @@ export class ProjectBar extends LitElement {
     /** Why saving failed, shown with the status "failed". */
     @property() detail = "";
     @property({ type: Boolean, attribute: "logged-in" }) loggedIn = false;
+    /** The view that is shown, "blocks" or "text": what "Export" gives. */
+    @property() view = "blocks";
 
     @state() private menuOpen = false;
     @state() private flashing = false;
@@ -107,8 +109,11 @@ export class ProjectBar extends LitElement {
             this.loggedIn && (inAccount || !own) ? { action: "save-copy" as const, icon: "file_copy", label: msg("Save a copy…") } : undefined,
             own ? { action: "rename" as const, icon: "edit", label: msg("Rename…") } : undefined,
             null,
-            { action: "download" as const, icon: "download", label: msg("Download as a file") },
+            { action: "download" as const, icon: "download", label: msg("Download project") },
             { action: "open-file" as const, icon: "upload_file", label: msg("Open a file…") },
+            this.view === "text"
+                ? { action: "export" as const, icon: "code", label: msg("Export this code file") }
+                : { action: "export" as const, icon: "extension", label: msg("Export the blocks (blocks.xml)") },
         ].filter((entry) => entry !== undefined);
     }
 

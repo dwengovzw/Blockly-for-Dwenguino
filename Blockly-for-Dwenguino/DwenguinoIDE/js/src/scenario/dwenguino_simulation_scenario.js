@@ -43,6 +43,26 @@ class DwenguinoSimulationScenario {
     }
 
     /**
+     * What the user has set in this scenario that belongs to the project (REFACTORING_PLAN.md
+     * A11.5): it is saved with the project and is in the project file. Plain values only: text,
+     * numbers, true/false, or a list of those. {} for a scenario without settings. What the
+     * program makes (a drawing) and what is only tried out (the sonar slider) are not settings.
+     * A scenario that changes a setting calls fireStateChangedEvent().
+     * @returns {Object}
+     */
+    getSettings() {
+        return {};
+    }
+
+    /**
+     * Takes over the settings of a project that is opened. This can be before the scenario is
+     * drawn, and the values come from a file or a server: use only what is valid, keep the rest.
+     * @param {Object} settings - what getSettings() returned when the project was saved
+     */
+    applySettings(settings) {
+    }
+
+    /**
     * Initializes the simulator robot.
     * This resets the simulation state.
     *

@@ -48,6 +48,8 @@ function programFields(body: Body<typeof saveProgramBody>) {
         view: body.view,
         scenario: body.scenario,
         board: isBoardKey(body.board) ? body.board : DEFAULT_BOARD,
+        // An IDE page of before A11.5 sends none: an update then keeps what the program has.
+        ...(body.scenarioSettings ? {scenarioSettings: body.scenarioSettings} : {}),
         savedAt: new Date(),
     }
 }
