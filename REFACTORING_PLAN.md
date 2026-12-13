@@ -53,8 +53,9 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
 | A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. A10.5 (one way to handle a request) ✅ done, on `develop`. A10.6 (request bodies) ✅ done, on `develop`. A10.7 (one OAuth flow) ✅ done in code, on `develop`; logging in with all three providers still has to be tried on staging. A10.8 (event names) ✅ one list, on `develop`; whether logs carry the user is still the research team's decision, until then they stay anonymous. A10.9 (type checker) ✅ `noImplicitAny` on, on `develop`; `strict` is a later step. A10.10 (Express 5) ✅ done, on `develop`. A10.11 (server packages only in the image) ✅ done, on `develop`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | A11 Projects and saving | Audited 13 December. A11.1 (save bugs that need no design choice) ✅ done, on `develop`. A11.2 (the project's name, status and menu in the header) ✅ done, on `develop`. A11.3 (one draft per window, kept 30 days) ✅ done, on `develop`. A11.4 (two windows on one project cannot overwrite each other unnoticed) ✅ done, on `develop`. A11.5 (scenario settings saved, the project as one file) ✅ done, on `develop`. **A11 is complete.** |
-| B1 | Workflow `.github/workflows/ci.yml` written, on `develop`. Its steps pass in a clean clone; it has not run on GitHub yet. Jenkins is unchanged (see "Jenkins and GitHub Actions side by side" in Part B). |
-| B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
+| B1 | ✅ Done, on `develop`: `.github/workflows/ci.yml`. The first run on GitHub (13 December) passed in under 2 minutes. Not yet on `unified`. Jenkins is unchanged (see "Jenkins and GitHub Actions side by side" in Part B). |
+| B2 | Workflow `.github/workflows/image.yml` written, on `develop`. The image built from it passes the smoke test on a developer machine; it has not run on GitHub yet. |
+| B3–B5 | Not started. Bridge until B5, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
 
 Outside this plan: Dwenguino V3 (ESP32-S3) support, on `develop` and `unified`. The image also compiles for the V3, which makes it
@@ -1129,6 +1130,22 @@ After B2 the image never contains `.env`. Secrets are passed at runtime with `en
 > - **MongoDB and Chrome for the tests** are downloaded in a step of their own and cached, so no test waits for a download.
 > - **The actions are pinned to a commit.** B3 keeps the pins up to date.
 > - **`unified` gets the workflow with the next merge from `develop`.** Until then only `develop` and pull requests are checked.
+
+> **B2 (13 December):** `.github/workflows/image.yml` and `tests/smoke/run_against_image.sh`. Differences from the row above:
+> - **The smoke test is the Puppeteer one of A4.3**, not Playwright. The script starts the image with a MongoDB next
+>   to it and runs the test against it, with the compile test. It runs the same way on a developer machine.
+> - **Nothing is pushed when the smoke test fails.**
+> - **Plain `docker` commands**, no build actions from others: the job may write to the registry, so it uses as
+>   little outside code as possible and restores no cache from an earlier run.
+> - **Layers are reused from the branch's previous image** (`--cache-from`), so a push does not download the
+>   toolchains again and does not store them again. The weekly run and a run started by hand reuse nothing.
+> - **The weekly run rebuilds `unified` only**, and only once `unified` has the workflow. `develop` gets the
+>   base image's updates with its next push.
+> - **Visibility:** a new package on GHCR is private until someone changes that in its settings. Storage of
+>   container images on GHCR is free at the moment, also for private ones; GitHub promises a month's notice
+>   before that changes.
+> - **Not done yet: removing old `:sha-` tags.** Every push adds one. Decide on a rule (for example: keep the
+>   last 20) once the size per push is known.
 
 ## Jenkins and GitHub Actions side by side (until B5)
 

@@ -1,0 +1,128 @@
+# Image (REFACTORING_PLAN.md, B2): build the Docker image, run the browser smoke test against it
+# and push it to the GitHub Container Registry (GHCR).
+#
+#   develop -> ghcr.io/dwengovzw/blockly:develop  and  :sha-<short>
+#   unified -> ghcr.io/dwengovzw/blockly:prod,  :sha-<short>  and  :YYYY.MM.DD
+#
+# An image is pushed only after the smoke test has passed. Nothing is deployed from here: no
+# server follows these tags unless it is set up to (B4), and production never does.
+# Jenkins builds its own images under other names, on the CI server and on Docker Hub; the two
+# do not use each other's images.
+#
+# The weekly run rebuilds unified from nothing, so the updates of the base image and of its
+# packages arrive without a change in this repository. The schedule only runs from the default
+# branch (unified).
+name: Image
+
+on:
+  push:
+    branches: [develop, unified]
+  schedule:
+    - cron: "23 3 * * 1" # Mondays, 03:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time per branch, in the order of the pushes: the last push ends up as :develop.
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/dwengovzw/blockly
+
+jobs:
+  image:
+    name: Build, test and push
+    # Not in a fork: it has no right to push to this registry.
+    if: github.repository == 'dwengovzw/Blockly-for-Dwenguino'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Choose the tags
+        id: tags
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          sha="sha-${GITHUB_SHA::7}"
+          case "$BRANCH" in
+            develop) branch_tag=develop; tags="$sha develop" ;;
+            unified) branch_tag=prod; tags="$sha $(date -u +%Y.%m.%d) prod" ;;
+            *) echo "::error::Images are only built from develop and unified, not from $BRANCH."; exit 1 ;;
+          esac
+          {
+            echo "sha=$sha"
+            echo "branch=$branch_tag"
+            echo "all=$tags"
+          } >> "$GITHUB_OUTPUT"
+
+      # The image is 4.5 GB and is built, started and pushed here. These preinstalled tools are
+      # not used and take about 20 GB.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Log in to GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+
+      # A push reuses the layers of the branch's previous image that did not change, such as the
+      # compile toolchains (2.7 GB): that saves the download and the space in the registry.
+      # The weekly run and a run started by hand reuse nothing.
+      - name: Build the image
+        env:
+          SHA_TAG: ${{ steps.tags.outputs.sha }}
+          BRANCH_TAG: ${{ steps.tags.outputs.branch }}
+          EVENT: ${{ github.event_name }}
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          cache=(--no-cache)
+          if [ "$EVENT" = push ] && docker pull --quiet "$IMAGE:$BRANCH_TAG"; then
+            cache=(--cache-from "$IMAGE:$BRANCH_TAG")
+          fi
+          docker build --pull "${cache[@]}" \
+            --build-arg BUILDKIT_INLINE_CACHE=1 \
+            --label "org.opencontainers.image.source=$SOURCE" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$IMAGE:$SHA_TAG" .
+          docker image ls "$IMAGE"
+          df -h /
+
+      # No cache here: this job may write to the registry, so it restores nothing that an
+      # earlier run saved.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install the smoke test (packages and Chrome)
+        run: |
+          npm ci --ignore-scripts
+          npx puppeteer browsers install chrome
+
+      - name: Smoke test against the image (with compiling)
+        env:
+          SHA_TAG: ${{ steps.tags.outputs.sha }}
+        run: tests/smoke/run_against_image.sh "$IMAGE:$SHA_TAG"
+
+      - name: Push the image
+        env:
+          SHA_TAG: ${{ steps.tags.outputs.sha }}
+          ALL_TAGS: ${{ steps.tags.outputs.all }}
+        run: |
+          for tag in $ALL_TAGS; do
+            docker tag "$IMAGE:$SHA_TAG" "$IMAGE:$tag"
+            docker push --quiet "$IMAGE:$tag"
+            echo "Pushed $IMAGE:$tag" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
