@@ -13,7 +13,7 @@
 export type SaveTarget = "account" | "browser" | "none";
 
 /** What the header tells the user. */
-export type SaveStatus = "saved" | "saving" | "failed" | "draft" | "notYours";
+export type SaveStatus = "saved" | "saving" | "failed" | "conflict" | "draft" | "notYours";
 
 /** Why the last save in the account failed: an id of a text in ide_messages.ts; "" when it worked. */
 export type SaveFailure = "" | "saveFailedOffline" | "saveFailedLoggedOut" | "saveFailedRejected";
@@ -21,9 +21,17 @@ export type SaveFailure = "" | "saveFailedOffline" | "saveFailedLoggedOut" | "sa
 /**
  * How a save ended. "unchanged": the account already has this content. "redirected": saved as a new
  * project, the page goes to its address. "declined": the project is gone from the account and the
- * user chose not to save it again. "skipped": there was nothing to save or nowhere to save it.
+ * user chose not to save it again. "conflict": the account has a save from another window or device
+ * that this window's content is not based on; nothing was saved, the user has to choose (A11.4).
+ * "skipped": there was nothing to save or nowhere to save it.
  */
-export type SaveResult = "saved" | "unchanged" | "redirected" | "failed" | "declined" | "draft" | "skipped";
+export type SaveResult = "saved" | "unchanged" | "redirected" | "failed" | "declined" | "conflict" | "draft" | "skipped";
+
+/** The save from somewhere else that stands in the way of this window's. */
+export interface SaveConflict {
+    /** When the account's version was saved, as the server gives it; "" when unknown. */
+    savedAt: string;
+}
 
 /** What a save holds of a project (see shared/types/saved_state.types.ts). */
 export interface ProjectContent {
@@ -36,6 +44,7 @@ export interface ProjectContent {
 }
 
 import type { DraftStore, StoredDraft } from "./draft_store";
+import { newId } from "./new_id";
 
 export interface ProjectSaverOptions {
     /** The server's address, without a slash at the end. */
@@ -47,6 +56,11 @@ export interface ProjectSaverOptions {
     ownProject: boolean;
     /** The opened project's name; "" when it has none. */
     name: string;
+    /**
+     * The revision of the opened project (A11.4): the server only saves a change that is based on
+     * the revision the account has. Leave out to save without that check.
+     */
+    revision?: string;
     /** The page's language: the server opens a new project in it. */
     language: string;
     /** The project as it is now; null while the page is still opening it. */
@@ -62,6 +76,10 @@ export interface ProjectSaverOptions {
     onChange?: () => void;
     /** A save in the account holds everything: nothing is unsaved any more. */
     onSaved?: () => void;
+    /** Another window or device saved the project in the meantime: the user has to choose. */
+    onConflict?: () => void;
+    /** Names a save; default a random id. */
+    newId?: () => string;
 }
 
 /** Browsers let a request of up to 64 kB finish after its tab is closed. */
@@ -72,6 +90,8 @@ const NO_NAME = "no name";
 export class ProjectSaver {
     name: string;
     failure: SaveFailure = "";
+    /** Set while the account has a save from somewhere else that the user has not chosen about. */
+    conflict: SaveConflict | null = null;
 
     private readonly options: ProjectSaverOptions;
     private loading = true;
@@ -83,10 +103,15 @@ export class ProjectSaver {
     private inFlight: Promise<SaveResult> | null = null;
     /** The user chose not to save a project again that is gone: the autosave does not ask again. */
     private resaveDeclined = false;
+    /** The revision of the account's version that this window's content is based on. */
+    private revision: string | undefined;
+    /** The names of saves whose answer never came: the account may or may not have them. */
+    private readonly unanswered = new Set<string>();
 
     constructor(options: ProjectSaverOptions) {
         this.options = options;
         this.name = options.name === NO_NAME ? "" : options.name;
+        this.revision = options.revision;
     }
 
     get target(): SaveTarget {
@@ -99,6 +124,7 @@ export class ProjectSaver {
     get status(): SaveStatus {
         if (this.target === "none") return "notYours";
         if (this.target === "browser") return "draft";
+        if (this.conflict) return "conflict";
         if (!this.dirty) return "saved";
         return this.failure ? "failed" : "saving";
     }
@@ -141,6 +167,7 @@ export class ProjectSaver {
     async autosave(): Promise<SaveResult> {
         if (this.loading || this.inFlight || !this.dirty || this.target === "none") return "skipped";
         if (this.target === "browser") return this.writeDraft();
+        if (this.conflict) return "conflict"; // not before the user has chosen
         if (this.resaveDeclined) return "declined";
         const content = this.options.getContent();
         if (!content) return "skipped";
@@ -158,10 +185,21 @@ export class ProjectSaver {
     async save(): Promise<SaveResult> {
         if (this.loading || this.target === "none") return "skipped";
         if (this.target === "browser") return this.writeDraft();
+        if (this.conflict) return "conflict";
         const content = this.options.getContent();
         if (!content) return "skipped";
         if (!this.dirty && this.snapshot(content) === this.savedSnapshot) return "unchanged";
         return this.send(content, this.options.uuid, false);
+    }
+
+    /**
+     * The user's choice in a conflict: this window's version replaces the one the account got from
+     * somewhere else.
+     */
+    async overwrite(): Promise<SaveResult> {
+        const content = this.options.getContent();
+        if (this.loading || this.target !== "account" || !content) return "skipped";
+        return this.send(content, this.options.uuid, false, this.name, true);
     }
 
     /**
@@ -230,11 +268,11 @@ export class ProjectSaver {
     }
 
     /** One save at a time: a second one waits, and then sends what is newer. */
-    private async send(content: ProjectContent, uuid: string, isAutosave: boolean, name = this.name): Promise<SaveResult> {
+    private async send(content: ProjectContent, uuid: string, isAutosave: boolean, name = this.name, overwrite = false): Promise<SaveResult> {
         while (this.inFlight) {
             await this.inFlight.catch(() => undefined);
         }
-        const save = this.post(content, uuid, isAutosave, name);
+        const save = this.post(content, uuid, isAutosave, name, overwrite);
         this.inFlight = save;
         try {
             return await save;
@@ -243,10 +281,13 @@ export class ProjectSaver {
         }
     }
 
-    private async post(content: ProjectContent, uuid: string, isAutosave: boolean, name: string): Promise<SaveResult> {
+    private async post(content: ProjectContent, uuid: string, isAutosave: boolean, name: string, overwrite = false): Promise<SaveResult> {
         const changesAtSend = this.changeCount;
         const wasDraft = this.target === "browser";
-        const body = JSON.stringify({ ...content, name: name || NO_NAME, uuid, lang: this.options.language });
+        // An update names itself, and says which revision it is based on (not when it overwrites).
+        const revision = uuid ? (this.options.newId ?? newId)() : undefined;
+        const baseRevision = uuid && !overwrite ? this.revision : undefined;
+        const body = JSON.stringify({ ...content, name: name || NO_NAME, uuid, lang: this.options.language, revision, baseRevision });
         let response: Response;
         try {
             response = await this.fetch(`${this.options.hostname}/savedstates/save`, {
@@ -257,9 +298,14 @@ export class ProjectSaver {
                 keepalive: new Blob([body]).size < KEEPALIVE_LIMIT,
             });
         } catch {
+            // Without an answer the account may have this save all the same.
+            if (revision) this.unanswered.add(revision);
             return this.failed("saveFailedOffline");
         }
         if (response.status === 200) {
+            this.revision = revision;
+            this.unanswered.clear();
+            this.conflict = null;
             this.failure = "";
             this.savedSnapshot = this.snapshot(content);
             // Changes made while the save was under way are not in it: they stay unsaved.
@@ -293,6 +339,25 @@ export class ProjectSaver {
             }
             this.resaveDeclined = false;
             return this.post(content, "", isAutosave, name);
+        }
+        if (response.status === 409) {
+            let theirs: { revision?: unknown; savedAt?: unknown } = {};
+            try {
+                theirs = await response.json();
+            } catch {
+                // An answer without details is a conflict all the same.
+            }
+            if (typeof theirs.revision === "string" && this.unanswered.has(theirs.revision)) {
+                // The account's version is a save of this window whose answer got lost: go on from it.
+                this.revision = theirs.revision;
+                this.unanswered.clear();
+                return this.post(content, uuid, isAutosave, name);
+            }
+            this.failure = "";
+            this.conflict = { savedAt: typeof theirs.savedAt === "string" ? theirs.savedAt : "" };
+            this.changed();
+            this.options.onConflict?.();
+            return "conflict";
         }
         return this.failed(response.status === 401 ? "saveFailedLoggedOut" : "saveFailedRejected");
     }

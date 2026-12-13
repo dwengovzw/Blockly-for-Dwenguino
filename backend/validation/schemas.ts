@@ -38,6 +38,10 @@ export const saveProgramBody = z.object({
     scenario: z.string().max(100).optional(),
     board: z.string().max(50).optional(),     // unknown boards become the default board
     lang: z.string().max(10).optional(),
+    // An update only (A11.4). baseRevision: the revision the IDE's content is based on; left out
+    // to save whatever the account has now. revision: the name the IDE gives this save.
+    baseRevision: z.string().max(64).optional(),
+    revision: z.string().regex(/^[A-Za-z0-9-]{1,64}$/).optional(),
 });
 
 export const renameProgramBody = z.object({

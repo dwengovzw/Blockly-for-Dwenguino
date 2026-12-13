@@ -9,6 +9,7 @@ import TextualEditor from './textual_editor/textual_editor.ts'
 import { renderCompileErrors } from './compile_errors/render_compile_errors.ts'
 import { ProjectSaver } from './project/project_saver.ts'
 import { DraftStore, sourceOf } from './project/draft_store.ts'
+import { openInAnotherWindow } from './project/project_lock.ts'
 import { ScenarioNames } from './simulation/dwenguino_simulation.js'
 import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
 
@@ -52,6 +53,8 @@ let DwenguinoBlockly = {
   startedNew: false,
   /** The page opened this window's draft: the blocks of a link do not replace it. */
   openedDraft: false,
+  /** The dialog about a save from another window is shown. */
+  conflictDialogOpen: false,
   /** The project's social robot design. The scenario itself only holds it while it is the active one. */
   socialRobotXml: "",
   activeScenarioName: "",
@@ -86,6 +89,10 @@ let DwenguinoBlockly = {
       uuid: globalSettings.savedProgramUUID || "",
       ownProject: globalSettings.ownProgram !== false,
       name: (globalSettings.editorState && globalSettings.editorState.name) || "",
+      // The revision of the saved project that was opened: a save says which one it is based on.
+      revision: globalSettings.editorState && typeof globalSettings.editorState.revision === "string"
+        ? globalSettings.editorState.revision : undefined,
+      onConflict: () => DwenguinoBlockly.resolveConflict(),
       language: DwengoUI.getLanguage(),
       getContent: () => DwenguinoBlockly.projectContent(),
       drafts: DwenguinoBlockly.drafts,
@@ -459,11 +466,41 @@ let DwenguinoBlockly = {
     if (saver.target === "none" || (saver.target === "browser" && saver.loggedIn)) {
       return DwenguinoBlockly.saveProjectAsNew(saver.target === "none");
     }
+    if (saver.conflict) {
+      return DwenguinoBlockly.resolveConflict();
+    }
     const result = await saver.save();
     if (result === "failed") {
       DwenguinoBlockly.showSaveFailure(saver.target === "account" ? saver.failure : "saveFailedBrowser");
-    } else if (result !== "skipped" && result !== "declined") {
+    } else if (result !== "skipped" && result !== "declined" && result !== "conflict") {
       DwenguinoBlockly.flashProjectStatus();
+    }
+  },
+  /**
+   * Another window or device saved the project after this window opened it (A11.4): the user
+   * chooses which version to keep. Until then nothing is saved from this window.
+   */
+  resolveConflict: async function () {
+    const saver = DwenguinoBlockly.saver;
+    if (DwenguinoBlockly.conflictDialogOpen || !saver.conflict) {
+      return;
+    }
+    DwenguinoBlockly.conflictDialogOpen = true;
+    const choice = await DwengoUI.resolveSaveConflict({ name: saver.name, savedAt: saver.conflict.savedAt });
+    DwenguinoBlockly.conflictDialogOpen = false;
+    if (choice === "theirs") {
+      // The changes of this window are given up: leave without the browser asking.
+      DwenguinoBlockly.internalRedirect = true;
+      window.location.reload();
+    } else if (choice === "mine") {
+      const result = await saver.overwrite();
+      if (result === "failed") {
+        DwenguinoBlockly.showSaveFailure(saver.failure);
+      } else if (result === "saved") {
+        DwenguinoBlockly.flashProjectStatus();
+      }
+    } else if (choice === "copy") {
+      DwenguinoBlockly.saveProjectAsNew(true);
     }
   },
   /** Saves the project as a new one in the user's account: a draft for the first time, or a copy. */
@@ -557,13 +594,17 @@ let DwenguinoBlockly = {
     DwenguinoBlockly.openDraft(id);
   },
   /**
-   * After the page has opened its project: a duplicated tab goes on with a copy of the draft, a
-   * user who just logged in is asked once whether the draft should go to the account, and a new
-   * window offers the projects that this browser keeps.
+   * After the page has opened its project. A project from the account: warns when another window
+   * has it open too. A draft: a duplicated tab goes on with a copy of it, a user who just logged in
+   * is asked once whether the draft should go to the account, and a new window offers the projects
+   * that this browser keeps.
    */
   afterProjectOpened: async function () {
     const drafts = DwenguinoBlockly.drafts;
     const saver = DwenguinoBlockly.saver;
+    if (saver.target === "account" && await openInAnotherWindow(navigator.locks, globalSettings.savedProgramUUID)) {
+      DwengoUI.warnOpenElsewhere(saver.name);
+    }
     if (!drafts || saver.target !== "browser") {
       return;
     }

@@ -101,6 +101,11 @@ const SavedStateSchema = new Schema<ISavedStateDoc>({
     enum: Object.keys(BOARDS),
     required: true,
     default: DEFAULT_BOARD
+  },
+  // Changes with every save; "" (and missing, for programs of before A11.4) until the first one.
+  revision: {
+    type: String,
+    default: ""
   }
 });
 

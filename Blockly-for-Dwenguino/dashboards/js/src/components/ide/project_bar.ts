@@ -10,7 +10,7 @@ import { customElement, property, state, query } from "lit/decorators.js";
 import { localized, msg } from "@lit/localize";
 
 /** Where the project stands (SaveStatus in DwenguinoIDE/js/src/project/project_saver.ts). */
-export type ProjectStatus = "saved" | "saving" | "failed" | "draft" | "notYours";
+export type ProjectStatus = "saved" | "saving" | "failed" | "conflict" | "draft" | "notYours";
 
 export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file";
 
@@ -71,6 +71,12 @@ export class ProjectBar extends LitElement {
                 return { icon: "cloud_sync", text: msg("Saving…"), tooltip: msg("Your changes are being saved in your account.") };
             case "failed":
                 return { icon: "cloud_off", text: msg("Not saved"), tooltip: this.detail || msg("Your last changes are not saved in your account.") };
+            case "conflict":
+                return {
+                    icon: "sync_problem",
+                    text: msg("Changed in another window"),
+                    tooltip: msg("This project was saved from another window or device. Nothing is saved from this window until you choose which version to keep: choose “Save” in the project menu."),
+                };
             case "notYours":
                 return {
                     icon: "visibility",
@@ -91,7 +97,7 @@ export class ProjectBar extends LitElement {
     /** The menu's entries for this project; null is a line between groups. */
     private actions(): ({ action: ProjectAction; icon: string; label: string } | null)[] {
         const own = this.status !== "notYours";
-        const inAccount = this.status === "saved" || this.status === "saving" || this.status === "failed";
+        const inAccount = this.status === "saved" || this.status === "saving" || this.status === "failed" || this.status === "conflict";
         return [
             { action: "new" as const, icon: "add", label: msg("New project") },
             { action: "open" as const, icon: "folder_open", label: msg("Open project…") },
@@ -348,7 +354,8 @@ export class ProjectBar extends LitElement {
             background: var(--dwengo-green-light, #eef6e6);
             color: var(--dwengo-primary, #4e7d24);
         }
-        .status.failed.flash {
+        .status.failed.flash,
+        .status.conflict.flash {
             background: var(--dwengo-error-bg, #fbe7e7);
             color: var(--dwengo-error, #c62828);
         }
@@ -359,7 +366,8 @@ export class ProjectBar extends LitElement {
         .notYours {
             color: var(--dwengo-warning-text, #6b4e00);
         }
-        .failed {
+        .failed,
+        .conflict {
             color: var(--dwengo-error, #c62828);
         }
         /* A phone: one button with the status icon; the menu starts with the name and the status. */

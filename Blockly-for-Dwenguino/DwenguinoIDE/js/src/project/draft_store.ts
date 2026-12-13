@@ -9,6 +9,7 @@
  *   its draft taken (a duplicated tab) goes on with a copy.
  */
 import type { ProjectContent } from "./project_saver";
+import { newId } from "./new_id";
 
 export interface StoredDraft extends Partial<ProjectContent> {
     id: string;
@@ -228,7 +229,7 @@ export class DraftStore {
     }
 
     private newId(): string {
-        return (this.options.newId ?? (() => crypto.randomUUID()))();
+        return (this.options.newId ?? newId)();
     }
 
     private visible(draft: StoredDraft): boolean {

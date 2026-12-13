@@ -221,6 +221,67 @@ describe('saved programs belong to their owner', () => {
         expect(opened.text).not.toContain('alice'); // the key does not tell who the user is
     });
 
+    describe('two windows on one program (A11.4)', () => {
+        const save = (body: object) => request(app()).post('/savedstates/save').set('Cookie', aliceCookie).send({ ...program('x'), uuid, ...body });
+        const openedRevision = async () => {
+            const page = await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie);
+            return page.text.match(/"revision":"([^"]*)"/)?.[1];
+        };
+
+        it('gives every save a revision, and the page the revision of what it opens', async () => {
+            expect(await openedRevision()).toBe('');
+            const first = await save({ baseRevision: '', scenario: 'wall' });
+            expect(first.status).toBe(200);
+            expect(first.body.revision).toMatch(/^[0-9a-f-]{36}$/);
+            expect(await openedRevision()).toBe(first.body.revision);
+            // The IDE may name the save itself, to know its own save again.
+            const second = await save({ baseRevision: first.body.revision, revision: 'window-1-save-2' });
+            expect(second.body.revision).toBe('window-1-save-2');
+            expect((await ctx.SavedState.findOne({ uuid })).revision).toBe('window-1-save-2');
+        });
+
+        it('answers 409 to a save that is based on an older revision, and changes nothing', async () => {
+            const first = await save({ baseRevision: '', scenario: 'wall' });
+            const stale = await save({ baseRevision: '', scenario: 'conveyor' });
+            expect(stale.status).toBe(409);
+            expect(stale.body.revision).toBe(first.body.revision);
+            expect(typeof stale.body.savedAt).toBe('string');
+            expect((await ctx.SavedState.findOne({ uuid })).scenario).toBe('wall');
+            // Based on what the account has, the same save is done.
+            const again = await save({ baseRevision: first.body.revision, scenario: 'conveyor' });
+            expect(again.status).toBe(200);
+            expect((await ctx.SavedState.findOne({ uuid })).scenario).toBe('conveyor');
+        });
+
+        it('lets only one of two saves with the same base through', async () => {
+            const answers = await Promise.all([save({ baseRevision: '', scenario: 'wall' }), save({ baseRevision: '', scenario: 'conveyor' })]);
+            expect(answers.map((res) => res.status).sort()).toEqual([200, 409]);
+        });
+
+        it('saves without a base as before: an IDE page of before, or the user chose to overwrite', async () => {
+            const first = await save({ baseRevision: '', scenario: 'wall' });
+            const overwrite = await save({ scenario: 'conveyor' });
+            expect(overwrite.status).toBe(200);
+            expect(overwrite.body.revision).not.toBe(first.body.revision);
+            expect((await ctx.SavedState.findOne({ uuid })).scenario).toBe('conveyor');
+        });
+
+        it('treats a program of before A11.4, without a revision, as never saved', async () => {
+            await ctx.SavedState.collection.updateOne({ uuid }, { $unset: { revision: '' } });
+            expect(await openedRevision()).toBe('');
+            expect((await save({ baseRevision: 'something-else' })).status).toBe(409);
+            expect((await save({ baseRevision: '' })).status).toBe(200);
+        });
+
+        it('keeps 204 for a deleted program and 403 for someone else\'s, and refuses a revision that is not a plain name', async () => {
+            const bobs = await request(app()).post('/savedstates/save').set('Cookie', bobCookie).send({ ...program('x'), uuid, baseRevision: 'old' });
+            expect(bobs.status).toBe(403);
+            expect((await save({ revision: '<script>' })).status).toBe(400);
+            await request(app()).delete(`/savedstates/delete/${uuid}`).set('Cookie', aliceCookie);
+            expect((await save({ baseRevision: 'old' })).status).toBe(204);
+        });
+    });
+
     it('tells the IDE whether the opened program is the user\'s own', async () => {
         const page = await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie);
         expect(page.text).toContain('ownProgram: true');

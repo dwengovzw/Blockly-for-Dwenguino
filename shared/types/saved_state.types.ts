@@ -51,6 +51,12 @@ export const SAVEDPROGRAM_TYPES = {
     scenario: string;
     /** Board the program is for; saves from before boards existed have none. */
     board?: BoardKey;
+    /**
+     * Names the last save (A11.4): every save gives the program a new one. The IDE sends the one
+     * its content is based on, so the server can tell a save that would undo someone else's.
+     * "" or missing: never saved since this existed.
+     */
+    revision?: string;
   }
   
   /* ---------- shared defaults ---------- */
