@@ -56,7 +56,8 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | B1 | ✅ Done, on `develop`: `.github/workflows/ci.yml`. The first run on GitHub (13 December) passed in under 2 minutes. Not yet on `unified`. Jenkins is unchanged (see "Jenkins and GitHub Actions side by side" in Part B). |
 | B2 | ✅ Done, on `develop`: `.github/workflows/image.yml`. The first run on GitHub (13 December) built the image, passed the smoke test with compiling and pushed `ghcr.io/dwengovzw/blockly:develop` (private) in 7 minutes. Not yet on `unified`, so no `:prod` image and no weekly rebuild yet. Open: a rule for removing old `:sha-` tags. |
 | B3 | Written, on `develop`: `.github/dependabot.yml` (Dependabot) and the job in `ci.yml` that merges the tooling updates. **Not active:** GitHub reads the file from `unified` only. The merge job has not seen a real pull request yet. |
-| B4–B5 | Not started. Bridge until B5, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
+| B4 | Prepared in `ci_setup` (`staging/`: compose file, `follow.sh`, runbook), tested on a developer machine against a local registry. **Not on the CI server yet:** that needs access to the server, a read token for the private image, a settings file and a path in nginx (runbook `staging/README.md`). |
+| B5 | Not started; waits for your confirmation that the new pipeline is stable. Bridge until B5, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
 
 Outside this plan: Dwenguino V3 (ESP32-S3) support, on `develop` and `unified`. The image also compiles for the V3, which makes it
@@ -1176,6 +1177,24 @@ After B2 the image never contains `.env`. Secrets are passed at runtime with `en
 >   cherry-picked. Dependabot then runs at once and after that every Monday.
 > - **Security updates** are a separate setting of the repository and always target `unified`; the alerts
 >   GitHub reports at a push are about `unified`, which is behind `develop`.
+
+> **B4 (13 December):** in `ci_setup`, folder `staging/`.
+> - **A script on a timer, not Watchtower and not a deploy job over SSH.** GitHub's runners cannot reach the CI
+>   server, so the server asks the registry itself. `follow.sh` is run by cron every two minutes: it pulls the
+>   tag and replaces the container only when the tag points at a new image. It needs no extra container with
+>   the Docker socket, which is what Watchtower would be.
+> - **A third site next to Jenkins' two:** `/staging/next/`, container `blockly_next_server`, port 12035 (this
+>   machine only), `next.env`, its own database name and cookie name.
+> - **Rollback:** a tag in `/var/environments/blockly_next_server.tag` keeps the site on that version until the
+>   file is removed.
+> - **Tested with stand-in images** against a registry on a developer machine: first start, no change, a moved
+>   tag, a pinned tag and back, a wrong tag, a tag that does not exist, two runs at once, and the settings file
+>   with quotes and a value over several lines.
+> - **Still to do on the CI server** (runbook `staging/README.md`): the registry login, `next.env`, the nginx
+>   path, the first start and the cron line. School and Google logins will not work on this site unless its
+>   address is registered with the provider; the test logins do.
+> - **At the switch (B5)** the same script runs the two existing sites (`dev.env` on 12033 with `:develop`,
+>   `staging.env` on 12034 with `:prod`).
 
 ## Jenkins and GitHub Actions side by side (until B5)
 
