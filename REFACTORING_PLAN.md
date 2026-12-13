@@ -53,7 +53,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
 | A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. A10.5 (one way to handle a request) ✅ done, on `develop`. A10.6 (request bodies) ✅ done, on `develop`. A10.7 (one OAuth flow) ✅ done in code, on `develop`; logging in with all three providers still has to be tried on staging. A10.8 (event names) ✅ one list, on `develop`; whether logs carry the user is still the research team's decision, until then they stay anonymous. A10.9 (type checker) ✅ `noImplicitAny` on, on `develop`; `strict` is a later step. A10.10 (Express 5) ✅ done, on `develop`. A10.11 (server packages only in the image) ✅ done, on `develop`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | A11 Projects and saving | Audited 13 December. A11.1 (save bugs that need no design choice) ✅ done, on `develop`. A11.2 (the project's name, status and menu in the header) ✅ done, on `develop`. A11.3 (one draft per window, kept 30 days) ✅ done, on `develop`. A11.4 (two windows on one project cannot overwrite each other unnoticed) ✅ done, on `develop`. A11.5 (scenario settings saved, the project as one file) ✅ done, on `develop`. **A11 is complete.** |
-| B1 | Partly done: `package-lock.json` is committed (A2). No GitHub Actions workflow yet. |
+| B1 | Workflow `.github/workflows/ci.yml` written, on `develop`. Its steps pass in a clean clone; it has not run on GitHub yet. Jenkins is unchanged (see "Jenkins and GitHub Actions side by side" in Part B). |
 | B2–B5 | Not started. Bridge until B2, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
 
@@ -1120,6 +1120,52 @@ runners have enough RAM for the 5.5 GB frontend build.
 | B5 | **Retire Jenkins.** Stop the Jenkins container. Remove `jenkins/`, `blockly_development/` and the Apache folders from `ci_setup`, and the `/staging/jenkins` proxy from nginx. `ci_setup` shrinks to compose files, `deploy.sh` and runbooks. | Jenkins no longer runs; no Docker Hub push with secrets inside |
 
 After B2 the image never contains `.env`. Secrets are passed at runtime with `env_file` from `/var/environments`.
+
+> **B1 (13 December):** `.github/workflows/ci.yml`. Differences from the row above:
+> - **It also runs the browser smoke test (A4.3)**, on the server it has just built. Pull requests get no image
+>   (B2), so this is their only check in a browser, and B3 merges on the word of these checks. The compile test
+>   in it is skipped: the runner has no AVR toolchain. B2 runs it against the image.
+> - **Node 24**, the version in the `Dockerfile`, and `npm ci --ignore-scripts` like the `Dockerfile`.
+> - **MongoDB and Chrome for the tests** are downloaded in a step of their own and cached, so no test waits for a download.
+> - **The actions are pinned to a commit.** B3 keeps the pins up to date.
+> - **`unified` gets the workflow with the next merge from `develop`.** Until then only `develop` and pull requests are checked.
+
+## Jenkins and GitHub Actions side by side (until B5)
+
+Jenkins keeps doing everything it does today until the new pipeline has proven itself. B1–B4 are built so
+that nothing they add shares a trigger, an image name, a container, a port or a URL with Jenkins. Moving
+away from Jenkins (B5) is one deliberate step, taken only when you say the new pipeline is stable.
+
+| | Jenkins (stays as it is) | GitHub Actions (new) |
+|---|---|---|
+| Starts on | The GitHub webhook for a push to `develop` ("Dev build trigger"); every night for `unified` ("T and I build"); by hand for production | GitHub's own push and pull-request events. No webhook, nothing on the CI server |
+| Image | Built on the CI server: `blockly_development_server`, `blockly_staging_server`. Production: `tomneutens/blockly_production_server` on Docker Hub | B2: `ghcr.io/dwengovzw/blockly`. Another registry and another name; neither side pulls the other's image |
+| Sites on the CI server | `/staging/develop/` (port 12033), `/staging/tandi/` (port 12034) | B4: a container and port of its own (`blockly_next_server`, 12035) behind a path of its own (`/staging/next/`), with its own database name |
+| Production | The manual job and the runbook `PRODUCTION_DEPLOY.md` | Not touched before C2 |
+
+Rules while both run:
+- **The `Dockerfile` is shared.** Both pipelines build it, so a change to it is tested by both. Do not add
+  build arguments or files that only one of them provides.
+- **Nothing in this repo that Jenkins reads is removed:** the `Dockerfile`, `.dockerignore`,
+  `deploy/install_compilation_toolchains.sh`. `.github/` is not in the build context, so a change to a
+  workflow does not rebuild anything on Jenkins.
+- **No required checks or branch protection yet.** A red check from a pipeline that is still being tuned
+  must not block a merge or a Jenkins deploy.
+- **The schedule (weekly rebuild) and the dependency updates (B3) only work from the default branch**,
+  `unified`. They start when `develop` is merged into `unified`; until then only pushes and pull requests
+  start a run.
+- **B3 comes after B1 has been green for a while:** it merges on the word of the checks. Every merge
+  into `develop` also starts Jenkins' Dev build, which is why the updates are grouped per week.
+- **B4 deploys by pulling.** GitHub's runners cannot log in to the CI server, so the server fetches the
+  `:develop` image itself. The site Jenkins deploys stays where it is.
+
+**The switch (start of B5), when you confirm it:** point `/staging/develop/` and `/staging/tandi/` at
+containers that run the GHCR image, disable the three Jenkins jobs (do not delete them yet), and keep
+Jenkins stopped but in place for two weeks. Going back in that time is re-enabling the jobs and starting
+"Dev build trigger". What to look at before confirming:
+- CI and the image build have been green on real changes for two weeks or more, and a red run was a real fault.
+- `/staging/next/` showed each merge into `develop` within minutes and behaved like the site Jenkins deploys.
+- One rollback to an older `:sha-<short>` tag was tried on `/staging/next/`.
 
 ---
 
