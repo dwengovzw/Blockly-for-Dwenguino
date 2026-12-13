@@ -29,7 +29,8 @@
             <span id="switch_to_blockly" class="ide-mode-option" aria-hidden="true">Blockly</span>
             <span id="switch_to_code" class="ide-mode-option" aria-hidden="true">Code</span>
         </label>
-        <span id="db_menu_saved_notification" class="ide-saved-status" role="status"></span>
+        <%# The project of this window: its name, where it is kept, and the project menu (A11.2) %>
+        <dwengo-project-bar id="db_project_bar"></dwengo-project-bar>
         <span class="ide-header-spacer"></span>
         <nav class="db_menu ide-actions">
             <vaadin-button id="db_menu_item_simulator" class="ide-action" theme="tertiary icon" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">view_sidebar</span></vaadin-button>

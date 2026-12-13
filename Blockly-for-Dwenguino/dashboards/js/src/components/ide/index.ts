@@ -10,12 +10,17 @@ import "@vaadin/text-field";
 import "@vaadin/tooltip";
 import "./ide_layout";
 import "./code_view";
+import "./project_bar";
 import { showDialog } from "../util/dialog";
+import { askProjectName, chooseSavedProject, confirmNewProject } from "./project_dialogs";
 import { ideLanguage, DwengoLanguage } from "../../localization/ide_page";
 
 /** window.DwengoUI: dialogs, and the page's language and texts (DwengoUI.t(id)). */
 export interface DwengoUI extends DwengoLanguage {
     showDialog: typeof showDialog;
+    askProjectName: typeof askProjectName;
+    chooseSavedProject: typeof chooseSavedProject;
+    confirmNewProject: typeof confirmNewProject;
 }
 
 declare global {
@@ -24,4 +29,4 @@ declare global {
     }
 }
 
-window.DwengoUI = { showDialog, ...ideLanguage() };
+window.DwengoUI = { showDialog, askProjectName, chooseSavedProject, confirmNewProject, ...ideLanguage() };

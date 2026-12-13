@@ -7,6 +7,7 @@ import jQuery from "jquery";
 
 import TextualEditor from './textual_editor/textual_editor.ts'
 import { renderCompileErrors } from './compile_errors/render_compile_errors.ts'
+import { ProjectSaver } from './project/project_saver.ts'
 import { ScenarioNames } from './simulation/dwenguino_simulation.js'
 import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
 
@@ -41,49 +42,57 @@ let DwenguinoBlockly = {
   currentBoard: DEFAULT_BOARD,
   textualEditor: new TextualEditor("db_code_pane"),
   currentProgrammingContext: "blocks", // The current coding context can be blocks or text.
-  programSavedIntoAccount: true,
-  programSavedIntoLocalstorage: true,
   internalRedirect: false,
-  /** True while the page opens its project: that is not a change, so nothing is saved (A11.1). */
-  loadingState: true,
-  /** Counts the changes, so a save that was under way during a change does not count as saving it. */
-  changeCount: 0,
-  /** The message id of the last save in the account that failed; "" after one that worked. */
-  saveFailure: "",
-  /** The project as the account has it (see projectContent), to tell a real change from a report of one. */
-  savedSnapshot: "",
-  /** The save in the account that is under way, if any. */
-  saveInFlight: null,
-  /** The student chose not to save a project again that is gone from the account: do not ask every 5 seconds. */
-  resaveDeclined: false,
+  /** Where this window's project is kept and when it is saved (project/project_saver.ts). */
+  saver: null,
   /** The project's social robot design. The scenario itself only holds it while it is the active one. */
   socialRobotXml: "",
   activeScenarioName: "",
 
   initDwenguinoBlockly: function (workspace) {
-    DwenguinoBlockly.renderSaveStatus();
+    let storage;
+    try {
+      storage = window.localStorage;
+    } catch (e) {
+      // No storage (a private window in some browsers): the project is only in the page.
+    }
+    DwenguinoBlockly.saver = new ProjectSaver({
+      hostname: globalSettings.hostname,
+      loggedIn: DwenguinoBlockly.isUserLoggedIn(),
+      uuid: globalSettings.savedProgramUUID || "",
+      ownProject: globalSettings.ownProgram !== false,
+      name: (globalSettings.editorState && globalSettings.editorState.name) || "",
+      language: DwengoUI.getLanguage(),
+      getContent: () => DwenguinoBlockly.projectContent(),
+      storage,
+      confirmResave: () => confirm(DwengoUI.t("saveProjectNoLongerExists")),
+      redirect: (url) => {
+        DwenguinoBlockly.internalRedirect = true;
+        window.location.href = url;
+      },
+      onChange: () => DwenguinoBlockly.renderProjectBar(),
+      onSaved: () => DwenguinoBlockly.textualEditor.getEditorPane().saveAllTabs(),
+    });
+    DwenguinoBlockly.renderProjectBar();
+    const projectBar = document.getElementById("db_project_bar");
+    if (projectBar) {
+      projectBar.addEventListener("project-action", (e) => DwenguinoBlockly.onProjectAction(e.detail.action));
+    }
+
     // Changes are saved by themselves: within 5 seconds, and when the student leaves the tab.
-    setInterval(() => DwenguinoBlockly.autosave(), 5000);
+    setInterval(() => DwenguinoBlockly.saver.autosave(), 5000);
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
-        DwenguinoBlockly.autosave();
+        DwenguinoBlockly.saver.autosave();
       }
     });
 
     // Ask before leaving only when changes would be lost.
     window.addEventListener("beforeunload", (e) => {
-      if (DwenguinoBlockly.internalRedirect || !DwenguinoBlockly.hasUnsavedChanges()) {
-        return;
+      if (!DwenguinoBlockly.internalRedirect && DwenguinoBlockly.saver.leaving()) {
+        e.preventDefault();
+        e.returnValue = DwengoUI.t("confirm_close");
       }
-      if (DwenguinoBlockly.saveTarget() === "browser") {
-        // The draft in this browser is written at once: nothing to ask.
-        DwenguinoBlockly.saveStateHandler(false);
-        if (!DwenguinoBlockly.hasUnsavedChanges()) {
-          return;
-        }
-      }
-      e.preventDefault();
-      e.returnValue = DwengoUI.t("confirm_close");
     });
 
 
@@ -165,17 +174,8 @@ let DwenguinoBlockly = {
       );
     });
 
-    //The following code handles saving of the current program in the users' account
-    //If it is run in the browser it shows a modal dialog enabeling them to choose a name:
-    $("#db_menu_item_save").on("click", function () {
-      if (DwenguinoBlockly.saveTarget() === "account") {
-        setTimeout(() => {
-          DwenguinoBlockly.saveStateHandler(true);
-        });
-      } else {
-        DwenguinoBlockly.showSaveToProfileModal();
-      }
-    });
+    // The save button (shown to a logged-in user) and Ctrl+S save the project.
+    $("#db_menu_item_save").on("click", () => DwenguinoBlockly.saveProject());
 
     // This code handles the download of the workspace to a local file.
     // If this is run in the arduino ide, a filechooser is shown. (depricated and removed)
@@ -190,9 +190,9 @@ let DwenguinoBlockly = {
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.ctrlKey && e.key === "s") {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "s") {
         e.preventDefault();
-        DwenguinoBlockly.downloadFileHandler();
+        DwenguinoBlockly.saveProject();
       }
     });
 
@@ -362,42 +362,9 @@ let DwenguinoBlockly = {
     // Load any stored state.
     DwenguinoBlockly.loadStateHandler();
   },
-  /**
-   * Where this window's project is kept: "account" (a saved project of the user), "browser" (a
-   * draft in this browser) or "none" (someone else's project: only a copy can be saved).
-   */
-  saveTarget: function () {
-    if (DwenguinoBlockly.isUserLoggedIn() && globalSettings.savedProgramUUID !== "") {
-      return globalSettings.ownProgram === false ? "none" : "account";
-    }
-    return "browser";
-  },
-  /** The name of the opened project; "" for a project that has none yet. */
-  projectName: function () {
-    return (globalSettings.editorState && globalSettings.editorState.name) || "";
-  },
-  hasUnsavedChanges: function () {
-    return DwenguinoBlockly.saveTarget() === "browser"
-      ? !DwenguinoBlockly.programSavedIntoLocalstorage
-      : !DwenguinoBlockly.programSavedIntoAccount;
-  },
   /** Called on every change of the project. Opening a project is not a change. */
   markUnsaved: function () {
-    if (DwenguinoBlockly.loadingState) {
-      return;
-    }
-    DwenguinoBlockly.changeCount++;
-    DwenguinoBlockly.setSavedInLocalStorage(false);
-    DwenguinoBlockly.setSavedInCloud(false);
-  },
-  /** Saves the changes, if there are any and the project has a place to save them. */
-  autosave: function () {
-    if (DwenguinoBlockly.loadingState || DwenguinoBlockly.resaveDeclined || DwenguinoBlockly.saveInFlight) {
-      return;
-    }
-    if (DwenguinoBlockly.saveTarget() !== "none" && DwenguinoBlockly.hasUnsavedChanges()) {
-      DwenguinoBlockly.saveStateHandler(false);
-    }
+    DwenguinoBlockly.saver.markChanged();
   },
   /**
    * Keeps the project's robot design when the student switches scenario. The social robot scenario
@@ -421,61 +388,142 @@ let DwenguinoBlockly = {
       DwenguinoBlockly.socialRobotXml = scenario.robotToXml();
     }
   },
-  setSavedInLocalStorage: function (saved) {
-    DwenguinoBlockly.programSavedIntoLocalstorage = saved;
+  /** Shows the project's name and where it is kept, in the header and in the page's title. */
+  renderProjectBar: function () {
+    const bar = document.getElementById("db_project_bar");
+    if (!bar) {
+      return; // a read-only page
+    }
+    const saver = DwenguinoBlockly.saver;
+    bar.name = saver.name;
+    bar.status = saver.status;
+    bar.detail = saver.failure ? DwengoUI.t(saver.failure) : "";
+    bar.loggedIn = saver.loggedIn;
+    document.title = `${bar.displayName} – dwengo IDE`;
   },
-  setSavedInCloud: function (saved) {
-    DwenguinoBlockly.programSavedIntoAccount = saved;
-    DwenguinoBlockly.renderSaveStatus();
-  },
-  /** A failed save in the account: the status shows why, and a save the student asked for says so. */
-  saveFailed: function (messageId, notify) {
-    DwenguinoBlockly.saveFailure = messageId;
-    DwenguinoBlockly.renderSaveStatus();
-    if (notify) {
-      DwenguinoBlockly.showNotificationModal(
-        DwengoUI.t("saveProjectToProfileFailedTitle"),
-        DwengoUI.t(messageId)
-      );
+  /** Tells the user that the save they asked for worked: the status in the header lights up. */
+  flashProjectStatus: function () {
+    const bar = document.getElementById("db_project_bar");
+    if (bar) {
+      bar.flash();
     }
   },
-  /** The icon in the header that tells a logged-in user where the project stands. */
-  renderSaveStatus: function () {
-    const status = document.getElementById("db_menu_saved_notification");
-    if (!status) {
+  showSaveFailure: function (failure) {
+    DwenguinoBlockly.showNotificationModal(
+      DwengoUI.t("saveProjectToProfileFailedTitle"),
+      DwengoUI.t(failure || "saveFailedRejected")
+    );
+  },
+  onProjectAction: function (action) {
+    const actions = {
+      "new": () => DwenguinoBlockly.newProject(),
+      "open": () => DwenguinoBlockly.openProject(),
+      "save": () => DwenguinoBlockly.saveProject(),
+      "save-copy": () => DwenguinoBlockly.saveProjectAsNew(true),
+      "rename": () => DwenguinoBlockly.renameProject(),
+      "download": () => DwenguinoBlockly.downloadFileHandler(),
+      "open-file": () => $("#db_menu_item_upload").trigger("click"),
+    };
+    if (actions[action]) {
+      actions[action]();
+    }
+  },
+  /**
+   * The save the user asks for (the button, Ctrl+S, the project menu). A project in the account
+   * is saved now; a draft of a logged-in user gets a name and goes to the account; without a
+   * login the draft is written to the browser.
+   */
+  saveProject: async function () {
+    const saver = DwenguinoBlockly.saver;
+    if (saver.target === "none" || (saver.target === "browser" && saver.loggedIn)) {
+      return DwenguinoBlockly.saveProjectAsNew(saver.target === "none");
+    }
+    const result = await saver.save();
+    if (result === "failed") {
+      DwenguinoBlockly.showSaveFailure(saver.target === "account" ? saver.failure : "saveFailedBrowser");
+    } else if (result !== "skipped" && result !== "declined") {
+      DwenguinoBlockly.flashProjectStatus();
+    }
+  },
+  /** Saves the project as a new one in the user's account: a draft for the first time, or a copy. */
+  saveProjectAsNew: async function (copy) {
+    const saver = DwenguinoBlockly.saver;
+    const name = await DwengoUI.askProjectName({ kind: copy ? "copy" : "save", name: saver.name });
+    if (name === null) {
       return;
     }
-    if (!DwenguinoBlockly.isUserLoggedIn()) {
-      status.style.display = "none"; // a draft in this browser: nothing to tell yet (A11.2)
+    if (saver.target === "account") {
+      await saver.autosave(); // the changes so far belong to the original too
+    }
+    if (await saver.saveAsNew(name) === "failed") {
+      DwenguinoBlockly.showSaveFailure(saver.failure);
+    }
+  },
+  renameProject: async function () {
+    const saver = DwenguinoBlockly.saver;
+    const name = await DwengoUI.askProjectName({ kind: "rename", name: saver.name });
+    if (name === null || name === saver.name) {
       return;
     }
-    const target = DwenguinoBlockly.saveTarget();
-    const saved = target === "account" && DwenguinoBlockly.programSavedIntoAccount;
-    let iconName = "cloud_done";
-    let textId = "allChangesSavedInCloud";
-    if (target === "none") {
-      iconName = "visibility";
-      textId = "saveStatusNotYours";
-    } else if (target === "browser") {
-      iconName = "cloud_off";
-      textId = "unsavedChangesInCloud";
-    } else if (!saved && DwenguinoBlockly.saveFailure) {
-      iconName = "cloud_off";
-      textId = DwenguinoBlockly.saveFailure;
-    } else if (!saved) {
-      iconName = "cloud_sync";
-      textId = "savingChanges";
+    const failure = await saver.rename(name);
+    if (failure) {
+      DwenguinoBlockly.showSaveFailure(failure);
     }
-    const text = DwengoUI.t(textId);
-    const icon = document.createElement("span");
-    icon.className = "material-symbols-outlined";
-    icon.setAttribute("aria-hidden", "true");
-    icon.textContent = iconName;
-    status.replaceChildren(icon);
-    status.title = text;
-    status.setAttribute("aria-label", text);
-    status.classList.toggle("unsaved", !saved);
-    status.classList.toggle("failed", target === "account" && !saved && DwenguinoBlockly.saveFailure !== "");
+  },
+  /** Leaves this project for another page, after saving what can be saved. */
+  leaveTo: async function (url) {
+    const saver = DwenguinoBlockly.saver;
+    await saver.autosave();
+    // With changes that could not be saved, the browser asks first.
+    DwenguinoBlockly.internalRedirect = !saver.hasUnsavedChanges;
+    window.location.href = url;
+  },
+  /**
+   * Starts an empty project in this window. The browser keeps one project that is in no account
+   * (A11.3 will keep one per window): a new project takes its place, so the user is asked first.
+   */
+  newProject: async function () {
+    const saver = DwenguinoBlockly.saver;
+    const home = `${globalSettings.hostname}/?lang=${DwengoUI.getLanguage()}`;
+    if (saver.target !== "browser") {
+      const draft = saver.readDraft();
+      if (draft) {
+        const choice = await DwengoUI.confirmNewProject({ draftIsThisWindow: false, draftName: draft.name || "" });
+        if (choice === null) {
+          return;
+        }
+        if (choice === "new") {
+          DwenguinoBlockly.discardDraft();
+        }
+      }
+      return DwenguinoBlockly.leaveTo(home);
+    }
+    await saver.autosave();
+    if (saver.hasDraft() || saver.hasUnsavedChanges) {
+      const choice = await DwengoUI.confirmNewProject({ draftIsThisWindow: true, draftName: saver.name });
+      if (choice !== "new") {
+        return;
+      }
+    }
+    DwenguinoBlockly.discardDraft();
+    DwenguinoBlockly.internalRedirect = true; // nothing to keep: do not write the draft again
+    window.location.href = home;
+  },
+  /** Removes the project that the browser keeps, with its social robot. */
+  discardDraft: function () {
+    DwenguinoBlockly.saver.removeDraft();
+    try {
+      window.localStorage.removeItem("dwenguinoSocialRobot");
+    } catch (e) {
+      // No storage: nothing was kept.
+    }
+  },
+  /** Lets a logged-in user choose one of their saved projects and opens it in this window. */
+  openProject: async function () {
+    const uuid = await DwengoUI.chooseSavedProject(globalSettings.savedProgramUUID || "");
+    if (uuid) {
+      DwenguinoBlockly.leaveTo(`${globalSettings.hostname}/savedstates/open?uuid=${encodeURIComponent(uuid)}&lang=${DwengoUI.getLanguage()}`);
+    }
   },
   /** The work area with the editor and the simulator (dwengo-ide-layout). */
   getLayout: function () {
@@ -668,120 +716,6 @@ let DwenguinoBlockly = {
         .map((tabInfo) => ({ filename: tabInfo.title, cppCode: tabInfo.code })),
     };
   },
-  /**
-   * Saves the project where it belongs (see saveTarget). With inCloud a logged-in user saves it as
-   * a new project in the account: a draft for the first time, or a copy of someone else's project.
-   */
-  saveStateHandler: async function (notify = true, inCloud = false, name = "") {
-    if (DwenguinoBlockly.loadingState) {
-      // Opening a project switches views and scenarios: none of that is a change to save.
-      return;
-    }
-    const content = DwenguinoBlockly.projectContent();
-    if (!content) {
-      return;
-    }
-    const target = DwenguinoBlockly.saveTarget();
-    const snapshot = JSON.stringify(content);
-    if (target === "account" && !notify && snapshot === DwenguinoBlockly.savedSnapshot) {
-      // Something reported a change, but the project is what the account already has.
-      DwenguinoBlockly.saveFailure = "";
-      DwenguinoBlockly.setSavedInCloud(true);
-      return;
-    }
-    const serializedState = JSON.stringify({
-      ...content,
-      name: name.trim() || DwenguinoBlockly.projectName() || "no name",
-      uuid: target === "account" ? globalSettings.savedProgramUUID : "",
-      lang: DwengoUI.getLanguage(),
-    });
-    if (target === "account" || (inCloud && DwenguinoBlockly.isUserLoggedIn())) {
-      await DwenguinoBlockly.saveStateIntoAccount(serializedState, notify, snapshot);
-    } else if (target === "browser") {
-      DwenguinoBlockly.saveStateIntoLocalstorage(serializedState, notify);
-    }
-  },
-  saveStateIntoAccount: async function (serializedState, notify = true, snapshot = "") {
-    // One save at a time: a second one waits, and then sends what is newer.
-    while (DwenguinoBlockly.saveInFlight) {
-      await DwenguinoBlockly.saveInFlight.catch(() => {});
-    }
-    const save = DwenguinoBlockly.sendStateToAccount(serializedState, notify, snapshot);
-    DwenguinoBlockly.saveInFlight = save;
-    try {
-      await save;
-    } finally {
-      DwenguinoBlockly.saveInFlight = null;
-    }
-  },
-  sendStateToAccount: async function (serializedState, notify, snapshot) {
-    const changesAtSend = DwenguinoBlockly.changeCount;
-    const wasDraft = DwenguinoBlockly.saveTarget() === "browser";
-    let result;
-    try {
-      result = await fetch(`${globalSettings.hostname}/savedstates/save`, {
-        method: "POST",
-        cache: "no-cache",
-        headers: { "Content-Type": "application/json" },
-        body: serializedState,
-        // A small save may finish after the tab is closed (browsers allow 64 kB for that).
-        keepalive: new Blob([serializedState]).size < 60000,
-      });
-    } catch (e) {
-      console.debug("Saving failed", e);
-      DwenguinoBlockly.saveFailed("saveFailedOffline", notify);
-      return;
-    }
-    if (result.status === 200) {
-      DwenguinoBlockly.saveFailure = "";
-      DwenguinoBlockly.savedSnapshot = snapshot;
-      // Changes made while the save was under way are not in it: they stay unsaved.
-      if (DwenguinoBlockly.changeCount === changesAtSend) {
-        DwenguinoBlockly.textualEditor.getEditorPane().saveAllTabs();
-        DwenguinoBlockly.setSavedInCloud(true);
-      } else {
-        DwenguinoBlockly.renderSaveStatus();
-      }
-      if (notify) {
-        DwenguinoBlockly.showNotificationModal(
-          DwengoUI.t("confirmProjectSavedTitle"),
-          DwengoUI.t("confirmProjectSaved")
-        );
-      }
-    } else if (result.status === 302) {
-      // A new project in the account: open it at its own address.
-      if (wasDraft) {
-        window.localStorage.removeItem("editorState"); // the draft is the saved project now
-      }
-      let response = await result.json();
-      DwenguinoBlockly.internalRedirect = true;
-      window.location.href = response.redirectUrl;
-    } else if (result.status === 204) {
-      // The project is gone from the account (deleted in the list of saved projects).
-      if (!notify && DwenguinoBlockly.resaveDeclined) {
-        return;
-      }
-      if (!confirm(DwengoUI.t("saveProjectNoLongerExists"))) {
-        DwenguinoBlockly.resaveDeclined = true; // the save button asks again, the autosave does not
-        return;
-      }
-      DwenguinoBlockly.resaveDeclined = false;
-      let state = JSON.parse(serializedState);
-      state.uuid = "";
-      await DwenguinoBlockly.sendStateToAccount(JSON.stringify(state), notify, snapshot);
-    } else {
-      DwenguinoBlockly.saveFailed(result.status === 401 ? "saveFailedLoggedOut" : "saveFailedRejected", notify);
-    }
-  },
-  saveStateIntoLocalstorage: function (serializedState) {
-    try {
-      window.localStorage.editorState = serializedState;
-      DwenguinoBlockly.setSavedInLocalStorage(true);
-    } catch (e) {
-      // No storage (private window, storage full): the page asks before it is left.
-      console.debug("Could not keep the draft in this browser", e);
-    }
-  },
 
   loadStateFromAccount: async function () {
     // Abstract this away into a function that sets the environment state based on the data in globalSettings
@@ -792,8 +726,11 @@ let DwenguinoBlockly = {
     }
   },
   loadStateFromLocalstorage: function () {
-    if (window.localStorage.editorState){
-      DwenguinoBlockly.loadState(JSON.parse(window.localStorage.editorState));
+    const draft = DwenguinoBlockly.saver.readDraft();
+    if (draft) {
+      DwenguinoBlockly.saver.name = draft.name || "";
+      DwenguinoBlockly.renderProjectBar();
+      DwenguinoBlockly.loadState(draft);
     } else {
       DwenguinoBlockly.loadState({
         blocklyXml: '<xml xmlns="https://developers.google.com/blockly/xml"><block type="setup_loop_structure" id="{qm%,~{T;Qd1nDUTjZWn" x="100" y="100"/></xml>',
@@ -1129,43 +1066,6 @@ let DwenguinoBlockly = {
     DwenguinoBlockly.showNotificationModal(translate("uf2HelpTitle"), body).closed.then(() => {
       if (body.querySelector("#uf2_help_hide").checked && window.localStorage) {
         window.localStorage.setItem(storageKey, "1");
-      }
-    });
-  },
-
-  /** Asks for a name, then saves the program in the user's account. */
-  showSaveToProfileModal: function () {
-    const translate = DwengoUI.t;
-    const body = document.createElement("div");
-    const field = document.createElement("vaadin-text-field");
-    field.id = "filename";
-    field.label = translate("nameProjectToSave");
-    field.style.width = "100%";
-    // Someone else's project: the original stays as it is, the user saves a copy.
-    const copy = DwenguinoBlockly.saveTarget() === "none";
-    if (copy) {
-      field.value = DwenguinoBlockly.projectName();
-    }
-    body.append(field);
-    const dialog = window.DwengoUI.showDialog({
-      id: "saveToProfileModal",
-      title: translate(copy ? "saveCopyToProfile" : "saveToProfile"),
-      body,
-      width: "28rem",
-      buttons: [
-        { label: translate("cancel"), value: "cancel", theme: "tertiary" },
-        { label: translate("save"), value: "save", theme: "primary" },
-      ],
-    });
-    field.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        dialog.close("save");
-      }
-    });
-    setTimeout(() => field.focus(), 100);
-    dialog.closed.then((value) => {
-      if (value === "save") {
-        DwenguinoBlockly.saveStateHandler(true, true, field.value);
       }
     });
   },
@@ -1538,8 +1438,10 @@ let DwenguinoBlockly = {
 
   doTranslation: function () {
     // Inject language strings.
-    document.title +=
-      " " + DwengoUI.t("title");
+    if (!document.getElementById("db_project_bar")) {
+      // A read-only page; the editor's title is the project's name (renderProjectBar).
+      document.title += " " + DwengoUI.t("title");
+    }
 
     const t = DwengoUI.t;
     DwenguinoBlockly.setActionLabel("db_menu_item_upload", t("loadBlocksFileTooltip"));
@@ -1708,8 +1610,10 @@ let DwenguinoBlockly = {
   isUserLoggedIn() {
     return globalSettings.loggedIn === "true"
   },
+  /** The view (blocks or code) is part of the project: a switch is a change, saved at once. */
   saveState() {
-    DwenguinoBlockly.saveStateHandler(false);
+    DwenguinoBlockly.markUnsaved();
+    DwenguinoBlockly.saver.autosave();
   },
   setTextualCodeToggle(on) {
     const checkbox = document.querySelector('input[id="code_checkbox"]');
@@ -1733,8 +1637,7 @@ let DwenguinoBlockly = {
 
     DwenguinoBlockly.takeSnapshotOfWorkspace();
     // The project is open: from here on a change is the student's and gets saved.
-    DwenguinoBlockly.loadingState = false;
-    DwenguinoBlockly.savedSnapshot = JSON.stringify(DwenguinoBlockly.projectContent());
+    DwenguinoBlockly.saver.finishLoading();
 
     let codeViewCheckbox = document.querySelector('input[id="code_checkbox"]');
 
