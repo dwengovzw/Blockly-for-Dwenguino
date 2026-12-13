@@ -231,3 +231,26 @@ test("the header shows the project, and a visitor's project is kept in the brows
     assert.equal(await page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("dwengo.draft.")).length), 1);
     assert.deepEqual(problems, []);
 });
+
+test("the social robot of a project with a design shows the design's background", async () => {
+    // The project (this tab's draft) gets a design with the second background, and another scenario
+    // to open with: the design is then applied before the social robot is drawn.
+    await page.evaluate(() => {
+        const key = "dwengo.draft." + sessionStorage.getItem("dwengo.draft");
+        const draft = JSON.parse(localStorage.getItem(key));
+        draft.scenario = "spyrograph";
+        draft.socialRobotXml = "<xml xmlns=\"http://www.w3.org/1999/xhtml\"><Item Type='background' Class='background2' Id='2'></Item></xml>";
+        localStorage.setItem(key, JSON.stringify(draft));
+    });
+    await page.reload({ waitUntil: "networkidle0" });
+    await page.click("#sim_scenario_socialrobot");
+    await page.waitForSelector("#sim_background_img");
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    const background = await page.evaluate(() => {
+        const image = document.getElementById("sim_background_img");
+        return { className: image.className, image: getComputedStyle(image).backgroundImage };
+    });
+    assert.equal(background.className, "background2");
+    assert.match(background.image, /background2\.svg/);
+    assert.deepEqual(problems, []);
+});
