@@ -1,0 +1,79 @@
+# Dependency updates (REFACTORING_PLAN.md, B3).
+#
+# Every Monday Dependabot opens pull requests on develop:
+#   tooling  build and test tools, minor and patch: merged by the CI workflow when the tests pass
+#   browser  the libraries in the bundles that pupils load, minor and patch: one pull request to review
+#   server   the packages of the running server, minor and patch: one pull request to review
+#   actions  the GitHub Actions in .github/workflows: one pull request to review
+# A major update comes as a pull request of its own, to review.
+#
+# GitHub reads this file from the default branch (unified) only.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
+    # package.json changes only when its range does not allow the new version. An update inside
+    # the range changes package-lock.json alone; the CI workflow merges nothing else by itself.
+    versioning-strategy: increase-if-necessary
+    # No release younger than a week: a bad or malicious release is usually withdrawn sooner.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    # A package goes into the first group it matches.
+    groups:
+      tooling:
+        patterns:
+          - "@babel/*"
+          - "babel-jest"
+          - "babel-loader"
+          - "babel-plugin-*"
+          - "@types/*"
+          - "@tsconfig/*"
+          - "typescript"
+          - "ts-jest"
+          - "ts-loader"
+          - "webpack"
+          - "webpack-*"
+          - "*-webpack-plugin"
+          - "*-loader"
+          - "mini-css-extract-plugin"
+          - "postcss"
+          - "postcss-*"
+          - "sass"
+          - "jest"
+          - "jest-*"
+          - "@shelf/jest-mongodb"
+          - "mongodb-memory-server"
+          - "supertest"
+          - "puppeteer"
+          - "jsdoc"
+        # Its helpers end up in the bundles.
+        exclude-patterns:
+          - "@babel/runtime"
+        update-types: [minor, patch]
+      browser:
+        dependency-type: development
+        update-types: [minor, patch]
+      server:
+        dependency-type: production
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Brussels
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
