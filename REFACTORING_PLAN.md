@@ -56,7 +56,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | B1 | ✅ Done, on `develop`: `.github/workflows/ci.yml`. The first run on GitHub (13 December) passed in under 2 minutes. Not yet on `unified`. Jenkins is unchanged (see "Jenkins and GitHub Actions side by side" in Part B). |
 | B2 | ✅ Done, on `develop`: `.github/workflows/image.yml`. The first run on GitHub (13 December) built the image, passed the smoke test with compiling and pushed `ghcr.io/dwengovzw/blockly:develop` (private) in 7 minutes. Not yet on `unified`, so no `:prod` image and no weekly rebuild yet. Open: a rule for removing old `:sha-` tags. |
 | B3 | Written, on `develop`: `.github/dependabot.yml` (Dependabot) and the job in `ci.yml` that merges the tooling updates. **Not active:** GitHub reads the file from `unified` only. The merge job has not seen a real pull request yet. |
-| B4 | **Running since 14 December.** The site `/staging/next/` on the CI server runs the `:develop` image from GHCR and follows it: cron runs `follow.sh` from `/opt/ci_setup/staging/` every two minutes. First start, the page through nginx, a rollback to an older `:sha-` tag and back, and a run by cron were checked on the server. **Not yet seen:** the site moving by itself after a push (the next push to `develop` shows it). Scripts and runbook: `ci_setup`, folder `staging/`. |
+| B4 | **Running since 14 December.** The site `/staging/next/` on the CI server runs the `:develop` image from GHCR and follows it: cron runs `follow.sh` from `/opt/ci_setup/staging/` every two minutes. First start, the page through nginx, a rollback to an older `:sha-` tag and back, and a run by cron were checked on the server. **Seen on a push (a2ebd918):** the site ran the new image 90 seconds after the image run finished. Scripts and runbook: `ci_setup`, folder `staging/`. |
 | B5 | Not started; waits for your confirmation that the new pipeline is stable. Bridge until B5, in place since 11 December: the Jenkinsfiles (`ci_setup`, `kiks-server-deploy`) build the image from this repo's Dockerfile and pass the env file at run time (Compose for development and staging, `env_file:` for production). The nginx proxy in front of Jenkins refuses webhook payloads over 1 MB (413), so a very large push (like A3's) does not start Dev build; start "Dev build trigger" by hand then. |
 | C1, C2 | Not started; waiting for a maintenance window. |
 
@@ -1200,7 +1200,8 @@ After B2 the image never contains `.env`. Secrets are passed at runtime with `en
 >   `/var/log/blockly-follow.log`, one line per change and nothing otherwise. Checked on the server: the first
 >   start (about two minutes, most of it the download), `/healthz` and the IDE page through nginx, a pin to an
 >   older `:sha-` tag and back (about 30 seconds each), a run started by cron, and the two Jenkins sites
->   answering as before. Still to see: the site moving by itself after a push to `develop`.
+>   answering as before. The push of a2ebd918 then showed the whole chain: the image run finished at 05:21:07
+>   UTC and the site ran that revision, healthy, at 05:22:35.
 > - **What this site cannot do:** school and Google logins do not work unless its address is registered with
 >   the provider; the test logins do. Like the development site, it empties its database at every start
 >   (`ERASE_DATABASE_ON_SYNC=true`, copied from `dev.env`).
