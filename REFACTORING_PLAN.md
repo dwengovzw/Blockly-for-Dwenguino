@@ -32,13 +32,14 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | Jan–Mar 2027 | A10 backend (A10.1–A10.4 first) | — | — |
 | Spring–Summer 2027 | A7 Blockly v12 | — | Shut down the old server |
 | Dec 2026–Jan 2027 | A11 projects and saving | — | — |
+| From Dec 2026 | A12 simulator: A12.1 at once (before `develop` goes to `unified`), then the core (A12.2–A12.6), the breadboard (A12.7–A12.9), the social robot (A12.10) and the gripper (A12.11) | — | — |
 | Later, opportunistic | A8 UI refresh; A9 textual editor | — | — |
 
 > ⚠️ The one exception to "application first": **Window 1 (backups) should be scheduled as soon as possible.**
 > Today the only database backup is a single copy on the same disk as the database, and it is deleted before each
 > new dump. The off-site backup container has never run successfully. Window 1 needs almost no downtime.
 
-### Status (13 December 2026)
+### Status (14 December 2026)
 
 | Part | Status |
 |------|--------|
@@ -53,6 +54,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
 | A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. A10.5 (one way to handle a request) ✅ done, on `develop`. A10.6 (request bodies) ✅ done, on `develop`. A10.7 (one OAuth flow) ✅ done in code, on `develop`; logging in with all three providers still has to be tried on staging. A10.8 (event names) ✅ one list, on `develop`; whether logs carry the user is still the research team's decision, until then they stay anonymous. A10.9 (type checker) ✅ `noImplicitAny` on, on `develop`; `strict` is a later step. A10.10 (Express 5) ✅ done, on `develop`. A10.11 (server packages only in the image) ✅ done, on `develop`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | A11 Projects and saving | Audited 13 December. A11.1 (save bugs that need no design choice) ✅ done, on `develop`. A11.2 (the project's name, status and menu in the header) ✅ done, on `develop`. A11.3 (one draft per window, kept 30 days) ✅ done, on `develop`. A11.4 (two windows on one project cannot overwrite each other unnoticed) ✅ done, on `develop`. A11.5 (scenario settings saved, the project as one file) ✅ done, on `develop`. **A11 is complete.** |
+| A12 Simulator | Audited 14 December; the design decisions are taken (engine, time, boards, scenarios, breadboard, parts, gripper, order). Not started. **A12.1 comes before `develop` goes to `unified`:** on `develop` a robot design with a button is emptied by a page reload. |
 | B1 | ✅ Done, on `develop`: `.github/workflows/ci.yml`. The first run on GitHub (13 December) passed in under 2 minutes. Not yet on `unified`. Jenkins is unchanged (see "Jenkins and GitHub Actions side by side" in Part B). |
 | B2 | ✅ Done, on `develop`: `.github/workflows/image.yml`. The first run on GitHub (13 December) built the image, passed the smoke test with compiling and pushed `ghcr.io/dwengovzw/blockly:develop` (private) in 7 minutes. Not yet on `unified`, so no `:prod` image and no weekly rebuild yet. Open: a rule for removing old `:sha-` tags; and the layer cache: the first build with a changed `package-lock.json` (14 December) reused no layer at all, also not the unchanged system and toolchain layers (build 4 minutes instead of seconds, and the server downloads the whole image again). |
 | B3 | ✅ Active since 14 December: `.github/dependabot.yml` is on `unified` (GitHub reads it only there) and on `develop`; the job in `ci.yml` merges the tooling updates. **The first round:** the tooling update (#254, 11 packages, only the lock file) passed CI, was merged by the job, and the job started the image build; the staging site ran it 10 minutes after the merge. The other updates were left open for review, as intended: the browser group, the server group and three major updates (one of them fails at `npm ci`). |
@@ -327,6 +329,7 @@ with `<script>` tags, in a fixed order, and `goog_shim.js` only exists so the bl
 *Done when:* the snapshots are identical, the smoke test passes, and no page loads a file from `blockly/`.
 
 **Optional, only if a strict CSP becomes important:** replace `debugjs` (unmaintained, needs `unsafe-eval`) with JS-Interpreter or a Web Worker runner.
+→ Decided 14 December: JS-Interpreter, as step A12.2.
 
 ## A8. UI refresh *(optional, opportunistic)*
 
@@ -1096,7 +1099,126 @@ where it is kept. A project of a logged-in user that was saved once is saved by 
 > - **Not done:** the gripper's settings (the scenario is switched off). A project file is not opened by
 >   dropping it on the page or from a link; only through "Open a file…".
 
+## A12. Simulator *(L in all; one step per PR, in the order below)*
+
+> **Status:** audited 14 December 2026; the decisions below were taken the same day. Nothing is built yet.
+
+**The model.** A program runs in the simulator as it would on the board the pupil selected: a wait takes as long
+as on hardware, and a pin has one state that every part connected to it sees. A simulation (the board alone, a
+riding robot, a breadboard, a gripper) is a module with its own picture, parts, blocks and saved content, and it
+is loaded only when it is chosen. The pupil can see whether the program runs, which block is running and what
+went wrong.
+
+**This part goes further than ground rule 1** ("do not rewrite"). The runner and the board state are replaced:
+the bugs below come from their design, and a breadboard or a gripper cannot be built on them. The blocks, the
+generated C++ and what the kept scenarios do for the pupil stay as they are.
+
+**How the audit was done.** The simulator core was read in full. The built IDE was run in headless Chrome at
+desktop, tablet and phone size against a local server. Three code reviews covered the scenarios and the board
+picture, the gripper, and the social robot: about 130 findings with file and line, of which the table holds what
+matters. "Seen" means reproduced in the browser, "read" means found in the code only.
+
+**What the audit found**
+
+| # | Finding | How | Step |
+|---|---------|-----|------|
+| 1 | A robot design with a button is emptied by a page reload, and the autosave then stores the empty design. By the code the same holds for the touch, PIR, light and sound sensors. Only on `develop`: the reload path came with A11.1; the crash under it (`Button.insert()` calls a function that does not exist) is older. | seen | A12.1 |
+| 2 | A wait block with a calculation (`50 * 2`) or a decimal number stops the run with a page error. The buttons keep showing "running". | seen | A12.1; the cause in A12.2 |
+| 3 | A wait inside a function that has a parameter is skipped. | seen | A12.1; A12.2 |
+| 4 | Pausing during a wait drops the rest of the wait (an LED was on for 1.0 s where 3.5 s was expected). | seen | A12.1; A12.2 |
+| 5 | A program error (LCD row 2, motor 3) freezes the simulation. The message goes to the console only; the buttons keep showing "running". | seen | A12.1 |
+| 6 | Step mode highlights no block for several steps and then the wrong one, once the program has a function. Blocks are matched to lines of text. | seen | A12.2 |
+| 7 | Every run leaves a hidden iframe behind (20 runs: 20 iframes, about 10 MB) and a console error. | seen | A12.2 |
+| 8 | **Time.** One statement runs per 16 ms, so about 60 per second whatever the program does: an empty "repeat 100" takes 1.75 s and a wait of 1 s takes 1.09 s. A scenario moves a fixed step per statement, so one more block in a loop changes how far the robot drives. There is no speed control (the code handles a `#sim_speed` element that does not exist). | seen | A12.2 |
+| 9 | **Engine.** `debugjs` is unmaintained, 1.2 MB, and needs `unsafe-eval`. The runner finds a wait with a regular expression on the text of the current line, which causes 2 to 4. | read | A12.2 |
+| 10 | Only block programs can be simulated; the simulator is switched off in the code view. | read | stays so (decided) |
+| 11 | **Board state.** 44 untyped slots hold everything, and slots are shared: servo 3 to 6 with the switches, RGB LED 3 with the sonar pins, the buzzer with an RGB LED. There are three pin tables. The simulator always simulates the classic Dwenguino, whichever board is selected. | read | A12.3 |
+| 12 | **Sandbox.** One class holds the board's functions together with conveyor, plotter and LED matrix code, and asks `instanceof` conveyor. A new scenario means editing the core. | read | A12.4 |
+| 13 | A scenario is named in about seven places, and all scenarios are built when the page opens. three.js and the gripper are over half of the IDE bundle although the gripper is switched off; `csvtojson` (3%) is imported and not used. | seen (bundle), read | A12.4 |
+| 14 | The board's buttons and the sonar slider only react while a program runs, so not while stepping or paused. A button released outside its picture stays pressed. Mouse only. | read | A12.1 |
+| 15 | The conveyor sets a developer shortcut on `document.onkeydown` (w, x, c, v, b) and never removes it, so it stays active in every scenario shown after it. | read | A12.1 |
+| 16 | Sound is muted again after every Stop, and a tone keeps sounding during Pause. Every board picture and every buzzer part makes its own audio context and never closes it. | read | A12.1, A12.3 |
+| 17 | The sonar is fixed to pins 11 and 12 although its block lets the pupil choose pins. In the wall scenario the bottom wall never reads below 25. | read | A12.1 |
+| 18 | Social robot: default pins collide (servo 1 and a board button share a slot), sonar 3 and 4 can be added but get no pins, and nothing checks for two parts on one pin. | read | A12.1, A12.10 |
+| 19 | Scenarios mix their model with their picture. The riding robot's world is the pane in screen pixels, so a program behaves differently on a phone. The spirograph adds an observer at every visit and its drawing shifts after a resize. | read | A12.6 |
+| 20 | **Dead code:** the plotter scenario with its blocks and sandbox functions, the speed selector, `levels/lvl0–4.xml`, `lvl_arduino.xml` and `plotter.xml`, the social robot's `costumes/`. `levels/moving.xml`, `wall.xml` and `spyrograph.xml` are the same file three times. | read | A12.6, A12.10 |
+| 21 | **Tests.** The runner, the sandbox and the scenarios' physics have none. The generator snapshots do cover the JavaScript the simulator runs. | seen | every step |
+| 22 | While a program runs, "stop the simulation first" is unstyled text drawn over the toolbox, and the blocks can still be edited (the change does nothing until the next start). | seen | A12.5 |
+| 23 | The board picture is 251 px wide with 15 px buttons on a desktop, and 105 px with 10 px buttons on a phone. Its buttons, LEDs and LCD cannot be reached by keyboard and have no text for a screen reader. The four control buttons are `div`s. | seen | A12.5 |
+| 24 | The scenario bar shows icons only and wraps to three rows on a phone (167 of 739 px). | seen | A12.5 |
+| 25 | On a phone the conveyor is cut off (two of five sensors are not visible), the riding robot leaves half its pane empty and the social robot's stage is cropped. | seen | A12.5, A12.6 |
+| 26 | Social robot builder: new parts land on the same spot, pin labels show only on hover, options open only by double-click, and only the part of a type that was added last can be removed. The design is kept in four places and its XML has no version. One new kind of part touches about 12 places in 5 files. | read | A12.10 |
+| 27 | **Gripper** (behind a flag, off). It loads, but it is a 3D viewer and not yet a gripper. The model is cut into parts by guesswork: 2 of 150 parts move and one swings loose. The solver cannot meet its constraints (455 warnings in 2.5 s). Every Stop loads the 11.5 MB model again, uncompressed. Nothing can be sensed or grasped. The panel is a developer tool in English. Without WebGL2 the page gets an uncaught error. | seen | A12.11 |
+| 28 | The gripper prototype is moved by servo 1 and 2 of a simulated Dwenguino. The real gripper runs on a Halberd with the libraries `HalberdGripper` and `HalberdGripperSensor`, and has no blocks. | read | A12.11 |
+| 29 | One security finding in the simulator. Its details stay out of this public file until the fix is in production. | read | A12.1 |
+| 30 | **In order:** 60 scenario switches leak nothing; every block in the scenario toolboxes has a simulator generator, and every function those generators call exists. | seen | – |
+
+Found on the way, outside the simulator: the page opened in Dutch in a browser set to English.
+
+**Decided (14 December)**
+- **Engine:** the blocks become JavaScript as today, and a maintained interpreter (JS-Interpreter, the one
+  Blockly's own demos use) runs it step by step. The compiled program is not emulated, so code written in the
+  code view is still not simulated.
+- **Time:** as on the real board. A wait is exact and a block takes microseconds, so an LED toggled without a
+  wait looks half lit. A speed control (slow motion) and step mode show the blocks one by one. Existing programs
+  without waits will look different from today.
+- **Boards:** the simulator simulates the selected board (Dwenguino, Dwenguino V3, Halberd): its pins, its
+  voltage, its built-in parts and its picture.
+- **Scenarios that stay:** the riding robot (with and without wall), the spirograph and the social robot.
+  **The conveyor and the plotter go**; a saved project that names one of them opens with the plain board.
+- **Breadboard:** a real circuit solver that gives voltages and currents, for the steady state: resistors, LEDs
+  and diodes, buttons, potentiometers, light sensors, transistors as switches, and the board's pins. No
+  capacitors or coils, so nothing charges or fades over time. The solver is our own: the project is MIT, the
+  known open solvers are GPL (CircuitJS) or large and made for batch runs (ngspice as WebAssembly).
+- **Parts:** one parts system for the breadboard and the social robot. It is built for the breadboard, then the
+  social robot moves onto it; saved robot designs are converted when they are opened.
+- **Gripper:** the real Halberd gripper, so that a program moves from the simulation to the hardware unchanged.
+- **Order:** the breadboard before the gripper. The breadboard needs only the new core. The gripper needs blocks
+  that do not exist yet, the Halberd as a simulated board and a 3D model with correct joints.
+
+**Tasks**
+
+| # | Task | Where | Done when |
+|---|------|-------|-----------|
+| A12.1 | **Fix what needs no design choice** (1–5, 14–18, 29). *(M)* The robot design: fix the crash, and a design that cannot be shown never replaces the stored one. The wait: the runner takes the time from the call itself and no longer from the text of the line; a pause keeps the rest of the wait. A program error stops the run, resets the buttons and shows a translated message. The board's buttons and the sonar slider work while stepping and paused; a button is released wherever the pointer is. The conveyor's key shortcut goes. Sound stays as the user set it; a tone stops on Pause. The sonar uses the pins of its block; the wall's distance is right. The social robot's default pins do not collide, and sonar 3 and 4 get pins. The security fix. | `simulation/`, `scenario/`, `dwenguino_blockly.js` | A unit test per bug where it can run without a browser, and each "seen" finding checked again in the browser. **`develop` goes to `unified` only after this step** (finding 1). |
+| A12.2 | **A new runner** (6–9). *(M–L)* First a short trial: JS-Interpreter runs the generated JavaScript of every example program. It understands ES5 only and the generators write `let` in loops, so the generators write `var` or the code is converted first. Then a runner in TypeScript: the interpreter runs in a frame loop against a simulated clock, a statement costs a small fixed time, a wait moves the clock, and a scenario gets `update(dt)`. A speed control. The running block is highlighted through Blockly's statement prefix. An endless loop does not freeze the page. The event logging, now written out five times, in one place. `debugjs` goes: its file, its script tag and its `#debug` element, and `unsafe-eval` leaves the CSP if nothing else needs it (in a commit of its own). | `simulation/`, `blockly/generators/javascript/`, `index.ejs`, `backend/server.ts` | Unit tests with a fixed clock: a wait with a calculation, a wait in a function, pause and resume, an error, an endless loop. A wait of 1 s takes 1 s within a frame. The robot drives the same distance with or without extra blocks in its loop. No page loads `debugjs`. The JavaScript snapshots change and are reviewed; the C++ snapshots do not change. |
+| A12.3 | **A board model** (11, 16). *(M–L)* `BoardState` becomes a typed model in TypeScript. Its pins come from the table in `blockly/blocks/dwenguino_pins.js`; the other two tables are derived from it or go. A pin has a mode and a value, and the built-in parts (LEDs, LCD, buttons, buzzer, motors, servos) are devices connected to pins. Two parts driving one pin are reported instead of overwriting each other. The selected board decides the table, the voltage and the built-in parts. One audio context for the page. | `simulation/`, `blockly/blocks/dwenguino_pins.js`, `shared/types/` | With the V3 selected the simulator shows and simulates the V3. No slot is shared. A test checks for each board that every function the JavaScript generators call exists. |
+| A12.4 | **Scenarios as modules** (12, 13). *(M)* A registry: a scenario has a manifest (name, label, icon, toolbox, the boards it supports, the functions it adds to the sandbox, what it saves) and is loaded with `import()` when it is chosen. The sandbox core keeps only the board's functions. The contract in TypeScript: `init`, `update(dt)`, `render`, `reset`, `destroy`, `getSettings` / `applySettings`, and a document (versioned JSON) for what the user builds in a scenario, saved with the project. Schema: the scenario document, after the impact check of A11; `socialRobotXml` stays readable. | `simulation/`, `scenario/`, `shared/types/saved_state.types.ts`, `backend/validation/schemas.ts` | A new scenario is one folder and one line in the registry. three.js is not in the IDE bundle (sizes in the PR). Switching scenarios leaves no listeners or timers behind. |
+| A12.5 | **The simulator's UI** (22–25). *(M)* A controls bar in Lit: real buttons, the state in words, the speed control, the error text, announced to a screen reader. A scenario picker with names. One board component: the picture of the selected board, with buttons, LEDs and LCD that have roles, labels and keyboard handling, and that scales with its pane. A styled notice while a program runs. The smoke test's selectors (`#sim_light_13`, `sim_light_on`) move with it. | `dashboards/js/src/components/ide/`, `scenario/`, `tests/smoke/` | A program can be started and stepped, and a board button pressed, by keyboard alone. Usable at phone size (screenshots in the PR). An accessibility scan of the simulator pane is clean. |
+| A12.6 | **Move the kept scenarios, delete the rest** (19, 20, 25). *(M)* Riding robot and wall: a world in centimetres, movement by `dt`, the model apart from the picture, tests with a fixed `dt`. Spirograph: the drawing survives a resize. The conveyor and the plotter go, with their sandbox functions, the dead `levels/` files and the speed code. A saved project that names a removed scenario opens with the plain board. | `scenario/`, `simulation/`, `levels/` | The same program drives the same path on a phone and on a desktop. Projects saved with the conveyor still open and compile. |
+| A12.7 | **Parts and the breadboard editor.** *(L)* A part is one description: picture, terminals, properties, electrical model, behaviour, texts. A circuit is a document: parts, their places and wires (versioned JSON in the scenario document). The editor in Lit: a breadboard with rows and rails next to the selected board, parts dragged from a palette, wires drawn by mouse, touch and keyboard, undo. No simulation yet. | a new `scenario/breadboard/`, `dashboards/js/src/components/ide/` | A circuit can be built, saved, downloaded in the project file and opened again. A new part is one file. |
+| A12.8 | **The circuit solver.** *(L)* Our own, in TypeScript, without the DOM. It makes a netlist from the document (a breadboard row is one net) and solves it (modified nodal analysis, with iterations for diodes and LEDs). Sources are the board's supply and its output pins; an input pin draws no current, or has a pull-up. It returns the voltage of every net and the current through every part, and it names what is wrong: a short, an input connected to nothing, too much current through an LED or a pin. | `scenario/breadboard/solver/` | A table of known circuits with expected values passes: series, parallel, divider, LED with and without resistor, LED reversed, short, loose input. A circuit of 50 parts is solved within one frame. |
+| A12.9 | **The breadboard runs with the program.** *(M–L)* The board's pins are sources and meters in the circuit. The circuit is solved again when a pin or a part changes (a button, a potentiometer, the light on a light sensor), at most once per frame. PWM counts as its average voltage. `digitalRead` uses the thresholds of the board's voltage; `analogRead` reads the net's voltage. The pupil sees how bright an LED is and reads warnings in words. Modules (servo, sonar, LCD, buzzer) are parts with supply and signal terminals. | `scenario/breadboard/`, `simulation/` | A blinking LED with its resistor, a button with a pull-down, and a potentiometer that dims an LED behave as on a real breadboard. A missing resistor is named. |
+| A12.10 | **The social robot on the parts system** (18, 20, 26). *(L)* The robot's parts are the same descriptions, with a picture for the stage. Designs in the old XML are converted when opened. The builder's problems of finding 26 are solved in the new builder. The old factory and renderer, `costumes/` and `csvtojson` go. | `scenario/socialrobot/`, the parts of A12.7 | Old designs, also from before A11, open as the same robot (tests with saved designs). A part written once works on the breadboard and on the robot. |
+| A12.11 | **The gripper** (27, 28). *(L)* It starts with questions (below). Then: gripper blocks with C++ and JavaScript generators, the Halberd in the simulator (A12.3), a model of the sensors, and the scene as a module: the model loaded once and compressed, Stop puts the pose back, drawing only when something changed, a message without WebGL2, no developer panel for pupils, settings saved, tests for the kinematics. The doubled files in `documentation/gripper/` go. | `scenario/gripper/`, `blockly/blocks/`, `blockly/generators/` | The same block program opens and closes the simulated and the real gripper. The flag `ENABLE_GRIPPER_SCENARIO` is gone. |
+
+The breadboard (A12.7 to A12.9) is about half of the work of A12. A12.2 to A12.6 can go to production step by
+step; each of them leaves the simulator working.
+
+**Asked at the start of a step.** Every step with a design choice starts with a question to you, with the
+options explained, and the answer is written under "Decided". Known so far:
+
+| Step | Question |
+|------|----------|
+| A12.2 | Which speeds the control offers. What an edit does while a program runs: the workspace is locked, or the run stops. |
+| A12.3 | What the simulator shows when a program uses a pin for two things at once. |
+| A12.5 | The look of the controls bar and the scenario picker, from a mock-up. |
+| A12.6 | The conveyor's blocks also generate C++ for the real conveyor. Do they stay in a toolbox once the scenario is gone? Before the removal: a count of the saved projects that use the conveyor (a read-only query on production, with your approval). |
+| A12.7 | The first set of parts. A breadboard as in real life (holes, rows, rails), a schematic, or both. How a wire is drawn on a touch screen. |
+| A12.8 | The limits: the current an LED and a pin can take, for each board. |
+| A12.9 | What too much current does: the LED breaks until Stop, or only a warning. Whether the pupil gets a meter to measure voltage and current. |
+| A12.10 | How a robot part is connected: by choosing a pin as today, or with wires. |
+| A12.11 | What a pupil programs. `HalberdGripper` is firmware for a gripper that gets its commands over Bluetooth (axes, poses, sensors), so which of it becomes blocks has to be defined first. Which sensor readings the simulation gives. How a grasp is decided: by a rule, or by a physics engine. |
+
+**Needed from you**
+- A12.3: a drawing of the Dwenguino V3 and of the Halberd, and the list of their built-in parts.
+- A12.11: a 3D model of the gripper with its joints (from the CAD files), and the definition of the gripper blocks.
+
 ## What we are deliberately **not** doing
+- No emulation of the compiled program in the browser (an AVR emulator such as avr8js). Every run would wait for a
+  compile, and it exists only for the classic Dwenguino's chip, not for the V3 or the Halberd. So code written
+  in the code view is not simulated (A12).
+- No capacitors, coils or behaviour over time in the breadboard's circuit solver, and no embedded SPICE (A12).
 - No new editor shell or framework rewrite. No microservices beyond the compile worker. No Kubernetes.
 - No breaking up `DwenguinoBlockly` or moving everything to TypeScript just for neatness. Change those files only when a task requires it.
 - No `strict: true` across the whole repo at once. Do enable `noImplicitAny` for `backend/` after A2.
@@ -1325,4 +1447,4 @@ Building a new VM is safer than upgrading 20.04 in place: the old server stays u
 ## How to work through this with agents
 - Give an agent **one task ID per session** ("Do A1.3"), on a branch off `develop`; review the PR yourself.
 - Each task ends with the narrowest build and test run and a short manual check, listed in the PR description.
-- A1 and C1 are the only urgent items. Everything else can pause for weeks without risk.
+- A1 and C1 are the only urgent items, plus A12.1 before `develop` goes to `unified`. Everything else can pause for weeks without risk.
