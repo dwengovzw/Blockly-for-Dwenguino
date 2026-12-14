@@ -93,8 +93,10 @@ if (settings.securityHeaders) {
         defaultSrc: ["'self'"],
         formAction: ["'self'", ...origin],
         scriptSrcAttr: ["'self'", "'unsafe-inline'", ...origin],
-        scriptSrc: ["'self'", "www.googletagmanager.com", "'unsafe-eval'", "'unsafe-inline'", ...origin],
-        frameSrc: ["'self'", "www.googletagmanager.com", "'unsafe-eval'", "'unsafe-inline'", ...origin],
+        // No 'unsafe-eval': the simulator runs the program in JS-Interpreter, which does not
+        // evaluate text as code of the page (REFACTORING_PLAN.md, A12.2).
+        scriptSrc: ["'self'", "www.googletagmanager.com", "'unsafe-inline'", ...origin],
+        frameSrc: ["'self'", "www.googletagmanager.com", "'unsafe-inline'", ...origin],
         styleSrc: ["'self'", "'unsafe-inline'", ...origin, "fonts.googleapis.com"],
         imgSrc: ["'self'", ...origin, "data:", "https://blockly-demo.appspot.com"],
         connectSrc: ["'self'", ...origin, "*.google-analytics.com"],

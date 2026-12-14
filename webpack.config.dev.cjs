@@ -116,7 +116,8 @@ module.exports = [
     {
         name: "dashboards",
         mode: "development",
-        devtool: "eval-source-map",
+        // Not an "eval" source map: the page's content security policy does not allow eval.
+        devtool: "source-map",
         context: path.resolve(__dirname, "Blockly-for-Dwenguino"),
         entry: {
             app: path.resolve(__dirname, "Blockly-for-Dwenguino/dashboards/js/src/dashboard.ts"),

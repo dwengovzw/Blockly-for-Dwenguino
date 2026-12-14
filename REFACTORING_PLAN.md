@@ -32,7 +32,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | Jan–Mar 2027 | A10 backend (A10.1–A10.4 first) | — | — |
 | Spring–Summer 2027 | A7 Blockly v12 | — | Shut down the old server |
 | Dec 2026–Jan 2027 | A11 projects and saving | — | — |
-| From Dec 2026 | A12 simulator: A12.1 ✅ done (14 December), then the core (A12.2–A12.6), the breadboard (A12.7–A12.9), the social robot (A12.10) and the gripper (A12.11) | — | — |
+| From Dec 2026 | A12 simulator: A12.1 and A12.2 ✅ done (14 December), then the rest of the core (A12.3–A12.6), the breadboard (A12.7–A12.9), the social robot (A12.10) and the gripper (A12.11) | — | — |
 | Later, opportunistic | A8 UI refresh; A9 textual editor | — | — |
 
 > ⚠️ The one exception to "application first": **Window 1 (backups) should be scheduled as soon as possible.**
@@ -54,7 +54,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
 | A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. A10.5 (one way to handle a request) ✅ done, on `develop`. A10.6 (request bodies) ✅ done, on `develop`. A10.7 (one OAuth flow) ✅ done in code, on `develop`; logging in with all three providers still has to be tried on staging. A10.8 (event names) ✅ one list, on `develop`; whether logs carry the user is still the research team's decision, until then they stay anonymous. A10.9 (type checker) ✅ `noImplicitAny` on, on `develop`; `strict` is a later step. A10.10 (Express 5) ✅ done, on `develop`. A10.11 (server packages only in the image) ✅ done, on `develop`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | A11 Projects and saving | Audited 13 December. A11.1 (save bugs that need no design choice) ✅ done, on `develop`. A11.2 (the project's name, status and menu in the header) ✅ done, on `develop`. A11.3 (one draft per window, kept 30 days) ✅ done, on `develop`. A11.4 (two windows on one project cannot overwrite each other unnoticed) ✅ done, on `develop`. A11.5 (scenario settings saved, the project as one file) ✅ done, on `develop`. **A11 is complete.** |
-| A12 Simulator | Audited 14 December; the design decisions are taken (engine, time, boards, scenarios, breadboard, parts, gripper, order). A12.1 (the bugs that need no design choice) ✅ done, on `develop`; not yet on `unified`. The robot design that a page reload emptied no longer keeps `develop` from going to `unified`. A12.2 and later not started. |
+| A12 Simulator | Audited 14 December; the design decisions are taken (engine, time, boards, scenarios, breadboard, parts, gripper, order). A12.1 (the bugs that need no design choice) ✅ done, on `develop`; not yet on `unified`. The robot design that a page reload emptied no longer keeps `develop` from going to `unified`. A12.2 (the new runner, JS-Interpreter in place of `debugjs`, and the CSP without `'unsafe-eval'`) ✅ done, on `develop`. A12.3 and later not started. |
 | B1 | ✅ Done, on `develop`: `.github/workflows/ci.yml`. The first run on GitHub (13 December) passed in under 2 minutes. Not yet on `unified`. Jenkins is unchanged (see "Jenkins and GitHub Actions side by side" in Part B). |
 | B2 | ✅ Done, on `develop`: `.github/workflows/image.yml`. The first run on GitHub (13 December) built the image, passed the smoke test with compiling and pushed `ghcr.io/dwengovzw/blockly:develop` (private) in 7 minutes. Not yet on `unified`, so no `:prod` image and no weekly rebuild yet. Open: a rule for removing old `:sha-` tags; and the layer cache: the first build with a changed `package-lock.json` (14 December) reused no layer at all, also not the unchanged system and toolchain layers (build 4 minutes instead of seconds, and the server downloads the whole image again). |
 | B3 | ✅ Active since 14 December: `.github/dependabot.yml` is on `unified` (GitHub reads it only there) and on `develop`; the job in `ci.yml` merges the tooling updates. **The first round:** the tooling update (#254, 11 packages, only the lock file) passed CI, was merged by the job, and the job started the image build; the staging site ran it 10 minutes after the merge. The other updates were left open for review, as intended: the browser group, the server group and three major updates (one of them fails at `npm ci`). |
@@ -1176,12 +1176,31 @@ Found on the way, outside the simulator: the page opened in Dutch in a browser s
 - **Order:** the breadboard before the gripper. The breadboard needs only the new core. The gripper needs blocks
   that do not exist yet, the Halberd as a simulated board and a 3D model with correct joints.
 
+**Decided for A12.2 (14 December)**, after a trial: JS-Interpreter ran 139 of the 144 generated programs and
+blocks, 135 as they are and 4 once `let` is `var`; the other 5 fail today too. With a call per block for the
+highlight, one block costs about 10 µs of computing in the interpreter on a fast laptop (its uncompressed files;
+the compressed file is twice as slow), against about 5 µs on the real Dwenguino.
+- **Speeds:** real time, 10 blocks per second and 2 blocks per second, and the Step button. At the two block
+  paces a block takes one step of the scenario (16 ms), as in the old simulator, and a wait takes its real time:
+  the highlight can be followed, but the program does not have the board's timing there.
+- **An edit during a run** stops the run, with a note. A click on the workspace that changes nothing no longer
+  stops it.
+- **JS-Interpreter** is a copy of the official files at a named commit, with its licence (Apache 2.0), in
+  `DwenguinoIDE/js/lib/js-interpreter/`. Not the npm package of that name, which is a repackaging by someone
+  else. Updates are done by hand.
+- **The cost of a block** in real time is about 50 µs of simulated time, ten times the real board, counted per
+  step of the interpreter. The board's own 5 µs was the first choice, but measured it lets a loop without a wait
+  run at 1/3 of real speed on a fast laptop and at about 1/12 on a computer four times slower. With 50 µs a
+  fast laptop keeps up and that slower computer runs at about 3/4 speed. Below that, simulated time runs
+  slower than the clock and the simulator says so. The result of a program is the same on every computer. A
+  loop that is used as a wait takes ten times longer than on the board.
+
 **Tasks**
 
 | # | Task | Where | Done when |
 |---|------|-------|-----------|
 | A12.1 | ✅ **Fix what needs no design choice** (1–5, 14–18, 29). *(M)* The robot design: fix the crash, and a design that cannot be shown never replaces the stored one. The wait: the runner takes the time from the call itself and no longer from the text of the line; a pause keeps the rest of the wait. A program error stops the run, resets the buttons and shows a translated message. The board's buttons and the sonar slider work while stepping and paused; a button is released wherever the pointer is. The conveyor's key shortcut goes. Sound stays as the user set it; a tone stops on Pause. The sonar uses the pins of its block; the wall's distance is right. The social robot's default pins do not collide, and sonar 3 and 4 get pins. The security fix. | `simulation/`, `scenario/`, `dwenguino_blockly.js` | A unit test per bug where it can run without a browser, and each "seen" finding checked again in the browser. **`develop` goes to `unified` only after this step** (finding 1). |
-| A12.2 | **A new runner** (6–9). *(M–L)* First a short trial: JS-Interpreter runs the generated JavaScript of every example program. It understands ES5 only and the generators write `let` in loops, so the generators write `var` or the code is converted first. Then a runner in TypeScript: the interpreter runs in a frame loop against a simulated clock, a statement costs a small fixed time, a wait moves the clock, and a scenario gets `update(dt)`. A speed control. The running block is highlighted through Blockly's statement prefix. An endless loop does not freeze the page. The event logging, now written out five times, in one place. `debugjs` goes: its file, its script tag and its `#debug` element, and `unsafe-eval` leaves the CSP if nothing else needs it (in a commit of its own). | `simulation/`, `blockly/generators/javascript/`, `index.ejs`, `backend/server.ts` | Unit tests with a fixed clock: a wait with a calculation, a wait in a function, pause and resume, an error, an endless loop. A wait of 1 s takes 1 s within a frame. The robot drives the same distance with or without extra blocks in its loop. No page loads `debugjs`. The JavaScript snapshots change and are reviewed; the C++ snapshots do not change. |
+| A12.2 | ✅ **A new runner** (6–9). *(M–L)* First a short trial: JS-Interpreter runs the generated JavaScript of every example program. It understands ES5 only and the generators write `let` in loops, so the generators write `var` or the code is converted first. Then a runner in TypeScript: the interpreter runs in a frame loop against a simulated clock, a statement costs a small fixed time, a wait moves the clock, and a scenario gets `update(dt)`. A speed control. The running block is highlighted through Blockly's statement prefix. An endless loop does not freeze the page. The event logging, now written out five times, in one place. `debugjs` goes: its file, its script tag and its `#debug` element, and `unsafe-eval` leaves the CSP if nothing else needs it (in a commit of its own). | `simulation/`, `blockly/generators/javascript/`, `index.ejs`, `backend/server.ts` | Unit tests with a fixed clock: a wait with a calculation, a wait in a function, pause and resume, an error, an endless loop. A wait of 1 s takes 1 s within a frame. The robot drives the same distance with or without extra blocks in its loop. No page loads `debugjs`. The JavaScript snapshots change and are reviewed; the C++ snapshots do not change. |
 | A12.3 | **A board model** (11, 16). *(M–L)* `BoardState` becomes a typed model in TypeScript. Its pins come from the table in `blockly/blocks/dwenguino_pins.js`; the other two tables are derived from it or go. A pin has a mode and a value, and the built-in parts (LEDs, LCD, buttons, buzzer, motors, servos) are devices connected to pins. Two parts driving one pin are reported instead of overwriting each other. The selected board decides the table, the voltage and the built-in parts. One audio context for the page. | `simulation/`, `blockly/blocks/dwenguino_pins.js`, `shared/types/` | With the V3 selected the simulator shows and simulates the V3. No slot is shared. A test checks for each board that every function the JavaScript generators call exists. |
 | A12.4 | **Scenarios as modules** (12, 13). *(M)* A registry: a scenario has a manifest (name, label, icon, toolbox, the boards it supports, the functions it adds to the sandbox, what it saves) and is loaded with `import()` when it is chosen. The sandbox core keeps only the board's functions. The contract in TypeScript: `init`, `update(dt)`, `render`, `reset`, `destroy`, `getSettings` / `applySettings`, and a document (versioned JSON) for what the user builds in a scenario, saved with the project. Schema: the scenario document, after the impact check of A11; `socialRobotXml` stays readable. | `simulation/`, `scenario/`, `shared/types/saved_state.types.ts`, `backend/validation/schemas.ts` | A new scenario is one folder and one line in the registry. three.js is not in the IDE bundle (sizes in the PR). Switching scenarios leaves no listeners or timers behind. |
 | A12.5 | **The simulator's UI** (22–25). *(M)* A controls bar in Lit: real buttons, the state in words, the speed control, the error text, announced to a screen reader. A scenario picker with names. One board component: the picture of the selected board, with buttons, LEDs and LCD that have roles, labels and keyboard handling, and that scales with its pane. A styled notice while a program runs. The smoke test's selectors (`#sim_light_13`, `sim_light_on`) move with it. | `dashboards/js/src/components/ide/`, `scenario/`, `tests/smoke/` | A program can be started and stepped, and a board button pressed, by keyboard alone. Usable at phone size (screenshots in the PR). An accessibility scan of the simulator pane is clean. |
@@ -1221,6 +1240,57 @@ Found on the way, outside the simulator: the page opened in Dutch in a browser s
 > - **Checked:** a unit test per bug that can run without a browser (7 new test files), and 39 checks in the
 >   browser: every "seen" finding of this step again, and a project file with a design that has untrusted values.
 
+> **A12.2 done** (on `develop`).
+> - **The engine.** JS-Interpreter runs the JavaScript that the blocks generate (`simulation/program_runner.ts`).
+>   The program can call the functions of `simulation_sandbox.js` and read the pin names, and nothing else of the
+>   page. `debugjs` is gone: its file (1.2 MB), its package, its script tag and its `#debug` element. A run
+>   leaves no iframe behind.
+> - **Time.** The simulated clock moves with every step of the interpreter (2.5 µs, so about 50 µs per block)
+>   and with every wait. The scenario gets one step per 16 ms of simulated time, whatever the number of blocks.
+>   Measured: the riding robot drives 74 to 75 px/s with a loop of waits, with a loop of blocks without a wait
+>   and with an empty loop; a wait of 1 s takes 986 ms. Both motors of a robot start in the same step, so it no
+>   longer turns at the start.
+> - **A slow computer.** One frame computes for at most 10 ms and makes up for at most 100 ms of real time.
+>   Beyond that, simulated time runs slower than the clock: the program does the same, only slower, and after
+>   1 s of it a note says so. One frame that hangs, or a tab that was hidden, gives no note. Measured in a
+>   browser that was slowed 4, 8 and 20 times: a loop without a wait runs at 78 %, 49 % and 22 % of real speed.
+>   A program that waits keeps real time (checked at 4 and 8 times).
+> - **Speeds.** Real time, 10 blocks per second and 2 blocks per second, in a list next to the buttons. The
+>   speed can change during a run and stays as it was set.
+> - **Step** runs one block and stops before the next one, which is marked. A step on a wait plays the wait; a
+>   second step cuts it short. The marked block comes from Blockly's statement prefix
+>   (`simulation/program_code.ts`), so a function or a loop no longer confuses it. In real time the block of a
+>   wait is marked while it waits. The blocks are no longer dimmed during a run.
+> - **An edit during a run** stops it, with a note: a changed value, a block that is moved, added or deleted, a
+>   variable, a project that is loaded. A click that changes nothing does not stop it.
+> - **Errors.** A block with an empty input: the run does not start, a message says so and the block is marked.
+>   A function that calls itself without end is stopped at 5000 calls inside each other, with a message. An
+>   endless loop does not freeze the page. A program that ends shows what it did, and no block stays marked.
+> - **The JavaScript generators:** `var` in place of `let` in the two loops of the drawing robot, a helper in
+>   place of `.fill` for a new list, no `pinMode` lines in the setup, and one dead line removed. Seven
+>   JavaScript snapshots changed and were reviewed; no C++ snapshot changed. A unit test runs every example
+>   program in the interpreter (`generated_programs_run.test.js`): of 14, 12 run, 1 is refused for an empty
+>   input and 1 stops on LCD row 2 (see below).
+> - **Logging.** The data of a simulator event is built in one place. `simStop` is logged only when a run was
+>   stopped, and `setSpeed` when the speed changes.
+> - **The CSP** has no `'unsafe-eval'` anymore, in a commit of its own. Checked in the browser with the
+>   production build: the page's own `eval` is refused, and the IDE, the five scenarios, the code editor and the
+>   dashboards (as a teacher and as a student) break no rule of the policy. Google's script is `gtag.js`, which
+>   does not need it. The development build of the dashboards had an "eval" source map and now has a plain one.
+>   In a development build Vaadin's check for development mode still tries `new Function`; it is refused, the
+>   check catches that and the page goes on.
+> - **Open, for a later step or a decision:**
+>   - *LCD row 2.* The exercise `exercise_templates/Workshop1/name_on_lcd.xml` writes to row 2. The simulator
+>     stops with its message (A12.1). The board's own library writes such a text on the last row. To decide:
+>     follow the board, or keep the message.
+>   - *An LED in a loop without a wait* is drawn on or off as it happens to be every 16 ms, so it flickers; on
+>     the board it looks dim. The board model (A12.3) can show the share of the time it was on.
+>   - A hidden tab stands still: the frame loop is the browser's. The new texts are in Dutch and English only.
+> - **Checked:** 73 unit tests of the runner (the program runner with a clock the test sets, the simulation
+>   runner with a scenario that counts its steps, the interpreter's loader, the functions a program gets, the
+>   example programs), and 63 checks in the browser on the development and the production build: the 29 of
+>   A12.1 again, the 10 of the social robot again, and 24 new ones for this step.
+
 The breadboard (A12.7 to A12.9) is about half of the work of A12. A12.2 to A12.6 can go to production step by
 step; each of them leaves the simulator working.
 
@@ -1229,7 +1299,7 @@ options explained, and the answer is written under "Decided". Known so far:
 
 | Step | Question |
 |------|----------|
-| A12.2 | Which speeds the control offers. What an edit does while a program runs: the workspace is locked, or the run stops. |
+| A12.2 | Asked and answered: see "Decided for A12.2". |
 | A12.3 | What the simulator shows when a program uses a pin for two things at once. |
 | A12.5 | The look of the controls bar and the scenario picker, from a mock-up. |
 | A12.6 | The conveyor's blocks also generate C++ for the real conveyor. Do they stay in a toolbox once the scenario is gone? Before the removal: a count of the saved projects that use the conveyor (a read-only query on production, with your approval). |
