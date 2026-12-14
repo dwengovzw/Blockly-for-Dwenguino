@@ -766,6 +766,10 @@ let DwenguinoBlockly = {
     if (window.DwenguinoPins) {
       window.DwenguinoPins.setBoard(boardKey);
     }
+    // The simulator simulates the selected board; a run on the other board stops.
+    if (DwenguinoBlockly.simulationEnvironment) {
+      DwenguinoBlockly.simulationEnvironment.setBoard(boardKey);
+    }
 
     const boardSelect = document.getElementById("db_menu_item_board_selection");
     if (boardSelect) {

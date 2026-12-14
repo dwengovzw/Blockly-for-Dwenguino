@@ -2,6 +2,7 @@ import { TypesEnum } from '../robot_components_factory.js';
 import { EventsEnum } from '../scenario_event.js'
 import { RobotComponent } from './robot_component.js';
 import BindMethods from "../../../utils/bindmethods.js"
+import { getAudioContext } from "../../utilities/audio.js"
 
 export { SocialRobotBuzzer }
 
@@ -22,17 +23,8 @@ class SocialRobotBuzzer extends RobotComponent {
         this.killAudio = false;
     }
 
-    initAudioContext(){
-        try {
-            this.audiocontext = new AudioContext();
-        } catch (e) {
-            console.log('Web Audio API is not supported in this browser');
-        }
-    }
-
     initComponent(eventBus, id, pins, state, visible, radius, offsetLeft, offsetTop, htmlClasses){
         super.initComponent(eventBus, htmlClasses, id, TypesEnum.BUZZER, "buzzer", pins, state, visible, radius, radius, offsetLeft, offsetTop, this._imageUrl, "sim_buzzer_canvas" + id);
-        this.initAudioContext();
     }
 
     initComponentFromXml(eventBus, id, xml) {
@@ -40,7 +32,6 @@ class SocialRobotBuzzer extends RobotComponent {
             this._imageUrl,
             id,
             xml);
-        this.initAudioContext();
     }
 
     insertHtml(){
@@ -82,7 +73,14 @@ class SocialRobotBuzzer extends RobotComponent {
 
     updateAudio(){
         if (!this.audiocontext){
-            return; // no sound in this browser, or the part was removed
+            if (this.tone == 0){
+                return; // silence needs no sound
+            }
+            // The audio context of the page, shared with the board picture.
+            this.audiocontext = getAudioContext();
+            if (!this.audiocontext){
+                return; // no sound in this browser
+            }
         }
         // if the audio oscillator was not initialized
         if (!this.osc){
@@ -145,9 +143,6 @@ class SocialRobotBuzzer extends RobotComponent {
     removeHtml(){
         super.removeHtml();
         this.silence();
-        if (this.audiocontext && this.audiocontext.state !== "closed"){
-            this.audiocontext.close();
-        }
-        this.audiocontext = null;
+        this.audiocontext = null; // the context is the page's: it stays open
     }
 }

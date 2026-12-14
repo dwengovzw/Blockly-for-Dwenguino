@@ -351,6 +351,30 @@ background-color: #ffffff;
 
 }
 
+/* The picture of the board that is selected (scenario/dwenguino_board_simulation.js). The V3 and
+   the Halberd have a plain drawing of the same shape, until there is a picture of them. */
+#sim_board.sim_board_dwenguino_v3 {
+    background-image: url("../img/board/dwenguino_v3.svg");
+}
+
+#sim_board.sim_board_halberd {
+    background-image: url("../img/board/halberd.svg");
+}
+
+/* The built-in RGB LED of the Halberd, on the white square of its drawing. */
+.sim_rgb_led {
+    position: absolute;
+    top: 42.2%;
+    left: 46%;
+    width: 8%;
+    height: 10%;
+    border-radius: 50%;
+}
+
+.sim_rgb_led_off {
+    background-color: #9a9a9a;
+}
+
 /* When the board should not take up too much space vertically */
 .sim_board_row_placement {
     width: 60%;

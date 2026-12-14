@@ -8,37 +8,16 @@
  
  
  
+ // The pins of the parts that a block names by number. The simulator gets pin names: the
+ // board that is selected knows which pin a name is (shared/types/board_pins.ts).
  Blockly.JavaScript.outputPinMappings = {
-  "RGBLED1": 
-      {
-         "red": 11,
-         "green": 14,
-         "blue": 15
-      },
-  "SERVO1":
-      {
-        "pin": 40
-      },
-  "SERVO2":
-      {
-        "pin": 41
-      },
-  "SERVO3":
-      {
-        "pin": 19
-      },
-  "SERVO4":
-      {
-        "pin": 18
-      },
-  "SERVO5":
-      {
-        "pin": 17
-      },
-  "SERVO6":
-      {
-        "pin": 16
-      }
+  "RGBLED1": { "red": "RGB_1_R", "green": "RGB_1_G", "blue": "RGB_1_B" },
+  "SERVO1": { "pin": "SERVO_1" },
+  "SERVO2": { "pin": "SERVO_2" },
+  "SERVO3": { "pin": "SERVO_3" },
+  "SERVO4": { "pin": "SERVO_4" },
+  "SERVO5": { "pin": "SERVO_5" },
+  "SERVO6": { "pin": "SERVO_6" }
 };
 
  var eyePatterns = [
@@ -290,7 +269,6 @@ Blockly.JavaScript.forBlock['output_servo_dropdown'] = function(block){
    var code = machine 
    + 'servoWithPin(' + value_servo_right_eye + ', ' + '90' + ');\n' 
    + machine + 'servoWithPin(' + value_servo_left_eye + ', ' + '90' + ');\n';
-   console.log(code);
    return code;
  };
  
@@ -301,7 +279,6 @@ Blockly.JavaScript.forBlock['output_servo_dropdown'] = function(block){
    var code = machine 
    + 'servoWithPin(' + value_servo_right_eye + ', ' + '-90' + ');\n' 
    + machine + 'servoWithPin(' + value_servo_left_eye + ', ' + '-90' + ');\n';
-   console.log(code);
    return code;
  };
 

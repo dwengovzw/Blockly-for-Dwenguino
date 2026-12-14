@@ -3,14 +3,27 @@ import { ProgramSyntaxError, PROGRAM_ERRORS } from "./program_runner.ts"
 import DwenguinoSimulationRobotComponentsMenu from "./dwenguino_simulation.js"
 import { EVENT_NAMES } from "../logging/event_names.js"
 import DwenguinoBlockly from "../dwenguino_blockly.js"
-import BoardState from "./board_state.js"
+import BoardState from "./board_state.ts"
 
 /** The errors of the board a program can cause, and the text that explains each to the user. */
 const PROGRAM_ERROR_TEXTS = [
-    [BoardState.errors.lcdRow, 'simulator.errorLcdRow'],
     [BoardState.errors.motorNumber, 'simulator.errorMotorNumber'],
     [PROGRAM_ERRORS.tooDeep, 'simulator.errorTooDeep'],
 ];
+
+/** The word for each use of a pin, in a note about a pin that is used for two things. */
+const USE_TEXTS = {
+    output: 'simulator.useOutput',
+    input: 'simulator.useInput',
+    servo: 'simulator.useServo',
+    tone: 'simulator.useTone',
+    sonar: 'simulator.useSonar',
+};
+
+/** Fills in the %1, %2, ... of a text. */
+function fill(text, ...values) {
+    return text.replace(/%(\d)/g, (match, n) => (values[n - 1] === undefined ? match : String(values[n - 1])));
+}
 
 /** The speeds of the speed control, with the text of each (see program_runner.ts). */
 const PACES = [
@@ -39,6 +52,7 @@ class SimulationControlsController {
         this.simulationRunner = new SimulationRunner(this.logger, workspace);
         this.simulationRunner.onRunEnded = (error) => this.handleRunEnded(error);
         this.simulationRunner.onSlowMotion = (slow) => this.showNote(slow ? DwengoUI.t('simulator.slowMotion') : "");
+        this.simulationRunner.onNotes = (notes) => this.showBoardNotes(notes);
         // The run is of the program as it was at Start: when the program changes, the run stops.
         if (workspace && workspace.addChangeListener) {
             workspace.addChangeListener((event) => this.handleWorkspaceChange(event));
@@ -67,6 +81,22 @@ class SimulationControlsController {
 
     getCurrentScenario(){
         return this.simulationRunner.getCurrentScenario();
+    }
+
+    /**
+     * Another board is selected in the IDE: the simulator simulates that board. A run stops,
+     * because it was a run on the other board.
+     * @param {string} boardKey
+     */
+    setBoard(boardKey){
+        const runner = this.simulationRunner;
+        if (boardKey === runner.board.boardKey) {
+            return;
+        }
+        if (runner.getCurrentScenario()) {
+            this.handleSimulationStop();
+        }
+        runner.setBoard(boardKey);
     }
 
     setCurrentScenario(scenarioName){
@@ -126,6 +156,8 @@ class SimulationControlsController {
         $('#db_simulator_menu').append('<div id="sim_message" role="alert" hidden></div>');
         // What the user should know about the run and is no error.
         $('#db_simulator_menu').append('<div id="sim_note" role="status" hidden></div>');
+        // What the board has to say about the program (board_state.ts): one line per note.
+        $('#db_simulator_menu').append('<div id="sim_board_notes" role="status" hidden></div>');
         document.getElementById('sim_menu_buttons').addEventListener('keydown', (event) => {
             const button = event.target;
             if ((event.key === 'Enter' || event.key === ' ') && button.getAttribute('role') === 'button') {
@@ -350,6 +382,44 @@ class SimulationControlsController {
     /** Shows a note that is no error (slow motion, a run stopped by an edit); an empty text removes it. */
     showNote(text) {
         this.showText('sim_note', text);
+    }
+
+    /**
+     * Shows the notes of the board about this run, one line each; no notes removes them.
+     * @param {import("./board_state.ts").BoardNote[]} notes
+     */
+    showBoardNotes(notes) {
+        const element = document.getElementById('sim_board_notes');
+        if (!element) {
+            return;
+        }
+        element.textContent = "";
+        for (const note of notes) {
+            const line = document.createElement('div');
+            line.className = 'sim_board_note';
+            line.textContent = this.describeBoardNote(note);
+            element.appendChild(line);
+        }
+        element.hidden = notes.length === 0;
+    }
+
+    /** @returns {string} a note of the board, in the user's language */
+    describeBoardNote(note) {
+        const board = this.simulationRunner.board.definition.label;
+        switch (note.id) {
+            case "sharedPin": {
+                const use = (entry) => DwengoUI.t(USE_TEXTS[entry.use]) + (entry.name === note.pin ? "" : " (" + entry.name + ")");
+                return fill(DwengoUI.t('simulator.noteSharedPin'), note.pin, use(note.uses[0]), use(note.uses[1]));
+            }
+            case "lcdRow":
+                return fill(DwengoUI.t('simulator.noteLcdRow'), note.row, note.rows - 1);
+            case "missingPart":
+                return fill(DwengoUI.t(note.part === "lcd" ? 'simulator.noteNoLcd' : 'simulator.noteNoMotors'), board);
+            case "missingPin":
+                return fill(DwengoUI.t('pinNotOnBoardWarning'), note.name, board);
+            default:
+                return "";
+        }
     }
 
     showText(id, text) {

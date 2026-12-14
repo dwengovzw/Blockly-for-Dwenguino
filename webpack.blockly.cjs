@@ -26,6 +26,22 @@ module.exports = function blocklyConfig(mode) {
             filename: "[name].bundle.js",
             clean: true,
         },
+        resolve: { extensions: [".js", ".ts"] },
+        module: {
+            rules: [
+                {
+                    // The pin table of the boards (shared/types/board_pins.ts) is TypeScript.
+                    test: /\.ts$/,
+                    include: [path.resolve(__dirname, "shared")],
+                    use: {
+                        loader: "babel-loader",
+                        options: {
+                            presets: [["@babel/preset-env", { targets: { browsers: ["last 2 version"] } }], "@babel/preset-typescript"],
+                        },
+                    },
+                },
+            ],
+        },
         plugins: [
             new CopyPlugin({
                 patterns: [

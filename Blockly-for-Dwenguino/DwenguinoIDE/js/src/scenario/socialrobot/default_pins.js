@@ -1,13 +1,14 @@
 /**
  * The pins a new part of the robot gets. Two names can be one pin of the board (SERVO_3 and
- * SW_W are both pin 19), so the choice is made on the board's pin numbers: a part gets the
- * first pins of its list that no other part of the robot uses.
+ * SW_W are both D19 on the Dwenguino), so the choice is made on the pins of the selected board
+ * (shared/types/board_pins.ts): a part gets the first pins of its list that no other part of the
+ * robot uses.
  */
 
 /**
  * @param {Array<Object>} parts - the parts of the robot
- * @param {(pin: string | number) => number | undefined} slotOf - the board's pin number for a pin name
- * @returns {Set<number>} the board pins the parts use
+ * @param {(pin: string | number) => string | undefined} slotOf - the pin of the board that a pin name stands for
+ * @returns {Set<string>} the board pins the parts use
  */
 export function usedSlots(parts, slotOf) {
     const used = new Set();
@@ -35,8 +36,8 @@ export function usedSlots(parts, slotOf) {
  * @param {string[]} names - the pins the part has, such as ["triggerPin", "echoPin"]
  * @param {Array<Array<string | number>>} preferred - sets of pins in order of preference, one pin per name
  * @param {Array<string | number>} possible - every pin the part can be connected to
- * @param {Set<number>} used - the board pins that are taken
- * @param {(pin: string | number) => number | undefined} slotOf
+ * @param {Set<string>} used - the board pins that are taken
+ * @param {(pin: string | number) => string | undefined} slotOf
  * @returns {Object} a pin for every name. When the board has no free pins left: the first
  *   preferred set, which then shares pins with another part.
  */

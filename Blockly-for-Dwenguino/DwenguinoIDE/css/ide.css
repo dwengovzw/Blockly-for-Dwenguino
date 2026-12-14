@@ -771,17 +771,23 @@ dwengo-project-bar {
     font-size: var(--dwengo-font-size-s);
 }
 #sim_message[hidden],
-#sim_note[hidden] {
+#sim_note[hidden],
+#sim_board_notes[hidden] {
     display: none;
 }
-/* What the user should know about the run and is no error: slow motion, a run stopped by an edit. */
-#sim_note {
+/* What the user should know about the run and is no error: slow motion, a run stopped by an edit,
+   and what the board says about the program (a pin used for two things, a part the board lacks). */
+#sim_note,
+#sim_board_notes {
     margin: 0;
     padding: var(--dwengo-space-xs) var(--dwengo-space-s);
     border-top: 1px solid var(--dwengo-border);
     background: var(--dwengo-green-light);
     color: var(--dwengo-text);
     font-size: var(--dwengo-font-size-s);
+}
+.sim_board_note + .sim_board_note {
+    margin-top: var(--dwengo-space-xs);
 }
 #sim_speed_control {
     flex: 0 0 auto;

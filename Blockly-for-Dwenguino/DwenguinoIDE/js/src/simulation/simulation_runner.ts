@@ -2,14 +2,17 @@
  * Runs the program of the workspace in the simulator (REFACTORING_PLAN.md, A12.2).
  *
  * It joins three things: the program (program_runner.ts, which owns the simulated clock), the
- * board with the functions the program calls (board_state.js, simulation_sandbox.js), and the
- * scenario that shows it. Once per frame of the browser it lets the program advance, gives the
- * scenario its steps and shows the block the program is at.
+ * board with the functions the program calls (board_state.ts, simulation_sandbox.js), and the
+ * scenario that shows it. The board is the one that is selected in the IDE. Once per frame of
+ * the browser it lets the program advance, gives the scenario its steps, and shows the block the
+ * program is at and what the board has to say about the program (its notes).
  *
  * The states: stopped, running, paused, or ended by itself (the program ended or gave an error;
  * the board and the scenario then stay as they were, and the next start clears them).
  */
-import BoardState from "./board_state.js";
+import BoardState, { type BoardNote } from "./board_state.ts";
+import type { BoardKey } from "../../../../../shared/types/boards";
+import { selectedBoard } from "./selected_board.ts";
 import SimulationSandbox from "./simulation_sandbox.js";
 import { ProgramRunner, ProgramSyntaxError, type Pace } from "./program_runner.ts";
 import { generateProgram } from "./program_code.ts";
@@ -42,7 +45,7 @@ const browserClock: FrameClock = {
 };
 
 class SimulationRunner {
-    board: any;
+    board: BoardState;
     simulationSandbox: any;
     currentScenario: any = null;
     logger: any;
@@ -62,6 +65,8 @@ class SimulationRunner {
     onRunEnded: ((error: Error | null) => void) | null = null;
     /** Called when simulated time starts to run slower than the clock, and when it keeps up again. */
     onSlowMotion: ((slow: boolean) => void) | null = null;
+    /** Called when the notes of the board change: all notes of this run, or none after a start or a stop. */
+    onNotes: ((notes: BoardNote[]) => void) | null = null;
 
     program: ProgramRunner;
     private clock: FrameClock;
@@ -72,19 +77,57 @@ class SimulationRunner {
     private slowWindow = { real: 0, simulated: 0 };
     private slowWindows = 0;
     private slow = false;
+    private shownNotes = 0;
 
     constructor(logger: any, workspace: any, clock: FrameClock = browserClock) {
         this.logger = logger;
         this.workspace = workspace;
         this.clock = clock;
-        this.board = new BoardState();
+        this.board = new BoardState(selectedBoard());
         this.simulationSandbox = new SimulationSandbox(this.board);
         this.program = new ProgramRunner({
             functions: this.simulationSandbox.programFunctions(),
-            constants: this.board.getPinMapping(),
-            scenarioStep: () => this.currentScenario && this.currentScenario.updateScenario(this.board),
+            constants: BoardState.pinConstants(),
+            scenarioStep: () => this.scenarioStep(),
             now: () => this.clock.now(),
         });
+        this.board.setClock(() => this.program.simTime);
+    }
+
+    /**
+     * Another board is selected: a run stops, and the scenario is shown again with that board.
+     */
+    setBoard(board: BoardKey): void {
+        if (board === this.board.boardKey) {
+            return;
+        }
+        this.cancelFrames();
+        this.setIsSimulationRunning(false);
+        this.setIsSimulationPaused(false);
+        this.setSlow(false);
+        this.endedByItself = false;
+        this.board.setBoard(board);
+        this.showBlock(null);
+        this.showNotes();
+        if (this.currentScenario) {
+            this.setCurrentScenario(this.currentScenario);
+        }
+    }
+
+    /** One step of the scenario: the board closes its step first (how bright each LED was). */
+    private scenarioStep(): void {
+        this.board.tick();
+        if (this.currentScenario) {
+            this.currentScenario.updateScenario(this.board);
+        }
+    }
+
+    /** The run stands still: the scenario shows the board as it is at this moment. */
+    private showStandstill(): void {
+        this.board.settle();
+        if (this.currentScenario && typeof this.currentScenario.updateBoardDisplay === "function") {
+            this.currentScenario.updateBoardDisplay(this.board);
+        }
     }
 
     setCurrentScenario(scenario: any): void {
@@ -109,10 +152,11 @@ class SimulationRunner {
         this.currentScenario.initSimulationDisplay(this.simulationViewContainerId);
     }
 
-    /** Puts the simulated board back in its first state, and shows no block as running. */
+    /** Puts the simulated board back in its first state, and shows no block as running and no note. */
     resetDwenguino(): void {
         this.board.resetBoard();
         this.showBlock(null);
+        this.showNotes();
     }
 
     /** Puts the scenario back in its first state and shows it. */
@@ -152,6 +196,7 @@ class SimulationRunner {
         this.cancelFrames();
         this.setIsSimulationPaused(true);
         this.setIsSimulationRunning(false);
+        this.showStandstill();
     }
 
     /** Goes on after a pause. */
@@ -257,13 +302,28 @@ class SimulationRunner {
     /** Shows where the program is, and ends the run when the program has ended. */
     private afterProgram(): void {
         this.showBlock(this.program.currentBlock);
+        this.showNotes();
         if (this.program.ended) {
             // Show what the program did up to its end: it can end before the scenario's first
             // step, and only a step of the scenario redraws the board.
+            this.board.settle();
             if (this.currentScenario) {
                 this.currentScenario.updateScenario(this.board);
             }
             this.endRun(this.program.error);
+        } else if (!this.isSimulationRunning && !this.program.stepping) {
+            this.showStandstill(); // a step is done
+        }
+    }
+
+    /** Tells the controls when the board has other notes than the ones that are shown. */
+    private showNotes(): void {
+        const notes = this.board.getNotes();
+        if (notes.length !== this.shownNotes) {
+            this.shownNotes = notes.length;
+            if (this.onNotes) {
+                this.onNotes(notes);
+            }
         }
     }
 

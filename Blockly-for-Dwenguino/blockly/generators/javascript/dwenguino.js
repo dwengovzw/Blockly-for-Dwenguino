@@ -101,8 +101,8 @@ Blockly.JavaScript.forBlock['dwenguino_continuous_servo'] = function (block) {
 };
 
 Blockly.JavaScript.forBlock['dwenguino_servo_dropdown'] = function() {
-  // Boolean values HIGH and LOW.
-  var code = (this.getFieldValue('SERVO_DROPDOWN') === 'SERVO1') ? 40 : 41;
+  // The simulator gets the name of the pin: SERVO_1 or SERVO_2.
+  var code = (this.getFieldValue('SERVO_DROPDOWN') === 'SERVO1') ? "SERVO_1" : "SERVO_2";
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
@@ -121,10 +121,17 @@ Blockly.JavaScript.forBlock['dwenguino_controls_while'] = function (block) {
     return [constant_value, Blockly.JavaScript.ORDER_ATOMIC];
 };*/
 
+// A pin is written by its name, as a word (LED0, SW_N): the simulator gives the program these
+// words (simulation/board_state.ts, pinConstants), and the board that is selected knows which
+// pin a name is. A variable of the program cannot have the name of a pin.
+Blockly.JavaScript.addReservedWords(Object.keys(DwenguinoBoardPins.ALL_PINS).join(','));
+
 Blockly.JavaScript.forBlock['dwenguino_pins'] = function() {
-  var dropdown_value = profile.dwenguino.mapPinAliasToNumber(this.getFieldValue('PIN'));
-  //var dropdown_value = '"' + this.getFieldValue('PIN') + '"';
-  return [dropdown_value, Blockly.JavaScript.ORDER_ATOMIC];
+  var name = this.getFieldValue('PIN');
+  name = DwenguinoPins.normalisePinValue(name) || name;
+  // A value that is no pin name (from an old or a changed file) is given as a text: the board has no such pin.
+  var code = DwenguinoBoardPins.ALL_PINS[name] ? name : Blockly.JavaScript.quote_(String(name));
+  return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
 Blockly.JavaScript.forBlock['dwenguino_tone_on_pin'] = function() {
@@ -145,14 +152,14 @@ Blockly.JavaScript.forBlock['dwenguino_no_tone_on_pin'] = function() {
 Blockly.JavaScript.forBlock['dwenguino_digital_read'] = function() {
   var dropdown_pin = Blockly.JavaScript.valueToCode(this, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
   // No pinMode here: the simulated board has no pin modes yet (A12.3), and the simulator has no such function.
-  var code = machine + 'digitalRead("' + dropdown_pin + '")';
+  var code = machine + 'digitalRead(' + dropdown_pin + ')';
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
 Blockly.JavaScript.forBlock['dwenguino_digital_write'] = function() {
   var value_pin = Blockly.JavaScript.valueToCode(this, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
   var value_num = Blockly.JavaScript.valueToCode(this, "NUM", Blockly.JavaScript.ORDER_ATOMIC);
-  var code = machine + "digitalWrite(\"" + value_pin + "\", " + value_num + ");\n";
+  var code = machine + "digitalWrite(" + value_pin + ", " + value_num + ");\n";
   return code;
 };
 
@@ -175,11 +182,8 @@ Blockly.JavaScript.forBlock['dwenguino_on_off'] = function() {
 };
 
 Blockly.JavaScript.forBlock['dwenguino_led_pins'] = function() {
-  var dropdown_value = this.getFieldValue('LED_NUMBER');
-  if (dropdown_value !== '13'){
-      dropdown_value = parseInt(dropdown_value) + 32;
-  }
-  return [dropdown_value, Blockly.JavaScript.ORDER_ATOMIC];
+  // LED 0 to 7 and LED 13, as the name of the pin.
+  return ["LED" + parseInt(this.getFieldValue('LED_NUMBER'), 10), Blockly.JavaScript.ORDER_ATOMIC];
 };
 
 Blockly.JavaScript.forBlock['dwenguino_set_led'] = function(){
@@ -196,7 +200,7 @@ Blockly.JavaScript.forBlock['dwenguino_analog_write'] = function(){
     var pin_value = Blockly.JavaScript.valueToCode(this, "VAL", Blockly.JavaScript.ORDER_ATOMIC);
     //Blockly.JavaScript.setups_['setup_output_' + pin_number] = 'pinMode(' + pin_number + ', OUTPUT);';
 
-    var code = machine + 'analogWrite("' + pin_number + '", ' + pin_value + ');\n';
+    var code = machine + 'analogWrite(' + pin_number + ', ' + pin_value + ');\n';
     return code;
 };
 
@@ -204,7 +208,7 @@ Blockly.JavaScript.forBlock['dwenguino_analog_read'] = function(){
     var pin_number = Blockly.JavaScript.valueToCode(this, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
     //Blockly.JavaScript.setups_['setup_input_' + pin_number] = 'pinMode(' + pin_number + ', INPUT);';
 
-    var code = machine + 'analogRead("' + pin_number + '")';
+    var code = machine + 'analogRead(' + pin_number + ')';
     return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 

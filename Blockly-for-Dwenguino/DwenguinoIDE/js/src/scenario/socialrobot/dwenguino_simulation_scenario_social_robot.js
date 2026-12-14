@@ -31,10 +31,6 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
   /** True while xmlToRobot replaces the robot's parts. */
   isShowingDesign = false;
 
-  // For buzzer which is not an extra robot component
-  audioStarted = false;
-  prevFreq = 0;
-
   /**
    * 
    * @param {DwenguinoEventLogger} logger 
@@ -51,8 +47,6 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
     this.simulationRobotComponents = new DwenguinoSimulationDraggable(this, this._eventBus);
     this.simulationComponentsMenu = new DwenguinoSimulationRobotComponentsMenu(this._eventBus);
 
-    this.initAudioContext();
-    
   }
 
   setIsSimulationRunning(isSimulationRunning){
@@ -254,36 +248,6 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
     super.updateScenarioDisplay(boardState);
     this.renderer.render(this.robotComponentsFactory.getRobot());
   };
-
-  renderAudio(boardState){
-    // Play audio on the buzzer
-    if(this.audiocontext){
-      // If the buzzer is playing and the frequency has changed then stop the buzzer
-      if(this.prevFreq !== 0 && this.prevFreq !== boardState.getTonePlaying()){
-          this.osc.stop();
-          this.osc.disconnect(this.audiocontext.destination);
-          this.osc = null;
-      }
-      // If a new frequency needs to start playing
-      if(boardState.getTonePlaying() !== this.prevFreq){
-          this.osc = this.audiocontext.createOscillator();
-          this.osc.frequency.value = boardState.getTonePlaying();
-          this.osc.start(this.audiocontext.currentTime);
-          this.osc.connect(this.audiocontext.destination);
-          this.prevFreq = boardState.getTonePlaying();
-      }
-    }
-  }
-
-  initAudioContext(){
-    if(this.audiocontext == null){
-      try {
-        this.audiocontext = new AudioContext();
-    } catch (e) {
-        console.log('Web Audio API is not supported in this browser');
-    }
-    }
-  }
 
   /**
    * @param {JQuery<HTMLElement> | null} simulation_container

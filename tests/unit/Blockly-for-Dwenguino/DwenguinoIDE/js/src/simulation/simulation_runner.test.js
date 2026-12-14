@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "@jest/globals";
 import SimulationRunner from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/simulation_runner.ts";
 import { ProgramSyntaxError } from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/program_runner.ts";
-import BoardState from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/board_state.js";
+import BoardState from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/board_state.ts";
 
 /**
  * The runner with a workspace that holds its program as text, a scenario that writes down what it
@@ -36,6 +36,7 @@ function setup(code, { computing = 0 } = {}) {
         initSimulationDisplay() { told.push("display"); },
         updateScenario() { this.steps++; },
         updateScenarioDisplay() {},
+        updateBoardDisplay() { this.shown = (this.shown || 0) + 1; },
         resetScenario() { told.push("reset"); },
         destroy() { told.push("destroy"); },
         setIsSimulationRunning() {},
@@ -48,12 +49,15 @@ function setup(code, { computing = 0 } = {}) {
     runner.onRunEnded = (error) => { ended.push(error); };
     const slow = [];
     runner.onSlowMotion = (isSlow) => { slow.push(isSlow); };
-    return { runner, clock, workspace, marked, told, ended, slow, scenario: first, newScenario: scenario };
+    const notes = [];
+    runner.onNotes = (list) => { notes.push(list); };
+    return { runner, clock, workspace, marked, told, ended, slow, notes, scenario: first, newScenario: scenario };
 }
 
 const B = (id) => `highlightBlock('${id}');\n`;
 const lcd = (text, row = 0) => `DwenguinoSimulation.writeLcd('${text}', ${row}, 0);\n`;
 const wait = (ms) => `DwenguinoSimulation.sleep(${ms});\n`;
+const motor3 = "DwenguinoSimulation.startDcMotor(3, 100);\n"; // the board has motor 1 and 2: an error of the program
 const row0 = (runner) => runner.board.getLcdContent(0).trim();
 
 let blocklyBefore;
@@ -179,11 +183,11 @@ describe("a run that ends by itself", () => {
     });
 
     test("an error of the program: the controls get it, the block stays marked and the board stays as it was", () => {
-        const { runner, clock, ended, marked } = setup(`${B("a")}${lcd("before")}${B("bad")}${lcd("x", 2)}${B("c")}${lcd("after")}`);
+        const { runner, clock, ended, marked } = setup(`${B("a")}${lcd("before")}${B("bad")}${motor3}${B("c")}${lcd("after")}`);
         runner.start();
         clock.frame();
         expect(ended).toHaveLength(1);
-        expect(ended[0].message).toBe(BoardState.errors.lcdRow);
+        expect(ended[0].message).toBe(BoardState.errors.motorNumber);
         expect(runner.isSimulationRunning).toBe(false);
         expect(row0(runner)).toBe("before");
         expect(marked.at(-1)).toBe("bad");
@@ -191,7 +195,7 @@ describe("a run that ends by itself", () => {
     });
 
     test("the next Start clears what the run left, the scenario too", () => {
-        const { runner, clock, told } = setup(`${B("a")}${lcd("before")}${B("bad")}${lcd("x", 2)}`);
+        const { runner, clock, told } = setup(`${B("a")}${lcd("before")}${B("bad")}${motor3}`);
         runner.start();
         clock.frame();
         const resets = told.filter((t) => t === "reset").length;
@@ -342,5 +346,122 @@ describe("the speed", () => {
         runner.start();
         clock.play(2000);
         expect(slow).toEqual([]);
+    });
+});
+
+describe("the board the runner simulates", () => {
+    const led = (name, state) => `DwenguinoSimulation.digitalWrite(${name}, ${state});\n`;
+
+    test("is the board that is selected in the IDE when the runner is made", () => {
+        const before = globalThis.DwenguinoPins;
+        globalThis.DwenguinoPins = { getBoardKey: () => "halberd" };
+        try {
+            expect(setup("").runner.board.boardKey).toBe("halberd");
+            globalThis.DwenguinoPins = { getBoardKey: () => "no board" };
+            expect(setup("").runner.board.boardKey).toBe("dwenguino");
+        } finally {
+            globalThis.DwenguinoPins = before;
+        }
+        expect(setup("").runner.board.boardKey).toBe("dwenguino");
+    });
+
+    test("another board: the run stops, and the scenario is shown again with that board", () => {
+        const { runner, clock, told, notes, marked } = setup(`${B("a")}${lcd("x", 2)}${B("w")}${wait(5000)}`);
+        runner.start();
+        clock.play(100);
+        expect(notes.at(-1)).toEqual([{ id: "lcdRow", row: 2, rows: 2 }]);
+        told.length = 0;
+
+        runner.setBoard("halberd");
+        expect(runner.board.boardKey).toBe("halberd");
+        expect(runner.isSimulationRunning).toBe(false);
+        expect(runner.isSimulationPaused).toBe(false);
+        expect(clock.asked()).toBe(1); // the frame that was asked for does nothing anymore:
+        clock.frame();
+        expect(clock.asked()).toBe(0);
+        expect(told).toEqual(["destroy", "state", "state", "display"]);
+        expect(notes.at(-1)).toEqual([]);
+        expect(marked.at(-1)).toBe(null);
+    });
+
+    test("the same board again changes nothing", () => {
+        const { runner, clock, told } = setup(`${B("w")}${wait(5000)}`);
+        runner.start();
+        clock.play(100);
+        told.length = 0;
+        runner.setBoard("dwenguino");
+        expect(runner.isSimulationRunning).toBe(true);
+        expect(told).toEqual([]);
+    });
+
+    test("a program runs on the board that was chosen: the Halberd has no LCD", () => {
+        const { runner, clock, notes, ended } = setup(`${B("a")}${lcd("hello")}`);
+        runner.setBoard("halberd");
+        runner.start();
+        clock.frame();
+        expect(ended).toEqual([null]);
+        expect(notes.at(-1)).toEqual([{ id: "missingPart", part: "lcd" }]);
+    });
+
+    test("the notes of the board go to the controls when there are new ones, and go away at Stop and at the next Start", () => {
+        const { runner, clock, notes } = setup(`${B("a")}${lcd("x", 2)}${B("w")}${wait(100)}${B("b")}${lcd("y", 3)}${B("w2")}${wait(100)}${B("c")}${lcd("z", 2)}`);
+        runner.start();
+        clock.play(50);
+        expect(notes).toEqual([[{ id: "lcdRow", row: 2, rows: 2 }]]);
+        clock.play(400);
+        expect(notes).toHaveLength(2); // row 3 is a new note, row 2 again is not
+        expect(notes.at(-1)).toEqual([{ id: "lcdRow", row: 2, rows: 2 }, { id: "lcdRow", row: 3, rows: 2 }]);
+        expect(runner.endedByItself).toBe(true); // the notes stay after the end, for the user to read
+
+        runner.start();
+        expect(notes).toHaveLength(3);
+        expect(notes.at(-1)).toEqual([]);
+        clock.play(50);
+        expect(notes.at(-1)).toEqual([{ id: "lcdRow", row: 2, rows: 2 }]);
+        runner.stop();
+        expect(notes.at(-1)).toEqual([]);
+    });
+
+    test("a program can count with pin words, as on the board", () => {
+        const { runner, clock } = setup(`for (var i = LED0; i <= LED7; i += 2) {\n${led("i", 1)}}\n${led("SW_N", 1)}${B("w")}${wait(1000)}`);
+        runner.start();
+        clock.play(100);
+        expect([0, 1, 2, 3, 4, 5, 6, 7].map((i) => runner.board.getLedState(i))).toEqual([1, 0, 1, 0, 1, 0, 1, 0]);
+        expect(runner.board.signalOn("D16", "level")).toBe(1); // SW_N is D16 on the Dwenguino
+    });
+
+    test("an LED that blinks faster than the eye is dim while the program runs, and has its level when the run stands still", () => {
+        // On for a quarter of the time, in a loop of 4 ms.
+        const { runner, clock, scenario } = setup(`while (true) {\n${led("LED0", 1)}${wait(1)}${led("LED0", 0)}${wait(3)}}`);
+        runner.start();
+        clock.play(200);
+        expect(runner.board.getLedBrightness(0)).toBeGreaterThan(0.15);
+        expect(runner.board.getLedBrightness(0)).toBeLessThan(0.4);
+
+        const shown = scenario.shown || 0;
+        runner.pause();
+        expect(scenario.shown).toBe(shown + 1); // the scenario shows the board as it stands still
+        expect([0, 1]).toContain(runner.board.getLedBrightness(0));
+        expect(runner.board.getLedBrightness(0)).toBe(runner.board.getLedState(0));
+    });
+
+    test("an LED that is on shows fully on in every step of the scenario", () => {
+        const { runner, clock } = setup(`${led("LED3", 1)}${B("w")}${wait(1000)}`);
+        runner.start();
+        clock.play(100);
+        expect(runner.board.getLedBrightness(3)).toBe(1);
+        clock.play(100);
+        expect(runner.board.getLedBrightness(3)).toBe(1);
+    });
+
+    test("after a step the board shows its level of that moment", () => {
+        const { runner, scenario } = setup(`${B("a")}${led("LED2", 1)}${B("b")}${led("LED2", 0)}${B("c")}${led("LED2", 1)}`);
+        runner.stepOnce(); // to block a
+        runner.stepOnce(); // a ran: the LED is on
+        expect(runner.board.getLedBrightness(2)).toBe(1);
+        const shown = scenario.shown;
+        runner.stepOnce(); // b ran: off
+        expect(runner.board.getLedBrightness(2)).toBe(0);
+        expect(scenario.shown).toBeGreaterThan(shown);
     });
 });
