@@ -13,6 +13,7 @@ import { ProgramRunner, ProgramSyntaxError } from "../../../../Blockly-for-Dweng
 import { generateProgram } from "../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/program_code.ts";
 import BoardState from "../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/board_state.ts";
 import SimulationSandbox from "../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/simulation_sandbox.js";
+import { scenarioFunctionOwners } from "../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/scenario_registry.ts";
 
 function xmlFiles(folder) {
     const out = [];
@@ -166,7 +167,8 @@ describe("the example programs in the simulator's interpreter", () => {
  * is a pin of a board: a block the generator and the simulator disagree on would stop a program.
  */
 describe("the blocks of the toolboxes in the simulator", () => {
-    const functions = new SimulationSandbox(new BoardState()).programFunctions();
+    // The functions of the board, and the ones the scenarios add (scenario_registry.ts).
+    const functions = new SimulationSandbox(new BoardState(), scenarioFunctionOwners()).programFunctions();
     const constants = BoardState.pinConstants();
 
     /** The JavaScript of every block the toolboxes offer, with the name of its toolbox and type. */

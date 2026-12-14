@@ -1,26 +1,11 @@
 import SimulationControlsController from "./simulation_controls_controller.js";
-import DwenguinoSimulationScenarioSocialRobot from "../scenario/socialrobot/dwenguino_simulation_scenario_social_robot.js";
-import DwenguinoSimulationScenarioRidingRobot from "../scenario/ridingrobot/dwenguino_simulation_scenario_riding_robot.js";
-import DwenguinoSimulationScenarioRidingRobotWithWall from "../scenario/ridingrobot/dwenguino_simulation_scenario_riding_robot_with_wall.js";
-import DwenguinoSimulationScenarioSpyrograph from "../scenario/spyrograph/dwenguino_simulation_scenario_spyrograph.js"
-import DwenguinoSimulationScenarioPlotter from "../scenario/plotter/dwenguino_simulation_scenario_plotter.js";
-import DwenguinoSimulationScenarioConveyor from "../scenario/conveyor/dwenguino_simulation_scenario_conveyor.js";
-import DwenguinoSimulationScenarioGripper from "../scenario/gripper/dwenguino_simulation_scenario_gripper.js";
+import { ScenarioStore } from "./scenario_store.ts";
+import { DEFAULT_SCENARIO } from "./scenario_registry.ts";
 import { SCENARIO } from "../../../../../shared/types/saved_state.types"
 
-const FEATURE_FLAGS = {
-    ENABLE_GRIPPER_SCENARIO: false,
-};
-
-const getFeatureFlags = () => {
-    const globalScope = typeof globalThis !== "undefined" ? globalThis : window;
-    const runtimeFlags = globalScope && globalScope.__DWENGUINO_FEATURE_FLAGS__ ? globalScope.__DWENGUINO_FEATURE_FLAGS__ : {};
-    return { ...FEATURE_FLAGS, ...runtimeFlags };
-};
-
-const isFeatureEnabled = (featureName) => Boolean(getFeatureFlags()[featureName]);
-
+/** The names scenarios are saved under; the scenarios themselves are in scenario_registry.ts. */
 export const ScenarioNames = {
+    BOARD: SCENARIO.board,
     SPYROGRAPH: SCENARIO.spyrograph,
     RIDINGROBOT: SCENARIO.moving,
     RIDINGROBOTWITHWALL: SCENARIO.wall,
@@ -28,29 +13,27 @@ export const ScenarioNames = {
     PLOTTER: "plotter",
     CONVEYOR: SCENARIO.conveyor,
     GRIPPER: SCENARIO.gripper,
+    /** The scenario of a new project. */
+    DEFAULT: DEFAULT_SCENARIO,
 }
 
+/**
+ * The simulator, as the IDE page uses it: which scenario the project is at, the selected board,
+ * and what the project keeps of the scenarios (their settings and documents).
+ *
+ * A scenario is loaded when it is chosen (scenario_store.ts), so the scenario the project is at
+ * (getScenarioName) can be another one than the one that is shown (getCurrentScenario) for a
+ * moment, and there is none shown while the page opens.
+ */
 class DwenguinoSimulation {
     logger = null;
     workspace = null;
     scenarios = null;
 
     constructor(logger, workspace) {
-        const scenarioDefinitions = {
-            "spyrograph": new DwenguinoSimulationScenarioSpyrograph(logger, "spyrograph"),
-            "moving": new DwenguinoSimulationScenarioRidingRobot(logger, "moving"),
-            "wall": new DwenguinoSimulationScenarioRidingRobotWithWall(logger, "wall"),
-            "socialrobot": new DwenguinoSimulationScenarioSocialRobot(logger, "socialrobot"),
-            "conveyor": new DwenguinoSimulationScenarioConveyor(logger, "conveyor"),
-        };
-
-        if (isFeatureEnabled("ENABLE_GRIPPER_SCENARIO")) {
-            scenarioDefinitions["gripper"] = new DwenguinoSimulationScenarioGripper(logger, "gripper");
-        }
-
-        this.scenarios = scenarioDefinitions;
         this.logger = logger;
         this.workspace = workspace;
+        this.scenarios = new ScenarioStore(logger);
         this.simControlsController = new SimulationControlsController(this.logger, this.workspace, this.scenarios);
     }
 
@@ -61,12 +44,32 @@ class DwenguinoSimulation {
         this.simControlsController.handleSimulationStop();
     }
 
+    /** @returns the scenario that is shown; null while the first one is being loaded */
     getCurrentScenario(){
         return this.simControlsController.getCurrentScenario();
     }
 
+    /** @returns {string} the name of the scenario the project is at */
+    getScenarioName(){
+        return this.simControlsController.getScenarioName();
+    }
+
+    /**
+     * The project goes to the scenario with this name; see SimulationControlsController.
+     * @returns {Promise<void>} resolves when the scenario is shown, or could not be
+     */
     setCurrentScenario(scenarioName){
-        this.simControlsController.setCurrentScenario(scenarioName);
+        return this.simControlsController.setCurrentScenario(scenarioName);
+    }
+
+    /** @returns {Promise<void>} resolves when the scenario that was asked for last is shown, or could not be */
+    whenScenarioShown(){
+        return this.simControlsController.whenScenarioShown();
+    }
+
+    /** The listener is called with a scenario when it is shown. */
+    addScenarioShownListener(listener){
+        this.simControlsController.addScenarioShownListener(listener);
     }
 
     /** The simulator simulates the board that is selected in the IDE. */
@@ -79,39 +82,28 @@ class DwenguinoSimulation {
      * scenario without settings is left out.
      */
     getScenarioSettings(){
-        const all = {};
-        for (let key of Object.keys(this.scenarios)){
-            const settings = this.scenarios[key].getSettings();
-            if (settings && Object.keys(settings).length > 0){
-                all[key] = settings;
-            }
-        }
-        return all;
+        return this.scenarios.getSettings();
     }
 
     /** Gives every scenario the settings of a project that is opened; see getScenarioSettings. */
     applyScenarioSettings(all){
-        if (!all || typeof all !== "object"){
-            return;
-        }
-        for (let key of Object.keys(this.scenarios)){
-            const settings = Object.prototype.hasOwnProperty.call(all, key) ? all[key] : null;
-            if (settings && typeof settings === "object"){
-                try {
-                    this.scenarios[key].applySettings(settings);
-                } catch (e) {
-                    console.error(`Could not apply the settings of scenario ${key}`, e);
-                }
-            }
-        }
+        this.scenarios.applySettings(all);
     }
 
+    /** What the user built in the scenarios (A12.4), per scenario name: see scenario_document.ts. */
+    getScenarioDocuments(){
+        return this.scenarios.getDocuments();
+    }
+
+    /** Gives every scenario the document of a project that is opened. */
+    applyScenarioDocuments(all){
+        this.scenarios.applyDocuments(all);
+    }
+
+    /** The listener is called when the project changes in the simulator: another scenario, a setting, a design. */
     addStateHasChangedListener(listener){
         this.simControlsController.addStateHasChangedListener(listener);
-        // For of loop here breaks webpack
-        for (let key of Object.keys(this.scenarios)){
-            this.scenarios[key].addStateHasChangedListener(listener);
-        }
+        this.scenarios.addStateHasChangedListener(listener);
     }
 }
 

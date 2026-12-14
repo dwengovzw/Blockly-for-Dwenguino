@@ -14,6 +14,7 @@ const project = () => ({
     board: "dwenguino",
     socialRobotXml: robot,
     scenarioSettings: { spyrograph: { color: "#ff0000" }, conveyor: { sensorPins: [4, 3, 2, 1, 0], buttonPins: [5, 6, 7, 8, 9] } },
+    scenarioDocuments: { breadboard: { version: 2, data: { parts: [{ id: "r1", ohm: 220 }], wires: [] } } },
     cppCode: [{ filename: "blocks.cpp", cppCode: "void setup(){}" }, { filename: "notes.h", cppCode: "" }],
 });
 const file = (changes) => JSON.stringify({ format: "dwengo-project", version: 1, name: "Lamp", ...project(), ...changes });
@@ -55,9 +56,9 @@ describe("a project file", () => {
     it("gives a missing or unknown part its default", () => {
         const { name, content } = parseProjectFile(JSON.stringify({ format: "dwengo-project", version: 7, extra: "of a newer editor" }));
         expect(name).toBe("");
-        expect(content).toEqual({ blocklyXml: "", view: "blocks", scenario: "spyrograph", board: "dwenguino", socialRobotXml: "", scenarioSettings: {}, cppCode: [] });
+        expect(content).toEqual({ blocklyXml: "", view: "blocks", scenario: "board", board: "dwenguino", socialRobotXml: "", scenarioSettings: {}, scenarioDocuments: {}, cppCode: [] });
         const odd = parseProjectFile(file({ view: "sideways", scenario: "<script>", board: "toaster", socialRobotXml: "<broken", name: 12 }));
-        expect(odd).toMatchObject({ name: "", content: { view: "blocks", scenario: "spyrograph", board: "dwenguino", socialRobotXml: "" } });
+        expect(odd).toMatchObject({ name: "", content: { view: "blocks", scenario: "board", board: "dwenguino", socialRobotXml: "" } });
     });
 
     it("keeps only code files that are code files, with safe names", () => {

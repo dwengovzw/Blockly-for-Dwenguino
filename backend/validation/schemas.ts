@@ -7,6 +7,7 @@
 
 import { z } from "zod";
 import { ENVIRONMENT_VIEW } from "../../shared/types/saved_state.types.js";
+import { isScenarioDocuments, type ScenarioDocuments } from "../../shared/types/scenario_document.js";
 import { ITEMTYPES } from "../../shared/constants/itemtypes.config.js";
 import { isEventName } from "../../shared/constants/event_names.js";
 
@@ -35,6 +36,9 @@ const scenarioSettings = z.record(settingName, z.record(settingName, z.union([pl
     .refine((settings) => Object.keys(settings).length <= 50, "Too many settings"))
     .refine((scenarios) => Object.keys(scenarios).length <= 20, "Too many scenarios");
 
+/* What the user built in each scenario: plain JSON within the limits of scenario_document.ts. */
+const scenarioDocuments = z.custom<ScenarioDocuments>(isScenarioDocuments, "Not the documents of scenarios");
+
 export const saveProgramBody = z.object({
     uuid: z.string().max(100).optional(),     // empty or missing: a new program
     name: z.string().max(200).optional(),
@@ -45,6 +49,7 @@ export const saveProgramBody = z.object({
     scenario: z.string().max(100).optional(),
     board: z.string().max(50).optional(),     // unknown boards become the default board
     scenarioSettings: scenarioSettings.optional(), // left out by an IDE page of before A11.5: kept as it is
+    scenarioDocuments: scenarioDocuments.optional(), // left out by an IDE page of before A12.4: kept as it is
     lang: z.string().max(10).optional(),
     // An update only (A11.4). baseRevision: the revision the IDE's content is based on; left out
     // to save whatever the account has now. revision: the name the IDE gives this save.

@@ -16,6 +16,9 @@ import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boar
 
 window.$ = window.jQuery = jQuery;
 
+/** How long opening a project waits for the code of its scenario, in ms. */
+const SCENARIO_WAIT_MS = 4000;
+
 /* global Blockly, JsDiff, DwengoUI, BlocklyStorage */
 
 //export { DwenguinoBlockly as default }
@@ -58,6 +61,7 @@ let DwenguinoBlockly = {
   conflictDialogOpen: false,
   /** The project's social robot design. The scenario itself only holds it while it is the active one. */
   socialRobotXml: "",
+  /** The scenario that was shown at the last change in the simulator: see syncSocialRobot. */
   activeScenarioName: "",
 
   initDwenguinoBlockly: function (workspace) {
@@ -381,6 +385,7 @@ let DwenguinoBlockly = {
   /**
    * Keeps the project's robot design when the student switches scenario. The social robot scenario
    * starts from the robot in the browser's storage, which can be the one of another project.
+   * This is about the scenario that is shown; the one the project is at can still be loading.
    */
   syncSocialRobot: function () {
     const scenario = DwenguinoBlockly.simulationEnvironment.getCurrentScenario();
@@ -604,7 +609,7 @@ let DwenguinoBlockly = {
     const id = DwenguinoBlockly.drafts.add({
       blocklyXml: xmlText,
       view: "blocks",
-      scenario: DwenguinoBlockly.activeScenarioName || ScenarioNames.SPYROGRAPH,
+      scenario: DwenguinoBlockly.simulationEnvironment.getScenarioName(),
       board: isBoardKey(fileBoard) ? fileBoard : DwenguinoBlockly.currentBoard,
       socialRobotXml: "",
       cppCode: [],
@@ -847,22 +852,26 @@ let DwenguinoBlockly = {
   },
   /** What a save holds of the project (see saved_state.types.ts); null while the page is opening. */
   projectContent: function () {
-    const currentScenario = DwenguinoBlockly.simulationEnvironment.getCurrentScenario();
-    if (!currentScenario) {
+    const simulation = DwenguinoBlockly.simulationEnvironment;
+    if (!simulation) {
       return null;
     }
-    if (currentScenario.name === ScenarioNames.SOCIALROBOT) {
-      DwenguinoBlockly.socialRobotXml = currentScenario.robotToXml();
+    // The scenario that is shown; the one the project is at can still be loading.
+    const shownScenario = simulation.getCurrentScenario();
+    if (shownScenario && shownScenario.name === ScenarioNames.SOCIALROBOT) {
+      DwenguinoBlockly.socialRobotXml = shownScenario.robotToXml();
     }
     return {
       blocklyXml: Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(DwenguinoBlockly.workspace)),
       view: DwenguinoBlockly.currentProgrammingContext,
-      scenario: currentScenario.name,
+      scenario: simulation.getScenarioName(),
       board: DwenguinoBlockly.currentBoard,
       // The design also when another scenario is shown: a save without it would reset the robot.
       socialRobotXml: DwenguinoBlockly.socialRobotXml,
       // What the user set in each scenario, also in those that are not shown.
-      scenarioSettings: DwenguinoBlockly.simulationEnvironment.getScenarioSettings(),
+      scenarioSettings: simulation.getScenarioSettings(),
+      // What the user built in each scenario, also in those that are not shown.
+      scenarioDocuments: simulation.getScenarioDocuments(),
       cppCode: DwenguinoBlockly.textualEditor.getEditorPane().getCurrentTabData()
         .map((tabInfo) => ({ filename: tabInfo.title, cppCode: tabInfo.code })),
     };
@@ -875,7 +884,7 @@ let DwenguinoBlockly = {
       name: "",
       uuid: "",
       view: "blocks",
-      scenario: ScenarioNames.SPYROGRAPH,
+      scenario: ScenarioNames.DEFAULT,
       board: "dwenguino",
       socialRobotXml: "",
       cppCode: [],
@@ -917,16 +926,10 @@ let DwenguinoBlockly = {
       .getEditorPane()
       .markGeneratedCode(Blockly.Arduino.workspaceToCode(DwenguinoBlockly.workspace));
     DwenguinoBlockly.simulationEnvironment.applyScenarioSettings(state.scenarioSettings);
-    if (state.scenario) {
-      // The social robot gets the project's design when it is shown: see syncSocialRobot.
-      DwenguinoBlockly.simulationEnvironment.setCurrentScenario(
-        state.scenario
-      );
-    } else {
-      DwenguinoBlockly.simulationEnvironment.setCurrentScenario(
-        ScenarioNames.SPYROGRAPH
-      );
-    }
+    DwenguinoBlockly.simulationEnvironment.applyScenarioDocuments(state.scenarioDocuments);
+    // The social robot gets the project's design when it is shown: see syncSocialRobot. A name
+    // that is no scenario (any more) gives the plain board.
+    DwenguinoBlockly.simulationEnvironment.setCurrentScenario(state.scenario || ScenarioNames.DEFAULT);
   },
 
 
@@ -1786,6 +1789,12 @@ let DwenguinoBlockly = {
     }
 
     DwenguinoBlockly.takeSnapshotOfWorkspace();
+    // The scenario of the project is loaded when it is chosen, and showing it (the project's robot
+    // design) is part of opening the project. A connection that does not answer is not waited for.
+    await Promise.race([
+      DwenguinoBlockly.simulationEnvironment.whenScenarioShown(),
+      new Promise((resolve) => setTimeout(resolve, SCENARIO_WAIT_MS)),
+    ]);
     // The project is open: from here on a change is the student's and gets saved.
     DwenguinoBlockly.saver.finishLoading();
     DwenguinoBlockly.afterProjectOpened();

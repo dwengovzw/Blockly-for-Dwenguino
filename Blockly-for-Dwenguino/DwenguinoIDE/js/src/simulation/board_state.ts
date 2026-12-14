@@ -13,7 +13,7 @@
  * The board also writes down what the program used each pin for, and gives a note when one pin
  * is used for two things at once. Notes never stop the run (the errors below do).
  */
-import { ALL_PINS, BOARD_PINS, legacyNumberToPin, pinOnBoard, pinToLegacyNumber, type BoardPins, type ButtonName } from "../../../../../shared/types/board_pins.ts";
+import { ALL_PINS, BOARD_PINS, boardHas, legacyNumberToPin, pinOnBoard, pinToLegacyNumber, type BoardPart, type BoardPins, type ButtonName } from "../../../../../shared/types/board_pins.ts";
 import type { BoardKey } from "../../../../../shared/types/boards";
 import ButtonMap from "./button_map.js";
 
@@ -34,7 +34,9 @@ export type BoardNote =
     | { id: "sharedPin"; pin: string; uses: [{ use: PinUse; name: string }, { use: PinUse; name: string }] }
     | { id: "lcdRow"; row: number; rows: number }
     | { id: "missingPart"; part: "lcd" | "motors" }
-    | { id: "missingPin"; name: string };
+    | { id: "missingPin"; name: string }
+    /** A block of another scenario (its name), or of a scenario that cannot be chosen (null): it did nothing. */
+    | { id: "otherScenario"; scenario: string | null };
 
 interface Pin {
     /** What the program put on the pin last, or null. */
@@ -362,11 +364,8 @@ class BoardState {
     // ------------------------------------------------------------------------------------------
 
     /** @returns true when the board has this part built in */
-    has(part: "lcd" | "motors" | "buttons" | "buzzer" | "leds" | "rgbLed"): boolean {
-        const parts = this.definition.parts;
-        if (part === "motors") return parts.motors > 0;
-        if (part === "leds") return parts.leds.length > 0;
-        return parts[part] !== null;
+    has(part: BoardPart): boolean {
+        return boardHas(this.definition, part);
     }
 
     /** The number of rows of the LCD; 0 for a board without one. */

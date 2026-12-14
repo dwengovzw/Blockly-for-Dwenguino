@@ -101,18 +101,31 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         this.dwenguinoBoardSimulation.initSimulationDisplay(boardContainerId);
         $("#sim_board").addClass("sim_board_column_placement");
 
-        // Render on resize of container
-        new ResizeObserver(() => {
+        // Render on resize of container. The container outlives the scenario: the observer goes
+        // when the user leaves it (destroy).
+        this.stopObservingResize();
+        this.resizeObserver = new ResizeObserver(() => {
             for (let i = 0 ; i < this.canvases.length ; ++i){
                 this.canvases[i].width = this.container.width();
                 this.canvases[i].height = this.container.height();
             }
             this.loadPreviousImageIfExists(); 
             this.convertToDisplayAndRender(false);
-        }).observe(document.querySelector(`#${containerId}`));
- 
-        
-        
+        });
+        this.resizeObserver.observe(document.querySelector(`#${containerId}`));
+    }
+
+    stopObservingResize(){
+        if (this.resizeObserver) {
+            this.resizeObserver.disconnect();
+            this.resizeObserver = null;
+        }
+    }
+
+    /** The user goes to another scenario. */
+    destroy(){
+        super.destroy();
+        this.stopObservingResize();
     }
 
     initDrawingEnvironment(containerId){

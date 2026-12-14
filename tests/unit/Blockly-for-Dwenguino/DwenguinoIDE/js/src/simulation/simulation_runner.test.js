@@ -30,17 +30,16 @@ function setup(code, { computing = 0 } = {}) {
     const marked = [];
     const workspace = { code, highlightBlock: (id) => { marked.push(id); } };
     const told = [];
+    // A scenario as the runner knows it: the contract of scenario/scenario.ts.
     const scenario = () => ({
         steps: 0,
-        initSimulationState() { told.push("state"); },
-        initSimulationDisplay() { told.push("display"); },
-        updateScenario() { this.steps++; },
-        updateScenarioDisplay() {},
-        updateBoardDisplay() { this.shown = (this.shown || 0) + 1; },
-        resetScenario() { told.push("reset"); },
+        states: [],
+        init(board, containerId) { told.push("init"); this.board = board.boardKey; this.container = containerId; },
+        update(dt) { this.steps++; this.dt = dt; },
+        render() { this.shown = (this.shown || 0) + 1; },
+        reset() { told.push("reset"); },
         destroy() { told.push("destroy"); },
-        setIsSimulationRunning() {},
-        setIsSimulationPaused() {},
+        setRunState(state) { this.states.push(state); },
     });
     const runner = new SimulationRunner({ recordEvent() {} }, workspace, clock);
     const first = scenario();
@@ -379,7 +378,7 @@ describe("the board the runner simulates", () => {
         expect(clock.asked()).toBe(1); // the frame that was asked for does nothing anymore:
         clock.frame();
         expect(clock.asked()).toBe(0);
-        expect(told).toEqual(["destroy", "state", "state", "display"]);
+        expect(told).toEqual(["destroy", "init"]);
         expect(notes.at(-1)).toEqual([]);
         expect(marked.at(-1)).toBe(null);
     });
@@ -463,5 +462,81 @@ describe("the board the runner simulates", () => {
         runner.stepOnce(); // b ran: off
         expect(runner.board.getLedBrightness(2)).toBe(0);
         expect(scenario.shown).toBeGreaterThan(shown);
+    });
+});
+
+describe("the scenario the runner shows (A12.4)", () => {
+    test("is shown in the simulator's pane with the board, and hears whether a program runs", () => {
+        const { runner, clock, scenario } = setup(`${B("a")}${wait(1000)}`);
+        expect(scenario.container).toBe("db_simulator_panes");
+        expect(scenario.board).toBe("dwenguino");
+        expect(scenario.states).toEqual(["stopped"]);
+        runner.start();
+        clock.play(100);
+        runner.pause();
+        runner.resume();
+        runner.stop();
+        runner.stepOnce();
+        runner.stop();
+        expect(scenario.states).toEqual(["stopped", "running", "paused", "running", "stopped", "paused", "stopped"]);
+        expect(runner.runState()).toBe("stopped");
+    });
+
+    test("gets a step of 16 ms of simulated time", () => {
+        const { runner, clock, scenario } = setup(wait(1000));
+        runner.start();
+        clock.play(100);
+        expect(scenario.dt).toBe(16);
+    });
+
+    test("a program that ends tells the scenario that it stopped", () => {
+        const { runner, clock, scenario } = setup(B("a"));
+        runner.start();
+        clock.frame();
+        expect(scenario.states.at(-1)).toBe("stopped");
+    });
+
+    test("the program calls the functions the scenario adds", () => {
+        const { runner, clock, newScenario, notes } = setup("DwenguinoSimulation.writeLcd(String(DwenguinoSimulation.rgbColorSensor('A3')), 0, 0);\n");
+        const seen = [];
+        runner.setCurrentScenario(newScenario(), { rgbColorSensor: (pin) => { seen.push(pin); return 255; }, ledStrip() {}, areColorsSimilar() {} });
+        runner.start();
+        clock.frame();
+        expect(seen).toEqual(["A3"]);
+        expect(row0(runner)).toBe("255");
+        expect(notes.at(-1) ?? []).toEqual([]);
+    });
+
+    test("in another scenario such a call does nothing, the run goes on, and the controls get a note", () => {
+        const { runner, clock, ended, notes } = setup(
+            "DwenguinoSimulation.ledStrip([1, 2, 3, 4, 5]);\n" + "DwenguinoSimulation.writeLcd(String(DwenguinoSimulation.rgbColorSensor('A3')), 0, 0);\n");
+        runner.start();
+        clock.frame();
+        expect(row0(runner)).toBe("0");
+        expect(ended).toEqual([null]); // the program ended by itself, without an error
+        expect(notes.at(-1)).toEqual([{ id: "otherScenario", scenario: "conveyor" }]);
+    });
+
+    test("the functions of the scenario before are gone when another scenario is shown", () => {
+        const { runner, clock, newScenario, notes } = setup("DwenguinoSimulation.writeLcd(String(DwenguinoSimulation.rgbColorSensor('A3')), 0, 0);\n");
+        runner.setCurrentScenario(newScenario(), { rgbColorSensor: () => 255, ledStrip() {}, areColorsSimilar() {} });
+        runner.setCurrentScenario(newScenario());
+        runner.start();
+        clock.frame();
+        expect(row0(runner)).toBe("0");
+        expect(notes.at(-1)).toEqual([{ id: "otherScenario", scenario: "conveyor" }]);
+    });
+
+    test("another board shows the same scenario again, with its functions", () => {
+        const { runner, clock, newScenario, told } = setup("DwenguinoSimulation.digitalWrite(LED0, DwenguinoSimulation.rgbColorSensor('A3'));\n");
+        const shown = newScenario();
+        runner.setCurrentScenario(shown, { rgbColorSensor: () => 1, ledStrip() {}, areColorsSimilar() {} });
+        told.length = 0;
+        runner.setBoard("dwenguino_v3");
+        expect(told).toEqual(["destroy", "init"]);
+        expect(shown.board).toBe("dwenguino_v3");
+        runner.start();
+        clock.frame();
+        expect(runner.board.getLedState(0)).toBe(1);
     });
 });

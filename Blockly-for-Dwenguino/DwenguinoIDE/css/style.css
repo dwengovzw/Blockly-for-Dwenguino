@@ -112,6 +112,55 @@
     flex: 7;
 }
 
+/* The scenario with only the board: the board has the whole pane. */
+#db_simulator_top_pane.sim_board_only{
+    height: 100%;
+    flex: 1;
+}
+
+/* There the picture is in the middle and as wide as the pane allows, with the sonar under it;
+   the picture itself sets a narrow place at the right, for the scenarios that show something
+   next to it. */
+.sim_board_only #db_simulator_pane{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    overflow-y: auto;
+}
+
+.sim_board_only .sim_board_frame{
+    position: relative !important;
+    display: block !important;
+    flex: none;
+    width: min(92%, 520px) !important;
+    max-width: none !important;
+    right: auto !important;
+    margin-top: 40px;
+}
+
+.sim_board_only #sim_board.sim_board_row_placement{
+    width: 100%;
+    height: 100%;
+    top: 50%;
+    left: 0;
+}
+
+.sim_board_only #sim_components{
+    position: static;
+    order: 2;
+    flex: none;
+    width: 200px;
+    max-width: 60%;
+    height: auto;
+    margin-top: 0 !important;
+    padding-left: 0;
+}
+
+.sim_board_only .sim_sonar{
+    margin-top: 16px;
+}
+
 #db_simulator_menu{
     position: relative;
     flex: 0 0 auto;

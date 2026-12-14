@@ -1,9 +1,10 @@
 import SimulationRunner from "./simulation_runner.ts"
 import { ProgramSyntaxError, PROGRAM_ERRORS } from "./program_runner.ts"
-import DwenguinoSimulationRobotComponentsMenu from "./dwenguino_simulation.js"
 import { EVENT_NAMES } from "../logging/event_names.js"
 import DwenguinoBlockly from "../dwenguino_blockly.js"
 import BoardState from "./board_state.ts"
+import { DEFAULT_SCENARIO, chooseScenario, findScenario, missingParts, offeredScenarios } from "./scenario_registry.ts"
+import { BOARDS } from "../../../../../shared/types/boards"
 
 /** The errors of the board a program can cause, and the text that explains each to the user. */
 const PROGRAM_ERROR_TEXTS = [
@@ -18,6 +19,11 @@ const USE_TEXTS = {
     servo: 'simulator.useServo',
     tone: 'simulator.useTone',
     sonar: 'simulator.useSonar',
+};
+
+/** Why a scenario does not fit a board, per part it needs: a text with the scenario (%1) and the board (%2). */
+const NEEDS_TEXTS = {
+    motors: 'simulator.scenarioNeedsMotors',
 };
 
 /** Fills in the %1, %2, ... of a text. */
@@ -37,8 +43,18 @@ const PROGRAM_CHANGES = ["create", "delete", "change", "move", "var_create", "va
 
 class SimulationControlsController {
     simulationRunner = null;
-    scenarioView = "spyrograph";
+    /**
+     * The name of the scenario the project is at: the one the user chose. It is shown as soon as
+     * its code is loaded; until then, and when that fails, another one is shown.
+     */
+    scenarioView = DEFAULT_SCENARIO;
+    /** The loaded scenarios and what the project keeps of each (scenario_store.ts). */
     scenarios = null;
+    /** Counts the requests to show a scenario: only the last one is shown. */
+    scenarioTicket = 0;
+    /** Resolves when the scenario that was asked for last is shown, or could not be. */
+    scenarioShown = Promise.resolve();
+    scenarioShownListeners = [];
 
     logger = null;
 
@@ -60,12 +76,14 @@ class SimulationControlsController {
         
         // Init the ui controls for the debugger and simulator
         // Has to be done before the simlationRunner is initialized
-        this.initSimulationControlsUI(scenarios);
-        
-        // Defer setting the initial scenario to avoid race conditions
-        // The scenario and UI must be fully initialized before setting
+        this.initSimulationControlsUI();
+
+        // The page that made the simulator names the scenario of its project. Without that, the
+        // default one is shown.
         setTimeout(() => {
-            this.simulationRunner.setCurrentScenario(this.scenarios[this.scenarioView]);
+            if (this.scenarioTicket === 0) {
+                this.setCurrentScenario(DEFAULT_SCENARIO);
+            }
         }, 0);
     }
 
@@ -79,8 +97,24 @@ class SimulationControlsController {
         }
     }
 
+    /** @returns the scenario that is shown; null while the first one is being loaded */
     getCurrentScenario(){
         return this.simulationRunner.getCurrentScenario();
+    }
+
+    /** @returns {string} the name of the scenario the project is at */
+    getScenarioName(){
+        return this.scenarioView;
+    }
+
+    /** The listener is called with a scenario when it is shown. */
+    addScenarioShownListener(listener){
+        this.scenarioShownListeners.push(listener);
+    }
+
+    /** @returns {Promise<void>} resolves when the scenario that was asked for last is shown, or could not be */
+    whenScenarioShown(){
+        return this.scenarioShown;
     }
 
     /**
@@ -97,18 +131,24 @@ class SimulationControlsController {
             this.handleSimulationStop();
         }
         runner.setBoard(boardKey);
+        this.updateScenarioPicker();
+        // A scenario that does not fit this board makes place for the plain board.
+        if (this.scenarioTicket > 0 && chooseScenario(this.scenarioView, boardKey).instead) {
+            this.setCurrentScenario(this.scenarioView);
+        }
     }
 
+    /**
+     * The project goes to the scenario with this name. Its code is loaded when it was not yet,
+     * and then it is shown; a run stops. A name that is no scenario the user can choose, or a
+     * scenario that does not fit the selected board, gives the plain board.
+     * @param {string} scenarioName
+     * @returns {Promise<void>} resolves when the scenario is shown, or could not be
+     */
     setCurrentScenario(scenarioName){
-        this.scenarioView = scenarioName;
-        
-        // Validate that the scenario exists, fallback to default if not
-        if (!this.scenarios[scenarioName]) {
-            console.warn(`Scenario '${scenarioName}' not found, defaulting to 'spyrograph'`);
-            scenarioName = "spyrograph";
-            this.scenarioView = scenarioName;
-        }
-        
+        const choice = chooseScenario(scenarioName, this.simulationRunner.board.boardKey);
+        const name = choice.manifest.name;
+        this.scenarioView = name;
         this.translateSimulatorInterface();
 
         // Only stop simulation if a scenario was previously set
@@ -116,25 +156,88 @@ class SimulationControlsController {
             this.handleSimulationStop();
         }
         this.showMessage("");
-        this.showNote("");
-        this.simulationRunner.setCurrentScenario(this.scenarios[scenarioName]);
-        let data = { 
-            "scenario": scenarioName
-        }
+        // A scenario that does not fit the board: the user reads why the board is shown instead.
+        this.showNote(choice.instead && choice.instead.of
+            ? this.describeUnfit(choice.instead.of) + " " + DwengoUI.t('simulator.scenarioBoardInstead')
+            : "");
         this.updateProgrammingBlocks();
-        this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.changedScenario, data));
-        this.setCurrentScenarioActiveButton(scenarioName)
+        this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.changedScenario, { "scenario": name }));
+        this.setCurrentScenarioActiveButton(name);
         this.fireStateChangedEvent();
+        return this.showScenario(name);
+    }
+
+    /**
+     * Loads the scenario and shows it. When its code cannot be loaded (no connection), the user
+     * is told and the plain board is shown; the project stays at the scenario that was chosen.
+     */
+    showScenario(name) {
+        const ticket = ++this.scenarioTicket;
+        const runner = this.simulationRunner;
+        this.scenarioShown = this.scenarios.load(name)
+            .catch((error) => {
+                console.error(`The scenario ${name} could not be loaded`, error);
+                if (ticket !== this.scenarioTicket) {
+                    return null;
+                }
+                this.showMessage(DwengoUI.t('simulator.scenarioLoadFailed'));
+                return name === DEFAULT_SCENARIO ? null : this.scenarios.load(DEFAULT_SCENARIO).catch(() => null);
+            })
+            .then((loaded) => {
+                if (!loaded || ticket !== this.scenarioTicket) {
+                    return; // the user chose another one in the meantime
+                }
+                if (runner.isSimulationRunning || runner.isSimulationPaused) {
+                    this.handleSimulationStop(); // a run that was started while the scenario was loading
+                }
+                runner.setCurrentScenario(loaded.scenario, loaded.functions(runner.board));
+                for (const listener of this.scenarioShownListeners) {
+                    listener(loaded.scenario);
+                }
+            })
+            .catch((error) => {
+                console.error(`The scenario ${name} could not be shown`, error);
+            });
+        return this.scenarioShown;
     }
 
     setCurrentScenarioActiveButton(scenarioName){
         $(".sim_scenario_btn").removeClass("active");
         $("#scenario_label_" + scenarioName).addClass("active");
-        $(".sim_scenario_radio").removeAttr("checked");
-        $("#sim_scenario_" + scenarioName).attr("checked", "checked")
+        $(".sim_scenario_radio").prop("checked", false);
+        $("#sim_scenario_" + scenarioName).prop("checked", true);
     }
 
-    initSimulationControlsUI(scenarios) {
+    /** @returns {string} why a scenario cannot be shown with the selected board */
+    describeUnfit(manifest) {
+        const boardKey = this.simulationRunner.board.boardKey;
+        const missing = missingParts(manifest, boardKey);
+        const text = NEEDS_TEXTS[missing[0]] || 'simulator.scenarioNotOnBoard';
+        return fill(DwengoUI.t(text), DwengoUI.t(manifest.label), BOARDS[boardKey].label);
+    }
+
+    /**
+     * Shows in the picker which scenarios fit the selected board. One that does not is greyed
+     * out and says why; it can still get the focus, so that the reason can be read.
+     */
+    updateScenarioPicker() {
+        const boardKey = this.simulationRunner.board.boardKey;
+        for (const manifest of offeredScenarios()) {
+            const radio = document.getElementById('sim_scenario_' + manifest.name);
+            const label = document.getElementById('scenario_label_' + manifest.name);
+            if (!radio || !label) {
+                continue;
+            }
+            const unfit = missingParts(manifest, boardKey).length > 0;
+            const text = unfit ? this.describeUnfit(manifest) : DwengoUI.t(manifest.label);
+            radio.setAttribute('aria-label', text);
+            radio.setAttribute('aria-disabled', String(unfit));
+            label.title = text;
+            label.classList.toggle('sim_scenario_unfit', unfit);
+        }
+    }
+
+    initSimulationControlsUI() {
         $("#db_simulator_menu").empty();
 
        // Add the simulator controls menu as first child of the db_infopane
@@ -171,7 +274,8 @@ class SimulationControlsController {
 
         $('#sim_menu').append('<div id="sim_scenarios" role="radiogroup"></div>');
         $('#sim_scenarios').append('<div id="sim_scenarioTag" ></div>');
-        $.each(Object.keys(this.scenarios), (index, value) => {
+        $.each(offeredScenarios(), (index, manifest) => {
+            const value = manifest.name;
             let scenarioItem = '<div id="scenario_item_' + value + '" class="sim_scenario_item"></div>';
             let label = '<label id="scenario_label_' + value + '" class="btn sim_scenario_btn"></label>';
             let radioButton = '<input id="sim_scenario_' + value + '"' + 
@@ -180,20 +284,15 @@ class SimulationControlsController {
                 'class="sim_scenario_radio" '+
                 'value="'+ value +'" ' +
                 'autocomplete="off">' +
-                `<img src="${settings.basepath}DwenguinoIDE/img/scenarios/scenario_` + value + '.png" class="scenario_image">';
+                `<img src="${settings.basepath}DwenguinoIDE/img/scenarios/${manifest.icon}" class="scenario_image">`;
             
             
             $('#sim_scenarios').append(scenarioItem);
             $('#scenario_item_' + value).append(label);
             $('#scenario_label_' + value).append(radioButton);
-            $('#sim_scenario_' + value).attr('aria-label',
-                DwengoUI.t('simulator.scenario_' + value));
             $('#scenario_label_' + value + ' .scenario_image').attr('alt', '');
-            if (value == this.scenarioView){
-                $('#sim_scenario_' + value).attr("checked", "checked");
-                $('#scenario_label_' + value).attr("class", "btn sim_scenario_btn active");
-            }
         });
+        this.setCurrentScenarioActiveButton(this.scenarioView);
 
         //this.updateProgrammingBlocks();
         this.translateSimulatorInterface();
@@ -203,10 +302,15 @@ class SimulationControlsController {
             this.setSpeed();
         });
 
-        // Ugly hack..
-        let self = this;
         $("input[name=scenario_type]:radio").on("change", (event) => {
-            self.setCurrentScenario($(event.currentTarget).val());
+            const manifest = findScenario($(event.currentTarget).val());
+            if (manifest && missingParts(manifest, this.simulationRunner.board.boardKey).length > 0) {
+                // Greyed out: the choice is not taken, and the user reads why.
+                this.setCurrentScenarioActiveButton(this.scenarioView);
+                this.showNote(this.describeUnfit(manifest));
+                return;
+            }
+            this.setCurrentScenario($(event.currentTarget).val());
         });
 
         
@@ -290,15 +394,14 @@ class SimulationControlsController {
      * The blocks configuration is loaded from a .xml file.
      */
     updateProgrammingBlocks() {
-        /*fetch(DwenguinoBlockly.basepath + "/DwenguinoIDE/levels/" + this.scenarioView + ".xml")
-        .then(response => response.text())
-        .then((data) => {
-            let xml_data = `<xml id="toolbox">${data}</xml>`
-            DwenguinoBlockly.workspace.updateToolbox(xml_data);
-            DwenguinoBlockly.doTranslation()
-        })*/
+        // The scenario names the file with its blocks (its manifest); several share one file.
+        const file = findScenario(this.scenarioView).toolbox;
+        this.toolboxFile = file;
         // This code is weird but it is required for the translation to work.
-        $("#toolbox").load(DwenguinoBlockly.basepath + "/DwenguinoIDE/levels/" + this.scenarioView + ".xml", function(){
+        $("#toolbox").load(DwenguinoBlockly.basepath + "/DwenguinoIDE/levels/" + file, () => {
+            if (file !== this.toolboxFile) {
+                return; // the user chose another scenario in the meantime
+            }
             DwenguinoBlockly.doTranslation();
             DwenguinoBlockly.workspace.updateToolbox(document.getElementById("toolbox"));
         })
@@ -328,7 +431,8 @@ class SimulationControlsController {
         this.labelControl('sim_step', 'fa-step-forward', DwengoUI.t('simulator.step'));
         document.getElementById('sim_scenarioTag').textContent =
             DwengoUI.t('simulator.scenario') + ": " +
-            DwengoUI.t('simulator.scenario_' + this.scenarioView);
+            DwengoUI.t(findScenario(this.scenarioView).label);
+        this.updateScenarioPicker();
         const speed = document.getElementById('sim_speed');
         speed.title = DwengoUI.t('simulator.speed');
         speed.setAttribute('aria-label', DwengoUI.t('simulator.speed'));
@@ -417,6 +521,12 @@ class SimulationControlsController {
                 return fill(DwengoUI.t(note.part === "lcd" ? 'simulator.noteNoLcd' : 'simulator.noteNoMotors'), board);
             case "missingPin":
                 return fill(DwengoUI.t('pinNotOnBoardWarning'), note.name, board);
+            case "otherScenario": {
+                const owner = findScenario(note.scenario);
+                return owner
+                    ? fill(DwengoUI.t('simulator.noteOtherScenario'), DwengoUI.t(owner.label))
+                    : DwengoUI.t('simulator.noteNoSimulation');
+            }
             default:
                 return "";
         }

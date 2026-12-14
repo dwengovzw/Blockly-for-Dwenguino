@@ -150,8 +150,9 @@ test("a block dragged from the toolbox snaps into the loop", async () => {
 });
 
 test("the simulator runs the program and turns LED 13 on", async () => {
-    // The simulator is open when the IDE starts.
-    await page.waitForSelector("#sim_light_13.sim_light_off", { visible: true });
+    // The simulator is open when the IDE starts, with the board alone and the code of no scenario (A12.4).
+    await page.waitForSelector("#db_simulator_top_pane.sim_board_only #sim_light_13.sim_light_off", { visible: true });
+    assert.deepEqual(ideScripts.filter((name) => name.startsWith("scenario-")), []);
     await page.click("#sim_start");
     await page.waitForSelector("#sim_light_13.sim_light_on", { timeout: 10000 });
     await page.click("#sim_stop");
@@ -252,5 +253,13 @@ test("the social robot of a project with a design shows the design's background"
     });
     assert.equal(background.className, "background2");
     assert.match(background.image, /background2\.svg/);
+    assert.deepEqual(problems, []);
+});
+
+test("the code of a scenario is loaded when the scenario is chosen (A12.4)", async () => {
+    assert.deepEqual(ideScripts.filter((name) => name.startsWith("scenario-wall")), []);
+    await page.click("#sim_scenario_wall");
+    await page.waitForSelector("#sim_animation", { visible: true });
+    assert.equal(ideScripts.filter((name) => name.startsWith("scenario-wall")).length, 1);
     assert.deepEqual(problems, []);
 });

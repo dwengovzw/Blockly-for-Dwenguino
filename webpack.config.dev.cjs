@@ -21,6 +21,8 @@ module.exports = [
         output: {
             path: path.resolve('./Blockly-for-Dwenguino/DwenguinoIDE/js/dist'),
             filename: 'dwenguinoblockly.bundle.js',
+            // a part that is loaded later has its name in its file name when it has one (a scenario: scenario-<name>)
+            chunkFilename: '[name].dwenguinoblockly.bundle.js',
             // remove chunks and source maps left over from earlier builds; blockly/ is the Blockly build's
             clean: { keep: /^blockly[\\/]/ },
         },

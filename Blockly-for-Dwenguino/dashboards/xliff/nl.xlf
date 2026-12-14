@@ -3466,6 +3466,34 @@ Je probeert buiten het papier te tekenen</source>
   <source>The %1 board has no connection for DC motors: the motor blocks do nothing.</source>
   <target>Het %1-bord heeft geen aansluiting voor dc-motoren: de motorblokken doen niets.</target>
 </trans-unit>
+<trans-unit id="simulator.scenario_board">
+  <source>Board only</source>
+  <target>Alleen het bord</target>
+</trans-unit>
+<trans-unit id="simulator.scenarioNeedsMotors">
+  <source>%1 needs DC motors, and the %2 board has no connection for them.</source>
+  <target>%1 heeft dc-motoren nodig, en het %2-bord heeft daar geen aansluiting voor.</target>
+</trans-unit>
+<trans-unit id="simulator.scenarioNotOnBoard">
+  <source>%1 does not work with the %2 board.</source>
+  <target>%1 werkt niet met het %2-bord.</target>
+</trans-unit>
+<trans-unit id="simulator.scenarioBoardInstead">
+  <source>The simulator shows only the board instead.</source>
+  <target>De simulator toont in de plaats alleen het bord.</target>
+</trans-unit>
+<trans-unit id="simulator.scenarioLoadFailed">
+  <source>This scenario could not be loaded. Check the internet connection and choose it again.</source>
+  <target>Dit scenario kon niet geladen worden. Controleer de internetverbinding en kies het opnieuw.</target>
+</trans-unit>
+<trans-unit id="simulator.noteOtherScenario">
+  <source>A block of this program only works in the scenario "%1": here it does nothing.</source>
+  <target>Een blok van dit programma werkt alleen in het scenario ‘%1’: hier doet het niets.</target>
+</trans-unit>
+<trans-unit id="simulator.noteNoSimulation">
+  <source>A block of this program cannot be simulated: it does nothing.</source>
+  <target>Een blok van dit programma kan niet gesimuleerd worden: het doet niets.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

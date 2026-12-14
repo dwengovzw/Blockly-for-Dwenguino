@@ -8,7 +8,9 @@ export const ENVIRONMENT_VIEW = {
     blocks: "blocks",
     text: "text"
 };
+/** The names simulation scenarios are saved under. A new project starts with the plain board. */
 export const SCENARIO = {
+    board: "board",
     spyrograph: "spyrograph",
     moving: "moving",
     wall: "wall",

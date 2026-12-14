@@ -148,7 +148,9 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
   programming context "blocks" vs "text"), wires up all menu buttons, and owns save/load/upload/
   download plus autosave-to-cloud logic.
 - **`simulation/`** — the simulation engine:
-  - `dwenguino_simulation.js` registers all scenarios and owns the current one.
+  - `scenario_registry.ts` lists the scenarios by their manifests and says which fit the selected board;
+    `scenario_store.ts` loads a scenario's code when it is chosen (a webpack chunk `scenario-<name>`) and
+    keeps its settings and document; `dwenguino_simulation.js` is the IDE's entrance to both.
   - `simulation_controls_controller.js` (the buttons, the speed control and the messages),
     `simulation_runner.ts` (start, pause, step, stop; one frame of the browser at a time),
     `program_runner.ts` (runs the JavaScript the blocks generate in JS-Interpreter and owns the
@@ -157,8 +159,12 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
     parts from `shared/types/board_pins.ts`, and notes for the user such as one pin used for two
     things), `simulation_sandbox.js` (the functions the program calls on the simulated board).
     JS-Interpreter itself is a copy in `js/lib/js-interpreter/`.
-- **`scenario/`** — a **pluggable scenario system**. Each scenario extends
-  `DwenguinoSimulationScenario` (init state, init display, `updateScenario(state)` step function):
+- **`scenario/`** — a **pluggable scenario system**. A scenario is one folder with a `manifest.ts` (name,
+  label, icon, toolbox, the board parts it needs, the functions it gives a program) and is loaded when the
+  user chooses it. The contract is in `scenario/scenario.ts` (`init`, `update(dt)`, `render`, `reset`,
+  `setRunState`, `destroy`, settings and a document); the older scenarios extend
+  `DwenguinoSimulationScenario`, which answers the contract with their own methods:
+  - `board/` — the selected board alone; the scenario of a new project, and part of the IDE bundle.
   - `socialrobot/` — **2D canvas** robot with a component factory (`robot_components_factory.js`) and
     a rich `components/` library (led, rgbled, ledmatrix, servo, continuous/base servo, lcd, buzzer,
     sonar, pir, light/sound/touch sensors, button). Uses an `event_bus` and draggable components.
@@ -167,7 +173,8 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
     `GraspableObject`, driven by JSON **kinematics descriptors**. This is an **actively developed
     area** — see `documentation/gripper/` (`KINEMATICS_DESCRIPTOR_GUIDE.md`, `PER_ENTITY_WEIGHTS_*`,
     `ROTATION_GAIN_TUNING.md`) and the many markdown notes inside `gripper/`.
-  - `ridingrobot/`, `spyrograph/`, `plotter/`, `conveyor/` — additional 2D scenarios.
+  - `ridingrobot/`, `spyrograph/`, `conveyor/` — additional 2D scenarios; `plotter/` is listed and cannot
+    be chosen.
 - **`textual_editor/`** — the code view's files and its one Monaco editor, with a text model per tab:
   `textual_editor.ts` (puts the editor, Output and serial monitor into `<dwengo-code-view>` and handles its
   toolbar), `editor_pane.ts` (tabs and editor; tells the view which files are open and acts on its events,
