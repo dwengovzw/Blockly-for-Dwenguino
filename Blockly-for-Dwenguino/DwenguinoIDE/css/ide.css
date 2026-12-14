@@ -760,3 +760,16 @@ dwengo-project-bar {
     margin: 0;
     color: var(--dwengo-text-disabled);
 }
+
+/* What went wrong in the simulated program (simulation_controls_controller.js) */
+#sim_message {
+    margin: 0;
+    padding: var(--dwengo-space-xs) var(--dwengo-space-s);
+    border-top: 1px solid var(--dwengo-border);
+    background: var(--dwengo-error-bg);
+    color: var(--dwengo-error-text);
+    font-size: var(--dwengo-font-size-s);
+}
+#sim_message[hidden] {
+    display: none;
+}

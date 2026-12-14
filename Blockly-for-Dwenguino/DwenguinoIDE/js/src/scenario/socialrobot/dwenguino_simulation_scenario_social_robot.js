@@ -6,7 +6,7 @@ import DwenguinoSimulationDraggable from "./dwenguino_simulation_draggable.js"
 import {DwenguinoScenarioUtils} from "./dwenguino_scenario_utils.js"
 import { EventsEnum } from "./scenario_event.js"
 import {EventBus} from "./event_bus.js"
-import { CostumesEnum } from "./components/servo.js"
+import { isSafeItem } from "./robot_design_guard.js"
 export { DwenguinoSimulationScenarioSocialRobot }
 
 /**
@@ -20,6 +20,16 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
   simulationRobotComponents = null;
   robotComponentsFactory = null;
   backgroundClassName = "";
+  /**
+   * The items of the design that could not be shown, as XML text. They stay in the design
+   * (robotToXml), so that a design is never made smaller by showing it.
+   */
+  unshownItems = [];
+  /** The parts that are not shown and that the user was last told about, as one text. */
+  reportedItems = "";
+
+  /** True while xmlToRobot replaces the robot's parts. */
+  isShowingDesign = false;
 
   // For buzzer which is not an extra robot component
   audioStarted = false;
@@ -78,8 +88,10 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
     this.scenarioUtils = new DwenguinoScenarioUtils(this, this._eventBus);
 
     if (this.robotComponentsFactory){
-      this.robotComponentsFactory.removeAllSocialRobotComponents();
+      // The listeners first: emptying the factory that is replaced is not a change of the design.
+      // A listener would answer it by showing the project's robot, before the display exists.
       this.robotComponentsFactory.removeRobotConfigurationChangedListeners();
+      this.robotComponentsFactory.removeAllSocialRobotComponents();
     }
     this.robotComponentsFactory = new RobotComponentsFactory(this.scenarioUtils, this.logger, this._eventBus);
     this.robotComponentsFactory.addRobotConfigurationChangedListener(() => {
@@ -130,6 +142,9 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
     // Load robot components from local storage if they are present
     this.loadRobot();
 
+    // Only now, when the display is complete: a listener can answer by showing a design
+    // (the project's robot), and its parts need every element made above.
+    this.fireStateChangedEvent();
   }
 
   /**
@@ -295,7 +310,6 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
     sim_background.append("<div id='sim_background_img' class='background1'></div>");
     this.backgroundClassName = "background1";
     this._background = 1;
-    this.fireStateChangedEvent()
   };
 
   /**
@@ -341,6 +355,7 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
 
   removeSocialRobotComponents(){
     this.robotComponentsFactory.removeAllSocialRobotComponents();
+    this.unshownItems = [];
     this.fireStateChangedEvent()
   }
 
@@ -401,6 +416,7 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
     for(var i = 0; i < robot.length; i++){
       data = data.concat(robot[i].toXml());
     }
+    data = data.concat(this.unshownItems.join(''));
     data = data.concat('</xml>');
     return data;
   }
@@ -431,28 +447,89 @@ class DwenguinoSimulationScenarioSocialRobot extends DwenguinoSimulationScenario
    * @param {string} xml - the xml string to be converted
    */
   xmlToRobot(xml){
+    // Text that is not a design throws here, before anything of the shown robot is touched.
     var data = this.scenarioUtils.textToDom(xml);
 
-    // Remove existing components
-    this.robotComponentsFactory.removeAllSocialRobotComponents();
-    //this.robotComponentsFactory.getRobot().forEach(component => {
-    //  this.simulationComponentsMenu.removeRobotComponent(component.getId())
-    //});t
-    this.simulationComponentsMenu.resetButtons()
-    this.clearRobot();
+    // Removing the old parts and adding the new ones is one change: a listener hears of it when
+    // it is complete. A listener that answered a step of it by showing a design would add that
+    // design's parts to the parts of this one.
+    this.isShowingDesign = true;
+    try {
+      this.robotComponentsFactory.removeAllSocialRobotComponents();
+      this.simulationComponentsMenu.resetButtons()
+      this.clearRobot();
+      this.unshownItems = [];
 
-    // Elements only: the server's empty design has line breaks between its tags.
-    for (const xmlChild of Array.from(data.children)) {
-      let type = xmlChild.getAttribute('Type');
-      if(type !== 'background'){
-        this.robotComponentsFactory.addRobotComponentFromXml(xmlChild);
-        this.simulationComponentsMenu.changeValue(type, 1);
-      } else {
-        this.showBackground(xmlChild.getAttribute('Id'), xmlChild.getAttribute('Class'));
+      // Elements only: the server's empty design has line breaks between its tags.
+      for (const xmlChild of Array.from(data.children)) {
+        let type = xmlChild.getAttribute('Type');
+        if (type === 'background') {
+          this.showBackground(xmlChild.getAttribute('Id'), xmlChild.getAttribute('Class'));
+        } else if (!this.showItem(xmlChild, type)) {
+          // One item that cannot be shown does not stop the others, and it is not lost.
+          this.unshownItems.push(new XMLSerializer().serializeToString(xmlChild));
+        }
       }
+    } finally {
+      this.isShowingDesign = false;
     }
-    this.fireStateChangedEvent()
     this.saveRobot();
+    this.fireStateChangedEvent()
+    this.reportUnshownItems();
+  }
+
+  /** Not while a design is being shown: see xmlToRobot. */
+  fireStateChangedEvent() {
+    if (this.isShowingDesign) {
+      return;
+    }
+    super.fireStateChangedEvent();
+  }
+
+  /**
+   * Adds one item of a design to the robot.
+   * @param {Element} item
+   * @param {string | null} type - its Type
+   * @returns {boolean} false when the item is of an unknown type, has a value that is not
+   *   trusted (robot_design_guard.js), or could not be made
+   */
+  showItem(item, type) {
+    if (!Object.values(TypesEnum).includes(type) || !isSafeItem(item)) {
+      return false;
+    }
+    const factory = this.robotComponentsFactory;
+    const count = factory.getNumberOf(type);
+    const robotLength = factory.getRobot().length;
+    try {
+      factory.addRobotComponentFromXml(item);
+    } catch (e) {
+      console.error("A part of the robot design could not be shown", e);
+      factory.forgetFailedComponent(type, count, robotLength);
+      return false;
+    }
+    this.simulationComponentsMenu.changeValue(type, 1);
+    return true;
+  }
+
+  /**
+   * Tells the user that the design has parts that are not shown: once for the same parts, also
+   * when the design is shown again (after another scenario, or from the copy this tab keeps).
+   */
+  reportUnshownItems() {
+    const items = this.unshownItems.join('');
+    if (items === '' || this.reportedItems === items) {
+      return;
+    }
+    this.reportedItems = items;
+    console.warn(`${this.unshownItems.length} item(s) of the robot design are not shown`);
+    if (window.DwengoUI && window.DwengoUI.showDialog) {
+      window.DwengoUI.showDialog({
+        id: "robotDesignModal",
+        title: DwengoUI.t('simulator.scenario_socialrobot'),
+        body: DwengoUI.t('socialRobotPartsNotShown'),
+        width: "32rem",
+      });
+    }
   }
 
    /**********************

@@ -16,6 +16,12 @@ import { SocialRobotButton } from "./components/button.js"
 import { SocialRobotLedMatrix } from "./components/ledmatrix.js"
 import { SocialRobotLedMatrixSegment } from "./components/ledmatrix_segment.js"
 import { SocialRobotBuzzer } from "./components/buzzer.js"
+import BoardState from "../../simulation/board_state.js"
+import { usedSlots, chooseFreePins } from "./default_pins.js"
+
+/** The board's pin number for each pin name. */
+const PIN_MAPPING = new BoardState().getPinMapping();
+const slotOf = (pin) => PIN_MAPPING[pin + ""];
 
 export { TypesEnum as TypesEnum, RobotComponentsFactory }
 
@@ -126,6 +132,42 @@ class RobotComponentsFactory {
   }
 
   /**
+   * The pins for a new part: the first of its preferred pins that no other part uses, or else
+   * the first free pins it can be connected to (default_pins.js).
+   * @param {RobotComponent} component - the new part, not yet added to the robot
+   * @param {string[]} names - the names of its pins
+   * @param {Array<Array<string | number>>} preferred - sets of pins in order of preference
+   */
+  freePins(component, names, preferred) {
+    return chooseFreePins(names, preferred, component.getAllPossiblePins(), usedSlots(this._robot, slotOf), slotOf);
+  }
+
+  /**
+   * Takes back what a part that could not be made left behind, so that the next part gets the
+   * right number.
+   * @param {TypesEnum} type
+   * @param {number} count - the number of parts of this type before the attempt
+   * @param {number} robotLength - the number of parts of the robot before the attempt
+   */
+  forgetFailedComponent(type, count, robotLength) {
+    for (const component of this._robot.splice(robotLength)) {
+      try {
+        component.removeHtml();
+      } catch (e) {
+        // it was not on the page yet
+      }
+    }
+    if (type in this._numberOfComponentsOfType) {
+      this._numberOfComponentsOfType[type] = count;
+    }
+  }
+
+  /** @returns {number} how many parts of this type the robot has */
+  getNumberOf(type) {
+    return this._numberOfComponentsOfType[type];
+  }
+
+  /**
    * Remove all social robot components from the scenario.
    */
   removeAllSocialRobotComponents(){
@@ -217,7 +259,7 @@ class RobotComponentsFactory {
           this._robot[i].setState(dwenguinoState.getLcdContent(0), dwenguinoState.getLcdContent(1));
           break;
         case TypesEnum.SOUND:
-          pin = this._robot[i].getPin(SocialRobotSoundSensor.pinNames.digitalPIn);
+          pin = this._robot[i].getPin(SocialRobotSoundSensor.pinNames.digitalPin);
           if(this._robot[i].isStateUpdated()){
             dwenguinoState.setIoPinState(pin, this._robot[i].getState());
             this._robot[i]._stateUpdated = false;
@@ -466,14 +508,10 @@ class RobotComponentsFactory {
     this.incrementNumberOf(TypesEnum.SERVO);
     let id = this._numberOfComponentsOfType[TypesEnum.SERVO];
 
-    let pins = {}
-    if (id <= 2){
-      pins[SocialRobotServo.pinNames.digitalPin] = 'SERVO_' + (id + 2); // The servo's in the simulator are on pins 3 to 6 by default
-    }else{
-      pins[SocialRobotServo.pinNames.digitalPin] = 20 - id;
-    }
-    
     let servo = new SocialRobotServo(this.simulation_container);
+    // The servos of the robot are on the connectors SERVO_3 to SERVO_6 by default.
+    let pins = this.freePins(servo, [SocialRobotServo.pinNames.digitalPin],
+      [['SERVO_3'], ['SERVO_4'], ['SERVO_5'], ['SERVO_6']]);
     servo.initComponent(this._eventBus, id, pins, costume, angle, visible, width, height, offsetLeft, offsetTop, htmlClasses);
     this._robot.push(servo);
 
@@ -523,14 +561,9 @@ class RobotComponentsFactory {
       this.incrementNumberOf(TypesEnum.CONTINUOUSSERVO);
       let id = this._numberOfComponentsOfType[TypesEnum.CONTINUOUSSERVO];
   
-      let pins = {}
-      if (id <= 2){
-        pins[SocialRobotContinuousServo.pinNames.digitalPin] = 'SERVO_' + (id + 4); // The servo's in the simulator are on pins 3 to 6 by default
-      }else{
-        pins[SocialRobotContinuousServo.pinNames.digitalPin] = 20 - id;
-      }
-  
       let servo = new SocialRobotContinuousServo(this.simulation_container);
+      let pins = this.freePins(servo, [SocialRobotContinuousServo.pinNames.digitalPin],
+        [['SERVO_5'], ['SERVO_6'], ['SERVO_3'], ['SERVO_4']]);
       servo.initComponent(this._eventBus, id, pins, costume, speed, visible, width, height, offsetLeft, offsetTop, htmlClasses);
       this._robot.push(servo);
   
@@ -580,14 +613,9 @@ class RobotComponentsFactory {
     this.incrementNumberOf(TypesEnum.LED);
     let id = this._numberOfComponentsOfType[TypesEnum.LED];
 
-    let pinName = `LED${id-1}`
-    if (id == 9){
-      pinName = "LED13";
-    }
-    let pins = {};
-    pins[SocialRobotLed.pinNames.digitalPin] = pinName;
-
     let led = new SocialRobotLed(this.simulation_container);
+    let pins = this.freePins(led, [SocialRobotLed.pinNames.digitalPin],
+      [['LED0'], ['LED1'], ['LED2'], ['LED3'], ['LED4'], ['LED5'], ['LED6'], ['LED7'], ['LED13']]);
     led.initComponent(onColor, offColor, this._eventBus, id, pins, state, visible, radius, offsetLeft, offsetTop, htmlClasses);
     this._robot.push(led);
 
@@ -635,27 +663,10 @@ class RobotComponentsFactory {
     this.incrementNumberOf(TypesEnum.RGBLED);
     let id = this._numberOfComponentsOfType[TypesEnum.RGBLED];
 
-    let rgbPins = null;
-    if (id >= 1 && id <= 3){
-      rgbPins = {
-        "red": `RGB_${id}_R`,
-        "green": `RGB_${id}_G`,
-        "blue": `RGB_${id}_B`,
-      }
-    }else{
-      rgbPins = {
-        "red": redPin,
-        "green": greenPin,
-        "blue": bluePin,
-      }
-    }
-
-    let pins = {};
-    pins[SocialRobotRgbLed.pinNames.redPin] = rgbPins.red;
-    pins[SocialRobotRgbLed.pinNames.greenPin] = rgbPins.green;
-    pins[SocialRobotRgbLed.pinNames.bluePin] = rgbPins.blue;
-
     let rgbled = new SocialRobotRgbLed(this.simulation_container);
+    let pins = this.freePins(rgbled,
+      [SocialRobotRgbLed.pinNames.redPin, SocialRobotRgbLed.pinNames.greenPin, SocialRobotRgbLed.pinNames.bluePin],
+      [['RGB_1_R', 'RGB_1_G', 'RGB_1_B'], ['RGB_2_R', 'RGB_2_G', 'RGB_2_B'], ['RGB_3_R', 'RGB_3_G', 'RGB_3_B']]);
     rgbled.initComponent(this._eventBus, id, pins, state, visible, radius, offsetLeft, offsetTop, htmlClasses);
     
     this._robot.push(rgbled);
@@ -737,10 +748,9 @@ class RobotComponentsFactory {
     this.incrementNumberOf(TypesEnum.TOUCH);
     let id = this._numberOfComponentsOfType[TypesEnum.TOUCH];
 
-    let pins = {};
-    pins[SocialRobotTouchSensor.pinNames.digitalPin] = pin + id - 1;
-
     let touchSensor = new SocialRobotTouchSensor(this.simulation_container);
+    let pins = this.freePins(touchSensor, [SocialRobotTouchSensor.pinNames.digitalPin],
+      [[pin], [pin + 1], [pin + 2], [pin + 3]]);
     touchSensor.initComponent(this._eventBus, id, pins, state, visible, width, height, offsetLeft, offsetTop, htmlClasses);
     this._robot.push(touchSensor);
 
@@ -785,22 +795,9 @@ class RobotComponentsFactory {
     this.incrementNumberOf(TypesEnum.BUTTON);
     let id = this._numberOfComponentsOfType[TypesEnum.BUTTON];
 
-    let pinMapping = {
-      1: "SW_S",
-      2: "SW_W",
-      3: "SW_N",
-      4: "SW_E",
-      5: "SW_C"
-    }
-    let pins = {};
-    if (id >= 1 && id <= 5){
-      pins[SocialRobotButton.pinNames.digitalPin] = pinMapping[id];
-    }else{
-      pins[SocialRobotButton.pinNames.digitalPin] = pin + id - 1;
-    }
-    
-
     let button = new SocialRobotButton(this.simulation_container);
+    let pins = this.freePins(button, [SocialRobotButton.pinNames.digitalPin],
+      [['SW_S'], ['SW_W'], ['SW_N'], ['SW_E'], ['SW_C']]);
     button.initComponent(this._eventBus, id, pins, state, visible, width, height, offsetLeft, offsetTop, htmlClasses);
     this._robot.push(button);
 
@@ -845,10 +842,9 @@ class RobotComponentsFactory {
     this.incrementNumberOf(TypesEnum.PIR);
     let id = this._numberOfComponentsOfType[TypesEnum.PIR];
 
-    let pins = {};
-    pins[SocialRobotPir.pinNames.digitalPin] = pin + id - 1;
-
     let pir = new SocialRobotPir(this.simulation_container);
+    let pins = this.freePins(pir, [SocialRobotPir.pinNames.digitalPin],
+      [[pin], [pin + 1], [pin + 2], [pin + 3]]);
     pir.initComponent(this._eventBus, id, pins, state, visible, width, height, offsetLeft, offsetTop, htmlClasses);
     this._robot.push(pir);
 
@@ -896,16 +892,10 @@ class RobotComponentsFactory {
     this.incrementNumberOf(TypesEnum.SONAR);
     let id = this._numberOfComponentsOfType[TypesEnum.SONAR];
 
-    let pins = {};
-    if(id == 1){
-      pins[SocialRobotSonar.pinNames.triggerPin] = "SONAR_1_TRIG";
-      pins[SocialRobotSonar.pinNames.echoPin] = "SONAR_1_ECHO";
-    } else if (id == 2){
-      pins[SocialRobotSonar.pinNames.triggerPin] = "SONAR_2_TRIG";
-      pins[SocialRobotSonar.pinNames.echoPin] = "SONAR_2_ECHO";
-    }
-
     let sonar = new SocialRobotSonar(this.simulation_container);
+    // A third and a fourth sonar get the first free pins of the board.
+    let pins = this.freePins(sonar, [SocialRobotSonar.pinNames.triggerPin, SocialRobotSonar.pinNames.echoPin],
+      [['SONAR_1_TRIG', 'SONAR_1_ECHO'], ['SONAR_2_TRIG', 'SONAR_2_ECHO']]);
     sonar.initComponent(this._eventBus, id, pins, state, visible, width, height, offsetLeft, offsetTop, htmlClasses);
     this._robot.push(sonar);
 
@@ -977,13 +967,8 @@ class RobotComponentsFactory {
     this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.addRobotComponent, TypesEnum.SOUND));
     this.incrementNumberOf(TypesEnum.SOUND);
     let id = this._numberOfComponentsOfType[TypesEnum.SOUND];
-    let pins = {};
-    if(id == 1){
-      pins[SocialRobotSoundSensor.pinNames.digitalPin] = "SOUND_1";
-    }else{
-      pins[SocialRobotSoundSensor.pinNames.digitalPin] = id;
-    }
     let soundSensor = new SocialRobotSoundSensor(this.simulation_container);
+    let pins = this.freePins(soundSensor, [SocialRobotSoundSensor.pinNames.digitalPin], [['SOUND_1']]);
     soundSensor.initComponent(this._eventBus, id, pins, state, visible, width, height, offsetLeft, offsetTop, htmlClasses);
     this._robot.push(soundSensor);
 
@@ -1028,10 +1013,9 @@ class RobotComponentsFactory {
     this.incrementNumberOf(TypesEnum.LIGHT);
     let id = this._numberOfComponentsOfType[TypesEnum.LIGHT];
 
-    let pins = {};
-    pins[SocialRobotLightSensor.pinNames.digitalPin] = pin + id;
-
     let lightSensor = new SocialRobotLightSensor(this.simulation_container);
+    let pins = this.freePins(lightSensor, [SocialRobotLightSensor.pinNames.digitalPin],
+      [[pin + 1], [pin + 2], [pin + 3]]);
     lightSensor.initComponent(this._eventBus, id, pins, state, visible, width, height, offsetLeft, offsetTop, htmlClasses);
     this._robot.push(lightSensor);
 

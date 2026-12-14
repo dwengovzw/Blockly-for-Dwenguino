@@ -1,4 +1,5 @@
 import DwenguinoSimulationScenarioRidingRobot from "./dwenguino_simulation_scenario_riding_robot.js";
+import { keepInField, distanceToWall } from "./wall_geometry.js";
 
 /**
  * This Object is the abstraction of the riding robot simulator scenario.
@@ -103,60 +104,17 @@ class DwenguinoSimulationScenarioRidingRobotWithWall extends DwenguinoSimulation
         x += distance * Math.cos(Math.PI / 180 * angle);
         y += distance * Math.sin(Math.PI / 180 * angle);
 
-        // move to other side of frame if out of frame
-        if (x > this.containerWidth - this.robot.image.width) {
-            x = this.containerWidth - this.robot.image.width;
-        } else if (x < 0) {
-            x = 0;
-        }
-        if (y > this.containerHeight - this.robot.image.height) {
-            y = this.containerHeight - this.robot.image.height;
-        } else if (y < 0) {
-            y = 0;
-        }
-
-        // Calulate distance to wall
-        //calculate distance between front of car and wall
-
-        var xMiddle = x;
-        var yMiddle = y;
-
         angle = ((angle % 360) + 360) % 360;  // Normalize angle
 
-        var xFront = xMiddle + (this.robot.image.width / 2) * Math.cos(Math.PI / 180 * angle);
-        var yFront = yMiddle + (this.robot.image.width / 2) * Math.sin(Math.PI / 180 * angle);
-
-
-        //Calculate the intersection point between the two possible intersecting horizontal and vertical lines
-        // and the line through the robot with a slope defined by its angle.
-        var intersectionPoint = [0, 0];
-        var intersectionLiness = [[this.containerWidth, this.containerHeight], [0, this.containerHeight], [0, 0], [this.containerWidth, 0]];
-        var intersectionPointX = [0, 0];
-        var intersectionPointY = [0, 0];
-
-        // do edge cases first
-        if (angle == 90) {
-            intersectionPointX = intersectionPointY = [xFront, this.containerHeight];
-        } else if (angle == 270) {
-            intersectionPointX = intersectionPointY = [xFront, 0];
-        } else if (angle == 180) {
-            intersectionPointX = intersectionPointY = [0, yFront];
-        } else if (angle == 0) {
-            intersectionPointX = intersectionPointY = [this.containerWidth, yFront];
-        } else {
-            var slope = Math.tan(angle);
-            var intersectionLines = intersectionLiness[Math.floor(angle / 90) % 4];
-            intersectionPointX = [intersectionLines[0], Math.tan(angle * Math.PI / 180) * (intersectionLines[0] - xFront) + yFront];
-            intersectionPointY = [(intersectionLines[1] - yFront) / Math.tan(angle * Math.PI / 180) + xFront, intersectionLines[1]];
+        // The walls stop the robot, and the sonar at the middle of its front measures the
+        // distance to the wall it looks at (wall_geometry.js).
+        const field = { width: this.containerWidth, height: this.containerHeight };
+        if (field.width > 0 && field.height > 0) { // not while the simulator is hidden
+            const place = keepInField(x, y, angle, this.robot.image, field);
+            x = place.x;
+            y = place.y;
+            boardState.setScenarioSonarDistance(distanceToWall(x, y, angle, this.robot.image, field));
         }
-
-        // Pick the distance to the closest intersecting line.
-        var D = Math.min(this.calcDistanceBetweenPoints(intersectionPointX, [xFront, yFront]),
-            this.calcDistanceBetweenPoints(intersectionPointY, [xFront, yFront]));
-
-        var trigPin = 11;
-        var echoPin = 12;
-        boardState.setSonarDistance(trigPin, echoPin, Math.abs(D - 25)); // Compensate for borders
 
         this.robot.position = {
             x: x,
@@ -165,15 +123,6 @@ class DwenguinoSimulationScenarioRidingRobotWithWall extends DwenguinoSimulation
         };
 
         return boardState;
-    };
-
-    /**
-     * Calculates the Euclidean distance between two points.
-     * @param {int} p1 
-     * @param {int} p2 
-     */
-    calcDistanceBetweenPoints(p1, p2) {
-        return Math.sqrt((p2[0] - p1[0]) * (p2[0] - p1[0]) + (p2[1] - p1[1]) * (p2[1] - p1[1]));
     };
 
     /** Updates the simulation display

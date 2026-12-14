@@ -10,6 +10,7 @@
 class DwenguinoSimulationScenario {
 
     isSimulationRunning = false;
+    isSimulationPaused = false;
     logger = null;
 
     audiocontext = null;
@@ -120,6 +121,23 @@ class DwenguinoSimulationScenario {
 
     getIsSimulationRunning() {
         return this.isSimulationRunning;
+    }
+
+    /**
+     * Paused means: a program was started and stands still, after Pause or between two steps.
+     * A scenario that shows the board passes this on to it.
+     */
+    setIsSimulationPaused(isSimulationPaused){
+        this.isSimulationPaused = isSimulationPaused;
+    }
+
+    getIsSimulationPaused() {
+        return this.isSimulationPaused;
+    }
+
+    /** @returns {boolean} true while a program was started and not stopped: running or paused */
+    hasProgram() {
+        return this.isSimulationRunning || this.isSimulationPaused;
     }
 
     /**

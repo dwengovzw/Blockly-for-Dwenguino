@@ -428,6 +428,11 @@ class DwenguinoSimulationScenarioPlotter extends DwenguinoSimulationScenario {
         this.isSimulationRunning = isSimulationRunning;
         this.dwenguinoBoardSimulation.setIsSimulationRunning(isSimulationRunning);
     }
+
+    setIsSimulationPaused(isSimulationPaused){
+        super.setIsSimulationPaused(isSimulationPaused);
+        this.dwenguinoBoardSimulation.setIsSimulationPaused(isSimulationPaused);
+    }
 }
 
 export default DwenguinoSimulationScenarioPlotter;

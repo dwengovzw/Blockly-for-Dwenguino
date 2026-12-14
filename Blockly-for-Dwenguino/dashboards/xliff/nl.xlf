@@ -3414,6 +3414,22 @@ Je probeert buiten het papier te tekenen</source>
   <source>This file holds no project and no blocks that the editor can read. A file with code can be opened in the code view.</source>
   <target>Dit bestand bevat geen project en geen blokken die de editor kan lezen. Een bestand met code kun je openen in de codeweergave.</target>
 </trans-unit>
+<trans-unit id="simulator.errorLcdRow">
+  <source>The program stopped: the LCD has only two rows, row 0 and row 1.</source>
+  <target>Het programma is gestopt: het lcd-scherm heeft maar twee rijen, rij 0 en rij 1.</target>
+</trans-unit>
+<trans-unit id="simulator.errorMotorNumber">
+  <source>The program stopped: there are only two motors, motor 1 and motor 2.</source>
+  <target>Het programma is gestopt: er zijn maar twee motoren, motor 1 en motor 2.</target>
+</trans-unit>
+<trans-unit id="simulator.errorProgram">
+  <source>The program stopped because of an error.</source>
+  <target>Het programma is gestopt door een fout.</target>
+</trans-unit>
+<trans-unit id="socialRobotPartsNotShown">
+  <source>Some parts of this robot design could not be shown. They are still in the project.</source>
+  <target>Sommige onderdelen van dit robotontwerp konden niet getoond worden. Ze zitten nog in het project.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

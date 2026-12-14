@@ -4,11 +4,25 @@ import ButtonMap from "./button_map.js";
  * This class is used as a datastructure to save the state of the simulated Dwenguino board.
  */
 class BoardState {
+    /**
+     * The errors a program can cause on the board. The text is what the runner gets; the
+     * controls translate it for the user (simulation_controls_controller.js).
+     */
+    static errors = {
+        lcdRow: "LCD row does not exist",
+        motorNumber: "Motor does not exist",
+        backlight: "Backlight is on or off",
+    };
+
     pins = new Array(44);
     pinMapping = {};
     lcdContent = new Array(2);
-    // sonarDistance = -1; // now has to be fetched as values with getIOPinState(echoPin)
-    
+    /**
+     * The distance the scenario's own sonar measures (the slider next to the board, the robot at
+     * the wall), or null for a scenario without one. It is not tied to pins: the program reads it
+     * on whichever pins its sonar block names.
+     */
+    scenarioSonarDistance = null;
 
     constructor(){
         // Map pin numbers to simulated pin indexes
@@ -116,7 +130,9 @@ class BoardState {
         this.pins[this.pinMapping["SW_S"]] = 1;
         this.pins[this.pinMapping["SW_W"]] = 1;
         this.pins[this.pinMapping["SW_C"]] = 1;
-        //this.sonarDistance = -1;
+        if (this.scenarioSonarDistance !== null) {
+            this.scenarioSonarDistance = 0;
+        }
     }
 
     setTonePlaying(tone){
@@ -150,7 +166,7 @@ class BoardState {
 
     getLcdContent(line){
         if (line < 0 || line > 1){
-            throw new Error("This is not a valid line number");
+            throw new Error(BoardState.errors.lcdRow);
         }
         return this.lcdContent[line];
     }
@@ -159,7 +175,7 @@ class BoardState {
         if (status == 1 || status == 0){
             this.pins[this.pinMapping["LCD_BACKLIGHT"]] = status;
         } else {
-            throw new Error("Invalid status");
+            throw new Error(BoardState.errors.backlight);
         }
     }
 
@@ -176,22 +192,15 @@ class BoardState {
     }
 
     setMotorSpeed(motorNr, speed){
-        if (motorNr >2 || motorNr < 1){
-            throw Error("No motor with this number")
+        if (motorNr != 1 && motorNr != 2){
+            throw new Error(BoardState.errors.motorNumber);
         }
-        let motorSpeed = speed;
-        if (speed < -255){
-            motorSpeed = -255;
-        }
-        if (speed > 255){
-            motorspeed = 255;
-        }
-        this.pins[this.pinMapping["DC_MOTOR_" + motorNr]] = speed;
+        this.pins[this.pinMapping["DC_MOTOR_" + motorNr]] = Math.max(-255, Math.min(255, speed));
     }
 
     getMotorSpeed(motorNr){
-        if (motorNr >2 || motorNr < 1){
-            throw Error("No motor with this number")
+        if (motorNr != 1 && motorNr != 2){
+            throw new Error(BoardState.errors.motorNumber);
         }
         return this.pins[this.pinMapping["DC_MOTOR_" + motorNr]];
     }
@@ -222,14 +231,31 @@ class BoardState {
         return this.pins[this.pinMapping[switchName]];
     }
 
+    /** For a sonar that is connected to pins of its own (a part of the social robot). */
     setSonarDistance(trigPin, echoPin, dist){
         this.setIoPinState(trigPin, dist);
         this.setIoPinState(echoPin, dist);
-        //this.sonarDistance = dist;
     }
 
+    /**
+     * What a sonar block with these pins reads: the scenario's own sonar when it has one, else
+     * the sonar part that is connected to the echo pin.
+     */
     getSonarDistance(trigPin, echoPin){
+        if (this.scenarioSonarDistance !== null) {
+            return this.scenarioSonarDistance;
+        }
         return this.getIoPinState(echoPin);
+    }
+
+    /** @param {number | null} dist - the distance in cm, or null when the scenario has no sonar */
+    setScenarioSonarDistance(dist){
+        this.scenarioSonarDistance = dist;
+    }
+
+    /** @returns {number} the distance of the scenario's own sonar in cm; 0 when it has none */
+    getScenarioSonarDistance(){
+        return this.scenarioSonarDistance === null ? 0 : this.scenarioSonarDistance;
     }
 
     setIoPinState(pinName, state){
