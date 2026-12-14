@@ -2868,6 +2868,27 @@ Intentas dibujar fuera de la página</target>
 <trans-unit id="simulator.noteNoMotors">
   <source>The %1 board has no connection for DC motors: the motor blocks do nothing.</source>
 </trans-unit>
+<trans-unit id="simulator.scenario_board">
+  <source>Board only</source>
+</trans-unit>
+<trans-unit id="simulator.scenarioNeedsMotors">
+  <source>%1 needs DC motors, and the %2 board has no connection for them.</source>
+</trans-unit>
+<trans-unit id="simulator.scenarioNotOnBoard">
+  <source>%1 does not work with the %2 board.</source>
+</trans-unit>
+<trans-unit id="simulator.scenarioBoardInstead">
+  <source>The simulator shows only the board instead.</source>
+</trans-unit>
+<trans-unit id="simulator.scenarioLoadFailed">
+  <source>This scenario could not be loaded. Check the internet connection and choose it again.</source>
+</trans-unit>
+<trans-unit id="simulator.noteOtherScenario">
+  <source>A block of this program only works in the scenario "%1": here it does nothing.</source>
+</trans-unit>
+<trans-unit id="simulator.noteNoSimulation">
+  <source>A block of this program cannot be simulated: it does nothing.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

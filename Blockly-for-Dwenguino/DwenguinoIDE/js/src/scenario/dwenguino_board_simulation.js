@@ -138,7 +138,7 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
 
         $('#db_simulator_pane').append('<div id="sim_components"></div>');
 
-        let containerHack = $("<div>").css(
+        let containerHack = $("<div>").attr("class", "sim_board_frame").css(
             {"position": "absolute", "display": "inline-block", "width": this.boardDisplayWidth, "max-width": "30vw", "right": 0}
             );
         // The dummy's margin (a percentage of the width) gives the box its height. #sim_board takes the

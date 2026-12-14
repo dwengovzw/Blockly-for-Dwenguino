@@ -50,6 +50,8 @@ function programFields(body: Body<typeof saveProgramBody>) {
         board: isBoardKey(body.board) ? body.board : DEFAULT_BOARD,
         // An IDE page of before A11.5 sends none: an update then keeps what the program has.
         ...(body.scenarioSettings ? {scenarioSettings: body.scenarioSettings} : {}),
+        // The same for an IDE page of before A12.4, which sends no documents.
+        ...(body.scenarioDocuments ? {scenarioDocuments: body.scenarioDocuments} : {}),
         savedAt: new Date(),
     }
 }

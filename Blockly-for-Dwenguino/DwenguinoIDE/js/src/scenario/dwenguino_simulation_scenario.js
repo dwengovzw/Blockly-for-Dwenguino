@@ -28,6 +28,48 @@ class DwenguinoSimulationScenario {
         this.name = name;
     }
 
+    // ------------------------------------------------------------------------------------------
+    // The contract of a scenario (scenario.ts). The simulator calls only these; a scenario of
+    // before A12.4 gets them here, on top of its older methods further down.
+    // ------------------------------------------------------------------------------------------
+
+    /** Shows the scenario in the container, in its first state, for this board. */
+    init(boardState, containerId) {
+        this.initSimulationState(boardState);
+        this.initSimulationDisplay(containerId);
+    }
+
+    /** A step of simulated time has passed. The older scenarios move a fixed step, whatever dt is. */
+    update(dt, boardState) {
+        this.updateScenario(boardState);
+    }
+
+    /** Shows the scenario and the board as they are at this moment, without a step. */
+    render(boardState) {
+        this.updateScenarioDisplay(boardState);
+        this.updateBoardDisplay(boardState);
+    }
+
+    /** Back to the first state. */
+    reset(boardState) {
+        this.resetScenario();
+    }
+
+    /** @param {"stopped" | "running" | "paused"} state */
+    setRunState(state) {
+        this.setIsSimulationRunning(state === "running");
+        this.setIsSimulationPaused(state === "paused");
+    }
+
+    /** What the user built in the scenario; null: nothing, or a scenario without a document. */
+    getDocument() {
+        return null;
+    }
+
+    /** Takes over the document of a project that is opened. */
+    applyDocument(data, version) {
+    }
+
     /**
      * Add state changed listener, should fire when state that should be saved in the users account changes.
      * @param {*} listener 
@@ -73,7 +115,6 @@ class DwenguinoSimulationScenario {
     *
     */
     initSimulationState(boardState) {
-        console.log("initSimulationState");
     }
 
     /** 

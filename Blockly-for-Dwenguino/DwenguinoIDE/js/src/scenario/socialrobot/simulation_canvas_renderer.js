@@ -1,4 +1,3 @@
-import csvtojson from "csvtojson";
 import { SocialRobotLedMatrix } from "./components/ledmatrix.js";
 import { TypesEnum } from "./robot_components_factory.js"
 import { CostumesEnum } from "./components/base_servo.js"

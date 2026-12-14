@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
+  <title>Board</title>
+  <rect x="6" y="18" width="88" height="64" rx="6" fill="#2a7709" stroke="#1d5406" stroke-width="2"/>
+  <rect x="24" y="28" width="52" height="20" rx="2" fill="#b9d86a" stroke="#1d5406" stroke-width="1.5"/>
+  <g fill="#f4c542" stroke="#8a6d0f" stroke-width="0.8">
+    <circle cx="20" cy="62" r="3.2"/><circle cx="29" cy="62" r="3.2"/><circle cx="38" cy="62" r="3.2"/><circle cx="47" cy="62" r="3.2"/>
+  </g>
+  <g fill="#e8e8e8" stroke="#555" stroke-width="0.8">
+    <circle cx="74" cy="56" r="3"/><circle cx="74" cy="72" r="3"/><circle cx="66" cy="64" r="3"/><circle cx="82" cy="64" r="3"/><circle cx="74" cy="64" r="3"/>
+  </g>
+  <g fill="#333">
+    <rect x="12" y="74" width="30" height="4"/><rect x="10" y="22" width="4" height="10"/><rect x="86" y="22" width="4" height="10"/>
+  </g>
+</svg>

@@ -95,10 +95,16 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
   added to `dashboards/js/src/localization/ide_messages.ts`. Then, in `dashboards/`: `npx lit-localize extract`,
   translate in `xliff/<lang>.xlf`, `npx lit-localize build` (the generated locales are committed).
 - Keep `.js` imports written with explicit extensions where the existing ESM/webpack setup requires it.
-- Add a new simulation by extending `DwenguinoSimulationScenario` and registering it in
-  `DwenguinoIDE/js/src/simulation/dwenguino_simulation.js`. What the user can set in it and that belongs
-  to the project goes through `getSettings()` / `applySettings()` (plain values; call
-  `fireStateChangedEvent()` on a change): it is then saved and in the project file without other changes.
+- Add a new simulation as one folder `DwenguinoIDE/js/src/scenario/<name>/` with a `manifest.ts` (name, label,
+  icon, toolbox, the board parts it needs, the functions it gives a program) and the module the manifest loads
+  (`create`, and `functions` when it has any); then import the manifest in
+  `DwenguinoIDE/js/src/simulation/scenario_registry.ts` and add it to `SCENARIOS`. No other file names a
+  scenario. Write it against the contract in `scenario/scenario.ts` (as `scenario/board/` does);
+  `DwenguinoSimulationScenario` is the base class of the older ones. Free what the scenario holds (listeners,
+  timers, observers) in `destroy()`. What the user can set in it and that belongs to the project goes through
+  `getSettings()` / `applySettings()` (plain values; call `fireStateChangedEvent()` on a change), and what the
+  user builds in it through `getDocument()` / `applyDocument()` (versioned JSON within the limits of
+  `shared/types/scenario_document.ts`): both are then saved and in the project file without other changes.
 - `/dwenguinoblockly` serves only an allow-list (`backend/middleware/static_file_guard.ts`). A page
   that loads a file from a new folder needs an entry there, or the file returns 404.
 - After edits, run the **narrowest** relevant build + tests and check `get_errors` before reporting.
@@ -110,7 +116,7 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 | Custom block definition | `Blockly-for-Dwenguino/blockly/blocks/` |
 | Block → C++ generation | `Blockly-for-Dwenguino/blockly/generators/arduino/` |
 | Main IDE behavior | `Blockly-for-Dwenguino/DwenguinoIDE/js/src/dwenguino_blockly.js` |
-| A simulation scenario | `DwenguinoIDE/js/src/scenario/<scenario>/` |
+| A simulation scenario | `DwenguinoIDE/js/src/scenario/<scenario>/` (its `manifest.ts` and code), `scenario/scenario.ts` (the contract), `simulation/scenario_registry.ts` (the list; which scenario fits which board), `simulation/scenario_store.ts` (loads a scenario when it is chosen; its settings and document); plan part A12.4 |
 | How the simulator runs a program | `DwenguinoIDE/js/src/simulation/program_runner.ts` (the program in JS-Interpreter, simulated time), `simulation_runner.ts` (start, pause, step, stop), `simulation_sandbox.js` (the functions a program can call), `simulation_controls_controller.js` (buttons, speed, messages); plan part A12.2 |
 | The pins and built-in parts of each board | `shared/types/board_pins.ts`: the one pin table (names, abilities, names that are one pin, voltage, built-in parts). The pin block reads it as the global `DwenguinoBoardPins` (`blockly/blocks/dwenguino_pins.js`); a test compares it with the cores' header files |
 | The simulated board | `DwenguinoIDE/js/src/simulation/board_state.ts` (the selected board: what is on each pin, the built-in parts, the notes for the user), `scenario/dwenguino_board_simulation.js` (its picture; drawings in `img/board/`, places in `css/style.css`); plan part A12.3 |

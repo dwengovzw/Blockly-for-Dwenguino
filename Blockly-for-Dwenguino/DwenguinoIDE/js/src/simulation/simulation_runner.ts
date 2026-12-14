@@ -3,7 +3,7 @@
  *
  * It joins three things: the program (program_runner.ts, which owns the simulated clock), the
  * board with the functions the program calls (board_state.ts, simulation_sandbox.js), and the
- * scenario that shows it. The board is the one that is selected in the IDE. Once per frame of
+ * scenario that shows it (scenario/scenario.ts). The board is the one that is selected in the IDE. Once per frame of
  * the browser it lets the program advance, gives the scenario its steps, and shows the block the
  * program is at and what the board has to say about the program (its notes).
  *
@@ -14,8 +14,10 @@ import BoardState, { type BoardNote } from "./board_state.ts";
 import type { BoardKey } from "../../../../../shared/types/boards";
 import { selectedBoard } from "./selected_board.ts";
 import SimulationSandbox from "./simulation_sandbox.js";
-import { ProgramRunner, ProgramSyntaxError, type Pace } from "./program_runner.ts";
+import { ProgramRunner, ProgramSyntaxError, SCENARIO_STEP_MS, type Pace } from "./program_runner.ts";
 import { generateProgram } from "./program_code.ts";
+import { scenarioFunctionOwners } from "./scenario_registry.ts";
+import type { ProgramFunction, RunState, Scenario } from "../scenario/scenario.ts";
 
 /** Simulated time is "slower than the clock" below this share of real time, and normal again above the second. */
 const SLOW_BELOW = 0.9;
@@ -47,7 +49,9 @@ const browserClock: FrameClock = {
 class SimulationRunner {
     board: BoardState;
     simulationSandbox: any;
-    currentScenario: any = null;
+    currentScenario: Scenario | null = null;
+    /** The functions the scenario that is shown adds for the program. */
+    private currentFunctions: Record<string, ProgramFunction> = {};
     logger: any;
     workspace: any;
     simulationViewContainerId = "db_simulator_panes";
@@ -84,7 +88,7 @@ class SimulationRunner {
         this.workspace = workspace;
         this.clock = clock;
         this.board = new BoardState(selectedBoard());
-        this.simulationSandbox = new SimulationSandbox(this.board);
+        this.simulationSandbox = new SimulationSandbox(this.board, scenarioFunctionOwners());
         this.program = new ProgramRunner({
             functions: this.simulationSandbox.programFunctions(),
             constants: BoardState.pinConstants(),
@@ -102,15 +106,14 @@ class SimulationRunner {
             return;
         }
         this.cancelFrames();
-        this.setIsSimulationRunning(false);
-        this.setIsSimulationPaused(false);
+        this.setRunState("stopped");
         this.setSlow(false);
         this.endedByItself = false;
         this.board.setBoard(board);
         this.showBlock(null);
         this.showNotes();
         if (this.currentScenario) {
-            this.setCurrentScenario(this.currentScenario);
+            this.setCurrentScenario(this.currentScenario, this.currentFunctions);
         }
     }
 
@@ -118,38 +121,40 @@ class SimulationRunner {
     private scenarioStep(): void {
         this.board.tick();
         if (this.currentScenario) {
-            this.currentScenario.updateScenario(this.board);
+            this.currentScenario.update(SCENARIO_STEP_MS, this.board);
         }
     }
 
-    /** The run stands still: the scenario shows the board as it is at this moment. */
+    /** The run stands still: the scenario shows itself and the board as they are at this moment. */
     private showStandstill(): void {
         this.board.settle();
-        if (this.currentScenario && typeof this.currentScenario.updateBoardDisplay === "function") {
-            this.currentScenario.updateBoardDisplay(this.board);
+        if (this.currentScenario) {
+            this.currentScenario.render(this.board);
         }
     }
 
-    setCurrentScenario(scenario: any): void {
+    /**
+     * Shows another scenario in place of the one that is shown: that one is left (destroy), the
+     * board starts anew, and a run that was going on is over.
+     * @param scenario - the scenario to show
+     * @param functions - the functions it adds for the program
+     */
+    setCurrentScenario(scenario: Scenario, functions: Record<string, ProgramFunction> = {}): void {
         if (this.currentScenario) {
             this.currentScenario.destroy();
         }
         this.cancelFrames();
         this.board.setScenarioSonarDistance(null);
-        scenario.initSimulationState(this.board);
         this.currentScenario = scenario;
-        this.simulationSandbox.setCurrentScenario(this.currentScenario);
+        this.currentFunctions = functions;
+        this.simulationSandbox.setCurrentScenario(functions);
         this.resetDwenguino();
-        this.initScenario();
+        scenario.init(this.board, this.simulationViewContainerId);
+        scenario.setRunState(this.runState());
     }
 
-    getCurrentScenario(): any {
+    getCurrentScenario(): Scenario | null {
         return this.currentScenario;
-    }
-
-    initScenario(): void {
-        this.currentScenario.initSimulationState(this.board);
-        this.currentScenario.initSimulationDisplay(this.simulationViewContainerId);
     }
 
     /** Puts the simulated board back in its first state, and shows no block as running and no note. */
@@ -164,8 +169,8 @@ class SimulationRunner {
         this.cancelFrames();
         this.endedByItself = false;
         if (this.currentScenario) {
-            this.currentScenario.resetScenario();
-            this.currentScenario.updateScenarioDisplay(this.board);
+            this.currentScenario.reset(this.board);
+            this.currentScenario.render(this.board);
         }
     }
 
@@ -185,8 +190,7 @@ class SimulationRunner {
         if (!this.load()) {
             return false;
         }
-        this.setIsSimulationRunning(true);
-        this.setIsSimulationPaused(false);
+        this.setRunState("running");
         this.requestFrames();
         return true;
     }
@@ -194,15 +198,13 @@ class SimulationRunner {
     /** Pause: the program and the scenario stand still; a wait keeps the time it has left. */
     pause(): void {
         this.cancelFrames();
-        this.setIsSimulationPaused(true);
-        this.setIsSimulationRunning(false);
+        this.setRunState("paused");
         this.showStandstill();
     }
 
     /** Goes on after a pause. */
     resume(): void {
-        this.setIsSimulationRunning(true);
-        this.setIsSimulationPaused(false);
+        this.setRunState("running");
         this.requestFrames();
     }
 
@@ -216,8 +218,7 @@ class SimulationRunner {
         if (!this.isSimulationRunning && !this.isSimulationPaused && !this.load()) {
             return;
         }
-        this.setIsSimulationPaused(true);
-        this.setIsSimulationRunning(false);
+        this.setRunState("paused");
         this.program.step();
         this.afterProgram();
         if (this.program.stepping) {
@@ -228,24 +229,22 @@ class SimulationRunner {
     /** Stop: ends the run and clears the board and the scenario. */
     stop(): void {
         this.cancelFrames();
-        this.setIsSimulationRunning(false);
-        this.setIsSimulationPaused(false);
+        this.setRunState("stopped");
         this.setSlow(false);
         this.resetDwenguino();
         this.resetScenario();
     }
 
-    setIsSimulationRunning(isSimulationRunning: boolean): void {
-        this.isSimulationRunning = isSimulationRunning;
-        if (this.currentScenario) {
-            this.currentScenario.setIsSimulationRunning(this.isSimulationRunning);
-        }
+    /** Whether a program runs; paused is also the stand between two steps. */
+    runState(): RunState {
+        return this.isSimulationRunning ? "running" : this.isSimulationPaused ? "paused" : "stopped";
     }
 
-    setIsSimulationPaused(isSimulationPaused: boolean): void {
-        this.isSimulationPaused = isSimulationPaused;
+    private setRunState(state: RunState): void {
+        this.isSimulationRunning = state === "running";
+        this.isSimulationPaused = state === "paused";
         if (this.currentScenario) {
-            this.currentScenario.setIsSimulationPaused(this.isSimulationPaused);
+            this.currentScenario.setRunState(state);
         }
     }
 
@@ -308,7 +307,7 @@ class SimulationRunner {
             // step, and only a step of the scenario redraws the board.
             this.board.settle();
             if (this.currentScenario) {
-                this.currentScenario.updateScenario(this.board);
+                this.currentScenario.update(SCENARIO_STEP_MS, this.board);
             }
             this.endRun(this.program.error);
         } else if (!this.isSimulationRunning && !this.program.stepping) {
@@ -334,8 +333,7 @@ class SimulationRunner {
     private endRun(error: Error | null): void {
         this.cancelFrames();
         this.endedByItself = true;
-        this.setIsSimulationRunning(false);
-        this.setIsSimulationPaused(false);
+        this.setRunState("stopped");
         this.setSlow(false);
         if (this.onRunEnded) {
             this.onRunEnded(error);

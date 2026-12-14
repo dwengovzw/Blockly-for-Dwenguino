@@ -34,6 +34,9 @@ export interface BoardParts {
     servos: string[];
 }
 
+/** A built-in part that a board has or does not have. */
+export type BoardPart = "lcd" | "motors" | "buttons" | "buzzer" | "leds" | "rgbLed";
+
 export type ButtonName = "N" | "E" | "S" | "W" | "C";
 
 export interface BoardPins {
@@ -282,4 +285,12 @@ export function pinOnBoard(name: unknown, board: BoardPins): string | null {
     }
     const old = legacyNumberToPin(text);
     return old === null ? null : physicalPin(old, board);
+}
+
+/** True when the board has this part built in. */
+export function boardHas(board: BoardPins, part: BoardPart): boolean {
+    const parts = board.parts;
+    if (part === "motors") return parts.motors > 0;
+    if (part === "leds") return parts.leds.length > 0;
+    return parts[part] !== null;
 }

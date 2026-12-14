@@ -93,7 +93,7 @@ const SavedStateSchema = new Schema<ISavedStateDoc>({
   scenario: {
     type: String,
     required: true,
-    default: SCENARIO.spyrograph
+    default: SCENARIO.board
   },
   // Programs saved before boards could be chosen were made for the Dwenguino.
   board: {
@@ -104,6 +104,11 @@ const SavedStateSchema = new Schema<ISavedStateDoc>({
   },
   // Per scenario name, what the user set in it (see ScenarioSettings). Checked by saveProgramBody.
   scenarioSettings: {
+    type: Schema.Types.Mixed,
+    default: {}
+  },
+  // Per scenario name, what the user built in it (see scenario_document.ts). Checked by saveProgramBody.
+  scenarioDocuments: {
     type: Schema.Types.Mixed,
     default: {}
   },

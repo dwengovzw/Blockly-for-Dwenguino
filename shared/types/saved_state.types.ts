@@ -1,6 +1,7 @@
 // shared/models/saved_state.types.ts
 
 import type { BoardKey } from "./boards.js";
+import type { ScenarioDocuments } from "./scenario_document.js";
 
 /* ---------- enums / constants ---------- */
 
@@ -14,7 +15,9 @@ export const SAVEDPROGRAM_TYPES = {
     text: "text"
   } as const;
   
+  /** The names simulation scenarios are saved under. A new project starts with the plain board. */
   export const SCENARIO = {
+    board: "board",
     spyrograph: "spyrograph",
     moving: "moving",
     wall: "wall",
@@ -64,6 +67,11 @@ export const SAVEDPROGRAM_TYPES = {
     board?: BoardKey;
     /** Missing in programs of before A11.5: every scenario then starts with its defaults. */
     scenarioSettings?: ScenarioSettings;
+    /**
+     * What the user built in a scenario (A12.4), per scenario name: see scenario_document.ts.
+     * Missing in programs of before A12.4 and in programs without one.
+     */
+    scenarioDocuments?: ScenarioDocuments;
     /**
      * Names the last save (A11.4): every save gives the program a new one. The IDE sends the one
      * its content is based on, so the server can tell a save that would undo someone else's.

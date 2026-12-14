@@ -20,7 +20,7 @@ test("the program gets the functions the blocks call, bound to the sandbox", () 
 
 test("the program does not get the sandbox's own machinery, nor a wait", () => {
     const functions = new SimulationSandbox(new BoardState()).programFunctions();
-    for (const name of ["constructor", "setCurrentScenario", "programFunctions", "update", "_seededRandom", "sleep", "boardState"]) {
+    for (const name of ["constructor", "setCurrentScenario", "programFunctions", "_seededRandom", "_callScenario", "sleep", "boardState", "scenarioFunctions"]) {
         expect(Object.keys(functions)).not.toContain(name);
     }
 });
@@ -150,13 +150,61 @@ test("an RGB LED gets its three values on its three pins", () => {
     expect(board.signalOn("D15", "pwm")).toBe(0);
 });
 
-test("the motors of the drawing robot are on no pin of the board", () => {
+// ------------------------------------------------------------------------------------------
+// The functions a scenario adds (A12.4)
+// ------------------------------------------------------------------------------------------
+
+const conveyor = { name: "conveyor", functions: ["rgbColorSensor", "ledStrip"] };
+const plotter = { name: "plotter", functions: ["changeColor"], offered: () => false };
+const owners = () => new Map([["rgbColorSensor", conveyor], ["ledStrip", conveyor], ["changeColor", plotter]]);
+
+test("the program gets every function a scenario adds, next to the board's", () => {
+    const functions = new SimulationSandbox(new BoardState(), owners()).programFunctions();
+    for (const name of ["rgbColorSensor", "ledStrip", "changeColor", "digitalWrite"]) {
+        expect(typeof functions[name]).toBe("function");
+    }
+});
+
+test("a function of the scenario that is shown is called, with what the program gave", () => {
     const board = new BoardState();
-    const sandbox = new SimulationSandbox(board);
-    sandbox.stepperMotorStep(33, 1);
-    sandbox.stepperMotorStep(33, 1);
-    sandbox.stepperMotorStep(34, -1);
-    expect(board.getScenarioValue("stepper0")).toBe(2);
-    expect(board.getScenarioValue("stepper1")).toBe(-1);
+    const sandbox = new SimulationSandbox(board, owners());
+    const functions = sandbox.programFunctions();
+    const calls = [];
+    sandbox.setCurrentScenario({ rgbColorSensor: (pin) => { calls.push(pin); return 255; }, ledStrip: () => {} });
+    expect(functions.rgbColorSensor("A3")).toBe(255);
+    expect(calls).toEqual(["A3"]);
     expect(board.getNotes()).toEqual([]);
+});
+
+test("in another scenario such a function does nothing and gives 0, and a note names its scenario once", () => {
+    const board = new BoardState();
+    const sandbox = new SimulationSandbox(board, owners());
+    const functions = sandbox.programFunctions();
+    sandbox.setCurrentScenario({});
+    expect(functions.rgbColorSensor("A3")).toBe(0);
+    expect(functions.ledStrip([1, 2, 3, 4, 5])).toBe(0);
+    expect(functions.rgbColorSensor("A4")).toBe(0);
+    expect(board.getNotes()).toEqual([{ id: "otherScenario", scenario: "conveyor" }]);
+});
+
+test("a function of a scenario the user cannot choose gives a note without a scenario", () => {
+    const board = new BoardState();
+    const sandbox = new SimulationSandbox(board, owners());
+    sandbox.programFunctions().changeColor("#ff0000");
+    expect(board.getNotes()).toEqual([{ id: "otherScenario", scenario: null }]);
+});
+
+test("the functions follow the scenario that is shown", () => {
+    const board = new BoardState();
+    const sandbox = new SimulationSandbox(board, owners());
+    const functions = sandbox.programFunctions(); // the program keeps these for the whole page
+    sandbox.setCurrentScenario({ rgbColorSensor: () => 7, ledStrip: () => {} });
+    expect(functions.rgbColorSensor("A3")).toBe(7);
+    sandbox.setCurrentScenario();
+    expect(functions.rgbColorSensor("A3")).toBe(0);
+});
+
+test("a scenario cannot add a function the board has", () => {
+    const sandbox = new SimulationSandbox(new BoardState(), new Map([["digitalWrite", conveyor]]));
+    expect(() => sandbox.programFunctions()).toThrow(/digitalWrite/);
 });

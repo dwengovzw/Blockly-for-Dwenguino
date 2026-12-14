@@ -330,6 +330,83 @@ describe('saved programs belong to their owner', () => {
         });
     });
 
+    describe('what the user built in the scenarios (A12.4)', () => {
+        const save = (body: object) => request(app()).post('/savedstates/save').set('Cookie', aliceCookie).send({ ...program('x'), uuid, ...body });
+        const documents = {
+            breadboard: { version: 2, data: { parts: [{ id: 'r1', type: 'resistor', ohm: 220, at: [3, 4] }], wires: [], note: null } },
+            socialrobot: { version: 1, data: [] },
+        };
+
+        it('saves the documents per scenario and gives them to the page that opens the program', async () => {
+            expect((await ctx.SavedState.findOne({ uuid })).toObject().scenarioDocuments ?? {}).toEqual({}); // empty is not stored
+            expect((await save({ scenarioDocuments: documents })).status).toBe(200);
+            expect((await ctx.SavedState.findOne({ uuid })).scenarioDocuments).toEqual(documents);
+            const page = await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie);
+            expect(page.text).toContain('"scenarioDocuments":{"breadboard":{"version":2,"data":{"parts":[{"id":"r1"');
+        });
+
+        it('saves them with a new program too', async () => {
+            const created = await request(app()).post('/savedstates/save').set('Cookie', aliceCookie).send({ ...program('With a circuit'), scenarioDocuments: documents });
+            expect(created.status).toBe(302);
+            const newUuid = new URL(created.body.redirectUrl).searchParams.get('uuid');
+            expect((await ctx.SavedState.findOne({ uuid: newUuid })).scenarioDocuments).toEqual(documents);
+        });
+
+        it('keeps the documents when an IDE page of before saves without them', async () => {
+            await save({ scenarioDocuments: documents });
+            expect((await save({ scenario: 'wall' })).status).toBe(200);
+            const stored = await ctx.SavedState.findOne({ uuid });
+            expect(stored.scenario).toBe('wall');
+            expect(stored.scenarioDocuments).toEqual(documents);
+        });
+
+        it('removes them when the page saves none', async () => {
+            await save({ scenarioDocuments: documents });
+            expect((await save({ scenarioDocuments: {} })).status).toBe(200);
+            expect((await ctx.SavedState.findOne({ uuid })).toObject().scenarioDocuments ?? {}).toEqual({});
+        });
+
+        it('opens a program of before, without documents, with none', async () => {
+            const page = await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie);
+            expect(page.status).toBe(200);
+            expect(page.text).not.toContain('"scenarioDocuments":{"');
+        });
+
+        it('starts a program that names no scenario with the plain board', async () => {
+            const created = await request(app()).post('/savedstates/save').set('Cookie', aliceCookie).send({ ...program('No scenario'), scenario: undefined });
+            const newUuid = new URL(created.body.redirectUrl).searchParams.get('uuid');
+            expect((await ctx.SavedState.findOne({ uuid: newUuid })).scenario).toBe('board');
+        });
+
+        const deep = (levels: number): unknown => (levels === 0 ? 1 : [deep(levels - 1)]);
+        it.each([
+            ['a document without a version', { breadboard: { data: {} } }],
+            ['a version that is no whole number from 1', { breadboard: { version: 0.5, data: {} } }],
+            ['a version as text', { breadboard: { version: '1', data: {} } }],
+            ['something next to version and data', { breadboard: { version: 1, data: {}, more: 1 } }],
+            ['a name with a dollar', { breadboard: { version: 1, data: { $where: 'x' } } }],
+            ['a name with a dot', { breadboard: { version: 1, data: { 'a.b': 1 } } }],
+            ['a name with a dollar deeper in', { breadboard: { version: 1, data: { parts: [{ ok: { $gt: '' } }] } } }],
+            ['__proto__ as a name', { breadboard: { version: 1, data: JSON.parse('{"__proto__": {"a": 1}}') } }],
+            ['constructor as a name', { breadboard: { version: 1, data: { constructor: { prototype: {} } } } }],
+            ['a scenario name with a dot', { 'a.b': { version: 1, data: {} } }],
+            ['data that is too long', { breadboard: { version: 1, data: { text: 'x'.repeat(100001) } } }],
+            ['data that is too deep', { breadboard: { version: 1, data: deep(13) } }],
+            ['too many scenarios', Object.fromEntries(Array.from({ length: 21 }, (_, i) => ['s' + i, { version: 1, data: {} }]))],
+            ['a list instead of scenarios', [1, 2, 3]],
+            ['a text instead of a document', { breadboard: 'circuit' }],
+        ])('refuses %s', async (_what, scenarioDocuments) => {
+            expect((await save({ scenarioDocuments })).status).toBe(400);
+            expect((await ctx.SavedState.findOne({ uuid })).toObject().scenarioDocuments ?? {}).toEqual({});
+        });
+
+        it('accepts data at the limits', async () => {
+            const atLimits = { breadboard: { version: 100000, data: deep(12) }, other: { version: 1, data: 'x'.repeat(99998) } };
+            expect((await save({ scenarioDocuments: atLimits })).status).toBe(200);
+            expect((await ctx.SavedState.findOne({ uuid })).scenarioDocuments).toEqual(atLimits);
+        });
+    });
+
     it('tells the IDE whether the opened program is the user\'s own', async () => {
         const page = await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie);
         expect(page.text).toContain('ownProgram: true');

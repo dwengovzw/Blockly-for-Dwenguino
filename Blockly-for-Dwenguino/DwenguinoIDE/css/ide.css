@@ -369,6 +369,14 @@ dwengo-project-bar {
     border-color: var(--dwengo-green);
     background: var(--dwengo-green-light);
 }
+/* A scenario that does not fit the selected board: it cannot be chosen, and its title says why. */
+.sim_scenario_btn.sim_scenario_unfit {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+.sim_scenario_btn.sim_scenario_unfit:hover {
+    background: none;
+}
 .sim_scenario_btn:has(.sim_scenario_radio:focus-visible) {
     box-shadow: var(--dwengo-focus-ring);
 }

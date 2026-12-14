@@ -7,6 +7,7 @@
  */
 import type { ProjectContent } from "./project_saver";
 import type { ScenarioSettings, ScenarioSettingValue } from "../../../../../shared/types/saved_state.types";
+import { validScenarioDocuments } from "../../../../../shared/types/scenario_document.ts";
 import { ENVIRONMENT_VIEW, SCENARIO } from "../../../../../shared/types/saved_state.types";
 import { DEFAULT_BOARD, isBoardKey } from "../../../../../shared/types/boards";
 import { safeFileName } from "../../../../../shared/constants/file_names";
@@ -104,10 +105,12 @@ export function parseProjectFile(text: string): ProjectFile | null {
         content: {
             blocklyXml,
             view: file.view === ENVIRONMENT_VIEW.text ? ENVIRONMENT_VIEW.text : ENVIRONMENT_VIEW.blocks,
-            scenario: typeof file.scenario === "string" && SETTING_NAME.test(file.scenario) ? file.scenario : SCENARIO.spyrograph,
+            scenario: typeof file.scenario === "string" && SETTING_NAME.test(file.scenario) ? file.scenario : SCENARIO.board,
             board: isBoardKey(file.board) ? file.board : DEFAULT_BOARD,
             socialRobotXml,
             scenarioSettings: scenarioSettings(file.scenarioSettings),
+            // What can be saved; a scenario checks what its own document means when it opens it.
+            scenarioDocuments: validScenarioDocuments(file.scenarioDocuments),
             cppCode,
         },
     };

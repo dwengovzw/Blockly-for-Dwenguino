@@ -32,7 +32,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | Jan–Mar 2027 | A10 backend (A10.1–A10.4 first) | — | — |
 | Spring–Summer 2027 | A7 Blockly v12 | — | Shut down the old server |
 | Dec 2026–Jan 2027 | A11 projects and saving | — | — |
-| From Dec 2026 | A12 simulator: A12.1, A12.2 and A12.3 ✅ done (14 December), then the rest of the core (A12.4–A12.6), the breadboard (A12.7–A12.9), the social robot (A12.10) and the gripper (A12.11) | — | — |
+| From Dec 2026 | A12 simulator: A12.1 to A12.4 ✅ done (14 December), then the rest of the core (A12.5–A12.6), the breadboard (A12.7–A12.9), the social robot (A12.10) and the gripper (A12.11) | — | — |
 | Later, opportunistic | A8 UI refresh; A9 textual editor | — | — |
 
 > ⚠️ The one exception to "application first": **Window 1 (backups) should be scheduled as soon as possible.**
@@ -54,7 +54,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
 | A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. A10.5 (one way to handle a request) ✅ done, on `develop`. A10.6 (request bodies) ✅ done, on `develop`. A10.7 (one OAuth flow) ✅ done in code, on `develop`; logging in with all three providers still has to be tried on staging. A10.8 (event names) ✅ one list, on `develop`; whether logs carry the user is still the research team's decision, until then they stay anonymous. A10.9 (type checker) ✅ `noImplicitAny` on, on `develop`; `strict` is a later step. A10.10 (Express 5) ✅ done, on `develop`. A10.11 (server packages only in the image) ✅ done, on `develop`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | A11 Projects and saving | Audited 13 December. A11.1 (save bugs that need no design choice) ✅ done, on `develop`. A11.2 (the project's name, status and menu in the header) ✅ done, on `develop`. A11.3 (one draft per window, kept 30 days) ✅ done, on `develop`. A11.4 (two windows on one project cannot overwrite each other unnoticed) ✅ done, on `develop`. A11.5 (scenario settings saved, the project as one file) ✅ done, on `develop`. **A11 is complete.** |
-| A12 Simulator | Audited 14 December; the design decisions are taken (engine, time, boards, scenarios, breadboard, parts, gripper, order). A12.1 (the bugs that need no design choice) ✅ done, on `develop`; not yet on `unified`. The robot design that a page reload emptied no longer keeps `develop` from going to `unified`. A12.2 (the new runner, JS-Interpreter in place of `debugjs`, and the CSP without `'unsafe-eval'`) ✅ done, on `develop`. A12.3 (the board model: one pin table, the selected board simulated and drawn, notes) ✅ done, on `develop`. A12.4 and later not started. |
+| A12 Simulator | Audited 14 December; the design decisions are taken (engine, time, boards, scenarios, breadboard, parts, gripper, order). A12.1 (the bugs that need no design choice) ✅ done, on `develop`; not yet on `unified`. The robot design that a page reload emptied no longer keeps `develop` from going to `unified`. A12.2 (the new runner, JS-Interpreter in place of `debugjs`, and the CSP without `'unsafe-eval'`) ✅ done, on `develop`. A12.3 (the board model: one pin table, the selected board simulated and drawn, notes) ✅ done, on `develop`. A12.4 (scenarios as modules: a registry, a scenario's code loaded when it is chosen, the plain board, the scenario document in the saved project) ✅ done, on `develop`. A12.5 and later not started. |
 | B1 | ✅ Done, on `develop`: `.github/workflows/ci.yml`. The first run on GitHub (13 December) passed in under 2 minutes. Not yet on `unified`. Jenkins is unchanged (see "Jenkins and GitHub Actions side by side" in Part B). |
 | B2 | ✅ Done, on `develop`: `.github/workflows/image.yml`. The first run on GitHub (13 December) built the image, passed the smoke test with compiling and pushed `ghcr.io/dwengovzw/blockly:develop` (private) in 7 minutes. Not yet on `unified`, so no `:prod` image and no weekly rebuild yet. Open: a rule for removing old `:sha-` tags; and the layer cache: the first build with a changed `package-lock.json` (14 December) reused no layer at all, also not the unchanged system and toolchain layers (build 4 minutes instead of seconds, and the server downloads the whole image again). |
 | B3 | ✅ Active since 14 December: `.github/dependabot.yml` is on `unified` (GitHub reads it only there) and on `develop`; the job in `ci.yml` merges the tooling updates. **The first round:** the tooling update (#254, 11 packages, only the lock file) passed CI, was merged by the job, and the job started the image build; the staging site ran it 10 minutes after the merge. The other updates were left open for review, as intended: the browser group, the server group and three major updates (one of them fails at `npm ci`). |
@@ -1210,6 +1210,17 @@ sensor, and LED 13 is D13. The model keeps pins as they are on the board; a name
 - **A part the selected board does not have** (the LCD on a Halberd): nothing shows, as on the board, the run
   goes on and a note names the part.
 
+**Decided for A12.4 (14 December).** A scenario names the built-in parts of the board it cannot do without; the
+riding robot (with and without wall) and the spirograph need the two motors, which the Halberd does not have.
+- **A scenario that does not fit the selected board** stays in the picker, greyed out, and says why. When the
+  board is changed to one it does not fit, the simulator moves to the plain board and says so.
+- **The plain board** is a scenario of its own ("Board"): only the picture of the selected board. It fits every
+  board, and a new project starts with it in place of the spirograph. Saved projects keep their scenario.
+- **The scenario document** (versioned JSON per scenario, for what a pupil builds in it) is added to the saved
+  project in this step: the server, the project file and the drafts carry it. The server checks that it is plain
+  JSON within a size limit; a scenario checks its own content. No scenario writes one before the breadboard
+  (A12.7). The social robot's design stays in `socialRobotXml` until A12.10.
+
 **Tasks**
 
 | # | Task | Where | Done when |
@@ -1362,6 +1373,78 @@ sensor, and LED 13 is D13. The model keeps pins as they are on the board; a name
 >   board, a dim LED, counting with pins, one audio context, the social robot), the 23 of A12.1 (LCD row 2 is
 >   now a note), the 24 of A12.2 and the 10 of the social robot.
 
+> **A12.4 done** (on `develop`).
+> - **A scenario is one folder** of `scenario/` with a manifest (`manifest.ts`): its name, the id of its label,
+>   its icon, its toolbox file, the built-in parts of the board it needs, the names of the functions it gives a
+>   program, the version of its document, and how its code is loaded. The registry
+>   (`simulation/scenario_registry.ts`) is the list of the manifests: a new scenario is its folder, plus an import
+>   and its name in that list. The picker, the toolbox, the functions of the sandbox and the check against the
+>   board all read the manifest; no other file names a scenario. (Its label is a text like any other, in
+>   `ide_messages.ts`.)
+> - **The contract** (`scenario/scenario.ts`): `init`, `update(dt)`, `render`, `reset`, `setRunState`,
+>   `destroy`, `getSettings` / `applySettings`, `getDocument` / `applyDocument`. The scenarios of before this
+>   step keep their own methods: their base class answers the contract with them. Only the plain board is
+>   written against the contract itself.
+> - **Loaded when chosen.** The page fetches the code of no scenario when it opens. Choosing a scenario fetches
+>   its file (`scenario-<name>`) once. The plain board is part of the page itself, so there is always something
+>   to show. When a file cannot be fetched, the user is told, the plain board is shown, the project stays at the
+>   scenario that was chosen, and choosing it again tries again. Of several quick choices only the last is shown.
+>   Opening a project waits for its scenario (at most 4 seconds) before it counts changes, so opening is no change.
+> - **Sizes** (production build, in bytes, gzipped between brackets). The IDE bundle went from 1,404,566
+>   (361,566) to 390,086 (113,274). three.js is a file of its own, 593,375 (147,156), and is fetched only with
+>   the gripper, which is behind its flag. The scenarios: social robot 128,848 and 96,854 for interact.js,
+>   gripper 70,723 (with three.js), conveyor 25,260, spirograph 18,693, plotter 9,953, wall 6,842, riding
+>   robot 4,289. `csvtojson` was imported and not used: it is out of the packages.
+> - **The sandbox** keeps only the functions of the board. A scenario gives its own: the social robot the LED
+>   matrix, the conveyor the LED strip and the colour sensor, the plotter its motors and pen. A block of a
+>   scenario that is not the one shown does nothing, the run goes on, and a note names the scenario the block
+>   belongs to (as for a part the board does not have, A12.3). Two functions that no block called are gone.
+> - **The plain board** ("Board only"): the picture of the selected board, with the sonar under it. A new
+>   project, a project that names no scenario and a project file without one start with it.
+> - **A scenario that does not fit the board** is greyed out in the picker and can still get the focus: its
+>   tooltip and its name for a screen reader give the reason, and choosing it shows the reason as a message.
+>   The riding robot (with and without wall), the spirograph and the conveyor need the motors. When the board
+>   changes to one the scenario does not fit, the simulator shows the plain board and says why; it does not
+>   go back by itself when the board changes again. A project that names a scenario that cannot be chosen (the
+>   plotter, an unknown name) opens with the plain board.
+> - **The scenario document:** `scenarioDocuments` in the saved project, the project file and the drafts: per
+>   scenario name `{ version, data }`. The limits are in `shared/types/scenario_document.ts`: 20 scenarios,
+>   100,000 characters of JSON per document, 12 levels deep, plain JSON values only. The server refuses what is
+>   outside them; a project file drops such a document and keeps the rest. A document of a scenario that is
+>   not loaded, or of a newer version than the scenario knows, is kept as it is. No scenario writes one yet.
+> - **The impact of the change of the saved project** (as agreed in A11):
+>   - No saved project changes, and nothing has to be converted. A project without the field reads as "no
+>     documents".
+>   - The server never checked the scenario's name against a list, so `board` needs no change there. The
+>     default for a save that names none went from the spirograph to the plain board; the IDE always names one.
+>   - A page of before this step (left open over a deploy) sends no documents: the server keeps the ones it
+>     has. Such a page shows a project at `board` with the spirograph, as it does for any name it does not know.
+>   - After a step back to the version before, the field stays in the database and is not read.
+>   - The dashboards read the name of the scenario only to pass it on; they show nothing of it.
+>   - The largest project grows by at most 2 MB of documents; the limit of a request is 2 MB (`BODY_LIMIT_KB`),
+>     so the request limit is reached first. To look at again when the breadboard writes documents (A12.7).
+> - **Leaving a scenario leaves nothing behind.** `destroy` is called on the scenario that is left. Measured in
+>   the browser over 60 changes of scenario, each with a run: the same number of listeners on the window and
+>   the document, timers, frames asked for, observers and elements after 2 rounds as after 12. One leak was
+>   found this way and fixed: the spirograph watched the size of its pane once more at every visit.
+> - **Choices made while building** (not asked before; easy to change):
+>   - The file names of the parts that are loaded later carry their name in the production build too
+>     (`scenario-wall…`, `monaco…`), where they had a number.
+>   - The toolbox files were not merged: the plain board and the riding robot use `moving.xml`. Their names are
+>     the keys of the generator snapshots; the doubles go with A12.6.
+>   - The plotter is in the registry and cannot be chosen; the conveyor stays as it was. A12.6 decides on both.
+> - **Not in this step:** the scenarios of before are not rewritten against the contract (the social robot in
+>   A12.10, the gripper in A12.11). The new texts are in Dutch and English only.
+> - **Checked:** 726 unit tests of the frontend (101 new: the registry, the store, the document's limits, every
+>   scenario folder against its manifest, the plain board, the moved functions, the runner with the contract,
+>   the spirograph when left) and 341 of the backend (the documents on the save route). The smoke test: 8,
+>   one new (the plain board at the start, a scenario's code fetched when chosen). In the browser, on the
+>   development and the production build: 55 new checks (loading on demand, each scenario after a reload,
+>   greyed-out scenarios, a board change, the notes for blocks of another scenario, a failed fetch, quick
+>   choices, the leak figures, the gripper with its flag), and again the 23 of A12.1, the 24 of A12.2, the 27
+>   of A12.3 (one changed: the riding robot can no longer be chosen with the Halberd) and the 10 of the social
+>   robot.
+
 The breadboard (A12.7 to A12.9) is about half of the work of A12. A12.2 to A12.6 can go to production step by
 step; each of them leaves the simulator working.
 
@@ -1372,6 +1455,7 @@ options explained, and the answer is written under "Decided". Known so far:
 |------|----------|
 | A12.2 | Asked and answered: see "Decided for A12.2". |
 | A12.3 | Asked and answered: see "Decided for A12.3". |
+| A12.4 | Asked and answered: see "Decided for A12.4". |
 | A12.5 | The look of the controls bar and the scenario picker, from a mock-up. |
 | A12.6 | The conveyor's blocks also generate C++ for the real conveyor. Do they stay in a toolbox once the scenario is gone? Before the removal: a count of the saved projects that use the conveyor (a read-only query on production, with your approval). |
 | A12.7 | The first set of parts. A breadboard as in real life (holes, rows, rails), a schematic, or both. How a wire is drawn on a touch screen. |
@@ -1383,6 +1467,8 @@ options explained, and the answer is written under "Decided". Known so far:
 **Needed from you**
 - A12.3: done with plain drawings and the parts as read from the cores. Still welcome: a real picture of the
   Dwenguino V3 and of the Halberd (2358 x 1887, as `img/board/dwenguino.png`), and a look at the list of parts.
+- A12.4: a look at the name of the plain board ("Board only", in Dutch "Alleen het bord") and at its icon
+  (`img/scenarios/scenario_board.svg`): both are a first choice.
 - A12.11: a 3D model of the gripper with its joints (from the CAD files), and the definition of the gripper blocks.
 
 ## What we are deliberately **not** doing
