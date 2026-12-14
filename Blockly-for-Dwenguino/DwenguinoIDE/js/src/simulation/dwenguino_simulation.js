@@ -69,6 +69,11 @@ class DwenguinoSimulation {
         this.simControlsController.setCurrentScenario(scenarioName);
     }
 
+    /** The simulator simulates the board that is selected in the IDE. */
+    setBoard(boardKey){
+        this.simControlsController.setBoard(boardKey);
+    }
+
     /**
      * The settings of every scenario that belong to the project (A11.5), per scenario name. A
      * scenario without settings is left out.

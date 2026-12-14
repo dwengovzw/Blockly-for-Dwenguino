@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2358 1887" width="2358" height="1887" preserveAspectRatio="none">
+<!-- Halberd: a plain drawing that stands in for a picture of the board (REFACTORING_PLAN.md, A12.3).
+     It has the shape of dwenguino.png. The board has one RGB LED and four servo connectors; the
+     LED is drawn over the white square (css/style.css, .sim_rgb_led). -->
+<g transform="scale(2.62)" font-family="Arial, Helvetica, sans-serif">
+  <rect x="57" y="7" width="816" height="713" rx="24" fill="#2e3440"/>
+  <!-- USB -->
+  <rect x="415" y="0" width="70" height="62" rx="8" fill="#b4b9bc"/>
+  <!-- pin headers -->
+  <rect x="78" y="90" width="30" height="470" fill="#111317"/>
+  <circle cx="93" cy="108" r="6" fill="#c9a54a"/><circle cx="93" cy="134" r="6" fill="#c9a54a"/><circle cx="93" cy="160" r="6" fill="#c9a54a"/><circle cx="93" cy="186" r="6" fill="#c9a54a"/><circle cx="93" cy="212" r="6" fill="#c9a54a"/><circle cx="93" cy="238" r="6" fill="#c9a54a"/><circle cx="93" cy="264" r="6" fill="#c9a54a"/><circle cx="93" cy="290" r="6" fill="#c9a54a"/><circle cx="93" cy="316" r="6" fill="#c9a54a"/><circle cx="93" cy="342" r="6" fill="#c9a54a"/><circle cx="93" cy="368" r="6" fill="#c9a54a"/><circle cx="93" cy="394" r="6" fill="#c9a54a"/><circle cx="93" cy="420" r="6" fill="#c9a54a"/><circle cx="93" cy="446" r="6" fill="#c9a54a"/><circle cx="93" cy="472" r="6" fill="#c9a54a"/><circle cx="93" cy="498" r="6" fill="#c9a54a"/><circle cx="93" cy="524" r="6" fill="#c9a54a"/><circle cx="93" cy="550" r="6" fill="#c9a54a"/>
+  <rect x="822" y="90" width="30" height="470" fill="#111317"/>
+  <circle cx="837" cy="108" r="6" fill="#c9a54a"/><circle cx="837" cy="134" r="6" fill="#c9a54a"/><circle cx="837" cy="160" r="6" fill="#c9a54a"/><circle cx="837" cy="186" r="6" fill="#c9a54a"/><circle cx="837" cy="212" r="6" fill="#c9a54a"/><circle cx="837" cy="238" r="6" fill="#c9a54a"/><circle cx="837" cy="264" r="6" fill="#c9a54a"/><circle cx="837" cy="290" r="6" fill="#c9a54a"/><circle cx="837" cy="316" r="6" fill="#c9a54a"/><circle cx="837" cy="342" r="6" fill="#c9a54a"/><circle cx="837" cy="368" r="6" fill="#c9a54a"/><circle cx="837" cy="394" r="6" fill="#c9a54a"/><circle cx="837" cy="420" r="6" fill="#c9a54a"/><circle cx="837" cy="446" r="6" fill="#c9a54a"/><circle cx="837" cy="472" r="6" fill="#c9a54a"/><circle cx="837" cy="498" r="6" fill="#c9a54a"/><circle cx="837" cy="524" r="6" fill="#c9a54a"/><circle cx="837" cy="550" r="6" fill="#c9a54a"/>
+  <!-- nRF52840 module with its antenna -->
+  <rect x="330" y="100" width="240" height="150" fill="#c9ced2"/>
+  <rect x="330" y="100" width="240" height="30" fill="#1e2226"/>
+  <polyline points="345,124 345,108 365,108 365,124 385,124 385,108 405,108 405,124 425,124 425,108 445,108 445,124 555,124" fill="none" stroke="#c9a54a" stroke-width="4"/>
+  <rect x="345" y="142" width="210" height="96" fill="#aab1b6"/>
+  <text x="450" y="198" font-size="26" text-anchor="middle" fill="#3a4046">nRF52840</text>
+  <!-- RGB LED -->
+  <rect x="408" y="298" width="84" height="84" rx="8" fill="#e8e8e8"/>
+  <text x="450" y="412" font-size="22" text-anchor="middle" fill="#ffffff">RGB</text>
+  <text x="450" y="500" font-size="60" font-weight="bold" text-anchor="middle" fill="#ffffff">Halberd</text>
+  <!-- servo connectors -->
+  <text x="205" y="588" font-size="24" text-anchor="middle" fill="#ffffff">Servo 1</text>
+  <rect x="170" y="600" width="70" height="96" fill="#111317"/>
+  <circle cx="205" cy="620" r="8" fill="#c9a54a"/><circle cx="205" cy="648" r="8" fill="#c9a54a"/><circle cx="205" cy="676" r="8" fill="#c9a54a"/><text x="375" y="588" font-size="24" text-anchor="middle" fill="#ffffff">Servo 2</text>
+  <rect x="340" y="600" width="70" height="96" fill="#111317"/>
+  <circle cx="375" cy="620" r="8" fill="#c9a54a"/><circle cx="375" cy="648" r="8" fill="#c9a54a"/><circle cx="375" cy="676" r="8" fill="#c9a54a"/><text x="545" y="588" font-size="24" text-anchor="middle" fill="#ffffff">Servo 3</text>
+  <rect x="510" y="600" width="70" height="96" fill="#111317"/>
+  <circle cx="545" cy="620" r="8" fill="#c9a54a"/><circle cx="545" cy="648" r="8" fill="#c9a54a"/><circle cx="545" cy="676" r="8" fill="#c9a54a"/><text x="715" y="588" font-size="24" text-anchor="middle" fill="#ffffff">Servo 4</text>
+  <rect x="680" y="600" width="70" height="96" fill="#111317"/>
+  <circle cx="715" cy="620" r="8" fill="#c9a54a"/><circle cx="715" cy="648" r="8" fill="#c9a54a"/><circle cx="715" cy="676" r="8" fill="#c9a54a"/>
+</g>
+</svg>

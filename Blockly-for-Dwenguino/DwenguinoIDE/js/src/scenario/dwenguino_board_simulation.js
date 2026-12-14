@@ -1,13 +1,31 @@
 import ButtonMap from "../simulation/button_map.js"
 import Slider from "./utilities/slider.js"
 import DwenguinoSimulationScenario from "./dwenguino_simulation_scenario.js"
-
-/** Height / width of the board picture (img/board/dwenguino.png, 2358 x 1887). */
-const BOARD_PICTURE_RATIO = 1887 / 2358;
+import { BOARD_PINS } from "../../../../../shared/types/board_pins.ts"
 
 /**
- * This class implements the DwenguinoSimulationScenario
- * 
+ * Height / width of the board picture. Every board's picture has this shape
+ * (img/board/dwenguino.png, dwenguino_v3.svg and halberd.svg: 2358 x 1887).
+ */
+const BOARD_PICTURE_RATIO = 1887 / 2358;
+
+/** The colour of an LED of the board that is off and that is fully on (css/style.css). */
+const LED_OFF = [137, 55, 55];
+const LED_ON = [232, 13, 13];
+/** An LED that is on for less than this share of the time shows as off. */
+const LED_VISIBLE = 0.02;
+
+/**
+ * How bright a light looks that is on for a share of the time: the eye sees a short flash as
+ * brighter than its share.
+ */
+const seen = (share) => Math.sqrt(Math.max(0, Math.min(1, share)));
+
+/**
+ * The picture of the board next to a scenario: the board that is selected, with the parts it has
+ * built in (its LEDs, LCD, buttons, buzzer). The parts come from the pin table
+ * (shared/types/board_pins.ts); the picture and the place of each part from css/style.css.
+ *
  * @extends DwenguinoSimulationScenario
  */
 class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
@@ -25,6 +43,8 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
     sonarFieldBeingEdited = false;
     sonarSlider = null;
     useSonarSlider = true;
+    /** The board that is drawn: its entry in the pin table. */
+    definition = BOARD_PINS.dwenguino;
 
     constructor(logger){
         super(logger);
@@ -40,30 +60,52 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
             buttons: [1, 1, 1, 1, 1],
             reset: 1,
         }
-         // Set the board text on the screen
-         for (var row = 0 ; row < 2 ; ++row){
-            // write new text to lcd screen and replace spaces with &nbsp;
-            $("#sim_lcd_row" + row).text("");
-        }
+        // An empty screen without light
+        $(".sim_lcd").text("");
         $("#sim_lcds").removeClass("on");
         // Sound on or off stays as the user set it.
         this.boardFrequency = 0;
         this.stopSound();
-        // Set leds to right value
-        for (var i = 0; i < 8; i++) {
-            let classValue = "sim_light sim_light_off";
-            let ledElement = document.getElementById('sim_light_' + i);
-            if (ledElement){
-                ledElement.className = classValue;
-            }
-            
+        // Every LED off
+        for (let i = 0; i < 8; i++) {
+            this.showLed(document.getElementById('sim_light_' + i), 0);
         }
-          // Set led 13 to right value
-          let ledElement = document.getElementById('sim_light_13')
-          if (ledElement){
-            ledElement.className = "sim_light sim_light_off";
-          }
-        
+        this.showLed(document.getElementById('sim_light_13'), 0);
+        this.showRgbLed([0, 0, 0]);
+    }
+
+    /**
+     * Shows an LED of the board.
+     * @param {HTMLElement | null} element
+     * @param {number} brightness - the share of the time the LED is on, from 0 to 1
+     */
+    showLed(element, brightness) {
+        if (!element) {
+            return; // the board has no such LED
+        }
+        const on = brightness > LED_VISIBLE;
+        element.className = on ? "sim_light sim_light_on" : "sim_light sim_light_off";
+        // A dim LED is between the colour of off and that of on.
+        const level = seen(brightness);
+        element.style.backgroundColor = on && brightness < 1
+            ? "rgb(" + LED_OFF.map((off, i) => Math.round(off + (LED_ON[i] - off) * level)).join(", ") + ")"
+            : "";
+    }
+
+    /**
+     * Shows the built-in RGB LED of a board that has one.
+     * @param {number[] | null} rgb - how bright red, green and blue are, each from 0 to 1
+     */
+    showRgbLed(rgb) {
+        const element = document.getElementById('sim_rgb_led');
+        if (!element || !rgb) {
+            return;
+        }
+        const on = rgb.some((share) => share > LED_VISIBLE);
+        element.className = on ? "sim_rgb_led sim_rgb_led_on" : "sim_rgb_led sim_rgb_led_off";
+        element.style.backgroundColor = on
+            ? "rgb(" + rgb.map((share) => Math.round(255 * seen(share))).join(", ") + ")"
+            : "";
     }
 
     setBoardDisplayWidthWidth(width){
@@ -83,7 +125,10 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
     }
 
     initSimulationState(boardState){
-        this.updateScenarioState(boardState);
+        if (boardState) {
+            this.definition = boardState.definition;
+            this.updateScenarioState(boardState);
+        }
     }
 
     initSimulationDisplay(containerId){
@@ -100,13 +145,18 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         // same share of both sides, so this ratio keeps the picture, and the LEDs and buttons placed on it
         // in percentages, unstretched.
         let containerHackDummy = $("<div>").attr("id", "dummy").css({"margin-top": `${(BOARD_PICTURE_RATIO * 100).toFixed(2)}%`});
-        let boardContainer =$("<div>").attr("id", "sim_board"); //.css({"position": "absolute", "right": 0, "bottom": 0, "left": 0});
+        // The class gives the picture of this board and the place of its parts.
+        let boardContainer =$("<div>").attr("id", "sim_board").attr("class", "sim_board_" + this.definition.key);
         containerHack.append(containerHackDummy);
         containerHack.append(boardContainer);
 
         $('#db_simulator_pane').append(containerHack);  
-        $('#db_simulator_pane').append('<span id="db_simulator_mute"></span>');
-        $('#db_simulator_mute').attr("class", "fas fa-volume-mute")
+        const parts = this.definition.parts;
+        // Sound on or off: for a board with a buzzer.
+        if (parts.buzzer) {
+            $('#db_simulator_pane').append('<span id="db_simulator_mute"></span>');
+            $('#db_simulator_mute').attr("class", this.muted ? "fas fa-volume-mute" : "fas fa-volume-up");
+        }
 
         let sonar = $('<div id="sim_sonar" class="sim_sonar"></div>');
         let sonarDist = $('<div id="sim_sonar_distance" class="sim_sonar_distance"></div>');
@@ -140,33 +190,40 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
             }
         }
 
-        $('#sim_board').append('<div class="sim_light sim_light_off" id ="sim_light_13"></div>');
-        $('#sim_board').append('<div id="sim_lcds"></div>');
-        $('#sim_board').append('<div id="sim_lights"></div>');
-        $('#sim_board').append('<div id="sim_buttons"></div>');
-        $('#sim_board').append('<div id="sim_button_reset" class="sim_button"></div>');
+        // The parts this board has built in.
+        if (parts.led13) {
+            $('#sim_board').append('<div class="sim_light sim_light_off" id ="sim_light_13"></div>');
+        }
+        if (parts.lcd) {
+            $('#sim_board').append('<div id="sim_lcds"></div>');
+            for (let row = 0; row < parts.lcd.rows; row++) {
+                $('#sim_lcds').append('<div class="sim_lcd" id="sim_lcd_row' + row + '"></div>');
+            }
+        }
+        if (parts.leds.length > 0) {
+            // LED 0 is the one on the right.
+            $('#sim_board').append('<div id="sim_lights"></div>');
+            for (let i = parts.leds.length - 1; i >= 0; i--) {
+                $('#sim_lights').append('<div class="sim_light sim_light_off" id ="sim_light_' + i + '"></div>');
+            }
+        }
+        if (parts.rgbLed) {
+            $('#sim_board').append('<div class="sim_rgb_led sim_rgb_led_off" id="sim_rgb_led"></div>');
+        }
+        if (parts.buttons) {
+            $('#sim_board').append('<div id="sim_buttons"></div>');
+            $('#sim_board').append('<div id="sim_button_reset" class="sim_button"></div>');
 
-        $('#sim_lcds').append('<div class="sim_lcd" id="sim_lcd_row0"></div>');
-        $('#sim_lcds').append('<div class="sim_lcd" id="sim_lcd_row1"></div>');
+            $('#sim_buttons').append('<div id="sim_buttons_top"></div>');
+            $('#sim_buttons').append('<div id="sim_buttons_middle"></div>');
+            $('#sim_buttons').append('<div id="sim_buttons_bottom"></div>');
 
-        $('#sim_lights').append('<div class="sim_light sim_light_off" id ="sim_light_7"></div>');
-        $('#sim_lights').append('<div class="sim_light sim_light_off" id ="sim_light_6"></div>');
-        $('#sim_lights').append('<div class="sim_light sim_light_off" id ="sim_light_5"></div>');
-        $('#sim_lights').append('<div class="sim_light sim_light_off" id ="sim_light_4"></div>');
-        $('#sim_lights').append('<div class="sim_light sim_light_off" id ="sim_light_3"></div>');
-        $('#sim_lights').append('<div class="sim_light sim_light_off" id ="sim_light_2"></div>');
-        $('#sim_lights').append('<div class="sim_light sim_light_off" id ="sim_light_1"></div>');
-        $('#sim_lights').append('<div class="sim_light sim_light_off" id ="sim_light_0"></div>');
-
-        $('#sim_buttons').append('<div id="sim_buttons_top"></div>');
-        $('#sim_buttons').append('<div id="sim_buttons_middle"></div>');
-        $('#sim_buttons').append('<div id="sim_buttons_bottom"></div>');
-
-        $('#sim_buttons_top').append('<div id="sim_button_N" class="sim_button"></div>');
-        $('#sim_buttons_middle').append('<div id="sim_button_W" class="sim_button"></div>');
-        $('#sim_buttons_middle').append('<div id="sim_button_C" class="sim_button"></div>');
-        $('#sim_buttons_middle').append('<div id="sim_button_E" class="sim_button"></div>');
-        $('#sim_buttons_bottom').append('<div id="sim_button_S" class="sim_button"></div>');
+            $('#sim_buttons_top').append('<div id="sim_button_N" class="sim_button"></div>');
+            $('#sim_buttons_middle').append('<div id="sim_button_W" class="sim_button"></div>');
+            $('#sim_buttons_middle').append('<div id="sim_button_C" class="sim_button"></div>');
+            $('#sim_buttons_middle').append('<div id="sim_button_E" class="sim_button"></div>');
+            $('#sim_buttons_bottom').append('<div id="sim_button_S" class="sim_button"></div>');
+        }
 
         // Keep controls hidden until the simulation starts.
         this.updateSonarDisplay();
@@ -339,15 +396,16 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         }
         this.updateSonarDisplay();
 
+        const parts = this.definition.parts;
+
         // Play audio on the buzzer
-        this.updateSound(board.getTonePlaying());
+        this.updateSound(parts.buzzer ? board.getTonePlaying() : 0);
 
         // Update the button view
         for (let i = 0 ; i < 5 ; i++){
-            if (board.getButtonState(i) === 0){
-                document.getElementById(ButtonMap.mapIndexToButtonId(i)).className = "sim_button sim_button_pushed";
-            }else{
-                document.getElementById(ButtonMap.mapIndexToButtonId(i)).className = "sim_button";    
+            const button = document.getElementById(ButtonMap.mapIndexToButtonId(i));
+            if (button) {
+                button.className = board.getButtonState(i) === 0 ? "sim_button sim_button_pushed" : "sim_button";
             }
         }
         
@@ -360,7 +418,7 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         }
         
         // Set the board text on the screen
-        for (var row = 0 ; row < 2 ; ++row){
+        for (var row = 0 ; row < (parts.lcd ? parts.lcd.rows : 0) ; ++row){
             // write new text to lcd screen and replace spaces with &nbsp;
             $("#sim_lcd_row" + row).text(board.getLcdContent(row));
             if(document.getElementById('sim_lcd_row' + row) !== null){
@@ -382,22 +440,12 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         }
         
     
-        // Set leds to right value
-        for (var i = 0; i < 8; i++) {
-            let classValue = "";
-            if (board.getLedState(i) === 0){
-                classValue = "sim_light sim_light_off";
-            }else{
-                classValue = "sim_light sim_light_on";
-            }
-            document.getElementById('sim_light_' + i).className = classValue;
+        // The LEDs: how bright each is, from the share of the time it was on in the last step.
+        for (let i = 0; i < parts.leds.length; i++) {
+            this.showLed(document.getElementById('sim_light_' + i), board.getLedBrightness(i));
         }
-          // Set led 13 to right value
-        if (board.getLedState(8) === 0){
-            document.getElementById('sim_light_13').className = "sim_light sim_light_off";
-        } else{
-            document.getElementById('sim_light_13').className = "sim_light sim_light_on";
-        }
+        this.showLed(document.getElementById('sim_light_13'), board.getLedBrightness(8));
+        this.showRgbLed(board.getRgbLed());
     }
      
 }

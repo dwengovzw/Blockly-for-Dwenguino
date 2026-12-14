@@ -32,7 +32,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | Jan–Mar 2027 | A10 backend (A10.1–A10.4 first) | — | — |
 | Spring–Summer 2027 | A7 Blockly v12 | — | Shut down the old server |
 | Dec 2026–Jan 2027 | A11 projects and saving | — | — |
-| From Dec 2026 | A12 simulator: A12.1 and A12.2 ✅ done (14 December), then the rest of the core (A12.3–A12.6), the breadboard (A12.7–A12.9), the social robot (A12.10) and the gripper (A12.11) | — | — |
+| From Dec 2026 | A12 simulator: A12.1, A12.2 and A12.3 ✅ done (14 December), then the rest of the core (A12.4–A12.6), the breadboard (A12.7–A12.9), the social robot (A12.10) and the gripper (A12.11) | — | — |
 | Later, opportunistic | A8 UI refresh; A9 textual editor | — | — |
 
 > ⚠️ The one exception to "application first": **Window 1 (backups) should be scheduled as soon as possible.**
@@ -54,7 +54,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
 | A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. A10.5 (one way to handle a request) ✅ done, on `develop`. A10.6 (request bodies) ✅ done, on `develop`. A10.7 (one OAuth flow) ✅ done in code, on `develop`; logging in with all three providers still has to be tried on staging. A10.8 (event names) ✅ one list, on `develop`; whether logs carry the user is still the research team's decision, until then they stay anonymous. A10.9 (type checker) ✅ `noImplicitAny` on, on `develop`; `strict` is a later step. A10.10 (Express 5) ✅ done, on `develop`. A10.11 (server packages only in the image) ✅ done, on `develop`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | A11 Projects and saving | Audited 13 December. A11.1 (save bugs that need no design choice) ✅ done, on `develop`. A11.2 (the project's name, status and menu in the header) ✅ done, on `develop`. A11.3 (one draft per window, kept 30 days) ✅ done, on `develop`. A11.4 (two windows on one project cannot overwrite each other unnoticed) ✅ done, on `develop`. A11.5 (scenario settings saved, the project as one file) ✅ done, on `develop`. **A11 is complete.** |
-| A12 Simulator | Audited 14 December; the design decisions are taken (engine, time, boards, scenarios, breadboard, parts, gripper, order). A12.1 (the bugs that need no design choice) ✅ done, on `develop`; not yet on `unified`. The robot design that a page reload emptied no longer keeps `develop` from going to `unified`. A12.2 (the new runner, JS-Interpreter in place of `debugjs`, and the CSP without `'unsafe-eval'`) ✅ done, on `develop`. A12.3 and later not started. |
+| A12 Simulator | Audited 14 December; the design decisions are taken (engine, time, boards, scenarios, breadboard, parts, gripper, order). A12.1 (the bugs that need no design choice) ✅ done, on `develop`; not yet on `unified`. The robot design that a page reload emptied no longer keeps `develop` from going to `unified`. A12.2 (the new runner, JS-Interpreter in place of `debugjs`, and the CSP without `'unsafe-eval'`) ✅ done, on `develop`. A12.3 (the board model: one pin table, the selected board simulated and drawn, notes) ✅ done, on `develop`. A12.4 and later not started. |
 | B1 | ✅ Done, on `develop`: `.github/workflows/ci.yml`. The first run on GitHub (13 December) passed in under 2 minutes. Not yet on `unified`. Jenkins is unchanged (see "Jenkins and GitHub Actions side by side" in Part B). |
 | B2 | ✅ Done, on `develop`: `.github/workflows/image.yml`. The first run on GitHub (13 December) built the image, passed the smoke test with compiling and pushed `ghcr.io/dwengovzw/blockly:develop` (private) in 7 minutes. Not yet on `unified`, so no `:prod` image and no weekly rebuild yet. Open: a rule for removing old `:sha-` tags; and the layer cache: the first build with a changed `package-lock.json` (14 December) reused no layer at all, also not the unchanged system and toolchain layers (build 4 minutes instead of seconds, and the server downloads the whole image again). |
 | B3 | ✅ Active since 14 December: `.github/dependabot.yml` is on `unified` (GitHub reads it only there) and on `develop`; the job in `ci.yml` merges the tooling updates. **The first round:** the tooling update (#254, 11 packages, only the lock file) passed CI, was merged by the job, and the job started the image build; the staging site ran it 10 minutes after the merge. The other updates were left open for review, as intended: the browser group, the server group and three major updates (one of them fails at `npm ci`). |
@@ -1195,6 +1195,21 @@ the compressed file is twice as slow), against about 5 µs on the real Dwenguino
   slower than the clock and the simulator says so. The result of a program is the same on every computer. A
   loop that is used as a wait takes ten times longer than on the board.
 
+**Decided for A12.3 (14 December).** On the real boards several names are one pin: servo connectors 3 to 6 are
+the pins of the N, E, S and W buttons, RGB LED 3 has the sonar pins, RGB LED 2 shares a pin with the sound
+sensor, and LED 13 is D13. The model keeps pins as they are on the board; a name is an alias.
+- **One pin used for two things at once:** the run goes on and the last value written counts. A note names the
+  pin and both uses.
+- **An LCD row that does not exist:** as on the board, the text goes on the last row and the run goes on, with a
+  note. This replaces the stop of A12.1; the exercise `Workshop1/name_on_lcd.xml` then runs as on the board.
+- **Pictures:** plain drawings of the Dwenguino V3 and of the Halberd, made in this step in the style of the
+  present one. They are placeholders that better art can replace without a change in the code.
+- **Built-in parts**, read from the boards' cores. Dwenguino V3: as the classic board (8 LEDs, LED 13, LCD,
+  5 buttons, buzzer, 2 motors, 2 servo connectors), at 3.3 V, analog values 0 to 4095. Halberd: one RGB LED and
+  four servo connectors; every LED name lights its one LED.
+- **A part the selected board does not have** (the LCD on a Halberd): nothing shows, as on the board, the run
+  goes on and a note names the part.
+
 **Tasks**
 
 | # | Task | Where | Done when |
@@ -1291,6 +1306,62 @@ the compressed file is twice as slow), against about 5 µs on the real Dwenguino
 >   example programs), and 63 checks in the browser on the development and the production build: the 29 of
 >   A12.1 again, the 10 of the social robot again, and 24 new ones for this step.
 
+> **A12.3 done** (on `develop`).
+> - **One pin table**, in `shared/types/board_pins.ts`: per board the pin names, what each pin can do, which
+>   names are one pin, the voltage, the highest analog value and the built-in parts. The pin block reads it (the
+>   Blockly bundle sets it as the global `DwenguinoBoardPins`), and the simulator imports it. The tables in
+>   `BoardState` and in `generators/arduino.js` are gone. A test reads the header files of the three cores and
+>   checks that two names are one pin in the table exactly when the core gives them one number.
+> - **The board model** (`simulation/board_state.ts`, TypeScript). A pin is a pin of the real board: SW_N and
+>   SERVO_6 are both D16 on the Dwenguino, and D13 on the Halberd is another pin than on the Dwenguino. A pin
+>   holds what the program puts on it (a level, a PWM value, a servo signal, a tone, data) and what a part
+>   puts on it (a button, a sensor); a read gives the one that was set last. A part sees only its kind of
+>   signal: a servo does not move on a level. The LCD, the motors and a sonar are on no pin of their own and
+>   keep their state in the model; the motors and the pen of the drawing robot moved off the pins.
+>   A pin has no mode: the model writes down what the program used each pin for in this run.
+> - **The selected board is simulated.** A change of the board stops a run and shows the scenario again with
+>   that board. The Dwenguino V3 has the parts of the Dwenguino, and PWM on every GPIO. The Halberd has one RGB
+>   LED and four servo connectors; every LED name is the green of its LED.
+> - **Notes** (they never stop a run; each once per run, at most 12): one pin used for two things at once, with
+>   the pin and both uses; a text for an LCD row that does not exist, which is written on the last row as on
+>   the board; an LCD or a motor block on a board without that part; a pin the board does not have. The notes
+>   are listed under the buttons, next to the note for slow motion. The stop for LCD row 2 of A12.1 is gone.
+> - **The picture** of the board is built from its parts. The V3 and the Halberd have a plain drawing
+>   (`img/board/dwenguino_v3.svg`, `halberd.svg`) of the same shape as the picture of the Dwenguino; a better
+>   picture can replace a file without a change in the code.
+> - **An LED is as bright as the share of the time its pin was high** in the last step of the scenario, and a
+>   PWM value shows as that share. An LED in a loop without a wait is dim and no longer flickers. When the run
+>   stands still (a pause, a step, the end) the LEDs show the level of that moment.
+> - **Sound:** one audio context for the page, made when a sound is first asked for. The board picture and the
+>   buzzer part of the social robot use it. (Blockly makes three of its own for its click sounds.)
+> - **Pins in the generated JavaScript** are the names, as words: `digitalWrite(LED0, 1)`. A word is the old
+>   number of the pin when it had one and else the name as a text, and the board reads both as the name. So a
+>   program can still count with pins (a loop from LED0 to LED7), and a pin from a number block or an old
+>   number still works. A variable cannot take the name of a pin. Four generators put the pin between quotes,
+>   which broke a pin from a variable; they no longer do. 33 JavaScript snapshots changed and were reviewed; no
+>   C++ snapshot changed.
+> - **Choices made while building** (not asked before; easy to change):
+>   - Two uses of one pin are "two things at once" with one exception: a program may read back a pin it writes
+>     (to toggle an LED), as long as no part puts a value on that pin.
+>   - `analogWrite` on a pin without PWM gives low below 128 and high from 128 on, as the boards' cores do.
+>   - A tone plays on the pin it is given; the buzzer of the board sounds for the pin BUZZER only.
+>   - A part of the social robot that senses something puts its value on its pin at the start of a run too, not
+>     only when it changes.
+>   - The riding robot does not drive on a Halberd (no motors), with a note.
+> - **Not in this step:** the voltage and the highest analog value are in the table and are not used yet (the
+>   breadboard, A12.7 and A12.8). The servo connectors of the Halberd are drawn and are not parts that move.
+>   The conveyor and the plotter got only what the new model needs (A12.6 decides on them). The new texts are
+>   in Dutch and English only.
+> - **Seen, not changed:** the banner that says the simulation stops when the program is changed lies over the
+>   list of block categories. Its layout is older than A12; A12.5 (the controls bar) is the place for it.
+> - **Checked:** 625 unit tests of the frontend (89 new), among them the board model (37), the runner with the
+>   board and its notes (32), the functions a program calls (16), the picture of each board (15), the parts of
+>   the social robot on the model (13), every example program on each of the three boards, and for every block
+>   of the toolboxes that the simulator has the functions it calls. In the browser, on the development and
+>   the production build: 27 new checks (the three pictures, the notes, a board change during a run, PWM per
+>   board, a dim LED, counting with pins, one audio context, the social robot), the 23 of A12.1 (LCD row 2 is
+>   now a note), the 24 of A12.2 and the 10 of the social robot.
+
 The breadboard (A12.7 to A12.9) is about half of the work of A12. A12.2 to A12.6 can go to production step by
 step; each of them leaves the simulator working.
 
@@ -1300,7 +1371,7 @@ options explained, and the answer is written under "Decided". Known so far:
 | Step | Question |
 |------|----------|
 | A12.2 | Asked and answered: see "Decided for A12.2". |
-| A12.3 | What the simulator shows when a program uses a pin for two things at once. |
+| A12.3 | Asked and answered: see "Decided for A12.3". |
 | A12.5 | The look of the controls bar and the scenario picker, from a mock-up. |
 | A12.6 | The conveyor's blocks also generate C++ for the real conveyor. Do they stay in a toolbox once the scenario is gone? Before the removal: a count of the saved projects that use the conveyor (a read-only query on production, with your approval). |
 | A12.7 | The first set of parts. A breadboard as in real life (holes, rows, rails), a schematic, or both. How a wire is drawn on a touch screen. |
@@ -1310,7 +1381,8 @@ options explained, and the answer is written under "Decided". Known so far:
 | A12.11 | What a pupil programs. `HalberdGripper` is firmware for a gripper that gets its commands over Bluetooth (axes, poses, sensors), so which of it becomes blocks has to be defined first. Which sensor readings the simulation gives. How a grasp is decided: by a rule, or by a physics engine. |
 
 **Needed from you**
-- A12.3: a drawing of the Dwenguino V3 and of the Halberd, and the list of their built-in parts.
+- A12.3: done with plain drawings and the parts as read from the cores. Still welcome: a real picture of the
+  Dwenguino V3 and of the Halberd (2358 x 1887, as `img/board/dwenguino.png`), and a look at the list of parts.
 - A12.11: a 3D model of the gripper with its joints (from the CAD files), and the definition of the gripper blocks.
 
 ## What we are deliberately **not** doing

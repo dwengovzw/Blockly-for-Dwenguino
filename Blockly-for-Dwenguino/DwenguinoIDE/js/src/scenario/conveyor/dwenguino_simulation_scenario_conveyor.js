@@ -260,6 +260,11 @@ class DwenguinoSimulationScenarioConveyor extends DwenguinoSimulationScenario {
         this.dwenguinoBoardSimulation.updateScenario(boardState);
     }
 
+    /** The run stands still: the picture of the board shows the board as it is at this moment. */
+    updateBoardDisplay(boardState) {
+        this.dwenguinoBoardSimulation.updateScenarioDisplay(boardState);
+    }
+
     /** 
      * Updates the simulation state
      * This function updates the simulation state using the supplied board state.
@@ -302,7 +307,11 @@ class DwenguinoSimulationScenarioConveyor extends DwenguinoSimulationScenario {
             this.state.sensors[i].g = sensorData[i].g;
             this.state.sensors[i].b = sensorData[i].b;
     
-            boardState.setIoPinState(this.buttonPins[i], !this.state.buttons[i].pressed);
+            // A button that is not pressed gives a high level; the pin gets it when it changes.
+            const level = this.state.buttons[i].pressed ? 0 : 1;
+            if (boardState.inputOn(this.buttonPins[i]) !== level) {
+                boardState.setInput(this.buttonPins[i], level);
+            }
         }
 
         // the pin-distribution could have changed, so the displayhelper should know

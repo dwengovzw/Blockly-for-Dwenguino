@@ -37,7 +37,6 @@
 
     //  Assemble JavaScript into code variable.
     var code = machine + "sonar(" + value_trig +', ' + value_echo + ')';
-    console.log(code);
     return [code, Blockly.JavaScript.ORDER_NONE];
 };
 

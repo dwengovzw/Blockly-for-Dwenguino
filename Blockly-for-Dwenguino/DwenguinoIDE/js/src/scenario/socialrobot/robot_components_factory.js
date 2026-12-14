@@ -16,12 +16,18 @@ import { SocialRobotButton } from "./components/button.js"
 import { SocialRobotLedMatrix } from "./components/ledmatrix.js"
 import { SocialRobotLedMatrixSegment } from "./components/ledmatrix_segment.js"
 import { SocialRobotBuzzer } from "./components/buzzer.js"
-import BoardState from "../../simulation/board_state.js"
+import { pinOnBoard } from "../../../../../../shared/types/board_pins.ts"
+import { selectedBoardPins } from "../../simulation/selected_board.ts"
 import { usedSlots, chooseFreePins } from "./default_pins.js"
 
-/** The board's pin number for each pin name. */
-const PIN_MAPPING = new BoardState().getPinMapping();
-const slotOf = (pin) => PIN_MAPPING[pin + ""];
+/** The pin of the selected board that a pin name stands for; undefined when the board has no such pin. */
+const slotOf = (pin) => {
+  const slot = pinOnBoard(pin, selectedBoardPins());
+  return slot === null ? undefined : slot;
+};
+
+/** A light that is on for less than this share of the time shows as off. */
+const LIGHT_VISIBLE = 0.02;
 
 export { TypesEnum as TypesEnum, RobotComponentsFactory }
 
@@ -184,6 +190,14 @@ class RobotComponentsFactory {
    * @param {BoardState} dwenguinoState 
    */
   updateScenarioState(dwenguinoState){
+    // A part that senses something puts its value on its pin: when the value changed, and after
+    // a reset of the board, which took it off.
+    const drive = (part, pin) => {
+      if (part.isStateUpdated() || dwenguinoState.inputOn(pin) === null) {
+        dwenguinoState.setInput(pin, part.getState());
+        part._stateUpdated = false;
+      }
+    };
     for(var i = 0; i < this._robot.length; i++){
       let type = this._robot[i].getType();
       let pin = 0;
@@ -191,86 +205,63 @@ class RobotComponentsFactory {
       switch (type) {
         case TypesEnum.SERVO:
           pin = this._robot[i].getPin();
-          if(this._robot[i].getAngle() != dwenguinoState.getIoPinState(pin)){
+          // A servo follows a servo signal only; without one it stays where it is.
+          let angle = dwenguinoState.signalOn(pin, "servo");
+          if(angle !== null && this._robot[i].getAngle() != angle){
             this._robot[i].setPrevAngle(this._robot[i].getAngle());
-            this._robot[i].setAngle(dwenguinoState.getIoPinState(pin));
+            this._robot[i].setAngle(angle);
           }
           break;
         case TypesEnum.CONTINUOUSSERVO:
           pin = this._robot[i].getPin();
-          if(this._robot[i].getSpeed() != dwenguinoState.getIoPinState(pin)){
+          // Without a servo signal it stands still.
+          let speed = Number(dwenguinoState.signalOn(pin, "servo")) || 0;
+          if(this._robot[i].getSpeed() != speed){
             this._robot[i].setPrevSpeed(this._robot[i].getSpeed());
-            this._robot[i].setSpeed(dwenguinoState.getIoPinState(pin));
+            this._robot[i].setSpeed(speed);
           }
           this._robot[i].startInnerLoop();
           break;
         case TypesEnum.LED:
           pin = this._robot[i].getPin();
-          this._robot[i].setState(dwenguinoState.getIoPinState(pin));  
+          this._robot[i].setState(dwenguinoState.brightness(pin) > LIGHT_VISIBLE ? 1 : 0);
           break;
         case TypesEnum.RGBLED:
           let redPin = this._robot[i].getPin(SocialRobotRgbLed.pinNames.redPin);
           let greenPin = this._robot[i].getPin(SocialRobotRgbLed.pinNames.greenPin); 
           let bluePin = this._robot[i].getPin(SocialRobotRgbLed.pinNames.bluePin);
-          state = [dwenguinoState.getIoPinState(redPin), dwenguinoState.getIoPinState(greenPin), dwenguinoState.getIoPinState(bluePin)];
+          // From 0 to 255 for each colour: a pin that is high is fully on.
+          state = [redPin, greenPin, bluePin].map((colourPin) => Math.round(255 * dwenguinoState.brightness(colourPin)));
           this._robot[i].setState(state);
           break;
         case TypesEnum.LEDMATRIX:
           let dataPin = this._robot[i].getDataPin();
-          state = dwenguinoState.getIoPinState(dataPin);
+          state = dwenguinoState.signalOn(dataPin, "data") || 0;
           this._robot[i].setState(state);
           break;
         case TypesEnum.LEDMATRIXSEGMENT:
           let segmentDataPin = this._robot[i].getDataPin();
-          state = dwenguinoState.getIoPinState(segmentDataPin);
+          state = dwenguinoState.signalOn(segmentDataPin, "data") || 0;
           this._robot[i].setState(state);
           break;
         case TypesEnum.TOUCH:
-          pin = this._robot[i].getPin();
-          if(this._robot[i].isStateUpdated()){
-            dwenguinoState.setIoPinState(pin, this._robot[i].getState());
-            this._robot[i]._stateUpdated = false;
-          }
-          break;
         case TypesEnum.BUTTON:
-          pin = this._robot[i].getPin();
-          if(this._robot[i].isStateUpdated()){
-            dwenguinoState.setIoPinState(pin, this._robot[i].getState());
-            this._robot[i]._stateUpdated = false;
-          }
-          break;
         case TypesEnum.PIR:
-          pin = this._robot[i].getPin();
-          if(this._robot[i].isStateUpdated()){
-            dwenguinoState.setIoPinState(pin, this._robot[i].getState());
-            this._robot[i]._stateUpdated = false;
-          }
+        case TypesEnum.LIGHT:
+          drive(this._robot[i], this._robot[i].getPin());
           break;
         case TypesEnum.SONAR:
+          // A sonar is no value on a pin: the board keeps its distance for the sonar block.
           let echoPin = this._robot[i].getPin(SocialRobotSonar.pinNames.echoPin);
           let triggerPin = this._robot[i].getPin(SocialRobotSonar.pinNames.triggerPin);
-          if(this._robot[i].isStateUpdated()){
-            dwenguinoState.setIoPinState(echoPin, this._robot[i].getState());
-            dwenguinoState.setIoPinState(triggerPin, this._robot[i].getState());
-            this._robot[i]._stateUpdated = false;
-          }
+          dwenguinoState.setSonarDistance(triggerPin, echoPin, Number(this._robot[i].getState()) || 0);
+          this._robot[i]._stateUpdated = false;
           break;
         case TypesEnum.LCD:
           this._robot[i].setState(dwenguinoState.getLcdContent(0), dwenguinoState.getLcdContent(1));
           break;
         case TypesEnum.SOUND:
-          pin = this._robot[i].getPin(SocialRobotSoundSensor.pinNames.digitalPin);
-          if(this._robot[i].isStateUpdated()){
-            dwenguinoState.setIoPinState(pin, this._robot[i].getState());
-            this._robot[i]._stateUpdated = false;
-          }
-          break;
-        case TypesEnum.LIGHT:
-          pin = this._robot[i].getPin();
-          if(this._robot[i].isStateUpdated()){
-            dwenguinoState.setIoPinState(pin, this._robot[i].getState());
-            this._robot[i]._stateUpdated = false;
-          }
+          drive(this._robot[i], this._robot[i].getPin(SocialRobotSoundSensor.pinNames.digitalPin));
           break;
         case TypesEnum.BUZZER:
            this._robot[i].setTone(dwenguinoState.getTonePlaying());

@@ -1,4 +1,3 @@
-import ButtonMap from "./button_map.js";
 import DwenguinoSimulationScenarioConveyor from "../scenario/conveyor/dwenguino_simulation_scenario_conveyor.js";
 import PlotterConstants from "../scenario/plotter/plotter_constants.js"
 import { DisplayDataTypesEnum, SocialRobotLedMatrix } from "../scenario/socialrobot/components/ledmatrix.js"
@@ -38,24 +37,54 @@ class SimulationSandbox {
     this.currentScenario = scenario;
   }
 
-  /*
-  * Clears the lcd display.
-  *
-  */
+  /** @returns {boolean} true when the board has an LCD; else the user is told that it has none */
+  _hasLcd() {
+    if (this.boardState.has("lcd")) {
+      return true;
+    }
+    this.boardState.addNote({ id: "missingPart", part: "lcd" });
+    return false;
+  }
+
+  /** @returns {number} 1 for high, on or true; 0 for anything else */
+  _level(state) {
+    return state === "HIGH" || (state !== "LOW" && Number(state)) ? 1 : 0;
+  }
+
+  /** @returns what a part put on a pin, as the number a program compares with */
+  _read(pin) {
+    const value = this.boardState.input(pin);
+    return typeof value === "boolean" ? Number(value) : value;
+  }
+
+  /** Clears the LCD: every row gets spaces. */
   clearLcd() {
-    // clear lcd by writing spaces to it
-    for (var i = 0; i < 2; i++) {
+    if (!this._hasLcd()) {
+      return;
+    }
+    for (let i = 0; i < this.boardState.lcdRows; i++) {
       this.writeLcd(" ".repeat(16), i, 0);
     }
   }
 
-  /*
-  * Writes text to the lcd on the given row starting fro position column
-  * @param {string} text: text to write
-  * @param {int} row: 0 or 1 addresses the row
-  * @param {int} column: 0-15: the start position on the given row
-  */
+  /**
+   * Writes text on the LCD, on the given row and from the given column on.
+   * @param {string} text - the text to write
+   * @param {number} row - 0 or 1. As in the board's library, a row that does not exist is the
+   *   last row; the user is told.
+   * @param {number} column - 0 to 15: where the text starts on the row
+   */
   writeLcd(text, row, column) {
+    if (!this._hasLcd()) {
+      return;
+    }
+    const rows = this.boardState.lcdRows;
+    row = Number(row);
+    if (!(row >= 0 && row < rows)) {
+      this.boardState.addNote({ id: "lcdRow", row: row, rows: rows });
+      row = rows - 1;
+    }
+    text = String(text);
     // Turn on lcd backlight
     this.boardState.setBacklight(1);
     // replace text in current content (if text is hello and then a is written this gives aello)
@@ -73,59 +102,48 @@ class SimulationSandbox {
 
   }
 
-  /*
-  * Write value 'HIGH' or 'LOW' to a pin, used to turn light on and off
-  * @param {int} pinNumber: 13 or 32-39 adresses a light
-  * @param {string} state: 'HIGH' to trun light on or 'LOW' to turn light off
-  */
-  digitalWrite(pinNumber, state) {
-    this.boardState.setIoPinState(pinNumber, state);
-    // turns light on or off
-    var pin = Number(pinNumber);
+  /**
+   * Makes a pin high or low.
+   * @param {string} pin - the name of the pin, such as D13, LED3 or SW_N
+   * @param {number} state - 1 for high, 0 for low
+   */
+  digitalWrite(pin, state) {
+    this.boardState.output(pin, "level", this._level(state));
   }
 
-  analogWrite(pinName, state) {
-    if(this.boardState.isPWMPin(pinName)){
-      this.boardState.setIoPinState(pinName, state);
+  /**
+   * Puts a value between off and on on a pin. A pin without PWM is low below 128 and high from
+   * 128 on, as on the board.
+   * @param {string} pin - the name of the pin
+   * @param {number} value - 0 to 255
+   */
+  analogWrite(pin, value) {
+    value = Math.max(0, Math.min(255, Number(value) || 0));
+    if (this.boardState.isPWMPin(pin)) {
+      this.boardState.output(pin, "pwm", value);
     } else {
-      this.boardState.setAnalogIoPinState(pinName, state);
+      this.boardState.output(pin, "level", value >= 128 ? 1 : 0);
     }
   }
 
-
-  /*
-  * Reads the value of the given pin, used to know the value of a button
-  * @param {string} id of the button "SW_N","SW_W,SW_C","SW_E" or "SW_S"
-  * @returns {int} 1 if not pressed, 0 if pressed
-  */
+  /**
+   * Reads a pin.
+   * @param {string} pin - the name of the pin; for a button SW_N, SW_E, SW_S, SW_W or SW_C
+   * @returns {number} for a button: 1 when it is not pressed, 0 when it is pressed
+   */
   digitalRead(pin) {
-    // read value from buttons
-    /*if (pin.startsWith("SW_")) {
-      let pinIndex = ButtonMap.mapButtonPinNameToIndex(pin);
-      return this.boardState.getButtonState(pinIndex);
-    }*/
-
-    // Return the value that is set to the leds
-    /*pin = Number(pin);
-    if ((pin >= 32 && pin <= 39) || pin === 13) {
-      if (pin >= 32 && pin <= 39) {
-        pin -= 32;
-      }
-      return this.boardState.getLedState(pin);
-    } else {*/
-      return this.boardState.getIoPinState(pin);
-    //}
+    return this._read(pin);
   }
 
-  // TODO: implement this when the time is right :p
-  analogRead(pinName) {
-    return this.boardState.getAnalogIoPinState(pinName);
+  /** Reads the value a part puts on a pin. */
+  analogRead(pin) {
+    return this._read(pin);
   }
 
-  /*
-  * Changes the state of all eight lights
-  * @param {String} bin "0b00000000" to turn all lights off, "0b11111111" to turn all lights on
-  */
+  /**
+   * Sets the eight LEDs at once.
+   * @param {number} bin - one bit per LED: 0b00000001 turns LED 0 on, 0b11111111 all of them
+   */
   setLeds(bin) {
     //Convert number to binary string
     bin = bin.toString(2);
@@ -141,145 +159,94 @@ class SimulationSandbox {
     }
     for (var i = 0; i < Math.min(bin.length, 8); i++) {
       this.boardState.setLedState(7-(diff + i), parseInt(bin[i]))
-      //this.digitalWrite(39 - (diff + i), bin[i]);
-    }
-  }
-
-  /*
-  * Turns the buzzer to a given frequancy
-  * @param {string} id of the pin "BUZZER"
-  * @param {int} frequency of the wanted sound
-  */
-  tone(pin, frequency) {
-    if (pin !== "BUZZER" && this.boardState.getPinMapping()["BUZZER"] !== pin) {
-      return;
-    }
-    this.boardState.setTonePlaying(frequency);
-  }
-
-  /*
-  * Stops the buzzer
-  * @param {string} id of the pin "BUZZER"
-  */
-  noTone(pin) {
-    if (pin === "BUZZER" || this.boardState.getPinMapping()["BUZZER"] === pin) {
-      // stop tone
-      this.boardState.setTonePlaying(0);
-    }
-  }
-
-  /*
-  * Sets the servo to a given angle
-  * @param {int} channel id of servo 1 or 2
-  * @param {int} angle between 0 and 180
-  */
-  servo(channel, angle) {
-    //set angle
-    if (angle > 180) {
-      angle = 180;
-    }
-    if (angle < 0) {
-      angle = 0;
-    }
-
-    let pin = channel + 35;
-
-    if (angle !== this.boardState.getServoAngle(channel)) {
-      this.boardState.setServoAngle(channel, angle);
-      this.boardState.setIoPinState(pin, angle); // for completion also save the angle on the corresponding pin
     }
   }
 
   /**
-   * Sets the (extra) servo on the given pin to a given angle
-   * @param {int} pin 
-   * @param {int} angle 
+   * Plays a tone on a pin; the board's buzzer is on the pin BUZZER.
+   * @param {string} pin - the name of the pin
+   * @param {number} frequency - in Hz
+   */
+  tone(pin, frequency) {
+    this.boardState.output(pin, "tone", Number(frequency) || 0);
+  }
+
+  /** Stops the tone on a pin. */
+  noTone(pin) {
+    this.boardState.output(pin, "tone", 0);
+  }
+
+  /**
+   * Sets the servo on a servo connector of the board to an angle.
+   * @param {number} channel - the connector: 1 or 2
+   * @param {number} angle - between 0 and 180
+   */
+  servo(channel, angle) {
+    this.boardState.setServoAngle(channel, Math.max(0, Math.min(180, angle)));
+  }
+
+  /**
+   * Sets the servo on the given pin to an angle.
+   * @param {string} pin - the name of the pin
+   * @param {number} angle
    */
   servoWithPin(pin, angle) {
-    if (angle !== this.boardState.getIoPinState(pin)) {
-      this.boardState.setIoPinState(pin, angle);
-    }
+    this.boardState.output(pin, "servo", angle);
   }
 
   /**
-   * Sets the (extra) servo on the given pin to a given speed
-   * @param {int} pin 
-   * @param {int} speed 
+   * Sets the continuous servo on the given pin to a speed.
+   * @param {string} pin - the name of the pin
+   * @param {number} speed
    */
-   continuousServoWithPin(pin, speed) {
-    if (speed !== this.boardState.getIoPinState(pin)) {
-      this.boardState.setIoPinState(pin, speed);
-    }
+  continuousServoWithPin(pin, speed) {
+    this.boardState.output(pin, "servo", speed);
   }
 
-
-  /*
-  * Turn a motor on at given speed
-  * @param {int} channel id of motor 1 or 2
-  * @param {int} speed between 0 and 255
-  */
+  /**
+   * Turns a motor at a speed.
+   * @param {number} channel - motor 1 or 2
+   * @param {number} speed - between -255 and 255
+   */
   startDcMotor(channel, speed) {
-
-    //set angle
-    if (speed > 255) {
-      speed = 255;
-    }
-    if (speed < -255) {
-      speed = -255;
-    }
-
-    // change view of motor
-    if (speed === this.boardState.getMotorSpeed(channel)) {
-      return;
-    }
-    this.boardState.setMotorSpeed(channel, speed);
-
-  }
-
-
-  /*
-  * Returns the distance between the sonar and the wall
-  * @param {int} trigPin 11
-  * @param {int} echoPin 12
-  * @returns {int} distance in cm
-  */
-  sonar(trigPin, echoPin) {
-    //return Math.round(this.boardState.getSonarDistance());
-    return Math.round(this.boardState.getSonarDistance(trigPin, echoPin));
+    this.boardState.setMotorSpeed(channel, Math.max(-255, Math.min(255, speed)));
   }
 
   /**
-   * Returns the state of PIR sensor if it was added to the scenario. Otherwise it returns a low signal by default.
-   * Displays the pin number that is used by the PIR sensor as output.
-   * 
-   * 
-   * @param {int} trigPin 
+   * The distance a sonar measures.
+   * @param {string} trigPin - the name of the pin of its trigger
+   * @param {string} echoPin - the name of the pin of its echo
+   * @returns {number} the distance in cm
    */
+  sonar(trigPin, echoPin) {
+    return Math.round(this.boardState.sonar(trigPin, echoPin));
+  }
+
+  /** What a PIR sensor on this pin gives; 0 without one. */
   pir(trigPin) {
-    //invert state (low = pressed)
-    return this.boardState.getIoPinState(trigPin);
+    return this._read(trigPin);
   }
 
   soundSensor(pin){
-    return this.boardState.getIoPinState(pin);
+    return this._read(pin);
   }
 
   touchSensor(pin){
-    return this.boardState.getIoPinState(pin);
+    return this._read(pin);
   }
 
   lightSensor(pin){
-    return this.boardState.getIoPinState(pin);
+    return this._read(pin);
   }
 
   readButton(pin){
-    return this.boardState.getIoPinState(pin);
+    return this._read(pin);
   }
 
   /**
-   * 
-   * @param {Array<String>} pins - an array with 3 pins for an RGB LED 
-   * @param {Array<int>} rgbColor - an array with 3 integers between 0 and 255
+   * Sets the colour of an RGB LED.
+   * @param {Array<string>} pins - the names of its three pins: red, green, blue
+   * @param {Array<number>} rgbColor - three values between 0 and 255
    */
   rgbLed(pins,rgbColor){
     this.analogWrite(pins[0], rgbColor[0]);
@@ -293,7 +260,7 @@ class SimulationSandbox {
       "dataType" : DisplayDataTypesEnum.SEGMENT,
       "data" : data
     };
-    this.boardState.setIoPinState(2, dataObject);
+    this.boardState.output("MATRIX_1_D", "data", dataObject);
   }
 
   clearLedmatrixDisplaySegment(segment){
@@ -301,7 +268,7 @@ class SimulationSandbox {
       "dataType" : DisplayDataTypesEnum.SEGMENT,
       "data" : [segment, SocialRobotLedMatrix.getEmptyLedMatrix()[0]]
     };
-    this.boardState.setIoPinState(2, dataObject);
+    this.boardState.output("MATRIX_1_D", "data", dataObject);
   }
 
   clearLedmatrixDisplay(){
@@ -309,16 +276,15 @@ class SimulationSandbox {
       "dataType" : DisplayDataTypesEnum.DISPLAY,
       "data" : SocialRobotLedMatrix.getEmptyLedMatrix()
     };
-    this.boardState.setIoPinState(2, dataObject);
+    this.boardState.output("MATRIX_1_D", "data", dataObject);
   }
 
   stepmotorQueue = [];
   servoAngleQueue = [];
   colorQueue = [];
-  stepperPins = [33, 34];
-  penPositionPins = [36, 37];
-  colorPin = 35;
-  stylusPosPin =38;
+  // The drawing robot's motors and pen are on no pin of the board: the board keeps their values by name.
+  stepperKeys = ["stepper0", "stepper1"];
+  penPositionKeys = ["penX", "penY"];
   drawingActive = false;
 
   /**
@@ -328,7 +294,11 @@ class SimulationSandbox {
    */
   stepperMotorStep(channel, direction) {
     let step = (direction > 0) ? 1 : -1;
-    this.boardState.setIoPinState(channel, this.boardState.getIoPinState(channel) + step);
+    // The block names the motors 33 and 34.
+    const key = this.stepperKeys[Number(channel) - 33];
+    if (key) {
+      this.boardState.setScenarioValue(key, this.boardState.getScenarioValue(key) + step);
+    }
   }
 
   stepMotorSteps(channel, steps) {
@@ -340,14 +310,11 @@ class SimulationSandbox {
   stepMotorsTo(increments) {
     let newPosition  = [0, 0];
     for (let i = 0 ; i < newPosition.length ; ++i){
-      newPosition[i] = this.boardState.getIoPinState(this.penPositionPins[i]) + increments[i];
+      newPosition[i] = this.boardState.getScenarioValue(this.penPositionKeys[i]) + increments[i];
     }
     let steps = this.coordinatesToSteps(newPosition);
     for (let i = 0; i < steps.length; ++i) {
-      this.boardState.setIoPinState(
-        this.stepperPins[i],
-        steps[i]
-      );
+      this.boardState.setScenarioValue(this.stepperKeys[i], steps[i]);
     }
   }
 
@@ -382,7 +349,7 @@ class SimulationSandbox {
     // Find the starting position
     let currentPosition  = [0, 0];
     for (let i = 0 ; i < currentPosition.length ; ++i){
-      currentPosition[i] = this.boardState.getIoPinState(this.penPositionPins[i]);
+      currentPosition[i] = this.boardState.getScenarioValue(this.penPositionKeys[i]);
     }
     var pStart = currentPosition;
 
@@ -409,17 +376,17 @@ class SimulationSandbox {
 
 
   drawRobotLowerStylus() {
-    this.boardState.setIoPinState(this.stylusPosPin, 0);
+    this.boardState.setScenarioValue("stylus", 0);
 
   };
 
   drawRobotLiftStylus() {
-    this.boardState.setIoPinState(this.stylusPosPin, 90);
+    this.boardState.setScenarioValue("stylus", 90);
 
   };
 
   changeColor(color) {
-    this.boardState.setIoPinState(this.colorPin, color);
+    this.boardState.setScenarioValue("color", color);
 
   };
 
@@ -466,7 +433,7 @@ class SimulationSandbox {
    * @param {Integer} pin 
    */
   readButtonValue(pin) {
-    return this.boardState.getIoPinState(pin);
+    return this._read(pin);
   };
 
 

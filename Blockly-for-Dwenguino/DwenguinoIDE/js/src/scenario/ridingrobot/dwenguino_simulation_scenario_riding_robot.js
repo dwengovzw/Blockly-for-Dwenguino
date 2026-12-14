@@ -158,6 +158,11 @@ class DwenguinoSimulationScenarioRidingRobot extends DwenguinoSimulationScenario
         this.dwenguinoBoardSimulation.updateScenario(boardState);
     }
 
+    /** The run stands still: the picture of the board shows the board as it is at this moment. */
+    updateBoardDisplay(boardState) {
+        this.dwenguinoBoardSimulation.updateScenarioDisplay(boardState);
+    }
+
     /** 
      * Updates the simulation state
      * This function updates the simulation state using the supplied board state.

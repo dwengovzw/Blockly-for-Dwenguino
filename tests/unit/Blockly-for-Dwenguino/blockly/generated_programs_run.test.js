@@ -11,7 +11,7 @@ import path from "path";
 import { loadBlockly, REPO } from "./load_blockly.js";
 import { ProgramRunner, ProgramSyntaxError } from "../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/program_runner.ts";
 import { generateProgram } from "../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/program_code.ts";
-import BoardState from "../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/board_state.js";
+import BoardState from "../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/board_state.ts";
 import SimulationSandbox from "../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/simulation_sandbox.js";
 
 function xmlFiles(folder) {
@@ -40,12 +40,16 @@ const PROGRAMS = [
 const NOT_COMPLETE = ["tests/integration/frontend/test_block_programs/leds_loop_test.xml"];
 
 /**
- * Programs that the simulator stops with a message. The exercise writes to LCD row 2; the board has
- * rows 0 and 1. (The real board writes such a text on its last row; see the note with A12.2 in the plan.)
+ * What the board has to say about a program on the Dwenguino (REFACTORING_PLAN.md, A12.3); a
+ * program that is not listed gets no note. The exercise writes to LCD row 2 and the board has rows
+ * 0 and 1: the text is on the last row, as on the real board.
  */
-const STOPS_WITH = {
-    "Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/name_on_lcd.xml": BoardState.errors.lcdRow,
+const NOTES = {
+    "Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/name_on_lcd.xml": [{ id: "lcdRow", row: 2, rows: 2 }],
 };
+
+const BOARDS = ["dwenguino", "dwenguino_v3", "halberd"];
+const TOOLBOXES = xmlFiles("Blockly-for-Dwenguino/DwenguinoIDE/levels");
 
 await loadBlockly();
 
@@ -58,7 +62,7 @@ beforeEach(() => {
 function runnerFor(board) {
     return new ProgramRunner({
         functions: new SimulationSandbox(board).programFunctions(),
-        constants: board.getPinMapping(),
+        constants: BoardState.pinConstants(),
         scenarioStep() {},
         now: () => 0,
     });
@@ -71,14 +75,16 @@ describe("the example programs in the simulator's interpreter", () => {
 
     test.each(PROGRAMS.filter((file) => !NOT_COMPLETE.includes(file)))("%s runs", (file) => {
         Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(fs.readFileSync(path.join(REPO, file), "utf8")), workspace);
-        const runner = runnerFor(new BoardState());
+        const board = new BoardState("dwenguino");
+        const runner = runnerFor(board);
         runner.load(generateProgram(workspace));
 
         // In real time: two seconds of the program.
         for (let t = 0; t < 2000 && !runner.ended; t += 16) {
             runner.frame(16, "realtime");
         }
-        expect(runner.error?.message ?? null).toBe(STOPS_WITH[file] ?? null);
+        expect(runner.error?.message ?? null).toBe(null);
+        expect(board.getNotes()).toEqual(NOTES[file] ?? []);
 
         // Block by block: every block the program comes to is a block of the workspace.
         runner.load(generateProgram(workspace));
@@ -92,11 +98,48 @@ describe("the example programs in the simulator's interpreter", () => {
                 seen.add(runner.currentBlock);
             }
         }
-        expect(runner.error?.message ?? null).toBe(STOPS_WITH[file] ?? null);
+        expect(runner.error?.message ?? null).toBe(null);
         expect(seen.size).toBeGreaterThan(0);
         for (const id of seen) {
             expect(workspace.getBlockById(id)).not.toBe(null);
         }
+    });
+
+    test.each(BOARDS.filter((key) => key !== "dwenguino"))("every example program runs on the %s board too, without an error", (key) => {
+        for (const file of PROGRAMS.filter((program) => !NOT_COMPLETE.includes(program))) {
+            const programWorkspace = new Blockly.Workspace();
+            Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(fs.readFileSync(path.join(REPO, file), "utf8")), programWorkspace);
+            const board = new BoardState(key);
+            const runner = runnerFor(board);
+            runner.load(generateProgram(programWorkspace));
+            for (let t = 0; t < 1000 && !runner.ended; t += 16) {
+                runner.frame(16, "realtime");
+            }
+            expect([file, runner.error?.message ?? null]).toEqual([file, null]);
+            // What the board lacks is a note, never a stop.
+            for (const note of board.getNotes()) {
+                expect(["lcdRow", "missingPart", "missingPin", "sharedPin"]).toContain(note.id);
+            }
+            programWorkspace.dispose();
+        }
+    });
+
+    test("the Halberd tells what it lacks for the example programs: an LCD and motors", () => {
+        const notes = new Set();
+        for (const file of PROGRAMS.filter((program) => !NOT_COMPLETE.includes(program))) {
+            const programWorkspace = new Blockly.Workspace();
+            Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(fs.readFileSync(path.join(REPO, file), "utf8")), programWorkspace);
+            const board = new BoardState("halberd");
+            const runner = runnerFor(board);
+            runner.load(generateProgram(programWorkspace));
+            for (let t = 0; t < 1000 && !runner.ended; t += 16) {
+                runner.frame(16, "realtime");
+            }
+            board.getNotes().forEach((note) => notes.add(JSON.stringify(note)));
+            programWorkspace.dispose();
+        }
+        expect(notes).toContain(JSON.stringify({ id: "missingPart", part: "lcd" }));
+        expect(notes).toContain(JSON.stringify({ id: "missingPart", part: "motors" }));
     });
 
     test.each(NOT_COMPLETE)("%s is refused, and the block with the empty input is named", (file) => {
@@ -115,5 +158,75 @@ describe("the example programs in the simulator's interpreter", () => {
         Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(fs.readFileSync(path.join(REPO, PROGRAMS[0]), "utf8")), workspace);
         expect(generateProgram(workspace)).toContain("highlightBlock(");
         expect(Blockly.JavaScript.workspaceToCode(workspace)).not.toContain("highlightBlock(");
+    });
+});
+
+/**
+ * Every function a block of the toolboxes calls in the simulator exists, and every pin it names
+ * is a pin of a board: a block the generator and the simulator disagree on would stop a program.
+ */
+describe("the blocks of the toolboxes in the simulator", () => {
+    const functions = new SimulationSandbox(new BoardState()).programFunctions();
+    const constants = BoardState.pinConstants();
+
+    /** The JavaScript of every block the toolboxes offer, with the name of its toolbox and type. */
+    function blockCodes() {
+        const codes = [];
+        const seen = new Set();
+        for (const file of TOOLBOXES) {
+            const dom = new DOMParser().parseFromString(`<toolbox>${fs.readFileSync(path.join(REPO, file), "utf8")}</toolbox>`, "text/xml");
+            if (dom.querySelector("parsererror")) {
+                continue; // old toolbox files the IDE never loads
+            }
+            for (const element of dom.querySelectorAll("category > block")) {
+                const type = element.getAttribute("type");
+                const xml = new XMLSerializer().serializeToString(element).replace(/ xmlns="[^"]*"/g, "");
+                if (seen.has(xml) || !Blockly.Blocks[type] || typeof Blockly.JavaScript.forBlock[type] !== "function") {
+                    continue;
+                }
+                seen.add(xml);
+                const blockWorkspace = new Blockly.Workspace();
+                try {
+                    const block = Blockly.Xml.domToBlock(Blockly.utils.xml.textToDom(xml), blockWorkspace);
+                    Blockly.JavaScript.init(blockWorkspace);
+                    const result = Blockly.JavaScript.forBlock[type].call(block, block, Blockly.JavaScript);
+                    const code = Array.isArray(result) ? result[0] : result;
+                    codes.push([`${path.basename(file)} ${type}`, Blockly.JavaScript.finish(String(code ?? ""))]);
+                } catch (e) {
+                    // a block that cannot be made or generated alone is in the generator snapshots as such
+                } finally {
+                    blockWorkspace.dispose();
+                }
+            }
+        }
+        return codes;
+    }
+
+    test("call only functions the simulator has", () => {
+        const codes = blockCodes();
+        expect(codes.length).toBeGreaterThan(100);
+        const missing = new Set();
+        for (const [name, code] of codes) {
+            for (const match of code.matchAll(/DwenguinoSimulation\.(\w+)\(/g)) {
+                // The wait is the runner's own (program_runner.ts).
+                if (match[1] !== "sleep" && typeof functions[match[1]] !== "function") {
+                    missing.add(`${name}: ${match[1]}`);
+                }
+            }
+        }
+        expect([...missing]).toEqual([]);
+    });
+
+    test("name a pin by a name the boards know", () => {
+        const unknown = new Set();
+        for (const [name, code] of blockCodes()) {
+            // A pin is a quoted name of capitals, digits and underscores that starts with a letter.
+            for (const match of code.matchAll(/'([A-Z][A-Z0-9_]*\d[A-Z0-9_]*|BUZZER|SW_[NESWC])'/g)) {
+                if (!(match[1] in constants)) {
+                    unknown.add(`${name}: ${match[1]}`);
+                }
+            }
+        }
+        expect([...unknown]).toEqual([]);
     });
 });

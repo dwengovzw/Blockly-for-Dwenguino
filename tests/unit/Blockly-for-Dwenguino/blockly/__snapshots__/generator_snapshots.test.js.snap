@@ -365,7 +365,7 @@ exports[`blocks bare output_rgbled_select: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.rgbLed([11, 14, 15],);
+DwenguinoSimulation.rgbLed([RGB_1_R, RGB_1_G, RGB_1_B],);
 }"
 `;
 
@@ -394,7 +394,7 @@ exports[`blocks bare output_rgbled_select_off: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.rgbLed([11, 14, 15],[0,0,0]);
+DwenguinoSimulation.rgbLed([RGB_1_R, RGB_1_G, RGB_1_B],[0,0,0]);
 }"
 `;
 
@@ -445,7 +445,7 @@ exports[`blocks bare output_servo_dropdown: javascript 1`] = `
 "
 
 while (true) {
-40}"
+SERVO_1}"
 `;
 
 exports[`blocks bare output_servo_with_dropdown: arduino 1`] = `
@@ -867,7 +867,7 @@ exports[`blocks conveyor.xml Conveyor #4 conveyor_color_sensor: javascript 1`] =
 "
 
 while (true) {
-DwenguinoSimulation.rgbColorSensor(0)}"
+DwenguinoSimulation.rgbColorSensor(D0)}"
 `;
 
 exports[`blocks conveyor.xml Conveyor #5 conveyor_button: arduino 1`] = `
@@ -890,7 +890,7 @@ exports[`blocks conveyor.xml Conveyor #5 conveyor_button: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.readButtonValue(5)}"
+DwenguinoSimulation.readButtonValue(D5)}"
 `;
 
 exports[`blocks conveyor.xml Conveyor #6 similar_color: arduino 1`] = `
@@ -1101,7 +1101,7 @@ exports[`blocks conveyor.xml Dwenguino #6 dwenguino_servo: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.servoWithPin(40, 45);
+DwenguinoSimulation.servoWithPin(SERVO_1, 45);
 }"
 `;
 
@@ -1124,7 +1124,7 @@ exports[`blocks conveyor.xml Dwenguino #7 dwenguino_servo_dropdown: javascript 1
 "
 
 while (true) {
-40}"
+SERVO_1}"
 `;
 
 exports[`blocks conveyor.xml Dwenguino #8 dwenguino_pins: arduino 1`] = `
@@ -1146,7 +1146,7 @@ exports[`blocks conveyor.xml Dwenguino #8 dwenguino_pins: javascript 1`] = `
 "
 
 while (true) {
-0}"
+D0}"
 `;
 
 exports[`blocks conveyor.xml Dwenguino #9 dwenguino_tone_on_pin: arduino 1`] = `
@@ -1285,7 +1285,7 @@ exports[`blocks conveyor.xml Dwenguino #14 input_read_pin: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.digitalRead(12)}"
+DwenguinoSimulation.digitalRead(D12)}"
 `;
 
 exports[`blocks conveyor.xml Dwenguino #15 sonar_sensor: arduino 1`] = `
@@ -1315,7 +1315,7 @@ exports[`blocks conveyor.xml Dwenguino #15 sonar_sensor: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.sonar(11, 12)}"
+DwenguinoSimulation.sonar(D11, D12)}"
 `;
 
 exports[`blocks conveyor.xml Dwenguino #16 dwenguino_set_led: arduino 1`] = `
@@ -1339,7 +1339,7 @@ exports[`blocks conveyor.xml Dwenguino #16 dwenguino_set_led: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.digitalWrite(13, 1);
+DwenguinoSimulation.digitalWrite(LED13, 1);
 }"
 `;
 
@@ -1386,7 +1386,7 @@ exports[`blocks conveyor.xml Dwenguino #18 dwenguino_led_pins: javascript 1`] = 
 "
 
 while (true) {
-32}"
+LED0}"
 `;
 
 exports[`blocks conveyor.xml Dwenguino #19 dwenguino_on_off: arduino 1`] = `
@@ -1923,7 +1923,7 @@ exports[`blocks gripper.xml Dwenguino #2 dwenguino_pins: javascript 1`] = `
 "
 
 while (true) {
-0}"
+D0}"
 `;
 
 exports[`blocks gripper.xml Input #0 input_button: arduino 1`] = `
@@ -1977,7 +1977,7 @@ exports[`blocks gripper.xml Input #1 sonar_sensor: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.sonar(A1, A0)}"
+DwenguinoSimulation.sonar(SONAR_1_TRIG, SONAR_1_ECHO)}"
 `;
 
 exports[`blocks gripper.xml Input #2 input_sound_sensor: arduino 1`] = `
@@ -2001,7 +2001,7 @@ exports[`blocks gripper.xml Input #2 input_sound_sensor: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.soundSensor(A4)}"
+DwenguinoSimulation.soundSensor(SOUND_1)}"
 `;
 
 exports[`blocks gripper.xml Input #6 input_touch_sensor: arduino 1`] = `
@@ -2025,7 +2025,7 @@ exports[`blocks gripper.xml Input #6 input_touch_sensor: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.touchSensor(12)}"
+DwenguinoSimulation.touchSensor(D12)}"
 `;
 
 exports[`blocks gripper.xml Input #7 input_pir_sensor: arduino 1`] = `
@@ -2049,7 +2049,7 @@ exports[`blocks gripper.xml Input #7 input_pir_sensor: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.pir(12)}"
+DwenguinoSimulation.pir(D12)}"
 `;
 
 exports[`blocks gripper.xml Input #8 input_light_sensor: arduino 1`] = `
@@ -2073,7 +2073,7 @@ exports[`blocks gripper.xml Input #8 input_light_sensor: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.lightSensor(7)}"
+DwenguinoSimulation.lightSensor(D7)}"
 `;
 
 exports[`blocks gripper.xml Output #0 dwenguino_lcd: arduino 1`] = `
@@ -2300,7 +2300,7 @@ exports[`blocks gripper.xml Output #11 output_set_pin: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.digitalWrite(0, 1);
+DwenguinoSimulation.digitalWrite(D0, 1);
 }"
 `;
 
@@ -2447,7 +2447,7 @@ exports[`blocks lvl0.xml Conveyor #4 conveyor_color_sensor: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.rgbColorSensor(0)}"
+DwenguinoSimulation.rgbColorSensor(D0)}"
 `;
 
 exports[`blocks lvl0.xml Conveyor #5 conveyor_button: arduino 1`] = `
@@ -2470,7 +2470,7 @@ exports[`blocks lvl0.xml Conveyor #5 conveyor_button: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.readButtonValue(5)}"
+DwenguinoSimulation.readButtonValue(D5)}"
 `;
 
 exports[`blocks lvl0.xml Dwenguino #8 dwenguino_pins: arduino 1`] = `
@@ -2492,7 +2492,7 @@ exports[`blocks lvl0.xml Dwenguino #8 dwenguino_pins: javascript 1`] = `
 "
 
 while (true) {
-0}"
+D0}"
 `;
 
 exports[`blocks lvl0.xml Dwenguino #14 sonar_sensor: arduino 1`] = `
@@ -2522,7 +2522,7 @@ exports[`blocks lvl0.xml Dwenguino #14 sonar_sensor: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.sonar(11, 12)}"
+DwenguinoSimulation.sonar(D11, D12)}"
 `;
 
 exports[`blocks lvl0.xml Plotter #0 drawingrobot_stepper_motor: arduino 1`] = `"(no Arduino generator)"`;
@@ -3057,7 +3057,7 @@ exports[`blocks lvl1.xml Dwenguino #10 dwenguino_digital_read: javascript 1`] = 
 "
 
 while (true) {
-DwenguinoSimulation.digitalRead("BUZZER")}"
+DwenguinoSimulation.digitalRead(BUZZER)}"
 `;
 
 exports[`blocks lvl1.xml Dwenguino #12 dwenguino_digital_write: arduino 1`] = `
@@ -3081,7 +3081,7 @@ exports[`blocks lvl1.xml Dwenguino #12 dwenguino_digital_write: javascript 1`] =
 "
 
 while (true) {
-DwenguinoSimulation.digitalWrite("1", 1);
+DwenguinoSimulation.digitalWrite(D1, 1);
 }"
 `;
 
@@ -3105,7 +3105,7 @@ exports[`blocks lvl1.xml Dwenguino #19 dwenguino_analog_read: javascript 1`] = `
 "
 
 while (true) {
-DwenguinoSimulation.analogRead("A0")}"
+DwenguinoSimulation.analogRead(A0)}"
 `;
 
 exports[`blocks lvl1.xml Dwenguino #20 dwenguino_analog_write: arduino 1`] = `
@@ -3129,7 +3129,7 @@ exports[`blocks lvl1.xml Dwenguino #20 dwenguino_analog_write: javascript 1`] = 
 "
 
 while (true) {
-DwenguinoSimulation.analogWrite("A0", 128);
+DwenguinoSimulation.analogWrite(A0, 128);
 }"
 `;
 
@@ -3712,15 +3712,15 @@ void loop()
 exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/all_buttons_led.xml: javascript 1`] = `
 "while (true) {
   if (DwenguinoSimulation.digitalRead("SW_N") == 0) {
-    DwenguinoSimulation.digitalWrite(32, 1);
+    DwenguinoSimulation.digitalWrite(LED0, 1);
   } else if (DwenguinoSimulation.digitalRead("SW_E") == 0) {
-    DwenguinoSimulation.digitalWrite(33, 0);
+    DwenguinoSimulation.digitalWrite(LED1, 0);
   } else if (DwenguinoSimulation.digitalRead("SW_S") == 0) {
-    DwenguinoSimulation.digitalWrite(34, 1);
+    DwenguinoSimulation.digitalWrite(LED2, 1);
   } else if (DwenguinoSimulation.digitalRead("SW_W") == 0) {
-    DwenguinoSimulation.digitalWrite(35, 0);
+    DwenguinoSimulation.digitalWrite(LED3, 0);
   } else if (DwenguinoSimulation.digitalRead("SW_C") == 0) {
-    DwenguinoSimulation.digitalWrite(36, 1);
+    DwenguinoSimulation.digitalWrite(LED4, 1);
   } else {
   }
   DwenguinoSimulation.sleep(100);
@@ -3764,14 +3764,14 @@ void loop()
 `;
 
 exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/bit_pattern_on_leds.xml: javascript 1`] = `
-"DwenguinoSimulation.digitalWrite(32, 0);
-DwenguinoSimulation.digitalWrite(33, 1);
-DwenguinoSimulation.digitalWrite(34, 0);
-DwenguinoSimulation.digitalWrite(35, 1);
-DwenguinoSimulation.digitalWrite(36, 0);
-DwenguinoSimulation.digitalWrite(37, 1);
-DwenguinoSimulation.digitalWrite(38, 0);
-DwenguinoSimulation.digitalWrite(39, 1);
+"DwenguinoSimulation.digitalWrite(LED0, 0);
+DwenguinoSimulation.digitalWrite(LED1, 1);
+DwenguinoSimulation.digitalWrite(LED2, 0);
+DwenguinoSimulation.digitalWrite(LED3, 1);
+DwenguinoSimulation.digitalWrite(LED4, 0);
+DwenguinoSimulation.digitalWrite(LED5, 1);
+DwenguinoSimulation.digitalWrite(LED6, 0);
+DwenguinoSimulation.digitalWrite(LED7, 1);
 
 while (true) {
 }"
@@ -3805,9 +3805,9 @@ void loop()
 
 exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/blink_led.xml: javascript 1`] = `
 "while (true) {
-  DwenguinoSimulation.digitalWrite(13, 1);
+  DwenguinoSimulation.digitalWrite(LED13, 1);
   DwenguinoSimulation.sleep(1000);
-  DwenguinoSimulation.digitalWrite(13, 0);
+  DwenguinoSimulation.digitalWrite(LED13, 0);
 }"
 `;
 
@@ -3878,7 +3878,7 @@ void loop()
 exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/led_on_button_press.xml: javascript 1`] = `
 "while (true) {
   if (DwenguinoSimulation.digitalRead("SW_N") == 0) {
-    DwenguinoSimulation.digitalWrite(13, 0);
+    DwenguinoSimulation.digitalWrite(LED13, 0);
   }
 }"
 `;
@@ -3961,7 +3961,7 @@ void loop()
 
 exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop2/avoid_wall.xml: javascript 1`] = `
 "while (true) {
-  if (30 >= (DwenguinoSimulation.sonar(11, 12))) {
+  if (30 >= (DwenguinoSimulation.sonar(D11, D12))) {
     DwenguinoSimulation.startDcMotor(1, 100);
     DwenguinoSimulation.startDcMotor(2, -100);
   } else {
@@ -4021,7 +4021,7 @@ void loop()
 
 exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop2/drive_to_wall.xml: javascript 1`] = `
 "while (true) {
-  if (175 >= (DwenguinoSimulation.sonar(11, 12))) {
+  if (175 >= (DwenguinoSimulation.sonar(D11, D12))) {
     DwenguinoSimulation.startDcMotor(1, 100);
     DwenguinoSimulation.startDcMotor(2, 100);
   } else {

@@ -4,9 +4,11 @@ import PlotterConstants from "./plotter_constants.js"
 
 class DwenguinoSimulationScenarioPlotter extends DwenguinoSimulationScenario {
 
-    stepperMotorPins = [33, 34]; //Internal representation of the pins on which the stepper motor values are located.
-    penPositionPins = [36, 37];
-    colorPin = 35;
+    // The motors and the pen are on no pin of the board: the board keeps their values by name
+    // (see the drawing robot functions in simulation/simulation_sandbox.js).
+    stepperKeys = ["stepper0", "stepper1"];
+    penPositionKeys = ["penX", "penY"];
+    colorKey = "color";
     dwenguinoBoardSimulation = null;
     previousProgramColor = "#000";
 
@@ -92,11 +94,11 @@ class DwenguinoSimulationScenarioPlotter extends DwenguinoSimulationScenario {
 
         if (boardState){
             // Set the initial number of steps in the boardstate based on the starlength of the wires
-            boardState.setIoPinState(this.stepperMotorPins[0], this.wireLengths[0]/(2*Math.PI*PlotterConstants.motorRadius/PlotterConstants.nrOfSteps));
-            boardState.setIoPinState(this.stepperMotorPins[1], this.wireLengths[1]/(2*Math.PI*PlotterConstants.motorRadius/PlotterConstants.nrOfSteps));
+            boardState.setScenarioValue(this.stepperKeys[0], this.wireLengths[0]/(2*Math.PI*PlotterConstants.motorRadius/PlotterConstants.nrOfSteps));
+            boardState.setScenarioValue(this.stepperKeys[1], this.wireLengths[1]/(2*Math.PI*PlotterConstants.motorRadius/PlotterConstants.nrOfSteps));
             // Set the initial pen posistion
-            boardState.setIoPinState(this.penPositionPins[0], this.stylus.position.x - this.motor.position.xL);
-            boardState.setIoPinState(this.penPositionPins[1], this.stylus.position.y - this.motor.position.y);
+            boardState.setScenarioValue(this.penPositionKeys[0], this.stylus.position.x - this.motor.position.xL);
+            boardState.setScenarioValue(this.penPositionKeys[1], this.stylus.position.y - this.motor.position.y);
         }
         
 
@@ -256,21 +258,21 @@ class DwenguinoSimulationScenarioPlotter extends DwenguinoSimulationScenario {
         super.updateScenarioState(dwenguinoState);
 
         // Update if the stylus is up or down
-        this.updateServoAngle(dwenguinoState.getIoPinState(38));
+        this.updateServoAngle(dwenguinoState.getScenarioValue("stylus"));
 
-        if (this.previousProgramColor != dwenguinoState.getIoPinState(this.colorPin)){
-            this.updateColor(dwenguinoState.getIoPinState(this.colorPin));
+        if (this.previousProgramColor != dwenguinoState.getScenarioValue(this.colorKey)){
+            this.updateColor(dwenguinoState.getScenarioValue(this.colorKey));
         }
 
-        var stepL = dwenguinoState.getIoPinState(this.stepperMotorPins[0]);
-        var stepR = dwenguinoState.getIoPinState(this.stepperMotorPins[1]);
+        var stepL = dwenguinoState.getScenarioValue(this.stepperKeys[0]);
+        var stepR = dwenguinoState.getScenarioValue(this.stepperKeys[1]);
 
         this.updateLengths([stepL, stepR]);
         this.caclulateStylusPoint();
         // Save the position in the board state so simulationsandbox can access it for converting from steps to x, y.
         // The coords are shifted so the left top motor = 0, 0
-        dwenguinoState.setIoPinState(this.penPositionPins[0], this.stylus.position.x - this.motor.position.xL);
-        dwenguinoState.setIoPinState(this.penPositionPins[1], this.stylus.position.y - this.motor.position.y);
+        dwenguinoState.setScenarioValue(this.penPositionKeys[0], this.stylus.position.x - this.motor.position.xL);
+        dwenguinoState.setScenarioValue(this.penPositionKeys[1], this.stylus.position.y - this.motor.position.y);
     }
 
     updateLengths(newStepperPositions) {

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2358 1887" width="2358" height="1887" preserveAspectRatio="none">
+<!-- Dwenguino V3: a plain drawing that stands in for a picture of the board (REFACTORING_PLAN.md, A12.3).
+     It has the shape of dwenguino.png, so the LEDs, the LCD and the buttons are placed the same way. -->
+<g transform="scale(2.62)" font-family="Arial, Helvetica, sans-serif">
+  <rect x="57" y="7" width="816" height="713" fill="#3d5f7a"/>
+  <!-- USB -->
+  <rect x="178" y="7" width="75" height="83" fill="#8c9296"/>
+  <rect x="191" y="75" width="49" height="25" fill="#b4b9bc"/>
+  <!-- header -->
+  <rect x="288" y="7" width="96" height="23" fill="#27323b"/>
+  <circle cx="300" cy="18" r="5" fill="#0f1418"/><circle cx="324" cy="18" r="5" fill="#0f1418"/><circle cx="348" cy="18" r="5" fill="#0f1418"/><circle cx="372" cy="18" r="5" fill="#0f1418"/>
+  <!-- screw terminal -->
+  <rect x="321" y="82" width="64" height="64" fill="#5ab0a0"/>
+  <circle cx="353" cy="114" r="18" fill="#8a9a96"/>
+  <!-- buzzer -->
+  <circle cx="459" cy="75" r="62" fill="#1c1f22"/>
+  <circle cx="459" cy="75" r="14" fill="#5a4a1a"/>
+  <!-- ESP32-S3 module with its antenna -->
+  <rect x="548" y="14" width="160" height="122" fill="#c9ced2"/>
+  <rect x="548" y="14" width="160" height="28" fill="#23282c"/>
+  <polyline points="560,36 560,22 576,22 576,36 592,36 592,22 608,22 608,36 624,36 624,22 640,22 640,36 696,36" fill="none" stroke="#c9a54a" stroke-width="4"/>
+  <rect x="560" y="52" width="136" height="74" fill="#aab1b6"/>
+  <text x="628" y="96" font-size="20" text-anchor="middle" fill="#3a4046">ESP32-S3</text>
+  <!-- power LED -->
+  <circle cx="762" cy="47" r="24" fill="#d0121b"/>
+  <!-- power plug -->
+  <rect x="808" y="82" width="57" height="89" fill="#8c9296"/>
+  <rect x="865" y="110" width="35" height="33" fill="#5d6266"/>
+  <!-- pins on the left -->
+  <rect x="0" y="120" width="110" height="5" fill="#d9a85c"/>
+  <rect x="0" y="131" width="110" height="5" fill="#d9a85c"/>
+  <rect x="57" y="110" width="17" height="37" fill="#27323b"/>
+  <!-- expansion connector -->
+  <rect x="5" y="164" width="83" height="479" fill="#787878"/>
+  <!-- LCD -->
+  <rect x="72" y="146" width="764" height="345" fill="#33806f"/>
+  <rect x="122" y="203" width="686" height="256" fill="#40302f"/>
+  <rect x="147" y="235" width="636" height="178" fill="#5f8046"/>
+  <!-- motor terminal -->
+  <rect x="836" y="225" width="40" height="198" fill="#6ec3d6"/>
+  <circle cx="856" cy="258" r="14" fill="#8a9a96"/><circle cx="856" cy="304" r="14" fill="#8a9a96"/><circle cx="856" cy="346" r="14" fill="#8a9a96"/><circle cx="856" cy="395" r="14" fill="#8a9a96"/>
+  <!-- servo connectors -->
+  <rect x="851" y="490" width="21" height="65" fill="#27323b"/>
+  <circle cx="861" cy="501" r="5" fill="#0f1418"/><circle cx="861" cy="521" r="5" fill="#0f1418"/><circle cx="861" cy="542" r="5" fill="#0f1418"/>
+  <rect x="851" y="577" width="21" height="64" fill="#27323b"/>
+  <circle cx="861" cy="588" r="5" fill="#0f1418"/><circle cx="861" cy="608" r="5" fill="#0f1418"/><circle cx="861" cy="629" r="5" fill="#0f1418"/>
+  <text x="390" y="548" font-size="40" font-weight="bold" text-anchor="middle" fill="#ffffff">Dwenguino V3</text>
+</g>
+</svg>

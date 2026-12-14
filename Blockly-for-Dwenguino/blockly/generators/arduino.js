@@ -145,61 +145,6 @@ var profile = {
     leds: [["0", "0"], ["1", "1"], ["2", "2"], ["3", "3"]
         , ["4", "4"], ["5", "5"], ["6", "6"], ["7", "7"], ["13", "13"]],
     switches: [["SW_N", "SW_N"], ["SW_E", "SW_E"], ["SW_S", "SW_S"], ["SW_W", "SW_W"], ["SW_C", "SW_C"]],
-    mapPinAliasToNumber: function(pinAlias){
-      // The list of known pins do not have to be translated since they are known by the dwenguino cpp lib. 
-      // They are defined in the global scope of the cpp program.
-        let knownPins = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", 
-                      "23", "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "BUZZER", "SW_N", "SW_E", "SW_S", "SW_W", "SW_C"];
-        // Some pins are used in the simulator but do not have a definition in the dwenguino cpp lib.
-        // These pins have to be mapped to the corresponding pin number.
-        let pinMapping = {
-          "SOUND_1": "A4",
-          "SONAR_1_TRIG": "A1",
-          "SONAR_1_ECHO": "A0",
-          "SONAR_2_TRIG": "A3",
-          "SONAR_2_ECHO": "A2",
-          "SERVO_1": "SERVO_1",
-          "SERVO_2": "SERVO_2",
-          "SERVO_3": "SERVO_3",
-          "SERVO_4": "SERVO_4",
-          "SERVO_5": "SERVO_5",
-          "SERVO_6": "SERVO_6",
-          "RGB_1_R": "RGB_1_R",
-          "RGB_1_G": "RGB_1_G",
-          "RGB_1_B": "RGB_1_B",
-          "RGB_2_R": "RGB_2_R",
-          "RGB_2_G": "RGB_2_G",
-          "RGB_2_B": "RGB_2_B",
-          "RGB_3_R": "RGB_3_R",
-          "RGB_3_G": "RGB_3_G",
-          "RGB_3_B": "RGB_3_B",
-          "MATRIX_1_D": "PIN_SPI_MOSI", 
-          "MATRIX_1_CS": "PIN_SPI_SS", 
-          "MATRIX_1_CLK": "PIN_SPI_SCK",
-          "LED0": "LED0",
-          "LED1": "LED1",
-          "LED2": "LED2",
-          "LED3": "LED3",
-          "LED4": "LED4",
-          "LED5": "LED5",
-          "LED6": "LED6",
-          "LED7": "LED7",
-          "LED13": "LED13",
-        }
-        // D0 to D23 are pins 0 to 23 in the simulator.
-        if (/^D([0-9]|1[0-9]|2[0-3])$/.test(pinAlias)){
-          return pinAlias.substring(1);
-        }
-        if (knownPins.includes(pinAlias)){
-          return pinAlias;
-        }else if (Object.keys(pinMapping).includes(pinAlias)){
-          return pinMapping[pinAlias];
-        }else if (!Number.isNaN(parseInt(pinAlias))){
-          return pinAlias;
-        } else {
-          return "0";
-        }
-    }
 
   },
   arduino_mega: {

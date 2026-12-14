@@ -7,6 +7,8 @@
  * This class has a dependency on the translation files in the /msg folder
  * This class has a dependency on the JQuery library
  */
+import { getAudioContext } from "./utilities/audio.js"
+
 class DwenguinoSimulationScenario {
 
     isSimulationRunning = false;
@@ -115,6 +117,16 @@ class DwenguinoSimulationScenario {
     updateScenarioDisplay(dwenguinoState) {
     }
 
+    /**
+     * The run stands still (a pause, a step that is done): shows the board as it is at this
+     * moment, without a step of the scenario. A scenario with a picture of the board passes this
+     * on to it.
+     *
+     * @param {BoardState} boardState - The state of the Dwenguino board.
+     */
+    updateBoardDisplay(boardState) {
+    }
+
     setIsSimulationRunning(isSimulationRunning){
         this.isSimulationRunning = isSimulationRunning;
     }
@@ -157,14 +169,11 @@ class DwenguinoSimulationScenario {
     }
 
     /**
-     * Request create audio context.
+     * Takes the audio context of the page (utilities/audio.js); it is shared with the other
+     * scenarios and parts.
      */
     initAudioContext(){
-        try {
-            this.audiocontext = new AudioContext();
-        } catch (e) {
-            console.log('Web Audio API is not supported in this browser');
-        }
+        this.audiocontext = getAudioContext();
     }
 
     /**

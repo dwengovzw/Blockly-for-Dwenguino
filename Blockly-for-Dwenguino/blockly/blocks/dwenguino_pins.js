@@ -7,8 +7,8 @@
  * board's C++ core defines these names, so one program compiles for all boards.
  *
  * This file:
- *  - lists the pins of each board and what each pin can do (PWM, analog input,
- *    servo, tone);
+ *  - takes the pins of each board, and what each pin can do (PWM, analog input,
+ *    servo, tone), from the one pin table (shared/types/board_pins.ts);
  *  - provides FieldPinDropdown, the dropdown of the "pin" block, which lists the
  *    pins of the selected board;
  *  - makes pin inputs accept only pin blocks (check 'Pin');
@@ -20,7 +20,7 @@
  *
  * Load it after the block definitions and before the generators.
  */
-/* global Blockly, DwengoUI */
+/* global Blockly, DwengoUI, DwenguinoBoardPins */
 var DwenguinoPins = (function () {
   "use strict";
 
@@ -28,112 +28,13 @@ var DwenguinoPins = (function () {
   // Pin tables
   // ---------------------------------------------------------------------------
 
-  // Capability letters: d = digital in/out, p = PWM (analogWrite),
-  // a = analog input (analogRead), s = servo, t = tone.
-  var CAPABILITY_LETTERS = { d: "digital", p: "pwm", a: "analog", s: "servo", t: "tone" };
-
-  function names(prefix, from, to) {
-    var result = [];
-    for (var i = from; i <= to; i++) {
-      result.push(prefix + i);
-    }
-    return result;
-  }
-
-  /**
-   * Builds a board from groups of [pin names, capability letters].
-   * The order of the groups is the order of the dropdown.
-   */
-  function makeBoard(key, label, groups) {
-    var pins = {};
-    var order = [];
-    groups.forEach(function (group) {
-      group[0].forEach(function (name) {
-        var caps = {};
-        Object.keys(CAPABILITY_LETTERS).forEach(function (letter) {
-          caps[CAPABILITY_LETTERS[letter]] = group[1].indexOf(letter) !== -1;
-        });
-        if (!pins[name]) {
-          order.push(name);
-        }
-        pins[name] = caps;
-      });
-    });
-    return { key: key, label: label, pins: pins, order: order };
-  }
-
-  var SWITCHES = ["SW_N", "SW_E", "SW_S", "SW_W", "SW_C"];
-  var SONARS = ["SONAR_1_TRIG", "SONAR_1_ECHO", "SONAR_2_TRIG", "SONAR_2_ECHO"];
-  var RGB_1 = ["RGB_1_R", "RGB_1_G", "RGB_1_B"];
-  var RGB_2_3 = ["RGB_2_R", "RGB_2_G", "RGB_2_B", "RGB_3_R", "RGB_3_G", "RGB_3_B"];
-  var MATRIX = ["MATRIX_1_D", "MATRIX_1_CS", "MATRIX_1_CLK"];
-  var LEDS = names("LED", 0, 7).concat(["LED13"]);
-
-  // Dwenguino (ATmega): PWM only where a timer is wired (see
-  // digital_pin_to_timer_PGM in the variant). RGB_2 and RGB_3 are on A pins,
-  // which have no PWM.
-  var AVR_PWM = ["D3", "D5", "D6", "D11", "D14", "D15"];
-  var dwenguino = makeBoard("dwenguino", "Dwenguino", [
-    [names("D", 0, 23).filter(function (n) { return AVR_PWM.indexOf(n) === -1; }), "dst"],
-    [AVR_PWM, "dpst"],
-    [names("A", 0, 7), "dast"],
-    [SWITCHES, "dst"],
-    [["BUZZER"], "dpst"],
-    [["SOUND_1"].concat(SONARS), "dast"],
-    [names("SERVO_", 1, 6), "dst"],
-    [RGB_1, "dpst"],
-    [RGB_2_3, "dast"],
-    [MATRIX, "dst"],
-    [LEDS, "dst"]
-  ]);
-  // Keep the D pins in numeric order in the dropdown.
-  dwenguino.order = names("D", 0, 23).concat(dwenguino.order.filter(function (n) {
-    return !/^D\d+$/.test(n);
-  }));
-
-  // Dwenguino V3 (ESP32-S3): every GPIO can do PWM, servo and tone (8 LEDC
-  // channels shared between them). D20 to D23 and the LEDs are on the I2C port
-  // expander: digital only.
-  var V3_EXPANDER = ["D20", "D21", "D22", "D23"].concat(names("LED", 0, 7));
-  var dwenguinoV3 = makeBoard("dwenguino_v3", "Dwenguino V3", [
-    [names("D", 0, 19), "dpst"],
-    [["D20", "D21", "D22", "D23"], "d"],
-    [names("A", 0, 7), "dpast"],
-    [SWITCHES, "dpst"],
-    [["BUZZER"], "dpst"],
-    [["SOUND_1"].concat(SONARS), "dpast"],
-    [names("SERVO_", 1, 6), "dpst"],
-    [RGB_1, "dpst"],
-    [RGB_2_3, "dpast"],
-    [MATRIX, "dpst"],
-    [names("LED", 0, 7), "d"],
-    [["LED13"], "dpst"]
-  ]);
-
-  // Halberd (nRF52840): D0 to D16 only. Names for parts it lacks map to spare
-  // pins in its compatibility layer.
-  var halberd = makeBoard("halberd", "Halberd", [
-    [names("D", 0, 16), "dpst"],
-    [names("A", 0, 7), "dpast"],
-    [SWITCHES, "dpst"],
-    [["BUZZER"], "dpst"],
-    [["SOUND_1"].concat(SONARS), "dpast"],
-    [names("SERVO_", 0, 6), "dpst"],
-    [RGB_1, "dpst"],
-    [MATRIX, "dpst"],
-    [LEDS, "dpst"]
-  ]);
-
-  var BOARDS = { dwenguino: dwenguino, dwenguino_v3: dwenguinoV3, halberd: halberd };
+  // The table itself is shared/types/board_pins.ts: the pins of each board, what
+  // each can do, which names are one pin, and the board's built-in parts. The
+  // Blockly bundle sets it as a global before this script runs.
+  var BOARDS = DwenguinoBoardPins.BOARD_PINS;
   var DEFAULT_BOARD = "dwenguino";
-
-  // Every pin name of every board.
-  var ALL_PINS = {};
-  Object.keys(BOARDS).forEach(function (key) {
-    BOARDS[key].order.forEach(function (name) {
-      ALL_PINS[name] = true;
-    });
-  });
+  var ALL_PINS = DwenguinoBoardPins.ALL_PINS;
+  var legacyNumberToPin = DwenguinoBoardPins.legacyNumberToPin;
 
   // Names the C++ code uses for a pin when it differs from the pin's name.
   var CPP_NAMES = {
@@ -141,26 +42,6 @@ var DwenguinoPins = (function () {
     MATRIX_1_CS: "PIN_SPI_SS",
     MATRIX_1_CLK: "PIN_SPI_SCK"
   };
-
-  /**
-   * Converts an old pin number (the Dwenguino ATmega numbering) to a pin name.
-   * Returns null when the number does not stand for a pin a program can use.
-   */
-  function legacyNumberToPin(value) {
-    var text = String(value).trim();
-    if (!/^\d+$/.test(text)) {
-      return null;
-    }
-    var n = parseInt(text, 10);
-    if (n <= 23) return "D" + n;
-    if (n <= 31) return "A" + (n - 24);
-    if (n <= 39) return "LED" + (n - 32);
-    if (n === 40) return "SERVO_1";
-    if (n === 41) return "SERVO_2";
-    if (n === 46) return "BUZZER";
-    if (n === 47) return "SW_C";
-    return null;
-  }
 
   /**
    * Returns the pin name for a value saved in a pin dropdown, converting old
@@ -190,6 +71,15 @@ var DwenguinoPins = (function () {
 
   function cppName(pin) {
     return CPP_NAMES[pin] || pin;
+  }
+
+  /**
+   * The pin a name stands for on a board: the name itself, or the pin it is
+   * another name of (SW_N gives D16 on the Dwenguino). Two names with the same
+   * answer are one pin. Returns null when the board has no pin of that name.
+   */
+  function physicalPin(name, boardKey) {
+    return DwenguinoBoardPins.physicalPin(name, getBoard(boardKey));
   }
 
   // ---------------------------------------------------------------------------
@@ -625,6 +515,7 @@ var DwenguinoPins = (function () {
     warningFor: warningFor,
     getPinOfBlock: getPinOfBlock,
     cppName: cppName,
+    physicalPin: physicalPin,
     legacyNumberToPin: legacyNumberToPin,
     normalisePinValue: normalisePinValue,
     migrateBlockXml: migrateBlockXml

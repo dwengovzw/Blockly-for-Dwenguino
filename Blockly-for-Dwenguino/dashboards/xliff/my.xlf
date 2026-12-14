@@ -2671,9 +2671,6 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="openFileFailed">
   <source>This file holds no project and no blocks that the editor can read. A file with code can be opened in the code view.</source>
 </trans-unit>
-<trans-unit id="simulator.errorLcdRow">
-  <source>The program stopped: the LCD has only two rows, row 0 and row 1.</source>
-</trans-unit>
 <trans-unit id="simulator.errorMotorNumber">
   <source>The program stopped: there are only two motors, motor 1 and motor 2.</source>
 </trans-unit>
@@ -2700,6 +2697,33 @@ Je probeert buiten het papier te tekenen</source>
 </trans-unit>
 <trans-unit id="simulator.errorTooDeep">
   <source>The program stopped: a function keeps calling itself.</source>
+</trans-unit>
+<trans-unit id="simulator.noteSharedPin">
+  <source>Pin %1 is used for two things at once: %2 and %3. On the real board these two get in each other's way.</source>
+</trans-unit>
+<trans-unit id="simulator.useOutput">
+  <source>output</source>
+</trans-unit>
+<trans-unit id="simulator.useInput">
+  <source>input</source>
+</trans-unit>
+<trans-unit id="simulator.useServo">
+  <source>servo motor</source>
+</trans-unit>
+<trans-unit id="simulator.useTone">
+  <source>sound</source>
+</trans-unit>
+<trans-unit id="simulator.useSonar">
+  <source>sonar</source>
+</trans-unit>
+<trans-unit id="simulator.noteLcdRow">
+  <source>The LCD has no row %1: its rows are 0 to %2. As on the real board, the text is on the last row.</source>
+</trans-unit>
+<trans-unit id="simulator.noteNoLcd">
+  <source>The %1 board has no LCD: the LCD blocks do nothing.</source>
+</trans-unit>
+<trans-unit id="simulator.noteNoMotors">
+  <source>The %1 board has no connection for DC motors: the motor blocks do nothing.</source>
 </trans-unit>
 </body>
 </file>
