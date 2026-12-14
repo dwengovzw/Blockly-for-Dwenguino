@@ -770,6 +770,29 @@ dwengo-project-bar {
     color: var(--dwengo-error-text);
     font-size: var(--dwengo-font-size-s);
 }
-#sim_message[hidden] {
+#sim_message[hidden],
+#sim_note[hidden] {
     display: none;
+}
+/* What the user should know about the run and is no error: slow motion, a run stopped by an edit. */
+#sim_note {
+    margin: 0;
+    padding: var(--dwengo-space-xs) var(--dwengo-space-s);
+    border-top: 1px solid var(--dwengo-border);
+    background: var(--dwengo-green-light);
+    color: var(--dwengo-text);
+    font-size: var(--dwengo-font-size-s);
+}
+#sim_speed_control {
+    flex: 0 0 auto;
+}
+#sim_speed {
+    max-width: 12rem;
+    padding: 2px var(--dwengo-space-xs);
+    border: 1px solid var(--dwengo-border);
+    border-radius: var(--dwengo-radius-s, 4px);
+    background: var(--dwengo-surface, #fff);
+    color: var(--dwengo-text);
+    font: inherit;
+    font-size: var(--dwengo-font-size-s);
 }

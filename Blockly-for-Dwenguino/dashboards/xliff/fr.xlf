@@ -887,26 +887,6 @@
   <source>Speed</source>
   <target>Vitesse</target>
 </trans-unit>
-<trans-unit id="simulator.speedVerySlow">
-  <source>40 times as slow</source>
-  <target>40 fois plus lent</target>
-</trans-unit>
-<trans-unit id="simulator.speedSlow">
-  <source>20 times as slow</source>
-  <target>20 fois plus lent</target>
-</trans-unit>
-<trans-unit id="simulator.speedMedium">
-  <source>10 times as slow</source>
-  <target>10 fois plus lent</target>
-</trans-unit>
-<trans-unit id="simulator.speedFast">
-  <source>5 times as slow</source>
-  <target>5 fois plus lent</target>
-</trans-unit>
-<trans-unit id="simulator.speedVeryFast">
-  <source>2 times as slow</source>
-  <target>2 fois plus lent</target>
-</trans-unit>
 <trans-unit id="simulator.speedRealTime">
   <source>Real-time</source>
   <target>Temps réel</target>
@@ -3025,6 +3005,24 @@ Vous essayez de dessiner en dehors du papier</target>
 </trans-unit>
 <trans-unit id="socialRobotPartsNotShown">
   <source>Some parts of this robot design could not be shown. They are still in the project.</source>
+</trans-unit>
+<trans-unit id="simulator.speedBlocks10">
+  <source>10 blocks per second</source>
+</trans-unit>
+<trans-unit id="simulator.speedBlocks2">
+  <source>2 blocks per second</source>
+</trans-unit>
+<trans-unit id="simulator.slowMotion">
+  <source>This computer cannot keep up with the program: the simulation runs slower than real time.</source>
+</trans-unit>
+<trans-unit id="simulator.stoppedByEdit">
+  <source>The simulation stopped because the program was changed.</source>
+</trans-unit>
+<trans-unit id="simulator.errorSyntax">
+  <source>The program cannot run: a block is not complete. Check the marked block for an empty space.</source>
+</trans-unit>
+<trans-unit id="simulator.errorTooDeep">
+  <source>The program stopped: a function keeps calling itself.</source>
 </trans-unit>
 </body>
 </file>

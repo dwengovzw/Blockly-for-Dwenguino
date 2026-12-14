@@ -111,6 +111,7 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 | Block → C++ generation | `Blockly-for-Dwenguino/blockly/generators/arduino/` |
 | Main IDE behavior | `Blockly-for-Dwenguino/DwenguinoIDE/js/src/dwenguino_blockly.js` |
 | A simulation scenario | `DwenguinoIDE/js/src/scenario/<scenario>/` |
+| How the simulator runs a program | `DwenguinoIDE/js/src/simulation/program_runner.ts` (the program in JS-Interpreter, simulated time), `simulation_runner.ts` (start, pause, step, stop), `simulation_sandbox.js` (the functions a program can call), `simulation_controls_controller.js` (buttons, speed, messages); plan part A12.2 |
 | 3D gripper / kinematics | `DwenguinoIDE/js/src/scenario/gripper/` (+ root kinematics docs) |
 | Textual (Monaco) editor | `DwenguinoIDE/js/src/textual_editor/` |
 | Projects and saving | `DwenguinoIDE/js/src/project/project_saver.ts` (where a project is kept, when it is saved), `project/draft_store.ts` (the projects kept in the browser, one per window), `project/project_lock.ts` (the same project open in two windows), `project/project_file.ts` (the project as one `.dwengo` file), `dashboards/js/src/components/ide/project_bar.ts` and `project_dialogs.ts` (header and menu); plan part A11 |

@@ -19,9 +19,16 @@ void loop()
 
 exports[`blocks bare array_create: javascript 1`] = `
 "var item;
+function arrayFilledWith(size, value) {
+  var array = [];
+  for (var index = 0; index < size; index++) {
+    array[index] = value;
+  }
+  return array;
+}
 
 while (true) {
-item = new Array(5).fill(0);
+item = arrayFilledWith(5, 0);
 }"
 `;
 
@@ -2524,7 +2531,7 @@ exports[`blocks lvl0.xml Plotter #0 drawingrobot_stepper_motor: javascript 1`] =
 "
 
 while (true) {
-for (let i = 0 ; i < Math.abs(50) ; ++i){DwenguinoSimulation.stepperMotorStep(33, 50);
+for (var i = 0 ; i < Math.abs(50) ; ++i){DwenguinoSimulation.stepperMotorStep(33, 50);
 }}"
 `;
 
@@ -2543,7 +2550,7 @@ exports[`blocks lvl0.xml Plotter #2 drawingrobot_move_direction: javascript 1`] 
 "
 
 while (true) {
-for (let i = 0 ; i < 40 ; ++i){DwenguinoSimulation.stepMotorsTo([-0.984807753012208, 0.17364817766693047]);
+for (var i = 0 ; i < 40 ; ++i){DwenguinoSimulation.stepMotorsTo([-0.984807753012208, 0.17364817766693047]);
 }}"
 `;
 
@@ -2553,7 +2560,7 @@ exports[`blocks lvl0.xml Plotter #3 drawingrobot_move: javascript 1`] = `
 "
 
 while (true) {
-for (let i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([0, -1]);
+for (var i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([0, -1]);
 }}"
 `;
 
@@ -2941,10 +2948,10 @@ exports[`blocks lvl0.xml Plotter #6 drawingrobot_rectangle: javascript 1`] = `
 "
 
 while (true) {
-for (let i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([1, 0]);
-}for (let i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([0, -1]);
-}for (let i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([-1, 0]);
-}for (let i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([0, 1]);
+for (var i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([1, 0]);
+}for (var i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([0, -1]);
+}for (var i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([-1, 0]);
+}for (var i = 0 ; i < 10 ; ++i){DwenguinoSimulation.stepMotorsTo([0, 1]);
 }}"
 `;
 
@@ -3049,8 +3056,6 @@ void loop()
 exports[`blocks lvl1.xml Dwenguino #10 dwenguino_digital_read: javascript 1`] = `
 "
 
-pinMode(BUZZER, INPUT);
-
 while (true) {
 DwenguinoSimulation.digitalRead("BUZZER")}"
 `;
@@ -3074,8 +3079,6 @@ void loop()
 
 exports[`blocks lvl1.xml Dwenguino #12 dwenguino_digital_write: javascript 1`] = `
 "
-
-pinMode(1, OUTPUT);
 
 while (true) {
 DwenguinoSimulation.digitalWrite("1", 1);

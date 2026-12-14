@@ -149,8 +149,12 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
   download plus autosave-to-cloud logic.
 - **`simulation/`** — the simulation engine:
   - `dwenguino_simulation.js` registers all scenarios and owns the current one.
-  - `simulation_controls_controller.js`, `base_simulation_runner.js`, `simulation_runner.js`,
-    `board_state.js`, `simulation_sandbox.js` (runs generated code against a simulated board state).
+  - `simulation_controls_controller.js` (the buttons, the speed control and the messages),
+    `simulation_runner.ts` (start, pause, step, stop; one frame of the browser at a time),
+    `program_runner.ts` (runs the JavaScript the blocks generate in JS-Interpreter and owns the
+    simulated clock), `program_code.ts` (the program with a marker before each block),
+    `board_state.js`, `simulation_sandbox.js` (the functions the program calls on the simulated
+    board). JS-Interpreter itself is a copy in `js/lib/js-interpreter/`.
 - **`scenario/`** — a **pluggable scenario system**. Each scenario extends
   `DwenguinoSimulationScenario` (init state, init display, `updateScenario(state)` step function):
   - `socialrobot/` — **2D canvas** robot with a component factory (`robot_components_factory.js`) and

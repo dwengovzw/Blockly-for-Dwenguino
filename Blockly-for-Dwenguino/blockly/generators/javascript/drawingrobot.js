@@ -20,7 +20,7 @@ Blockly.JavaScript.forBlock['drawingrobot_stepper_motor'] = function(block) {
   var value_step = Blockly.JavaScript.valueToCode(block, 'step', Blockly.JavaScript.ORDER_ATOMIC);
   
   var code = ""; 
-  code += "for (let i = 0 ; i < Math.abs(" + value_step + ") ; ++i){";
+  code += "for (var i = 0 ; i < Math.abs(" + value_step + ") ; ++i){";
   code += machine + 'stepperMotorStep(' + value_channel + ', ' + value_step + ');\n';
   code += "}";
   return code;
@@ -74,7 +74,7 @@ Blockly.JavaScript.forBlock['drawingrobot_move_direction_x_y'] = function(block)
 
 function generateCodeForLineInDirection(amount, xIncrement, yIncrement){
   let code = "";
-  code += "for (let i = 0 ; i < " + amount + " ; ++i){";
+  code += "for (var i = 0 ; i < " + amount + " ; ++i){";
   code += machine + 'stepMotorsTo([' + xIncrement + ', ' + yIncrement + ']);\n';
   code += "}";
 

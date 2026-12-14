@@ -13,7 +13,18 @@ Blockly.JavaScript.forBlock['array_create'] = function(block) {
   var size = Blockly.JavaScript.valueToCode(block, 'SIZE',
       Blockly.JavaScript.ORDER_ATOMIC) || '5';
   var defaultValue = (arrayType === 'String') ? '""' : '0';
-  return arrayName + ' = new Array(' + size + ').fill(' + defaultValue + ');\n';
+  // A function of the program itself: the simulator's interpreter knows ES5 only, which has no
+  // Array.prototype.fill.
+  var functionName = Blockly.JavaScript.provideFunction_(
+      'arrayFilledWith',
+      ['function ' + Blockly.JavaScript.FUNCTION_NAME_PLACEHOLDER_ + '(size, value) {',
+       '  var array = [];',
+       '  for (var index = 0; index < size; index++) {',
+       '    array[index] = value;',
+       '  }',
+       '  return array;',
+       '}']);
+  return arrayName + ' = ' + functionName + '(' + size + ', ' + defaultValue + ');\n';
 };
 
 Blockly.JavaScript.forBlock['array_get_index'] = function(block) {

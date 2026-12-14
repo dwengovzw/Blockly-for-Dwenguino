@@ -214,10 +214,6 @@ let DwenguinoBlockly = {
 
     this.resetRunButton(); // set event handlers on run and clear buttons
 
-    $("#blocklyDiv").click(function () {
-      DwenguinoBlockly.simulationEnvironment.stop();
-    });
-
     // Process blockly events and log them
     DwenguinoBlockly.workspace.addChangeListener(function (event) {
       // Stop de simulator
