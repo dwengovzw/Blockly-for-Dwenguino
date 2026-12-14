@@ -13,7 +13,10 @@ const BOARD_PICTURE_RATIO = 1887 / 2358;
 class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
     inputsState = null;
     muted = true;
-    prevFreq = 0;
+    /** The frequency the buzzer sounds at this moment; 0 for silence. */
+    soundingFrequency = 0;
+    /** The frequency the board asked for at the last update. */
+    boardFrequency = 0;
     boardDisplayWidth = "80%";
     componentsTopOffset = "0%";
     rightSimComponentsPosition = "auto";
@@ -22,7 +25,6 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
     sonarFieldBeingEdited = false;
     sonarSlider = null;
     useSonarSlider = true;
-    wasMuted = true;
 
     constructor(logger){
         super(logger);
@@ -44,12 +46,9 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
             $("#sim_lcd_row" + row).text("");
         }
         $("#sim_lcds").removeClass("on");
-        this.muteClickHandler(true);
-        if (this.osc){
-            this.osc.stop();
-            this.osc.disconnect(this.audiocontext.destination);
-            this.osc = null;
-        }
+        // Sound on or off stays as the user set it.
+        this.boardFrequency = 0;
+        this.stopSound();
         // Set leds to right value
         for (var i = 0; i < 8; i++) {
             let classValue = "sim_light sim_light_off";
@@ -171,26 +170,44 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         $('#sim_buttons_bottom').append('<div id="sim_button_S" class="sim_button"></div>');
 
         // Keep controls hidden until the simulation starts.
-        this.updateSonarDisplay(this.sonarDistance);
+        this.updateSonarDisplay();
 
-        let self = this;
-        // push buttons
-        $("#sim_button_N, #sim_button_E, #sim_button_C, #sim_button_S, #sim_button_W").on('mousedown', function() {
-            if(self.getIsSimulationRunning()){
-                self.inputsState.buttons[ButtonMap.mapButtonIdToIndex(this.id)] = 0;
+        // Push buttons, for mouse, touch and pen. The program sees them at its next step.
+        const buttons = $("#sim_button_N, #sim_button_E, #sim_button_C, #sim_button_S, #sim_button_W");
+        buttons.css("touch-action", "none");
+        buttons.on('pointerdown', (event) => {
+            const button = event.currentTarget;
+            const index = ButtonMap.mapButtonIdToIndex(button.id);
+            if (this.getIsSimulationPaused()) {
+                // Paused or stepping: the pointer is needed for the Step button, so a click
+                // switches the board button and it stays that way until the next click.
+                this.setButton(index, this.inputsState.buttons[index] === 1 ? 0 : 1);
+                return;
             }
-        });
-
-        $("#sim_button_N, #sim_button_E, #sim_button_C, #sim_button_S, #sim_button_W").on('mouseup', function() {
-            if(self.getIsSimulationRunning()){
-                self.inputsState.buttons[ButtonMap.mapButtonIdToIndex(this.id)] = 1;
-            }
+            // The release counts wherever the pointer is by then, also outside the button.
+            const release = () => {
+                window.removeEventListener('pointerup', release, true);
+                window.removeEventListener('pointercancel', release, true);
+                this.setButton(index, 1);
+            };
+            window.addEventListener('pointerup', release, true);
+            window.addEventListener('pointercancel', release, true);
+            this.setButton(index, 0);
         });
 
         $('#db_simulator_mute').on("click", () => {
             this.muteClickHandler();
         });
     
+    }
+
+    /** Presses (0) or releases (1) a board button, and shows it at once. */
+    setButton(index, state) {
+        this.inputsState.buttons[index] = state;
+        const element = document.getElementById(ButtonMap.mapIndexToButtonId(index));
+        if (element) {
+            element.className = state === 0 ? "sim_button sim_button_pushed" : "sim_button";
+        }
     }
 
     muteClickHandler(setMute = false) {
@@ -201,11 +218,49 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
             this.muted = false;
             $('#db_simulator_mute').removeClass();
             $('#db_simulator_mute').attr("class", "fas fa-volume-up")
+            if (this.getIsSimulationRunning()) {
+                this.updateSound(this.boardFrequency);
+            }
         }else{
             this.muted = true;
             $('#db_simulator_mute').removeClass();
             $('#db_simulator_mute').attr("class", "fas fa-volume-mute")
+            this.stopSound();
         }
+    }
+
+    /**
+     * Makes the buzzer sound at the frequency the board asks for; silence when the sound is off.
+     * @param {number} frequency - in Hz, 0 for no tone
+     */
+    updateSound(frequency) {
+        this.boardFrequency = Number(frequency) || 0;
+        const wanted = this.muted || !this.audiocontext ? 0 : this.boardFrequency;
+        if (wanted === this.soundingFrequency) {
+            return;
+        }
+        this.stopSound();
+        if (wanted > 0) {
+            this.osc = this.audiocontext.createOscillator();
+            this.osc.frequency.value = wanted;
+            this.osc.connect(this.audiocontext.destination);
+            this.osc.start(this.audiocontext.currentTime);
+            this.soundingFrequency = wanted;
+        }
+    }
+
+    /** Silence. The next update of the display starts the tone again when the board still asks for one. */
+    stopSound() {
+        if (this.osc) {
+            try {
+                this.osc.stop();
+                this.osc.disconnect();
+            } catch (e) {
+                // already stopped
+            }
+            this.osc = null;
+        }
+        this.soundingFrequency = 0;
     }
 
     showSonar(){
@@ -226,12 +281,15 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
        for (let i = 0 ; i < this.inputsState.buttons.length ; ++i){
            board.setButtonState(i, this.inputsState.buttons[i])
        }
-       if (this.sonarInputChanged){
-           board.setSonarDistance(11, 12, this.sonarDistance);
+       // The sonar is not tied to pins: the program reads this distance on the pins of its
+       // sonar block. With a slider the user sets the distance, else the scenario does
+       // (the robot at the wall) and it is only shown here.
+       if (this.useSonarSlider) {
+           board.setScenarioSonarDistance(this.sonarDistance);
            this.sonarInputChanged = false;
+       } else {
+           this.sonarDistance = board.getScenarioSonarDistance();
        }
-       this.sonarDistance = board.getSonarDistance(11, 12);
-
     }
 
     updateScenario(dwenguinoState){
@@ -241,12 +299,22 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
 
     setIsSimulationRunning(isSimulationRunning){
         super.setIsSimulationRunning(isSimulationRunning);
-        this.updateSonarDisplay(this.sonarDistance);
+        if (!isSimulationRunning) {
+            // Pause, Stop or the end of the program: no tone goes on by itself.
+            this.stopSound();
+        }
+        this.updateSonarDisplay();
     }
 
-    updateSonarDisplay(distance){
-        this.sonarDistance = distance;
-        if (!this.getIsSimulationRunning() || distance <= -1){
+    setIsSimulationPaused(isSimulationPaused){
+        super.setIsSimulationPaused(isSimulationPaused);
+        this.updateSonarDisplay();
+    }
+
+    /** Shows the sonar and its distance while a program was started: running, paused or stepping. */
+    updateSonarDisplay(){
+        const distance = this.sonarDistance;
+        if (!this.hasProgram() || distance <= -1){
             this.hideSonar();
         } else {
             this.showSonar();
@@ -267,32 +335,14 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
     }
 
     updateScenarioDisplay(board){
-        this.updateSonarDisplay(board.getSonarDistance(11, 12));
-
-           // Play audio on the buzzer
-           if(this.audiocontext){
-            if ((this.muted || board.getTonePlaying() == 0) && this.osc){
-                this.osc.stop()
-                this.wasMuted = true;
-            } else if (!this.muted){
-                // If the buzzer is playing and the frequency has changed then stop the buzzer
-                if(this.prevFreq !== 0 && this.prevFreq !== board.getTonePlaying() && this.osc){
-                    this.osc.stop();
-                    this.osc.disconnect(this.audiocontext.destination);
-                    this.osc = null;
-                }
-                // If a new frequency needs to start playing
-                if(board.getTonePlaying() !== this.prevFreq || this.wasMuted || !this.osc){
-                    this.osc = this.audiocontext.createOscillator();
-                    this.osc.frequency.value = board.getTonePlaying();
-                    this.osc.start(this.audiocontext.currentTime);
-                    this.osc.connect(this.audiocontext.destination);
-                    this.prevFreq = board.getTonePlaying();
-                }
-                this.wasMuted = false;
-            }
+        if (!this.useSonarSlider) {
+            this.sonarDistance = board.getScenarioSonarDistance();
         }
-    
+        this.updateSonarDisplay();
+
+        // Play audio on the buzzer
+        this.updateSound(board.getTonePlaying());
+
         // Update the button view
         for (let i = 0 ; i < 5 ; i++){
             if (board.getButtonState(i) === 0){

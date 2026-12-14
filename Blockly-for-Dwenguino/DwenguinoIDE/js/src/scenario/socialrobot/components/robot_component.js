@@ -105,16 +105,17 @@ class RobotComponent extends AbstractRobotComponent {
         }
         let componentTitleElement = $("#component_title_" + this.getType() + "_" + this.getId());
         componentTitleElement.attr("class", "component_title")
-        componentTitleElement.html(connectedPinNames);
+        componentTitleElement.text(connectedPinNames);
         document.getSelection().removeAllRanges();
     }
     
     insertHtml(optionsLabel = "options") {
-        this.component_container = $("<div id='sim_" + this.getType() + this.getId() 
-        + "' class='sim_element sim_element_" 
-        + this.getType() 
-        + " draggable'></div>")
-        this.component_container.append("<div><span id='component_title_" + this.getType() + "_" + this.getId() + "'></span></div>");
+        this.component_container = $("<div>")
+            .attr("id", "sim_" + this.getType() + this.getId())
+            .addClass("sim_element draggable")
+            .addClass("sim_element_" + this.getType());
+        this.component_container.append(
+            $("<div>").append($("<span>").attr("id", "component_title_" + this.getType() + "_" + this.getId())));
         this.component_container.css('top', this.getOffset()['top'] + '%');
         this.component_container.css('left', this.getOffset()['left'] + '%');
         /*this.component_container.css(
@@ -123,7 +124,7 @@ class RobotComponent extends AbstractRobotComponent {
             )*/
         this.component_container.attr("data-x", this.getOffset()['left']);
         this.component_container.attr("data-y", this.getOffset()['top']);
-        this.drawingCanvas = $("<canvas id='" + this.getCanvasId() + "' class='" + this.getHtmlClasses() + "'></canvas>");
+        this.drawingCanvas = $("<canvas>").attr("id", this.getCanvasId()).attr("class", this.getHtmlClasses());
         this.setRotation(this.getRotation());
         this.component_container.append(this.drawingCanvas);
         this.simulation_container.append(this.component_container);

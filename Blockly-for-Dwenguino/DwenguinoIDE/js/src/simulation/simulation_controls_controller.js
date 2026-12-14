@@ -2,6 +2,13 @@ import SimulationRunner from "./simulation_runner.js"
 import DwenguinoSimulationRobotComponentsMenu from "./dwenguino_simulation.js"
 import { EVENT_NAMES } from "../logging/event_names.js"
 import DwenguinoBlockly from "../dwenguino_blockly.js"
+import BoardState from "./board_state.js"
+
+/** The errors of the board a program can cause, and the text that explains each to the user. */
+const PROGRAM_ERROR_TEXTS = [
+    [BoardState.errors.lcdRow, 'simulator.errorLcdRow'],
+    [BoardState.errors.motorNumber, 'simulator.errorMotorNumber'],
+];
 
 class SimulationControlsController {
     simulationRunner = null;
@@ -18,6 +25,7 @@ class SimulationControlsController {
 
         // Create a new runner for the environment
         this.simulationRunner = new SimulationRunner(this.logger, workspace);
+        this.simulationRunner.onRunEnded = (error) => this.handleRunEnded(error);
         
         // Init the ui controls for the debugger and simulator
         // Has to be done before the simlationRunner is initialized
@@ -60,6 +68,7 @@ class SimulationControlsController {
         if (this.simulationRunner.getCurrentScenario()) {
             this.handleSimulationStop();
         }
+        this.showMessage("");
         this.simulationRunner.setCurrentScenario(this.scenarios[scenarioName]);
         let data = { 
             "scenario": scenarioName
@@ -90,6 +99,8 @@ class SimulationControlsController {
         $('#sim_menu_buttons').append('<div id="sim_pause" class="sim_item_disabled" role="button" tabindex="0" aria-disabled="true"></div>');
         $('#sim_menu_buttons').append('<div id="sim_stop" class="sim_item_disabled" role="button" tabindex="0" aria-disabled="true"></div>');
         $('#sim_menu_buttons').append('<div id="sim_step" class="sim_item" role="button" tabindex="0"></div>');
+        // What went wrong in the program, in words; a screen reader reads it when it appears.
+        $('#db_simulator_menu').append('<div id="sim_message" role="alert" hidden></div>');
         document.getElementById('sim_menu_buttons').addEventListener('keydown', (event) => {
             const button = event.target;
             if ((event.key === 'Enter' || event.key === ' ') && button.getAttribute('role') === 'button') {
@@ -176,8 +187,8 @@ class SimulationControlsController {
                 // resume
             } else if (!this.simulationRunner.isSimulationRunning) {
                 this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simResume, data));
-                this.simulationRunner.setIsSimulationPaused(false);
                 this.simulationRunner.setIsSimulationRunning(true);
+                this.simulationRunner.setIsSimulationPaused(false);
                 this.resumeSimulation();
             }
         });
@@ -206,8 +217,8 @@ class SimulationControlsController {
             }
 
             this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simPause, data));
-            this.simulationRunner.setIsSimulationRunning(false);
             this.simulationRunner.setIsSimulationPaused(true);
+            this.simulationRunner.setIsSimulationRunning(false);
             this.setButtonsPause();
         });
 
@@ -268,14 +279,18 @@ class SimulationControlsController {
             if (!this.simulationRunner.isSimulationPaused && !this.simulationRunner.isSimulationRunning) {
                 this.simulationRunner.setIsDebugging(true);
                 this.startStepSimulation();
-                this.simulationRunner.setIsSimulationPaused(true);
+                // Not when the program ended or gave an error in this step.
+                if (!this.simulationRunner.endedByItself) {
+                    this.simulationRunner.setIsSimulationPaused(true);
+                }
                 this.simulationRunner.setIsDebugging(false);
                 // step n
             } else if (!this.simulationRunner.isSimulationRunning) {
                 this.simulationRunner.setIsDebugging(true);
-                this.simulationRunner.setIsSimulationPaused(false);
                 this.simulationRunner.step(true);
-                this.simulationRunner.setIsSimulationPaused(true);
+                if (!this.simulationRunner.endedByItself) {
+                    this.simulationRunner.setIsSimulationPaused(true);
+                }
                 this.simulationRunner.setIsDebugging(false);
             }
         });
@@ -361,16 +376,64 @@ class SimulationControlsController {
     * Starts the simulation for the current code
     */
     startSimulation() {
+        this.prepareRun();
         this.startDebuggingView();
         this.simulationRunner.initDebugger();
         // run debugger
         this.simulationRunner.step();
     }
 
+    /**
+     * Before a new run: the message of the last run goes, and a run that ended by itself (the
+     * board and the scenario were left as they were) is cleared now.
+     */
+    prepareRun() {
+        this.showMessage("");
+        if (this.simulationRunner.endedByItself) {
+            this.simulationRunner.resetDwenguino();
+            this.simulationRunner.resetScenario();
+        }
+    }
+
+    /**
+     * The run ended by itself: the program ended, or gave an error. The buttons go back to
+     * "stopped" and the user reads what went wrong; the picture stays as it was at that moment.
+     * @param {Error | null} error
+     */
+    handleRunEnded(error) {
+        this.setButtonsStop();
+        this.stopDebuggingView();
+        if (error) {
+            console.error(error);
+            this.showMessage(this.describeProgramError(error));
+        }
+    }
+
+    /** @returns {string} what went wrong, in the user's language */
+    describeProgramError(error) {
+        const text = error && error.message ? String(error.message) : "";
+        for (const [marker, id] of PROGRAM_ERROR_TEXTS) {
+            if (text.includes(marker)) {
+                return DwengoUI.t(id);
+            }
+        }
+        return DwengoUI.t('simulator.errorProgram') + (text ? " (" + text + ")" : "");
+    }
+
+    /** Shows a message under the simulator's buttons; an empty text removes it. */
+    showMessage(text) {
+        const message = document.getElementById('sim_message');
+        if (message) {
+            message.textContent = text;
+            message.hidden = !text;
+        }
+    }
+
     /*
     * Starts the simulation for the current code with 1 step
     */
     startStepSimulation() {
+        this.prepareRun();
         this.startDebuggingView();
         this.simulationRunner.initDebugger();
         // run debugger
@@ -392,10 +455,8 @@ class SimulationControlsController {
     * resumes a simulation that was paused
     */
     resumeSimulation() {
-        // restart driving robot
-        //TODO: restart the timed update loop
-
-        this.simulationRunner.step();
+        // With the rest of the wait the program was in, or else with its next step.
+        this.simulationRunner.resume();
     }
 
     handleSimulationStop() {
@@ -425,6 +486,7 @@ class SimulationControlsController {
         this.simulationRunner.setIsSimulationRunning(false);
         this.simulationRunner.setIsSimulationPaused(false);
         this.setButtonsStop();
+        this.showMessage("");
         this.stopSimulation();
     }
 

@@ -56,7 +56,7 @@ class Button {
     insert(){
         if(!document.getElementById(this.getButtonId())) {
             if(!document.getElementById(this.getParentId())){
-                console.debug("The parent of button " + this.getSliderId() + " does not exist");
+                console.debug("The parent of button " + this.getButtonId() + " does not exist");
                 return;
             }
 

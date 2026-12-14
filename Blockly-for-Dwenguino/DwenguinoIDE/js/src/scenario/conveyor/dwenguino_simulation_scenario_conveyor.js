@@ -203,48 +203,6 @@ class DwenguinoSimulationScenarioConveyor extends DwenguinoSimulationScenario {
             });
         }
 
-        // Shortcut for devs {
-        document.onkeydown = function (e) {
-            e = e || window.event;
-            if(e.key == "w") {
-                self.pressButton(0);
-            } else if(e.key == "x") {
-                self.pressButton(1);
-
-            } else if(e.key == "c") {
-                self.pressButton(2);
-
-            } else if(e.key == "v") {
-                self.pressButton(3);
-
-            } else if(e.key == "b") {
-                self.pressButton(4);
-
-            }
-        };
-
-        document.onkeyup = function (e) {
-            e = e || window.event;
-
-            if(e.key == "w") {
-                self.releaseButton(0);
-            } else if(e.key == "x") {
-                self.releaseButton(1);
-
-            } else if(e.key == "c") {
-                self.releaseButton(2);
-
-            } else if(e.key == "v") {
-                self.releaseButton(3);
-
-            } else if(e.key == "b") {
-                self.releaseButton(4);
-
-            }
-        };
-
-        //}
-
         for(let i = 0; i < this.amount; i++) {
             $("#select_snr_" + i).change(function() {
                 self.sensorPins[i] = Number($(this).val());
@@ -429,6 +387,11 @@ class DwenguinoSimulationScenarioConveyor extends DwenguinoSimulationScenario {
     setIsSimulationRunning(isSimulationRunning) {
         this.isSimulationRunning = isSimulationRunning;
         this.dwenguinoBoardSimulation.setIsSimulationRunning(isSimulationRunning);
+    }
+
+    setIsSimulationPaused(isSimulationPaused){
+        super.setIsSimulationPaused(isSimulationPaused);
+        this.dwenguinoBoardSimulation.setIsSimulationPaused(isSimulationPaused);
     }
 }
 

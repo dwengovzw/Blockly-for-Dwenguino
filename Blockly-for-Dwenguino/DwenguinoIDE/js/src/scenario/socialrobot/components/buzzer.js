@@ -81,6 +81,9 @@ class SocialRobotBuzzer extends RobotComponent {
     }
 
     updateAudio(){
+        if (!this.audiocontext){
+            return; // no sound in this browser, or the part was removed
+        }
         // if the audio oscillator was not initialized
         if (!this.osc){
             this.osc = this.audiocontext.createOscillator();
@@ -114,5 +117,37 @@ class SocialRobotBuzzer extends RobotComponent {
 
     killComponentAudio(){
         this.setTone(0);
+    }
+
+    /** Pause, Stop or the end of the program: no tone goes on by itself. */
+    setIsSimulationRunning(isSimulationRunning){
+        super.setIsSimulationRunning(isSimulationRunning);
+        if (!isSimulationRunning) {
+            this.silence();
+        }
+    }
+
+    /** Stops the sound; the next update starts the tone again when the board still asks for one. */
+    silence(){
+        if (this.osc && this.audioStarted){
+            try {
+                this.osc.stop();
+                this.osc.disconnect();
+            } catch (e) {
+                // already stopped
+            }
+        }
+        this.osc = null;
+        this.audioStarted = false;
+        this.prevTone = 0;
+    }
+
+    removeHtml(){
+        super.removeHtml();
+        this.silence();
+        if (this.audiocontext && this.audiocontext.state !== "closed"){
+            this.audiocontext.close();
+        }
+        this.audiocontext = null;
     }
 }

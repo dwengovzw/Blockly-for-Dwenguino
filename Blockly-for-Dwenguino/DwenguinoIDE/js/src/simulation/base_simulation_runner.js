@@ -14,6 +14,23 @@ class BaseSimulationRunner{
     isSimulationRunning = false;
     isSimulationPaused = false;
     isDebugging = false;
+    /**
+     * The wait the program is in: how long it is in all, and how much of it has passed. Kept
+     * while the simulation is paused, so that the rest of the wait is done after resuming.
+     */
+    delay = { total: 0, elapsed: 0, lastTick: 0, stepsTaken: 0 };
+    /** Every timer of the step loop carries the ticket it was made with; an older one does nothing. */
+    loopTicket = 0;
+    /** The error the program gave in the step that just ran, or null. */
+    programError = null;
+    /** True when the last run ended by itself (the program ended or gave an error). */
+    endedByItself = false;
+    /**
+     * Called when a run ends by itself, with the error that ended it or null. Set by the
+     * controls, which show the buttons and the message.
+     * @type {((error: Error | null) => void) | null}
+     */
+    onRunEnded = null;
     constructor(){
         this.board = new BoardState();
         this.simulationSandbox = new SimulationSandbox(this.board);
@@ -41,6 +58,8 @@ class BaseSimulationRunner{
             this.currentScenario.destroy();
         }
         
+        this.cancelLoop();
+        this.board.setScenarioSonarDistance(null);
         scenario.initSimulationState(this.board);
         this.currentScenario = scenario;
         this.simulationSandbox.setCurrentScenario(this.currentScenario);
@@ -87,11 +106,9 @@ class BaseSimulationRunner{
      * Reset the current scenario to the initial state and update it based on the current board state.
      */
     resetScenario(){
-         // Cancel any in-flight delay loop work. A previously scheduled timeout may still fire,
-         // but performDelayLoop will exit early due to the guard below.
-         this.delayStepsTaken = 0;
-         this.delayStepsToTake = 0;
-         this.delayRemainingAfterSteps = 0;
+         // A timer of the step loop that was already set does nothing anymore.
+         this.cancelLoop();
+         this.endedByItself = false;
 
          // update the current scenario so it resets its state based on the current board state.
          if (this.currentScenario) {
@@ -145,17 +162,85 @@ class BaseSimulationRunner{
         // Restore original console.error
         console.error = originalError;
 
-        this.debugger.debuggerjs.machine.on('error', function (err) {
-            console.log(err);
-            console.error(err.message);
+        this.programError = null;
+        this.endedByItself = false;
+        this.simulationSandbox.takePendingSleep();
+        this.debugger.debuggerjs.machine.on('error', (err) => {
+            // Kept for step(), which ends the run and tells the user.
+            this.programError = err instanceof Error ? err : new Error(String(err && err.message || err));
         });
 
         var filename = 'DwenguinoSimulation';
         this.debugger.debuggerjs.load(this.debugger.code, filename);
 
         // Performs a single step to start the debugging process, hihglights the setup loop block.
-        this.debugger.debuggerjs.machine.step();
+        this.stepMachine();
         
+    }
+
+    /** Runs one step of the program. An error of the program is kept in programError. */
+    stepMachine() {
+        try {
+            this.debugger.debuggerjs.machine.step();
+        } catch (err) {
+            this.programError = err instanceof Error ? err : new Error(String(err));
+        }
+    }
+
+    /** Calls fn after ms, unless the loop was cancelled or started again in between. */
+    schedule(fn, ms) {
+        const ticket = this.loopTicket;
+        setTimeout(() => {
+            if (ticket === this.loopTicket) {
+                fn();
+            }
+        }, ms);
+    }
+
+    /** Stops every timer of the step loop that is still to come, and forgets the wait. */
+    cancelLoop() {
+        this.loopTicket++;
+        this.delay = { total: 0, elapsed: 0, lastTick: 0, stepsTaken: 0 };
+        this.simulationSandbox.takePendingSleep();
+    }
+
+    /** @returns {boolean} true when the program is in a wait that is not over yet */
+    isWaiting() {
+        return this.delay.elapsed < this.delay.total;
+    }
+
+    /**
+     * Goes on after a pause: with the rest of the wait the program was in, or else with the
+     * next step.
+     */
+    resume() {
+        this.loopTicket++; // a timer from before the pause does nothing anymore
+        if (this.isWaiting()) {
+            this.delay.lastTick = this.now();
+            this.performDelayLoop(false);
+        } else {
+            this.step();
+        }
+    }
+
+    /** The time in milliseconds; a function of its own so that a test can set the clock. */
+    now() {
+        return performance.now();
+    }
+
+    /**
+     * Ends the run because the program ended or gave an error. The board and the scenario stay
+     * as they are, so that the user sees where the program stopped; the next start resets them.
+     * @param {Error | null} error
+     */
+    endRun(error) {
+        this.cancelLoop();
+        this.endedByItself = true;
+        this.setIsSimulationRunning(false);
+        this.setIsSimulationPaused(false);
+        if (this.onRunEnded) {
+            this.onRunEnded(error);
+        }
     }
 
     /**
@@ -167,36 +252,39 @@ class BaseSimulationRunner{
             return;
         }
 
-        if(this.debugger.debuggerjs){
-            // Read the next line and execute it. The sandbox environment will update the board state
-            var line = this.debugger.debuggerjs.machine.getCurrentLoc().start.line - 1;
-            this.debugger.debuggerjs.machine.step();
+        if (once) {
+            // A step does not wait: the rest of a wait the program was in is skipped.
+            this.cancelLoop();
         }
 
-        // Get current line
-        var code = this.debugger.code.split("\n")[line] === undefined ? '' : this.debugger.code.split("\n")[line];
+        if(this.debugger.debuggerjs && !this.programError){
+            // Execute the next step. The sandbox environment will update the board state
+            this.stepMachine();
+        }
+
+        if (this.programError) {
+            const error = this.programError;
+            this.programError = null;
+            // Show what the program did up to the error.
+            this.currentScenario.updateScenarioDisplay(this.board);
+            this.endRun(error);
+            return;
+        }
 
         // Update the scenario View
         this.currentScenario.updateScenario(this.board);
 
-        // check if current line is not a sleep
-        if (!code.trim().startsWith("DwenguinoSimulation.sleep")) {
+        // Did the program ask to wait in this step?
+        const delayTime = this.simulationSandbox.takePendingSleep();
+        if (delayTime <= 0 || once) {
             if (!once){
-                setTimeout(this.step.bind(this), this.speedDelay);
+                this.schedule(() => this.step(), this.speedDelay);
             } else {
                 this.setIsSimulationPaused(true);
             }
-            
         } else {
-            // sleep
-            let time_strip_regex = /DwenguinoSimulation.sleep\((?<sleepval>\w+)\)/m;
-            let delay_param_value = time_strip_regex.exec(this.debugger.code.split("\n")[line]).groups.sleepval;
-            let evaluated_delay_param_value = this.debugger.debuggerjs.machine.$runner.gen.stackFrame.evalInScope(delay_param_value);
-            var delayTime = Number(evaluated_delay_param_value);
-            this.delayStepsTaken = 0;
-            this.delayStepsToTake = Math.floor(delayTime / this.baseSpeedDelay);
-            this.delayRemainingAfterSteps = delayTime % this.baseSpeedDelay;
-            this.performDelayLoop(once);
+            this.delay = { total: delayTime, elapsed: 0, lastTick: this.now(), stepsTaken: 0 };
+            this.schedule(() => this.performDelayLoop(false), Math.min(this.speedDelay, delayTime));
         }
         this.checkForEnd();
     }
@@ -206,32 +294,36 @@ class BaseSimulationRunner{
    * @param {boolean} once 
    */
   performDelayLoop(once) {
-        // Important: this loop can still be invoked by an already scheduled timeout after
-        // stop/reset. In that case we must not call updateScenario anymore.
-        if (!this.isDebugging && (this.isSimulationPaused || !this.isSimulationRunning)) {
+        // While paused the wait stands still: this.delay keeps how far it is, and resume() goes on.
+        if (this.isSimulationPaused || !this.isSimulationRunning) {
             return;
         }
 
-        // Here we want the simulation to keep running but not let the board state update.
-        // To do so we execute the updateScenario() function of the current scenario delay/speedDelay times
-        // with an interval of speedDelay.
-        if (this.delayStepsTaken < this.delayStepsToTake) {
-            // Update the scenario View
-            // TODO: Do not reassign board, make sure updateScenario just changes the state of board
+        // The wait is measured with the clock, not by counting timers (a timer of 16 ms takes
+        // longer than 16 ms). A tab in the background gets few timers: it waits longer instead of
+        // catching up in one burst.
+        const now = this.now();
+        const maxCatchUp = 4 * this.baseSpeedDelay;
+        this.delay.elapsed += Math.min(Math.max(now - this.delay.lastTick, 0), maxCatchUp);
+        this.delay.lastTick = now;
+
+        // The program stands still, the scenario goes on: one update per 16 ms of the wait, as
+        // many as were due since the last timer.
+        const elapsed = Math.min(this.delay.elapsed, this.delay.total);
+        const stepsDue = Math.floor(elapsed / this.baseSpeedDelay);
+        while (this.delay.stepsTaken < stepsDue) {
+            this.delay.stepsTaken++;
             if (this.currentScenario) {
                 this.currentScenario.updateScenario(this.board);
             }
-            //this.simulationController.updateSimulationDisplay(this.board);     // Update the simulator view
-            this.delayStepsTaken++;
-            setTimeout(() => {
-                this.performDelayLoop(once);
-            }, this.speedDelay);
+        }
+
+        if (this.isWaiting()) {
+            const rest = this.delay.total - this.delay.elapsed;
+            this.schedule(() => this.performDelayLoop(once), Math.min(this.speedDelay, rest));
         } else {
-            if (!once) { 
-                setTimeout(()=> { this.step() }, this.delayRemainingAfterSteps);
-            } else {
-                this.setIsSimulationPaused(true);
-            }
+            this.delay = { total: 0, elapsed: 0, lastTick: 0, stepsTaken: 0 };
+            this.step();
         }
     }
 
@@ -252,8 +344,7 @@ class BaseSimulationRunner{
     checkForEnd() {
         if ((this.isSimulationRunning || this.isSimulationPaused) &&
             this.debugger.debuggerjs.machine.halted) {
-            this.setIsSimulationRunning(false);
-            this.setIsSimulationPaused(false);
+            this.endRun(null);
         }
     }
 
@@ -266,6 +357,9 @@ class BaseSimulationRunner{
 
     setIsSimulationPaused(isSimulationPaused){
         this.isSimulationPaused = isSimulationPaused;
+        if (this.currentScenario) {
+            this.currentScenario.setIsSimulationPaused(this.isSimulationPaused);
+        }
     }
 
     setIsDebugging(isDebugging){

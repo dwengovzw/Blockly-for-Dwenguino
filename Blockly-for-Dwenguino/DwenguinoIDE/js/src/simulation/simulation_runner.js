@@ -49,7 +49,7 @@ class SimulationRunner extends BaseSimulationRunner{
     step(once = false) {
         super.step(once);
 
-        if(!this.isDebugging && (this.isSimulationPaused || !this.isSimulationRunning)) {
+        if(this.endedByItself || (!this.isDebugging && (this.isSimulationPaused || !this.isSimulationRunning))) {
             return;
         }
 

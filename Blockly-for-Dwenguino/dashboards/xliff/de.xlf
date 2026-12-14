@@ -3010,6 +3010,18 @@ Du versuchst außerhalb des Papieres zu zeichnen</target>
 <trans-unit id="openFileFailed">
   <source>This file holds no project and no blocks that the editor can read. A file with code can be opened in the code view.</source>
 </trans-unit>
+<trans-unit id="simulator.errorLcdRow">
+  <source>The program stopped: the LCD has only two rows, row 0 and row 1.</source>
+</trans-unit>
+<trans-unit id="simulator.errorMotorNumber">
+  <source>The program stopped: there are only two motors, motor 1 and motor 2.</source>
+</trans-unit>
+<trans-unit id="simulator.errorProgram">
+  <source>The program stopped because of an error.</source>
+</trans-unit>
+<trans-unit id="socialRobotPartsNotShown">
+  <source>Some parts of this robot design could not be shown. They are still in the project.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -11,6 +11,7 @@ import { DisplayDataTypesEnum, SocialRobotLedMatrix } from "../scenario/socialro
 class SimulationSandbox {
   boardState = null;
   currentScenario = null;
+  pendingSleep = 0;
   constructor(boardState) {
     this.boardState = boardState;
   }
@@ -294,12 +295,25 @@ class SimulationSandbox {
   }
 
   /**
-   * This function is just a stub for the debugging environment 
-   * The acutal waiting is done in the step function in DwenguinoSimulation
-   * @param {int} time The time that should be waited in miliseconds
+   * The program asks to wait. The waiting itself is done by the runner, which asks for the time
+   * with takePendingSleep() after each step: so the time is the value the program calculated,
+   * whatever the code around the call looks like (a calculation, a variable, a parameter).
+   * @param {number} time The time to wait, in milliseconds
    */
   sleep(time) {
-    return;
+    const milliseconds = Number(time);
+    if (Number.isFinite(milliseconds) && milliseconds > 0) {
+      this.pendingSleep += milliseconds;
+    }
+  }
+
+  /**
+   * @returns {number} the milliseconds the program asked to wait since the last call, 0 for none
+   */
+  takePendingSleep() {
+    const milliseconds = this.pendingSleep;
+    this.pendingSleep = 0;
+    return milliseconds;
   }
 
 
