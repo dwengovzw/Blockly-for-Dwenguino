@@ -14,6 +14,8 @@ module.exports = [
         resolve:{
             extensions: ['.js', '.cjs', '.ttf', '.json', '.jsx', '', '.ts', '.tsx'],
             fullySpecified: false,
+            // JS-Interpreter (js/lib/js-interpreter) asks for Node's vm only when it runs in Node.
+            fallback: { vm: false },
         },
         output: {
             path: path.resolve('./Blockly-for-Dwenguino/DwenguinoIDE/js/dist'),

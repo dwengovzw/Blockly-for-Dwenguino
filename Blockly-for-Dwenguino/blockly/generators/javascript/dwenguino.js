@@ -144,7 +144,7 @@ Blockly.JavaScript.forBlock['dwenguino_no_tone_on_pin'] = function() {
 
 Blockly.JavaScript.forBlock['dwenguino_digital_read'] = function() {
   var dropdown_pin = Blockly.JavaScript.valueToCode(this, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
-  Blockly.JavaScript.setups_['setup_input_' + dropdown_pin] = 'pinMode(' + dropdown_pin + ', INPUT);\n';
+  // No pinMode here: the simulated board has no pin modes yet (A12.3), and the simulator has no such function.
   var code = machine + 'digitalRead("' + dropdown_pin + '")';
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
@@ -152,7 +152,6 @@ Blockly.JavaScript.forBlock['dwenguino_digital_read'] = function() {
 Blockly.JavaScript.forBlock['dwenguino_digital_write'] = function() {
   var value_pin = Blockly.JavaScript.valueToCode(this, "PIN", Blockly.JavaScript.ORDER_ATOMIC);
   var value_num = Blockly.JavaScript.valueToCode(this, "NUM", Blockly.JavaScript.ORDER_ATOMIC);
-  Blockly.JavaScript.setups_['setup_output'+value_pin] = 'pinMode('+value_pin+', OUTPUT);\n';
   var code = machine + "digitalWrite(\"" + value_pin + "\", " + value_num + ");\n";
   return code;
 };

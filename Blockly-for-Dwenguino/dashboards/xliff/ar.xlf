@@ -633,26 +633,6 @@
   <source>Speed</source>
   <target>سرعة  </target>
 </trans-unit>
-<trans-unit id="simulator.speedVerySlow">
-  <source>40 times as slow</source>
-  <target>40 مرة بطيئة  </target>
-</trans-unit>
-<trans-unit id="simulator.speedSlow">
-  <source>20 times as slow</source>
-  <target> 20 مرة بطيئة </target>
-</trans-unit>
-<trans-unit id="simulator.speedMedium">
-  <source>10 times as slow</source>
-  <target>10 مرات بطيئة  </target>
-</trans-unit>
-<trans-unit id="simulator.speedFast">
-  <source>5 times as slow</source>
-  <target>5 مرات بطيئة  </target>
-</trans-unit>
-<trans-unit id="simulator.speedVeryFast">
-  <source>2 times as slow</source>
-  <target> 2 مرات بطيئة </target>
-</trans-unit>
 <trans-unit id="simulator.speedRealTime">
   <source>Real-time</source>
   <target>في الوقت الحالى  </target>
@@ -2793,6 +2773,24 @@ Je probeert buiten het papier te tekenen</source>
 </trans-unit>
 <trans-unit id="socialRobotPartsNotShown">
   <source>Some parts of this robot design could not be shown. They are still in the project.</source>
+</trans-unit>
+<trans-unit id="simulator.speedBlocks10">
+  <source>10 blocks per second</source>
+</trans-unit>
+<trans-unit id="simulator.speedBlocks2">
+  <source>2 blocks per second</source>
+</trans-unit>
+<trans-unit id="simulator.slowMotion">
+  <source>This computer cannot keep up with the program: the simulation runs slower than real time.</source>
+</trans-unit>
+<trans-unit id="simulator.stoppedByEdit">
+  <source>The simulation stopped because the program was changed.</source>
+</trans-unit>
+<trans-unit id="simulator.errorSyntax">
+  <source>The program cannot run: a block is not complete. Check the marked block for an empty space.</source>
+</trans-unit>
+<trans-unit id="simulator.errorTooDeep">
+  <source>The program stopped: a function keeps calling itself.</source>
 </trans-unit>
 </body>
 </file>

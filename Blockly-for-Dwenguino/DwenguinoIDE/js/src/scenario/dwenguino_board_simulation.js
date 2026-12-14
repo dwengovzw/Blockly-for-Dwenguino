@@ -91,7 +91,6 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         //db_simulator_top_pane
         $(`#${containerId}`).append('<div id="db_simulator_pane"></div>');
 
-        $('#db_simulator_pane').append('<div id="debug"></div>');
         $('#db_simulator_pane').append('<div id="sim_components"></div>');
 
         let containerHack = $("<div>").css(

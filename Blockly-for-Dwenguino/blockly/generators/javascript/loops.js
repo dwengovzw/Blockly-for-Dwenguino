@@ -83,13 +83,7 @@ Blockly.JavaScript.forBlock['controls_for'] = function(block) {
   branch = Blockly.JavaScript.addLoopTrap(branch, block);
   var code;
 
-  var up = parseFloat(increment) > 0;
-  code = 'for ( let ' + variable0 + ' = ' + argument0 + ' ; ' +
-        variable0 + (up ? ' <= ' : ' >= ') + argument1 + ' ; ' +
-        variable0 + '+=' + increment + ') {\n' +
-        branch + '}\n';
-
-        if (Blockly.utils.string.isNumber(argument0) && Blockly.utils.string.isNumber(argument1) &&
+  if (Blockly.utils.string.isNumber(argument0) && Blockly.utils.string.isNumber(argument1) &&
         Blockly.utils.string.isNumber(increment)) {
       // All arguments are simple numbers.
       var up = Number(argument0) <= Number(argument1);

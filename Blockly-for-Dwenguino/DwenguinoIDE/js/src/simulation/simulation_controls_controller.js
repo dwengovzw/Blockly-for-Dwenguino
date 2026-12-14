@@ -1,4 +1,5 @@
-import SimulationRunner from "./simulation_runner.js"
+import SimulationRunner from "./simulation_runner.ts"
+import { ProgramSyntaxError, PROGRAM_ERRORS } from "./program_runner.ts"
 import DwenguinoSimulationRobotComponentsMenu from "./dwenguino_simulation.js"
 import { EVENT_NAMES } from "../logging/event_names.js"
 import DwenguinoBlockly from "../dwenguino_blockly.js"
@@ -8,7 +9,18 @@ import BoardState from "./board_state.js"
 const PROGRAM_ERROR_TEXTS = [
     [BoardState.errors.lcdRow, 'simulator.errorLcdRow'],
     [BoardState.errors.motorNumber, 'simulator.errorMotorNumber'],
+    [PROGRAM_ERRORS.tooDeep, 'simulator.errorTooDeep'],
 ];
+
+/** The speeds of the speed control, with the text of each (see program_runner.ts). */
+const PACES = [
+    ["realtime", 'simulator.speedRealTime'],
+    ["blocks10", 'simulator.speedBlocks10'],
+    ["blocks2", 'simulator.speedBlocks2'],
+];
+
+/** The events of the workspace that change the program. A click, a scroll or a zoom does not. */
+const PROGRAM_CHANGES = ["create", "delete", "change", "move", "var_create", "var_delete", "var_rename", "finished_loading"];
 
 class SimulationControlsController {
     simulationRunner = null;
@@ -26,6 +38,11 @@ class SimulationControlsController {
         // Create a new runner for the environment
         this.simulationRunner = new SimulationRunner(this.logger, workspace);
         this.simulationRunner.onRunEnded = (error) => this.handleRunEnded(error);
+        this.simulationRunner.onSlowMotion = (slow) => this.showNote(slow ? DwengoUI.t('simulator.slowMotion') : "");
+        // The run is of the program as it was at Start: when the program changes, the run stops.
+        if (workspace && workspace.addChangeListener) {
+            workspace.addChangeListener((event) => this.handleWorkspaceChange(event));
+        }
         
         // Init the ui controls for the debugger and simulator
         // Has to be done before the simlationRunner is initialized
@@ -69,6 +86,7 @@ class SimulationControlsController {
             this.handleSimulationStop();
         }
         this.showMessage("");
+        this.showNote("");
         this.simulationRunner.setCurrentScenario(this.scenarios[scenarioName]);
         let data = { 
             "scenario": scenarioName
@@ -99,8 +117,15 @@ class SimulationControlsController {
         $('#sim_menu_buttons').append('<div id="sim_pause" class="sim_item_disabled" role="button" tabindex="0" aria-disabled="true"></div>');
         $('#sim_menu_buttons').append('<div id="sim_stop" class="sim_item_disabled" role="button" tabindex="0" aria-disabled="true"></div>');
         $('#sim_menu_buttons').append('<div id="sim_step" class="sim_item" role="button" tabindex="0"></div>');
+        // The speed: real time, or block by block at a pace that can be followed.
+        $('#sim_menu').append('<div id="sim_speed_control"><select id="sim_speed"></select></div>');
+        for (const [pace] of PACES) {
+            $('#sim_speed').append($('<option>').attr('value', pace));
+        }
         // What went wrong in the program, in words; a screen reader reads it when it appears.
         $('#db_simulator_menu').append('<div id="sim_message" role="alert" hidden></div>');
+        // What the user should know about the run and is no error.
+        $('#db_simulator_menu').append('<div id="sim_note" role="status" hidden></div>');
         document.getElementById('sim_menu_buttons').addEventListener('keydown', (event) => {
             const button = event.target;
             if ((event.key === 'Enter' || event.key === ' ') && button.getAttribute('role') === 'button') {
@@ -156,143 +181,46 @@ class SimulationControlsController {
 
         // start/stop/pause
         $("#sim_start").on("click", () => {
-            var xml = Blockly.Xml.workspaceToDom(DwenguinoBlockly.workspace);
-            var xmlCode = Blockly.Xml.domToText(xml);
-
-            // Get javascript and python for current code
-            let javascriptCode = "";
-            let pythonCode = "";
-            try {
-                javascriptCode = Blockly.JavaScript.workspaceToCode(DwenguinoBlockly.workspace);
-            } catch (error){
-                javascriptCode = "invalid code";
+            const runner = this.simulationRunner;
+            if (runner.isSimulationRunning) {
+                return;
             }
-            try {
-                pythonCode = Blockly.Python.workspaceToCode(DwenguinoBlockly.workspace);
-            } catch (error){
-                pythonCode = "invalid code";
-            }
-            let data = {
-                xmlCode: xmlCode,
-                javascriptCode: javascriptCode,
-                pythonCode: pythonCode
-            }
-
+            const resuming = runner.isSimulationPaused;
+            this.logger.recordEvent(this.logger.createEvent(resuming ? EVENT_NAMES.simResume : EVENT_NAMES.simStart, this.programSnapshot()));
             this.setButtonsStart();
-            // start
-            if (!this.simulationRunner.isSimulationRunning && !this.simulationRunner.isSimulationPaused) {
-                this.simulationRunner.setIsSimulationRunning(true);
-                this.startSimulation();
-                this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simStart, data));
-                // resume
-            } else if (!this.simulationRunner.isSimulationRunning) {
-                this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simResume, data));
-                this.simulationRunner.setIsSimulationRunning(true);
-                this.simulationRunner.setIsSimulationPaused(false);
-                this.resumeSimulation();
+            if (resuming) {
+                runner.resume();
+            } else {
+                this.prepareRun();
+                runner.start(); // a program that cannot be read ends the run at once: see handleRunEnded
             }
         });
 
         $("#sim_pause").click(() => {
-            var xml = Blockly.Xml.workspaceToDom(DwenguinoBlockly.workspace);
-            var xmlCode = Blockly.Xml.domToText(xml);
-
-            // Get javascript and python for current code
-            let javascriptCode = "";
-            let pythonCode = "";
-            try {
-                javascriptCode = Blockly.JavaScript.workspaceToCode(DwenguinoBlockly.workspace);
-            } catch (error){
-                javascriptCode = "invalid code";
+            if (!this.simulationRunner.isSimulationRunning) {
+                return;
             }
-            try {
-                pythonCode = Blockly.Python.workspaceToCode(DwenguinoBlockly.workspace);
-            } catch (error){
-                pythonCode = "invalid code";
-            }
-            let data = {
-                xmlCode: xmlCode,
-                javascriptCode: javascriptCode,
-                pythonCode: pythonCode
-            }
-
-            this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simPause, data));
-            this.simulationRunner.setIsSimulationPaused(true);
-            this.simulationRunner.setIsSimulationRunning(false);
+            this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simPause, this.programSnapshot()));
+            this.simulationRunner.pause();
             this.setButtonsPause();
         });
 
         $("#sim_stop").click(() => {
-            var xml = Blockly.Xml.workspaceToDom(DwenguinoBlockly.workspace);
-            var xmlCode = Blockly.Xml.domToText(xml);
-
-            // Get javascript and python for current code
-            let javascriptCode = "";
-            let pythonCode = "";
-            try {
-                javascriptCode = Blockly.JavaScript.workspaceToCode(DwenguinoBlockly.workspace);
-            } catch (error){
-                javascriptCode = "invalid code";
-            }
-            try {
-                pythonCode = Blockly.Python.workspaceToCode(DwenguinoBlockly.workspace);
-            } catch (error){
-                pythonCode = "invalid code";
-            }
-            let data = {
-                xmlCode: xmlCode,
-                javascriptCode: javascriptCode,
-                pythonCode: pythonCode
-            }
-
-            this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simStopButtonClicked, data));
+            this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simStopButtonClicked, this.programSnapshot()));
             this.handleSimulationStop();
         });
 
         $("#sim_step").click(() => {
-            var xml = Blockly.Xml.workspaceToDom(DwenguinoBlockly.workspace);
-            var xmlCode = Blockly.Xml.domToText(xml);
-
-            // Get javascript and python for current code
-            let javascriptCode = "";
-            let pythonCode = "";
-            try {
-                javascriptCode = Blockly.JavaScript.workspaceToCode(DwenguinoBlockly.workspace);
-            } catch (error){
-                javascriptCode = "invalid code";
+            const runner = this.simulationRunner;
+            if (runner.isSimulationRunning) {
+                return;
             }
-            try {
-                pythonCode = Blockly.Python.workspaceToCode(DwenguinoBlockly.workspace);
-            } catch (error){
-                pythonCode = "invalid code";
-            }
-            let data = {
-                xmlCode: xmlCode,
-                javascriptCode: javascriptCode,
-                pythonCode: pythonCode
-            }
-
+            this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simStep, this.programSnapshot()));
             this.setButtonsStep();
-            this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simStep, data));
-            
-            // step 1
-            if (!this.simulationRunner.isSimulationPaused && !this.simulationRunner.isSimulationRunning) {
-                this.simulationRunner.setIsDebugging(true);
-                this.startStepSimulation();
-                // Not when the program ended or gave an error in this step.
-                if (!this.simulationRunner.endedByItself) {
-                    this.simulationRunner.setIsSimulationPaused(true);
-                }
-                this.simulationRunner.setIsDebugging(false);
-                // step n
-            } else if (!this.simulationRunner.isSimulationRunning) {
-                this.simulationRunner.setIsDebugging(true);
-                this.simulationRunner.step(true);
-                if (!this.simulationRunner.endedByItself) {
-                    this.simulationRunner.setIsSimulationPaused(true);
-                }
-                this.simulationRunner.setIsDebugging(false);
+            if (!runner.isSimulationPaused) {
+                this.prepareRun();
             }
+            runner.stepOnce(); // a step that ends the program ends the run: see handleRunEnded
         });
 
         var toggleSimulatorPaneView = (currentPane, otherPanes, e) => {
@@ -369,30 +297,20 @@ class SimulationControlsController {
         document.getElementById('sim_scenarioTag').textContent =
             DwengoUI.t('simulator.scenario') + ": " +
             DwengoUI.t('simulator.scenario_' + this.scenarioView);
+        const speed = document.getElementById('sim_speed');
+        speed.title = DwengoUI.t('simulator.speed');
+        speed.setAttribute('aria-label', DwengoUI.t('simulator.speed'));
+        for (const [pace, text] of PACES) {
+            speed.querySelector(`option[value="${pace}"]`).textContent = DwengoUI.t(text);
+        }
 
     }
 
-    /*
-    * Starts the simulation for the current code
-    */
-    startSimulation() {
-        this.prepareRun();
-        this.startDebuggingView();
-        this.simulationRunner.initDebugger();
-        // run debugger
-        this.simulationRunner.step();
-    }
-
-    /**
-     * Before a new run: the message of the last run goes, and a run that ended by itself (the
-     * board and the scenario were left as they were) is cleared now.
-     */
+    /** Before a new run: the texts of the last run go, and the page shows that a simulation runs. */
     prepareRun() {
         this.showMessage("");
-        if (this.simulationRunner.endedByItself) {
-            this.simulationRunner.resetDwenguino();
-            this.simulationRunner.resetScenario();
-        }
+        this.showNote("");
+        this.startDebuggingView();
     }
 
     /**
@@ -411,6 +329,10 @@ class SimulationControlsController {
 
     /** @returns {string} what went wrong, in the user's language */
     describeProgramError(error) {
+        if (error instanceof ProgramSyntaxError) {
+            // Nearly always a block with an empty input; the runner marks the block.
+            return DwengoUI.t('simulator.errorSyntax');
+        }
         const text = error && error.message ? String(error.message) : "";
         for (const [marker, id] of PROGRAM_ERROR_TEXTS) {
             if (text.includes(marker)) {
@@ -420,74 +342,35 @@ class SimulationControlsController {
         return DwengoUI.t('simulator.errorProgram') + (text ? " (" + text + ")" : "");
     }
 
-    /** Shows a message under the simulator's buttons; an empty text removes it. */
+    /** Shows what went wrong under the simulator's buttons; an empty text removes it. */
     showMessage(text) {
-        const message = document.getElementById('sim_message');
-        if (message) {
-            message.textContent = text;
-            message.hidden = !text;
+        this.showText('sim_message', text);
+    }
+
+    /** Shows a note that is no error (slow motion, a run stopped by an edit); an empty text removes it. */
+    showNote(text) {
+        this.showText('sim_note', text);
+    }
+
+    showText(id, text) {
+        const element = document.getElementById(id);
+        if (element) {
+            element.textContent = text;
+            element.hidden = !text;
         }
     }
 
-    /*
-    * Starts the simulation for the current code with 1 step
-    */
-    startStepSimulation() {
-        this.prepareRun();
-        this.startDebuggingView();
-        this.simulationRunner.initDebugger();
-        // run debugger
-        this.simulationRunner.step(true);
-    }
-
-    /*
-    * Stops the simulation and resets the view
-    */
-    stopSimulation() {
-        this.stopDebuggingView();
-        // might need:
-        //this.simulationRunner.resetDebugger();
-        this.simulationRunner.resetDwenguino();
-        this.simulationRunner.resetScenario();
-    }
-
-    /*
-    * resumes a simulation that was paused
-    */
-    resumeSimulation() {
-        // With the rest of the wait the program was in, or else with its next step.
-        this.simulationRunner.resume();
-    }
-
+    /** Stops the run, if there is one, and clears the board and the scenario. */
     handleSimulationStop() {
-        var xml = Blockly.Xml.workspaceToDom(DwenguinoBlockly.workspace);
-        var xmlCode = Blockly.Xml.domToText(xml);
-
-        // Get javascript and python for current code
-        let javascriptCode = "";
-        let pythonCode = "";
-        try {
-            javascriptCode = Blockly.JavaScript.workspaceToCode(DwenguinoBlockly.workspace);
-        } catch (error){
-            javascriptCode = "invalid code";
+        const runner = this.simulationRunner;
+        if (runner.isSimulationRunning || runner.isSimulationPaused) {
+            this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simStop, this.programSnapshot()));
         }
-        try {
-            pythonCode = Blockly.Python.workspaceToCode(DwenguinoBlockly.workspace);
-        } catch (error){
-            pythonCode = "invalid code";
-        }
-        let data = {
-            xmlCode: xmlCode,
-            javascriptCode: javascriptCode,
-            pythonCode: pythonCode
-        }
-
-        this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simStop, data));
-        this.simulationRunner.setIsSimulationRunning(false);
-        this.simulationRunner.setIsSimulationPaused(false);
+        runner.stop();
         this.setButtonsStop();
         this.showMessage("");
-        this.stopSimulation();
+        this.showNote("");
+        this.stopDebuggingView();
     }
 
 
@@ -540,10 +423,7 @@ class SimulationControlsController {
         this.setControlEnabled('sim_pause', false);
     }
 
-    /*
-    * Adjusts the view during simulation
-    * disables the programming and makes the simulation pane biggger
-    */
+    /** Shows, above the blocks, that a simulation runs and that it stops when the program is changed. */
     startDebuggingView() {
         if (document.getElementsByClassName("alertDebug").length !== 0) {
             document.getElementsByClassName("alertDebug")[0].remove();
@@ -558,12 +438,9 @@ class SimulationControlsController {
             document.getElementById('db_code_pane').style.visibility = 'visible';
         } else {
             document.getElementById("blocklyDiv").style.visibility = 'visible';
-            document.getElementById('blocklyDiv').style.opacity = "0.5";
             document.getElementById('db_code_pane').style.visibility = 'hidden';
         }
-        document.getElementById('db_code_pane').style.opacity = "0.5";
-        document.getElementById('blocklyDiv').style.opacity = "0.5";
-        //document.getElementById('blocklyDiv').style.pointerEvents = "none";
+        // The blocks are not dimmed: the block the program is at is marked in the workspace.
     }
     /*
     * Returns to normal view when debugging is finished
@@ -587,33 +464,41 @@ class SimulationControlsController {
         }
     }
 
-    /*
-    * updates the speed of the simulation
-    */
+    /** The user chose another speed; it also holds for the run that is going on. */
     setSpeed() {
-        var e = document.getElementById("sim_speed");
-        var option = e.options[e.selectedIndex].value;
+        const pace = document.getElementById("sim_speed").value;
+        this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.setSpeed, "", "", "", pace));
+        this.simulationRunner.setPace(pace);
+    }
 
-        this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.setSpeed, "", "", "", option));
+    /**
+     * What a log entry of the simulator holds of the program: its blocks, and the JavaScript and
+     * Python they stand for.
+     */
+    programSnapshot() {
+        const generated = (generator) => {
+            try {
+                return generator.workspaceToCode(DwenguinoBlockly.workspace);
+            } catch (error) {
+                return "invalid code";
+            }
+        };
+        return {
+            xmlCode: Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(DwenguinoBlockly.workspace)),
+            javascriptCode: generated(Blockly.JavaScript),
+            pythonCode: generated(Blockly.Python),
+        };
+    }
 
-        switch (option) {
-            case "veryslow":
-                this.simulationRunner.speedDelay = 600;
-                break;
-            case "slow":
-                this.simulationRunner.speedDelay = 300;
-                break;
-            case "medium":
-                this.simulationRunner.speedDelay = 150;
-                break;
-            case "fast":
-                this.simulationRunner.speedDelay = 75;
-                break;
-            case "veryfast":
-                this.simulationRunner.speedDelay = 32;
-                break;
-            case "realtime":
-                this.simulationRunner.speedDelay = 16;
+    /** An edit of the program during a run stops the run, and says so. */
+    handleWorkspaceChange(event) {
+        const runner = this.simulationRunner;
+        if (!event || event.isUiEvent || !PROGRAM_CHANGES.includes(event.type)) {
+            return;
+        }
+        if (runner.isSimulationRunning || runner.isSimulationPaused) {
+            this.handleSimulationStop();
+            this.showNote(DwengoUI.t('simulator.stoppedByEdit'));
         }
     }
 }

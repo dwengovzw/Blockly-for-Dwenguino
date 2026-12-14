@@ -15,6 +15,8 @@ module.exports = [
         resolve:{
             extensions: ['.js', '.cjs', '.ttf', '.json', '.jsx', '', '.ts', '.tsx'] ,
             fullySpecified: false,
+            // JS-Interpreter (js/lib/js-interpreter) asks for Node's vm only when it runs in Node.
+            fallback: { vm: false },
         },
         output: {
             path: path.resolve('./Blockly-for-Dwenguino/DwenguinoIDE/js/dist'),
@@ -114,7 +116,8 @@ module.exports = [
     {
         name: "dashboards",
         mode: "development",
-        devtool: "eval-source-map",
+        // Not an "eval" source map: the page's content security policy does not allow eval.
+        devtool: "source-map",
         context: path.resolve(__dirname, "Blockly-for-Dwenguino"),
         entry: {
             app: path.resolve(__dirname, "Blockly-for-Dwenguino/dashboards/js/src/dashboard.ts"),

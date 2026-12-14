@@ -8,12 +8,30 @@ import { DisplayDataTypesEnum, SocialRobotLedMatrix } from "../scenario/socialro
  * Block translations can use these functions. If extra bocks are added, this is the place to add the 
  * code behind those blocks.
 */
+/** Functions of the sandbox that are not for the program: the simulator calls them itself. */
+const NOT_FOR_THE_PROGRAM = ["constructor", "setCurrentScenario", "programFunctions", "update"];
+
 class SimulationSandbox {
   boardState = null;
   currentScenario = null;
-  pendingSleep = 0;
   constructor(boardState) {
     this.boardState = boardState;
+  }
+
+  /**
+   * The functions the program can call, as DwenguinoSimulation.name(...): every function of this
+   * class but the ones in NOT_FOR_THE_PROGRAM. The program gets these functions and nothing else of
+   * this object. A wait is not among them: the runner does that itself (program_runner.ts).
+   * @returns {Record<string, Function>} the functions by name, each bound to this sandbox
+   */
+  programFunctions() {
+    const functions = {};
+    for (const name of Object.getOwnPropertyNames(SimulationSandbox.prototype)) {
+      if (!NOT_FOR_THE_PROGRAM.includes(name) && !name.startsWith("_") && typeof this[name] === "function") {
+        functions[name] = this[name].bind(this);
+      }
+    }
+    return functions;
   }
 
   setCurrentScenario(scenario){
@@ -293,29 +311,6 @@ class SimulationSandbox {
     };
     this.boardState.setIoPinState(2, dataObject);
   }
-
-  /**
-   * The program asks to wait. The waiting itself is done by the runner, which asks for the time
-   * with takePendingSleep() after each step: so the time is the value the program calculated,
-   * whatever the code around the call looks like (a calculation, a variable, a parameter).
-   * @param {number} time The time to wait, in milliseconds
-   */
-  sleep(time) {
-    const milliseconds = Number(time);
-    if (Number.isFinite(milliseconds) && milliseconds > 0) {
-      this.pendingSleep += milliseconds;
-    }
-  }
-
-  /**
-   * @returns {number} the milliseconds the program asked to wait since the last call, 0 for none
-   */
-  takePendingSleep() {
-    const milliseconds = this.pendingSleep;
-    this.pendingSleep = 0;
-    return milliseconds;
-  }
-
 
   stepmotorQueue = [];
   servoAngleQueue = [];

@@ -6,19 +6,23 @@ import { expect, test } from "@jest/globals";
 import BoardState from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/board_state.js";
 import SimulationSandbox from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/simulation_sandbox.js";
 
-test("a wait is kept until the runner asks for it, and then it is gone", () => {
-    const sandbox = new SimulationSandbox(new BoardState());
-    expect(sandbox.takePendingSleep()).toBe(0);
-    sandbox.sleep(250);
-    expect(sandbox.takePendingSleep()).toBe(250);
-    expect(sandbox.takePendingSleep()).toBe(0);
+test("the program gets the functions the blocks call, bound to the sandbox", () => {
+    const board = new BoardState();
+    const functions = new SimulationSandbox(board).programFunctions();
+    for (const name of ["digitalWrite", "digitalRead", "analogRead", "setLeds", "tone", "noTone", "startDcMotor",
+        "servoWithPin", "continuousServoWithPin", "sonar", "writeLcd", "clearLcd", "rgbLed", "mathRandomInt"]) {
+        expect(typeof functions[name]).toBe("function");
+    }
+    const startDcMotor = functions.startDcMotor; // called without the sandbox in front of it
+    startDcMotor(1, 200);
+    expect(board.getMotorSpeed(1)).toBe(200);
 });
 
-test("two waits in one step add up", () => {
-    const sandbox = new SimulationSandbox(new BoardState());
-    sandbox.sleep(100);
-    sandbox.sleep(0.5);
-    expect(sandbox.takePendingSleep()).toBe(100.5);
+test("the program does not get the sandbox's own machinery, nor a wait", () => {
+    const functions = new SimulationSandbox(new BoardState()).programFunctions();
+    for (const name of ["constructor", "setCurrentScenario", "programFunctions", "update", "_seededRandom", "sleep", "boardState"]) {
+        expect(Object.keys(functions)).not.toContain(name);
+    }
 });
 
 test("the scenario's sonar is read on the pins the sonar block names", () => {
