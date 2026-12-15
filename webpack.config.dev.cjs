@@ -162,6 +162,10 @@ module.exports = [
                         path.resolve(
                           "Blockly-for-Dwenguino/dashboards/generated"
                         ),
+                        // The model of the breadboard, which its editor (components/ide/breadboard_editor.ts) draws
+                        path.resolve(
+                          "Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/breadboard"
+                        ),
                         path.resolve(
                           "shared/"
                         )

@@ -365,3 +365,48 @@ test("the riding robot stands in a world of centimetres; a hidden scenario is no
     assert.ok(Math.abs(robot.left - 0.2) < 0.01 && Math.abs(robot.top - 0.3) < 0.01, JSON.stringify(robot));
     assert.ok(Math.abs(robot.shape - 1.5) < 0.03, JSON.stringify(robot));
 });
+
+test("the breadboard editor places a wire with two clicks, by mouse and by keyboard (A12.7)", async () => {
+    // The breadboard scenario is hidden until A12.9 (EXTRA_SCENARIOS=breadboard shows it), but its
+    // editor is part of the page: it is put over the page here.
+    await page.evaluate(() => {
+        const editor = document.createElement("dwengo-breadboard-editor");
+        editor.id = "smoke_breadboard";
+        editor.style.cssText = "position: fixed; inset: 0; z-index: 100000;";
+        document.body.appendChild(editor);
+    });
+    const EDITOR = "#smoke_breadboard";
+    await page.waitForSelector(`${EDITOR} >>> #shield`, { visible: true });
+    // A place on the shield, in pitches (hole a5 is at 7, 7.5: see expansion_board.ts), on the page.
+    const at = (x, y) => page.$eval(`${EDITOR} >>> #shield`, (shield, x, y) => {
+        const point = new DOMPoint(x, y).matrixTransform(shield.getScreenCTM());
+        return { x: point.x, y: point.y };
+    }, x, y);
+    const wires = () => page.$eval(EDITOR, (editor) => editor.circuit.wires.map((wire) => `${wire.from}-${wire.to}`));
+
+    await page.click(`${EDITOR} >>> button[data-tool=wire]`);
+    for (const [x, y] of [[7, 7.5], [7, 11.5]]) {
+        const point = await at(x, y);
+        await page.mouse.click(point.x, point.y);
+    }
+    assert.deepEqual(await wires(), ["a5-a9"]);
+    // It says in words what happened (in the page's language): "Wire (red) is placed."
+    assert.match(await page.$eval(`${EDITOR} >>> #bb_status`, (status) => status.textContent), /\(\S+\)/);
+
+    // By keyboard: the arrow keys start where the last hole was chosen (a9); Enter chooses.
+    await page.$eval(`${EDITOR} >>> #shield`, (shield) => shield.focus());
+    for (const key of ["ArrowRight", "Enter", "ArrowDown", "ArrowDown", "Enter"]) await page.keyboard.press(key);
+    assert.deepEqual(await wires(), ["a5-a9", "b9-b11"]);
+
+    // The accessibility rules, for the editor with a wire selected.
+    if (!(await page.evaluate(() => typeof window.axe !== "undefined"))) {
+        await page.evaluate(readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8"));
+    }
+    const violations = await page.evaluate(async () => {
+        const result = await window.axe.run(document.getElementById("smoke_breadboard"), { resultTypes: ["violations"], preload: false });
+        return result.violations.map((rule) => `${rule.id}: ${rule.nodes.map((node) => node.target.flat().join(" >>> ")).join(", ")}`);
+    });
+    assert.deepEqual(violations, []);
+    await page.evaluate(() => document.getElementById("smoke_breadboard").remove());
+    assert.deepEqual(problems, []);
+});

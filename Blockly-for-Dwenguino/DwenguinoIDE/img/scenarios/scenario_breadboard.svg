@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img">
+  <title>Breadboard</title>
+  <rect x="6" y="14" width="88" height="72" rx="6" fill="#1f8a3b" stroke="#14602a" stroke-width="2"/>
+  <rect x="22" y="22" width="46" height="56" rx="3" fill="#f7f7f2" stroke="#b9b9b0" stroke-width="1.2"/>
+  <rect x="43" y="26" width="4" height="48" rx="1.5" fill="#e2e2da"/>
+  <g fill="#3a3a3a">
+    <circle cx="28" cy="30" r="1.6"/><circle cx="33" cy="30" r="1.6"/><circle cx="38" cy="30" r="1.6"/><circle cx="52" cy="30" r="1.6"/><circle cx="57" cy="30" r="1.6"/><circle cx="62" cy="30" r="1.6"/>
+    <circle cx="28" cy="40" r="1.6"/><circle cx="33" cy="40" r="1.6"/><circle cx="38" cy="40" r="1.6"/><circle cx="52" cy="40" r="1.6"/><circle cx="57" cy="40" r="1.6"/><circle cx="62" cy="40" r="1.6"/>
+    <circle cx="28" cy="50" r="1.6"/><circle cx="33" cy="50" r="1.6"/><circle cx="38" cy="50" r="1.6"/><circle cx="52" cy="50" r="1.6"/><circle cx="57" cy="50" r="1.6"/><circle cx="62" cy="50" r="1.6"/>
+    <circle cx="28" cy="60" r="1.6"/><circle cx="33" cy="60" r="1.6"/><circle cx="38" cy="60" r="1.6"/><circle cx="52" cy="60" r="1.6"/><circle cx="57" cy="60" r="1.6"/><circle cx="62" cy="60" r="1.6"/>
+    <circle cx="28" cy="70" r="1.6"/><circle cx="33" cy="70" r="1.6"/><circle cx="38" cy="70" r="1.6"/><circle cx="52" cy="70" r="1.6"/><circle cx="57" cy="70" r="1.6"/><circle cx="62" cy="70" r="1.6"/>
+  </g>
+  <rect x="76" y="22" width="10" height="56" rx="1.5" fill="#1c1c1c"/>
+  <path d="M 81 30 Q 60 52 33 40" fill="none" stroke="#d62a20" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="57" cy="60" r="6.5" fill="#e5372b" stroke="#8f1d15" stroke-width="1.4"/>
+</svg>

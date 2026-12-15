@@ -31,6 +31,10 @@
     "./Blockly-for-Dwenguino/dashboards/js/src/**/*",
     "./shared/**/*",
     "./Blockly-for-Dwenguino/dashboards/generated/**/*",
+    "./Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/breadboard/circuit.ts",
+    "./Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/breadboard/editing.ts",
+    "./Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/breadboard/expansion_board.ts",
+    "./Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/breadboard/parts/**/*",
     "./shared/types/**/*"
   ],
 

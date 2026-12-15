@@ -19,8 +19,9 @@ import socialrobot from "../scenario/socialrobot/manifest.ts";
 import conveyor from "../scenario/conveyor/manifest.ts";
 import plotter from "../scenario/plotter/manifest.ts";
 import gripper from "../scenario/gripper/manifest.ts";
+import breadboard from "../scenario/breadboard/manifest.ts";
 
-export const SCENARIOS: ScenarioManifest[] = [board, spyrograph, moving, wall, socialrobot, conveyor, plotter, gripper];
+export const SCENARIOS: ScenarioManifest[] = [board, spyrograph, moving, wall, socialrobot, breadboard, conveyor, plotter, gripper];
 
 /** The scenario of a new project, and the one that is shown when another cannot be: it fits every board. */
 export const DEFAULT_SCENARIO = board.name;

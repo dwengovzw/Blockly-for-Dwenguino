@@ -16,7 +16,8 @@ export const SCENARIO = {
     wall: "wall",
     socialrobot: "socialrobot",
     conveyor: "conveyor",
-    gripper: "gripper"
+    gripper: "gripper",
+    breadboard: "breadboard"
 };
 /* ---------- shared defaults ---------- */
 export const emptyProgramXml = `<xml xmlns="https://developers.google.com/blockly/xml">

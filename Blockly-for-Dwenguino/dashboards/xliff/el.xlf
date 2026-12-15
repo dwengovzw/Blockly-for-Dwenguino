@@ -2860,6 +2860,216 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="simulator.scenarioHidden">
   <source>This project was made for the scenario "%1", which is not available at the moment. The simulator shows only the board; the project keeps its scenario.</source>
 </trans-unit>
+<trans-unit id="s89e9be1960f4c21c">
+  <source>red</source>
+</trans-unit>
+<trans-unit id="s4b5dd0abbc6fc1e4">
+  <source>black</source>
+</trans-unit>
+<trans-unit id="s8346a574925e75a9">
+  <source>yellow</source>
+</trans-unit>
+<trans-unit id="s0f40f029637fecbc">
+  <source>green</source>
+</trans-unit>
+<trans-unit id="sc5ccd29bc2dda64d">
+  <source>blue</source>
+</trans-unit>
+<trans-unit id="sa6dd3abcdd8405eb">
+  <source>orange</source>
+</trans-unit>
+<trans-unit id="sced973885856e206">
+  <source>white</source>
+</trans-unit>
+<trans-unit id="scda6ef02543e8c58">
+  <source>Wire</source>
+</trans-unit>
+<trans-unit id="s49df76628e55ef7b">
+  <source>without a name</source>
+</trans-unit>
+<trans-unit id="s6ac6e0b56092439d">
+  <source>hole <x id="0" equiv-text="${found.id}"/></source>
+</trans-unit>
+<trans-unit id="scd1dfc5e22cb39b7">
+  <source>extension connector <x id="0" equiv-text="${label}"/></source>
+</trans-unit>
+<trans-unit id="sf692cc49bfecca7a">
+  <source>Arduino socket <x id="0" equiv-text="${label}"/></source>
+</trans-unit>
+<trans-unit id="s64364072927bd705">
+  <source>Choose the first hole.</source>
+</trans-unit>
+<trans-unit id="s97220e6beaedde6d">
+  <source>Choose the hole for the first leg.</source>
+</trans-unit>
+<trans-unit id="s6b5f58fdf9dff479">
+  <source>Now choose the second hole.</source>
+</trans-unit>
+<trans-unit id="sd968f1f11f395a12">
+  <source><x id="0" equiv-text="${name}"/> is placed.</source>
+</trans-unit>
+<trans-unit id="s2eb94f91c0f6594f">
+  <source>Removed.</source>
+</trans-unit>
+<trans-unit id="sdde66c81d4336d23">
+  <source><x id="0" equiv-text="${name}"/> is selected. Choose one of its ends to move it.</source>
+</trans-unit>
+<trans-unit id="se7760c3b764d2fdb">
+  <source>Choose the hole to move this end to.</source>
+</trans-unit>
+<trans-unit id="s0e7053e52a4f643a">
+  <source><x id="0" equiv-text="${name}"/> is moved.</source>
+</trans-unit>
+<trans-unit id="sf4689aa0ef008a5f">
+  <source><x id="0" equiv-text="${name}"/> is turned.</source>
+</trans-unit>
+<trans-unit id="sd47d6bbd2ab68456">
+  <source>Cancelled.</source>
+</trans-unit>
+<trans-unit id="s07ad8c2d5c1e7b84">
+  <source>Undone.</source>
+</trans-unit>
+<trans-unit id="sfd7b6108216cb655">
+  <source>Done again.</source>
+</trans-unit>
+<trans-unit id="se9e82cdda5583f23">
+  <source>There is nothing to undo.</source>
+</trans-unit>
+<trans-unit id="s05f475158f1f871a">
+  <source>There is nothing to do again.</source>
+</trans-unit>
+<trans-unit id="s4eee1c4b33fb4ddb">
+  <source>There is already something in that hole.</source>
+</trans-unit>
+<trans-unit id="sbadfcc4a33b8b276">
+  <source>The two ends need two different holes.</source>
+</trans-unit>
+<trans-unit id="s3fcc8ed81604ee7d">
+  <source>The legs do not reach that far. Choose a hole that is closer.</source>
+</trans-unit>
+<trans-unit id="s5733d78433666bf4">
+  <source>The legs cannot be that close together. Choose a hole further away.</source>
+</trans-unit>
+<trans-unit id="s93f94b2ee8d717a1">
+  <source>It does not fit there.</source>
+</trans-unit>
+<trans-unit id="s7f625478d788e11b">
+  <source>free</source>
+</trans-unit>
+<trans-unit id="sea4f08110bb8f15d">
+  <source>Remove</source>
+</trans-unit>
+<trans-unit id="s9bf9e9d4041efc22">
+  <source>Colour of the wire</source>
+</trans-unit>
+<trans-unit id="sb1288bfb6b36f2da">
+  <source>Turn</source>
+</trans-unit>
+<trans-unit id="s30249674546462ea">
+  <source>Parts and wires: <x id="0" equiv-text="${circuit.parts.length + circuit.wires.length}"/></source>
+</trans-unit>
+<trans-unit id="s5cb24bbd8c9d7386">
+  <source>The breadboard is empty. Choose a part or the wire above, then a hole.</source>
+</trans-unit>
+<trans-unit id="sb1cf162cfa89979d">
+  <source>Empty the breadboard</source>
+</trans-unit>
+<trans-unit id="sfa01948714c60920">
+  <source>Breadboard tools</source>
+</trans-unit>
+<trans-unit id="sfc63e31ac7c956ed">
+  <source>Select</source>
+</trans-unit>
+<trans-unit id="s8f4be9f086eb530f">
+  <source>Undo</source>
+</trans-unit>
+<trans-unit id="sfbb48ce660c11f40">
+  <source>Do again</source>
+</trans-unit>
+<trans-unit id="s226b087a4cc7155b">
+  <source>Smaller</source>
+</trans-unit>
+<trans-unit id="s1d0bd4afa40748f2">
+  <source>Larger</source>
+</trans-unit>
+<trans-unit id="s4505183ca0afe0b8">
+  <source>The expansion shield with the breadboard. Arrow keys move over the holes, Enter chooses a hole.</source>
+</trans-unit>
+<trans-unit id="simulator.scenario_breadboard">
+  <source>Breadboard</source>
+</trans-unit>
+<trans-unit id="breadboard.part_resistor">
+  <source>Resistor</source>
+</trans-unit>
+<trans-unit id="breadboard.part_led">
+  <source>LED</source>
+</trans-unit>
+<trans-unit id="breadboard.part_button">
+  <source>Push button</source>
+</trans-unit>
+<trans-unit id="breadboard.part_potentiometer">
+  <source>Potentiometer</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_leg1">
+  <source>first leg</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_leg2">
+  <source>second leg</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_anode">
+  <source>long leg (+)</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_cathode">
+  <source>short leg (−)</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_a1">
+  <source>first leg of side A</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_a2">
+  <source>second leg of side A</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_b1">
+  <source>first leg of side B</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_b2">
+  <source>second leg of side B</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_end1">
+  <source>first end</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_wiper">
+  <source>middle leg (wiper)</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_end2">
+  <source>second end</source>
+</trans-unit>
+<trans-unit id="breadboard.property_resistance">
+  <source>Resistance</source>
+</trans-unit>
+<trans-unit id="breadboard.property_color">
+  <source>Colour</source>
+</trans-unit>
+<trans-unit id="breadboard.property_position">
+  <source>Position of the knob</source>
+</trans-unit>
+<trans-unit id="breadboard.color_red">
+  <source>red</source>
+</trans-unit>
+<trans-unit id="breadboard.color_green">
+  <source>green</source>
+</trans-unit>
+<trans-unit id="breadboard.color_yellow">
+  <source>yellow</source>
+</trans-unit>
+<trans-unit id="breadboard.color_blue">
+  <source>blue</source>
+</trans-unit>
+<trans-unit id="breadboard.color_white">
+  <source>white</source>
+</trans-unit>
+<trans-unit id="s8ba1ecad234ba26a">
+  <source>Parts and wires</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

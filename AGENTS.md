@@ -90,7 +90,9 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 ## Conventions
 
 - Prefer **TypeScript** and small single-responsibility modules for new/refactored code.
-- Reuse **`shared/types/`** instead of duplicating data shapes across FE/BE.
+- Reuse **`shared/types/`** instead of duplicating data shapes across FE/BE. Some files there have a committed
+  `.js` copy next to the `.ts` (`boards`, `saved_state.types`, …), and the IDE bundle reads the `.js` first:
+  change both.
 - In new frontend work, prefer **Lit components + Redux Toolkit** over jQuery/global state.
 - Texts: in Lit code `msg("...")`; in the legacy IDE and the block files `DwengoUI.t("id")` with the id
   added to `dashboards/js/src/localization/ide_messages.ts`. Then, in `dashboards/`: `npx lit-localize extract`,
@@ -128,6 +130,7 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 | The pins and built-in parts of each board | `shared/types/board_pins.ts`: the one pin table (names, abilities, names that are one pin, voltage, built-in parts). The pin block reads it as the global `DwenguinoBoardPins` (`blockly/blocks/dwenguino_pins.js`); a test compares it with the cores' header files |
 | The simulated board | `DwenguinoIDE/js/src/simulation/board_state.ts` (the selected board: what is on each pin, the built-in parts, the notes for the user), `scenario/dwenguino_board_simulation.js` (its picture, which fills its pane: buttons for pointer and keyboard, a name for every part; drawings in `img/board/`, places in shares of the picture in `css/style.css`); plan parts A12.3 and A12.5 |
 | The simulator's controls | `dashboards/js/src/components/ide/sim_controls.ts` (the bar: buttons, speed, state, errors and notes), `scenario_picker.ts` (the list of scenarios), `sim_controls_model.ts` (which buttons each state has; tested without a browser); `DwenguinoIDE/js/src/simulation/simulation_controls_controller.js` fills the bar and acts on its events (`sim-action`, `sim-speed`, `scenario-choose`); plan part A12.5 |
+| The breadboard | `DwenguinoIDE/js/src/scenario/breadboard/`: `expansion_board.ts` (the sockets of the Dwengo expansion shield and what each is connected to), `parts/` (a part is one file, listed in `parts/index.ts`), `circuit.ts` (the circuit and its saved document), `editing.ts` (what each action of the user does; undo). All without the DOM and tested. `dashboards/js/src/components/ide/breadboard_editor.ts` draws it (the dashboards bundle reads that folder too, so its files import without `.ts`). Hidden: `EXTRA_SCENARIOS=breadboard`; plan part A12.7 |
 | 3D gripper / kinematics | `DwenguinoIDE/js/src/scenario/gripper/` (+ root kinematics docs) |
 | Textual (Monaco) editor | `DwenguinoIDE/js/src/textual_editor/` |
 | Projects and saving | `DwenguinoIDE/js/src/project/project_saver.ts` (where a project is kept, when it is saved), `project/draft_store.ts` (the projects kept in the browser, one per window), `project/project_lock.ts` (the same project open in two windows), `project/project_file.ts` (the project as one `.dwengo` file), `dashboards/js/src/components/ide/project_bar.ts` and `project_dialogs.ts` (header and menu); plan part A11 |

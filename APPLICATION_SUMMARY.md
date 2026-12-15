@@ -185,6 +185,11 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
     shares of the field, so a program drives the same path at every screen size.
   - `spyrograph/` — the spirograph; `spyrograph_drawing.ts` keeps the drawing in the machine's millimetres, so
     it is drawn again after a resize.
+  - `breadboard/` — the Dwengo expansion shield with its breadboard, on which the user builds a circuit
+    (wires, resistors, LEDs, push buttons, potentiometers). The model is plain TypeScript
+    (`expansion_board.ts`, `parts/`, `circuit.ts`, `editing.ts`); the editor is the Lit part
+    `<dwengo-breadboard-editor>` in `dashboards/js/src/components/ide/`. The circuit is saved with the
+    project. Hidden until it runs with the program (plan A12.8, A12.9).
   - `conveyor/`, `plotter/` (and `gripper/`) — hidden scenarios (`hidden: true` in the manifest): not in the
     picker unless the server setting `EXTRA_SCENARIOS` names them. A project made with one opens with the
     plain board and keeps its scenario.

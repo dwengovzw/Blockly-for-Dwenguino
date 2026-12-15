@@ -43,7 +43,19 @@ describe("the registry", () => {
             expect(findScenario(name).hidden).toBe(true);
             expect(isOffered(findScenario(name))).toBe(false);
         }
-        expect(names(SCENARIOS.filter((manifest) => manifest.hidden))).toEqual(["conveyor", "plotter", "gripper"]);
+        expect(names(SCENARIOS.filter((manifest) => manifest.hidden))).toEqual(["breadboard", "conveyor", "plotter", "gripper"]);
+    });
+
+    test("the breadboard is hidden until it runs with the program, and fits the boards with the expansion connector (A12.7)", () => {
+        const breadboard = findScenario("breadboard");
+        expect(breadboard.hidden).toBe(true);
+        expect(isOffered(breadboard)).toBe(false);
+        siteOffers("breadboard");
+        expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard"]);
+        expect(missingParts(breadboard, "dwenguino")).toEqual([]);
+        expect(missingParts(breadboard, "dwenguino_v3")).toEqual([]);
+        expect(missingParts(breadboard, "halberd")).toEqual(["expansion"]);
+        expect(chooseScenario("breadboard", "halberd").manifest.name).toBe("board");
     });
 
     test("offers a hidden scenario on a site whose setting names it, after the others", () => {

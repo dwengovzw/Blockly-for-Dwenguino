@@ -23,7 +23,8 @@ export const SAVEDPROGRAM_TYPES = {
     wall: "wall",
     socialrobot: "socialrobot",
     conveyor: "conveyor",
-    gripper: "gripper"
+    gripper: "gripper",
+    breadboard: "breadboard"
   } as const;
   
   /* ---------- pure data types ---------- */
