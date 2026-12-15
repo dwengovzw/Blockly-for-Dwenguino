@@ -154,15 +154,15 @@ let DwenguinoBlockly = {
     const layout = DwenguinoBlockly.getLayout();
     let simWasRunning = false;
     layout.addEventListener("split-drag-start", () => {
-      const runner = DwenguinoBlockly.simulationEnvironment.simControlsController.simulationRunner;
-      simWasRunning = !!runner.isSimulationRunning;
+      const controller = DwenguinoBlockly.simulationEnvironment.simControlsController;
+      simWasRunning = !!controller.simulationRunner.isSimulationRunning;
       if (simWasRunning) {
-        $("#sim_pause").trigger('click');
+        controller.handleAction("pause");
       }
     });
     layout.addEventListener("split-drag-end", () => {
       if (simWasRunning) {
-        $("#sim_start").trigger('click');
+        DwenguinoBlockly.simulationEnvironment.simControlsController.handleAction("start");
       }
     });
     // Blockly redraws whenever its pane changes size: dragging, tabs, the window, the simulator.

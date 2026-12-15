@@ -933,10 +933,6 @@
   <source>Variables</source>
   <target>Waarden</target>
 </trans-unit>
-<trans-unit id="simulator.alertDebug">
-  <source>The simulation stops when you resume programming.</source>
-  <target>Stop de simulatie voordat je terug kan programmeren</target>
-</trans-unit>
 <trans-unit id="simulator.distance">
   <source>distance</source>
   <target>afstand</target>
@@ -3493,6 +3489,46 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="simulator.noteNoSimulation">
   <source>A block of this program cannot be simulated: it does nothing.</source>
   <target>Een blok van dit programma kan niet gesimuleerd worden: het doet niets.</target>
+</trans-unit>
+<trans-unit id="s85994a70cd39166c">
+  <source>Running</source>
+  <target>Bezig</target>
+</trans-unit>
+<trans-unit id="s95bc8722b2708f8b">
+  <source>Paused</source>
+  <target>Gepauzeerd</target>
+</trans-unit>
+<trans-unit id="sc5fcb9351a03ab2e">
+  <source>Stopped</source>
+  <target>Gestopt</target>
+</trans-unit>
+<trans-unit id="s7ede1c55e35ce9d6">
+  <source>Simulation</source>
+  <target>Simulatie</target>
+</trans-unit>
+<trans-unit id="simulator.lightOn">
+  <source>on</source>
+  <target>aan</target>
+</trans-unit>
+<trans-unit id="simulator.lightOff">
+  <source>off</source>
+  <target>uit</target>
+</trans-unit>
+<trans-unit id="simulator.buzzerSound">
+  <source>Sound of the buzzer</source>
+  <target>Geluid van de zoemer</target>
+</trans-unit>
+<trans-unit id="simulator.lineColour">
+  <source>Colour of the line</source>
+  <target>Kleur van de lijn</target>
+</trans-unit>
+<trans-unit id="simulator.oneFewer">
+  <source>One fewer</source>
+  <target>Eén minder</target>
+</trans-unit>
+<trans-unit id="simulator.oneMore">
+  <source>One more</source>
+  <target>Eén meer</target>
 </trans-unit>
 </body>
 </file>

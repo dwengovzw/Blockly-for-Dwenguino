@@ -139,7 +139,9 @@ The largest and oldest part. Written mostly in **plain JS with jQuery**. Its int
 the dashboards bundle, which the IDE page loads first (`dashboards/js/src/components/ide/`):
 `dwengo-ide-layout` (editor and simulator side by side with a drag handle; tabs on narrow screens),
 `dwengo-code-view` (the code view's toolbar, file tabs, editor and Output / serial monitor panel; both use
-`dwengo-split-handle`) and `window.DwengoUI.showDialog` (every dialog, from `components/util/dialog.ts`). The header in `index.ejs` uses Vaadin buttons and selects.
+`dwengo-split-handle`), `dwengo-sim-controls` with `dwengo-scenario-picker` (the simulator's bar: the buttons
+that can be used in the state of the run, the speed, the state, the scenario, and the strip for errors and
+notes; `sim_controls_model.ts` holds what is shown in each state) and `window.DwengoUI.showDialog` (every dialog, from `components/util/dialog.ts`). The header in `index.ejs` uses Vaadin buttons and selects.
 Styles: `css/dwengo-theme.css` (tokens, shared with the dashboards), `css/ide.css` (the IDE's own
 interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
 
@@ -151,7 +153,8 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
   - `scenario_registry.ts` lists the scenarios by their manifests and says which fit the selected board;
     `scenario_store.ts` loads a scenario's code when it is chosen (a webpack chunk `scenario-<name>`) and
     keeps its settings and document; `dwenguino_simulation.js` is the IDE's entrance to both.
-  - `simulation_controls_controller.js` (the buttons, the speed control and the messages),
+  - `simulation_controls_controller.js` (gives the bar `dwengo-sim-controls` what it shows and does what
+    its buttons, speed control and scenario picker ask for),
     `simulation_runner.ts` (start, pause, step, stop; one frame of the browser at a time),
     `program_runner.ts` (runs the JavaScript the blocks generate in JS-Interpreter and owns the
     simulated clock), `program_code.ts` (the program with a marker before each block),
@@ -165,6 +168,9 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
   `setRunState`, `destroy`, settings and a document); the older scenarios extend
   `DwenguinoSimulationScenario`, which answers the contract with their own methods:
   - `board/` — the selected board alone; the scenario of a new project, and part of the IDE bundle.
+  - `dwenguino_board_simulation.js` — the picture of the selected board that a scenario shows: as large as
+    its pane allows, with the board's buttons as buttons (pointer and keyboard) and a name for every part.
+    A scenario with a field puts the field above and the board under it (`makeFieldAndBoard`).
   - `socialrobot/` — **2D canvas** robot with a component factory (`robot_components_factory.js`) and
     a rich `components/` library (led, rgbled, ledmatrix, servo, continuous/base servo, lcd, buzzer,
     sonar, pir, light/sound/touch sensors, button). Uses an `event_bus` and draggable components.

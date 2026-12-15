@@ -659,10 +659,6 @@
   <source>Variables</source>
   <target>Zmienne</target>
 </trans-unit>
-<trans-unit id="simulator.alertDebug">
-  <source>The simulation stops when you resume programming.</source>
-  <target>Symulacja zatrzymuje się po wznowieniu programowania.</target>
-</trans-unit>
 <trans-unit id="simulator.distance">
   <source>distance</source>
   <target>Odległość</target>
@@ -2895,6 +2891,36 @@ Próbujesz rysować poza papierem</target>
 </trans-unit>
 <trans-unit id="simulator.noteNoSimulation">
   <source>A block of this program cannot be simulated: it does nothing.</source>
+</trans-unit>
+<trans-unit id="s85994a70cd39166c">
+  <source>Running</source>
+</trans-unit>
+<trans-unit id="s95bc8722b2708f8b">
+  <source>Paused</source>
+</trans-unit>
+<trans-unit id="sc5fcb9351a03ab2e">
+  <source>Stopped</source>
+</trans-unit>
+<trans-unit id="s7ede1c55e35ce9d6">
+  <source>Simulation</source>
+</trans-unit>
+<trans-unit id="simulator.lightOn">
+  <source>on</source>
+</trans-unit>
+<trans-unit id="simulator.lightOff">
+  <source>off</source>
+</trans-unit>
+<trans-unit id="simulator.buzzerSound">
+  <source>Sound of the buzzer</source>
+</trans-unit>
+<trans-unit id="simulator.lineColour">
+  <source>Colour of the line</source>
+</trans-unit>
+<trans-unit id="simulator.oneFewer">
+  <source>One fewer</source>
+</trans-unit>
+<trans-unit id="simulator.oneMore">
+  <source>One more</source>
 </trans-unit>
 </body>
 </file>

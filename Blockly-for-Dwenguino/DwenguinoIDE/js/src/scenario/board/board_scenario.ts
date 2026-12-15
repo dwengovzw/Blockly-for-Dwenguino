@@ -8,7 +8,7 @@ import type { RunState, Scenario, ScenarioSettingsOfOne } from "../scenario.ts";
 import type { JsonValue } from "../../../../../../shared/types/scenario_document.ts";
 import DwenguinoBoardSimulation from "../dwenguino_board_simulation.js";
 
-const PANE_ID = "db_simulator_top_pane";
+const PANE_ID = "sim_board_pane";
 
 class BoardScenario implements Scenario {
     readonly name: string;
@@ -28,12 +28,11 @@ class BoardScenario implements Scenario {
         container.replaceChildren();
         this.pane = document.createElement("div");
         this.pane.id = PANE_ID;
-        this.pane.className = "sim_board_only";
+        this.pane.className = "sim_board_pane sim_board_only";
         container.appendChild(this.pane);
         this.picture.resetScenario();
         this.picture.initSimulationState(board);
         this.picture.initSimulationDisplay(PANE_ID);
-        document.getElementById("sim_board")?.classList.add("sim_board_row_placement");
         this.picture.updateScenarioDisplay(board);
     }
 
@@ -55,7 +54,7 @@ class BoardScenario implements Scenario {
     }
 
     destroy(): void {
-        this.picture.stopSound();
+        this.picture.destroy();
         this.pane?.remove();
         this.pane = null;
     }

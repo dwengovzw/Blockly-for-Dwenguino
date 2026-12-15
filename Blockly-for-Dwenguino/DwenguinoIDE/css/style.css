@@ -104,6 +104,7 @@
 }
 
 
+/* The older scenarios with two panes (the social robot, the plotter). */
 #db_simulator_top_pane{
     height: 25%;
     min-height: 180px;
@@ -112,59 +113,70 @@
     flex: 7;
 }
 
-/* The scenario with only the board: the board has the whole pane. */
-#db_simulator_top_pane.sim_board_only{
-    height: 100%;
-    flex: 1;
-}
-
-/* There the picture is in the middle and as wide as the pane allows, with the sonar under it;
-   the picture itself sets a narrow place at the right, for the scenarios that show something
-   next to it. */
-.sim_board_only #db_simulator_pane{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    height: 100%;
-    overflow-y: auto;
-}
-
-.sim_board_only .sim_board_frame{
-    position: relative !important;
-    display: block !important;
-    flex: none;
-    width: min(92%, 520px) !important;
-    max-width: none !important;
-    right: auto !important;
-    margin-top: 40px;
-}
-
-.sim_board_only #sim_board.sim_board_row_placement{
+/*
+ * A scenario with a field (the riding robot, the spirograph): the field above, the board under
+ * it (REFACTORING_PLAN.md A12.5). The field takes the room that is left.
+ */
+.sim_field_pane{
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
     width: 100%;
-    height: 100%;
-    top: 50%;
-    left: 0;
+    overflow: hidden;
 }
 
-.sim_board_only #sim_components{
-    position: static;
-    order: 2;
-    flex: none;
-    width: 200px;
-    max-width: 60%;
-    height: auto;
-    margin-top: 0 !important;
-    padding-left: 0;
-}
-
-.sim_board_only .sim_sonar{
-    margin-top: 16px;
-}
-
-#db_simulator_menu{
+.sim_board_pane{
     position: relative;
     flex: 0 0 auto;
-    border-bottom: black solid 1px;
+    width: 100%;
+    height: clamp(170px, 42%, 340px);
+    border-top: 2px solid var(--dwengo-green, #87c544);
+    background: var(--dwengo-surface, #fff);
+}
+
+/* The spirograph's colour and buttons, in a corner of its field. */
+.sim_spyrograph_controls{
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+}
+.sim_spyrograph_controls input[type="color"]{
+    width: 100%;
+    min-width: 44px;
+    height: 32px;
+    padding: 2px;
+}
+.sim_spyrograph_controls button{
+    min-height: 32px;
+    padding: 2px 10px;
+    border: 1px solid var(--dwengo-border-strong, #b6beae);
+    border-radius: var(--dwengo-radius-m, 8px);
+    background: var(--dwengo-surface, #fff);
+    color: var(--dwengo-text, #1e2b11);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.sim_spyrograph_controls button:hover{
+    background: var(--dwengo-surface-alt, #f4f6f1);
+}
+@media (pointer: coarse){
+    .sim_spyrograph_controls input[type="color"],
+    .sim_spyrograph_controls button{
+        min-height: 44px;
+    }
+}
+
+/* The scenario with only the board: the board has the whole pane. */
+.sim_board_pane.sim_board_only{
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    border-top: 0;
 }
 
 /*#db_simulator_pane{
@@ -251,22 +263,10 @@
     text-decoration: underline;
 }
 
-.alertDebug {
-    position: absolute;
-    left: 0px;
-    top: 50px;
-    width: inherit;
-    height: 50px;
-    font-weight: bold;
-    text-align: center;
-    font-size: medium;
-    vertical-align: middle;
-    line-height: 600px;
-}
-
 #db_simulator_panes{
     flex-direction: column;
-    flex: 12 0 auto;
+    flex: 1 1 0;
+    min-height: 0;
     overflow: hidden;
     display: flex;
 }
@@ -306,102 +306,46 @@ background-color: #ffffff;
     display: inline-block;
 }
 
-#sim_menu {
+/*
+ * The picture of the board (scenario/dwenguino_board_simulation.js). The view fills the pane it
+ * is put in; the script gives the frame the largest width that fits, and the frame keeps the
+ * shape of the picture. Every part is placed in shares of the picture, so it scales with it.
+ */
+.sim_board_view {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    box-sizing: border-box;
     width: 100%;
-    /* height: 70px; */
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    height: 100%;
+    padding: 10px;
+    overflow: hidden;
 }
 
-#sim_menu * {
-    /*float: left;*/
-    /* padding: 0 5px; */
-}
-
-.sim_item:hover {
-    text-decoration: underline;
-    cursor: pointer;
-    color: #8BAB42;
-}
-
-.sim_item_disabled {
-    color: darkgrey;
-}
-
-.sim_item_disabled:hover {
-    color: darkgrey;
-    text-decoration: none;
-    cursor: default;
-}
-
-#sim_menu > * {
-    font-size: 1.25rem;
-    /* margin: auto 1px; */
-    margin: 0.5rem;
-    text-align: center;
-}
-
-#sim_menu_buttons {
-    flex: 1;
-    flex-wrap: nowrap;
-    display: flex;
+/* The sonar next to the picture, when that leaves the larger picture. */
+.sim_board_view.sim_board_beside {
     flex-direction: row;
 }
 
-#sim_start,
-#sim_pause,
-#sim_stop,
-#sim_step {
-    flex: 1 1 auto;
-    margin-left: 5px;
-    margin-right: 5px;
-    margin-top: auto;
-    margin-bottom: auto;
-}
-
-#sim_scenarioTag {
-    flex: 1;
-}
-
-#sim_scenarios {
-    flex: 2;
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-}
-
-
-
-#scenario_radio_container{
-    margin: 0 !important;
-    padding: 0 !important;
-}
-
-#sim_scenarioTag{
-    margin: auto 10px;
-    text-align: center;
-    font-size: 1rem;
-    font-weight: 300;
-    letter-spacing: 2px;
-    text-transform: uppercase;
+.sim_board_frame {
+    position: relative;
+    flex: none;
+    width: min(100%, 520px);
+    aspect-ratio: 2358 / 1887;
 }
 
 #sim_board {
-    /*background-color: #2a7709; */
+    position: absolute;
+    inset: 0;
     background-image: url("../img/board/dwenguino.png");
     background-size: 100% 100%;
-    position: absolute;
-    transform: translate(0%, -50%);
-    -webkit-transform: translate(0%, -50%);
-    -ms-transform: translate(0%, -50%);
-    right: 0px;
-    bottom: 0px;
-
 }
 
-/* The picture of the board that is selected (scenario/dwenguino_board_simulation.js). The V3 and
-   the Halberd have a plain drawing of the same shape, until there is a picture of them. */
+/* The picture of the board that is selected. The V3 and the Halberd have a plain drawing of the
+   same shape, until there is a picture of them. */
 #sim_board.sim_board_dwenguino_v3 {
     background-image: url("../img/board/dwenguino_v3.svg");
 }
@@ -424,29 +368,13 @@ background-color: #ffffff;
     background-color: #9a9a9a;
 }
 
-/* When the board should not take up too much space vertically */
-.sim_board_row_placement {
-    width: 60%;
-    height: 60%;
-    top: 40%;
-    left: 30%;
-}
-
-/* When the board should not take up too much space horizontally */
-.sim_board_column_placement {
-    width: 90%;
-    height: 90%;
-    top: 50%;
-    left: 0px;
-}
-
+/* The screen: two rows of 16 letters. */
 #sim_lcds {
     position: absolute;
-    top: 32.6%;
+    top: 34.4%;
     left: 16.4%;
-    height: 24.65%;
+    height: 23%;
     width: 70.7%;
-    /*background-color: #7aaf64;*/
 }
 
 #sim_lcds.on{
@@ -454,50 +382,60 @@ background-color: #ffffff;
 }
 
 .sim_lcd {
-    height: 46%;
+    position: absolute;
+    left: 0;
+    box-sizing: border-box;
+    height: 50%;
     width: 100%;
-    padding: 1%;
-    font-size: 1.15vw;
+    padding: 0 1%;
+    overflow: hidden;
+    white-space: nowrap;
+    /* 16 letters of this font fill the screen; the script sets the width of the picture. */
+    font-size: calc(var(--sim-board-width, 300px) * 0.0712);
+    line-height: 1.38;
     font-family: "Lucida Console", Courier, monospace;
     letter-spacing: 0px;
     word-spacing: 0;
-    position: absolute;
+    color: #10240a;
+}
+
+#sim_lcds > #sim_lcd_row0 {
+    top: 0;
 }
 
 #sim_lcds > #sim_lcd_row1 {
-    margin-top: 24px;
+    top: 50%;
 }
 
 #sim_element_lcd_img > #sim_lcd_row0{
     margin-top: 16px;
 }
 
+/* LED 7 to LED 0, in a row under the screen. */
 #sim_lights {
     position: absolute;
-    top:80%;
-    left: 10%;
-    height: 20%;
-    width: 60%;
+    top: 79%;
+    left: 9%;
+    width: 56%;
+    display: flex;
+    gap: 2%;
+}
+
+#sim_lights .sim_light {
+    flex: 1 1 0;
+    aspect-ratio: 1;
 }
 
 #sim_light_13 {
     position: absolute;
-    top:5%;
+    top: 5%;
     left: 10%;
     width: 6%;
-    height: 8.5%;
+    aspect-ratio: 1;
 }
 
 .sim_light {
     border-radius: 50%;
-    /*width: 20px;
-    height: 20px;*/
-    width: 10%;
-    height: 43%;
-    max-width: 25px;
-    max-height: 25px;
-    float: left;
-    margin-left: 3px;
 }
 
 .sim_light_off {
@@ -508,56 +446,50 @@ background-color: #ffffff;
     background-color: #e80d0d;
 }
 
+/* The five push buttons, as a cross: north, west, centre, east, south. */
 #sim_buttons {
     position: absolute;
-    width: 20%;
-    height: 25%;
-    top: 75%;
-    left: 70%;
-    display: flex;
-    flex-direction: column;
+    top: 70%;
+    left: 68%;
+    width: 24%;
+    height: 28%;
+    display: grid;
+    grid-template: repeat(3, 1fr) / repeat(3, 1fr);
 }
 
-#sim_buttons_top{
-    flex: 1;
-    display: flex;
-    justify-content: space-evenly;
-}
-
-#sim_buttons_middle{
-    flex: 1;
-    display: flex;
-    justify-content: space-evenly;
-}
-
-#sim_buttons_bottom{
-    flex: 1;
-    display: flex;
-    justify-content: space-evenly;
-}
-
-#sim_button_N{
-    /* flex: 1; */
-    justify-content: space-around;
-}
-
+#sim_button_N { grid-area: 1 / 2; }
+#sim_button_W { grid-area: 2 / 1; }
+#sim_button_C { grid-area: 2 / 2; }
+#sim_button_E { grid-area: 2 / 3; }
+#sim_button_S { grid-area: 3 / 2; }
 
 #sim_button_reset {
     position: absolute;
-    top:90%;
+    top: 91%;
     left: 30%;
+    width: 6%;
+    aspect-ratio: 1;
 }
 
 .sim_button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background-color: transparent;
     background-image: url("../img/board/button.png");
     background-size: 100% 100%;
-    max-width: 26px;
-    max-height: 26px;
-    min-width: 10px;
-    min-height: 10px;
-    width: 30%;
-    height: 100%;
-    /* flex: 1; */
+}
+
+button.sim_button {
+    cursor: pointer;
+}
+
+button.sim_button:focus-visible,
+#db_simulator_mute:focus-visible {
+    outline: 3px solid var(--dwengo-text, #1e2b11);
+    outline-offset: 1px;
+    box-shadow: 0 0 0 5px #fff;
 }
 
 .sim_button_pushed {
@@ -580,13 +512,24 @@ background-color: #ffffff;
     max-width: 100px;
 }
 
+/* The sonar with its distance: next to the board picture or under it. Its place is kept while
+   it is not shown, so that the picture does not move when a program starts. */
 #sim_components {
-    position: absolute;
-    /* top: 20px; */
-    padding-left: 20px;
-    height: 100px;
-    width: 120px;
-    max-width: 20%;
+    flex: none;
+    box-sizing: border-box;
+    width: min(100%, 220px);
+    height: 114px;
+}
+
+.sim_board_beside #sim_components {
+    width: var(--sim-side-width, 140px);
+    height: auto;
+    min-height: 114px;
+}
+
+/* A scenario that shows no sonar with the board (the conveyor). */
+.sim_board_no_sonar #sim_components {
+    display: none;
 }
 
 .component_item_input.input-number {
@@ -697,14 +640,14 @@ background-color: #ffffff;
 }
 
 .sim_sonar {
-    min-height: 50px;
-    min-width: 85px;
+    height: 52px;
+    max-width: 100%;
     aspect-ratio: 250 / 152;
+    margin: 0 auto;
     background-image: url("../img/board/sonar.png");
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
-    margin-top: 40px;
 }
 
 .sim_menu_next_line {
@@ -1097,15 +1040,25 @@ background-color: #ffffff;
     padding:2px;
 }
 
+/* Sound on or off, in the corner of the board's pane. */
 #db_simulator_mute{
     position: absolute;
-    width: 50px;
-    height: 50px;
+    top: 6px;
+    right: 6px;
+    width: 44px;
+    height: 44px;
     box-sizing: border-box;
-    top: 5px;
-    right: 5px;
-    color: black;
-    font-size: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--dwengo-text, #1e2b11);
+    font-size: 26px;
+    cursor: pointer;
+}
+
+#db_simulator_mute:hover{
+    background: var(--dwengo-surface-alt, #f4f6f1);
 }
 
 .decoration_canvas{

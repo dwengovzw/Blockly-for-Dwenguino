@@ -84,10 +84,15 @@ class SpyrographGraphicsLib{
         ctx.stroke();
     }
 
+    /**
+     * The plate the two motors stand on, with the name on it. Its height and its letters are a
+     * share of the distance between the motors, so the plate keeps its shape at every size.
+     */
     drawBasePlate(ctx, startPoint, endPoint){
-        this.drawConvexHull(ctx, startPoint, endPoint, 80);
+        const span = Math.abs(endPoint.getX() - startPoint.getX());
+        this.drawConvexHull(ctx, startPoint, endPoint, span * 0.232);
         ctx.fillStyle = "#8bab42";
-        ctx.font = "40px Courier New";
+        ctx.font = Math.round(span * 0.116) + "px Courier New";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("dwengo", startPoint.getX() + (endPoint.getX() - startPoint.getX())/2, startPoint.getY());

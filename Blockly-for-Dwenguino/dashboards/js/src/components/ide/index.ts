@@ -11,6 +11,7 @@ import "@vaadin/tooltip";
 import "./ide_layout";
 import "./code_view";
 import "./project_bar";
+import "./sim_controls";
 import { showDialog } from "../util/dialog";
 import { askProjectName, chooseProject, resolveSaveConflict, warnOpenElsewhere } from "./project_dialogs";
 import { ideLanguage, DwengoLanguage } from "../../localization/ide_page";

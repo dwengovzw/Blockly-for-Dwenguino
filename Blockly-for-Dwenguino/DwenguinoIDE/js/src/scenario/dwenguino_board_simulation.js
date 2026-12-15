@@ -9,6 +9,15 @@ import { BOARD_PINS } from "../../../../../shared/types/board_pins.ts"
  */
 const BOARD_PICTURE_RATIO = 1887 / 2358;
 
+/** The widest and the narrowest the picture is drawn, in px. */
+const BOARD_MAX_WIDTH = 520;
+const BOARD_MIN_WIDTH = 120;
+/** The room around the picture in its pane, and between the picture and the sonar, in px. */
+const VIEW_PADDING = 10;
+const VIEW_GAP = 14;
+/** The room the sonar with its distance takes under the picture, in px. */
+const SONAR_HEIGHT = 128;
+
 /** The colour of an LED of the board that is off and that is fully on (css/style.css). */
 const LED_OFF = [137, 55, 55];
 const LED_ON = [232, 13, 13];
@@ -22,9 +31,14 @@ const LED_VISIBLE = 0.02;
 const seen = (share) => Math.sqrt(Math.max(0, Math.min(1, share)));
 
 /**
- * The picture of the board next to a scenario: the board that is selected, with the parts it has
+ * The picture of the board in a scenario: the board that is selected, with the parts it has
  * built in (its LEDs, LCD, buttons, buzzer). The parts come from the pin table
- * (shared/types/board_pins.ts); the picture and the place of each part from css/style.css.
+ * (shared/types/board_pins.ts); the picture and the place of each part, in shares of the
+ * picture, from css/style.css.
+ *
+ * The picture is as large as the pane it is put in allows (REFACTORING_PLAN.md A12.5), with the
+ * sonar next to it or under it, whichever leaves the larger picture. Its buttons are buttons
+ * for the keyboard too, and its parts have a name for a screen reader.
  *
  * @extends DwenguinoSimulationScenario
  */
@@ -35,14 +49,17 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
     soundingFrequency = 0;
     /** The frequency the board asked for at the last update. */
     boardFrequency = 0;
-    boardDisplayWidth = "80%";
-    componentsTopOffset = "0%";
-    rightSimComponentsPosition = "auto";
+    /** Watches the size of the pane the picture is in; null when the picture is not shown. */
+    resizeObserver = null;
+    /** The board button a key holds down; null for none. */
+    keyHeldButton = null;
     sonarDistance = 0;
     sonarInputChanged = false;
     sonarFieldBeingEdited = false;
     sonarSlider = null;
     useSonarSlider = true;
+    /** False for a scenario that shows no sonar with the board. */
+    showsSonar = true;
     /** The board that is drawn: its entry in the pin table. */
     definition = BOARD_PINS.dwenguino;
 
@@ -85,6 +102,7 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         }
         const on = brightness > LED_VISIBLE;
         element.className = on ? "sim_light sim_light_on" : "sim_light sim_light_off";
+        this.labelLight(element, on);
         // A dim LED is between the colour of off and that of on.
         const level = seen(brightness);
         element.style.backgroundColor = on && brightness < 1
@@ -103,21 +121,14 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         }
         const on = rgb.some((share) => share > LED_VISIBLE);
         element.className = on ? "sim_rgb_led sim_rgb_led_on" : "sim_rgb_led sim_rgb_led_off";
+        this.labelLight(element, on);
         element.style.backgroundColor = on
             ? "rgb(" + rgb.map((share) => Math.round(255 * seen(share))).join(", ") + ")"
             : "";
     }
 
-    setBoardDisplayWidthWidth(width){
-        this.boardDisplayWidth = width;
-    }
-
-    setComponentsTopOffset(offset){
-        this.componentsTopOffset = offset;
-    }
-
-    setComponentsRightPosition(position){
-        this.rightSimComponentsPosition = position;
+    setShowsSonar(showsSonar){
+        this.showsSonar = showsSonar;
     }
 
     setUseSonarSlider(useSonarSlider){
@@ -132,40 +143,32 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
     }
 
     initSimulationDisplay(containerId){
-
-        //db_simulator_top_pane
-        $(`#${containerId}`).append('<div id="db_simulator_pane"></div>');
-
-        $('#db_simulator_pane').append('<div id="sim_components"></div>');
-
-        let containerHack = $("<div>").attr("class", "sim_board_frame").css(
-            {"position": "absolute", "display": "inline-block", "width": this.boardDisplayWidth, "max-width": "30vw", "right": 0}
-            );
-        // The dummy's margin (a percentage of the width) gives the box its height. #sim_board takes the
-        // same share of both sides, so this ratio keeps the picture, and the LEDs and buttons placed on it
-        // in percentages, unstretched.
-        let containerHackDummy = $("<div>").attr("id", "dummy").css({"margin-top": `${(BOARD_PICTURE_RATIO * 100).toFixed(2)}%`});
-        // The class gives the picture of this board and the place of its parts.
-        let boardContainer =$("<div>").attr("id", "sim_board").attr("class", "sim_board_" + this.definition.key);
-        containerHack.append(containerHackDummy);
-        containerHack.append(boardContainer);
-
-        $('#db_simulator_pane').append(containerHack);  
+        this.stopWatchingSize();
         const parts = this.definition.parts;
+
+        const view = $('<div id="db_simulator_pane" class="sim_board_view"></div>');
+        view.toggleClass('sim_board_no_sonar', !this.showsSonar);
+        $(`#${containerId}`).append(view);
+
+        // The frame has the shape of the picture; #sim_board fills it, and the parts are placed
+        // on it in shares of its size, so they stay in place at every size.
+        const frame = $('<div class="sim_board_frame"></div>');
+        const boardContainer = $("<div>").attr("id", "sim_board").attr("class", "sim_board_" + this.definition.key)
+            .attr("role", "group").attr("aria-label", this.definition.label);
+        frame.append(boardContainer);
+        view.append(frame);
+
         // Sound on or off: for a board with a buzzer.
         if (parts.buzzer) {
-            $('#db_simulator_pane').append('<span id="db_simulator_mute"></span>');
-            $('#db_simulator_mute').attr("class", this.muted ? "fas fa-volume-mute" : "fas fa-volume-up");
+            view.append('<button type="button" id="db_simulator_mute"></button>');
+            this.showMuteButton();
         }
 
-        let sonar = $('<div id="sim_sonar" class="sim_sonar"></div>');
-        let sonarDist = $('<div id="sim_sonar_distance" class="sim_sonar_distance"></div>');
-        let sonarInput = $('<div id="sim_sonar_input"></div>');
-
-        $('#sim_components').append(sonar);
-        $('#sim_components').append(sonarDist);
-        $('#sim_components').append(sonarInput);
-        $('#sim_components').css({"margin-top": this.componentsTopOffset, "right": this.rightSimComponentsPosition});
+        const components = $('<div id="sim_components"></div>');
+        components.append('<div id="sim_sonar" class="sim_sonar"></div>');
+        components.append('<div id="sim_sonar_distance" class="sim_sonar_distance"></div>');
+        components.append('<div id="sim_sonar_input"></div>');
+        view.append(components);
 
         if (this.useSonarSlider) {
             this.sonarSlider = new Slider('board_sonar', 'sim_sonar_input', 0, 200, 0, 'Sonar ' + DwengoUI.t('simulator.distance') + ':', '', ' cm', 'board_sonar_slider', true);
@@ -175,27 +178,17 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
                 this.sonarInputChanged = true;
             };
         } else {
-            $('#sim_sonar_input').append('<input type="text" id="sonar_input" size="3" name="sim_sonar_input" readonly tabindex="-1" value="0" aria-readonly="true" class="sonar_readonly_input">&nbsp;cm');
-            const sonarValueInput = document.getElementById('sonar_input');
-            if (sonarValueInput) {
-                sonarValueInput.setAttribute('readonly', 'true');
-                sonarValueInput.setAttribute('aria-readonly', 'true');
-                sonarValueInput.setAttribute('tabindex', '-1');
-                sonarValueInput.setAttribute('unselectable', 'on');
-                sonarValueInput.style.pointerEvents = 'none';
-                sonarValueInput.style.caretColor = 'transparent';
-                sonarValueInput.addEventListener('focus', (event) => {
-                    event.target.blur();
-                });
-            }
+            // The scenario sets the distance (the robot at the wall): it is only shown here.
+            const label = 'Sonar ' + DwengoUI.t('simulator.distance');
+            $('#sim_sonar_input').append($('<input type="text" id="sonar_input" size="3" name="sim_sonar_input" readonly tabindex="-1" value="0" class="sonar_readonly_input">').attr('aria-label', label)).append('&nbsp;cm');
         }
 
         // The parts this board has built in.
         if (parts.led13) {
-            $('#sim_board').append('<div class="sim_light sim_light_off" id ="sim_light_13"></div>');
+            $('#sim_board').append('<div class="sim_light sim_light_off" id ="sim_light_13" role="img"></div>');
         }
         if (parts.lcd) {
-            $('#sim_board').append('<div id="sim_lcds"></div>');
+            $('#sim_board').append($('<div id="sim_lcds" role="group"></div>').attr('aria-label', DwengoUI.t('simulator.lcd')));
             for (let row = 0; row < parts.lcd.rows; row++) {
                 $('#sim_lcds').append('<div class="sim_lcd" id="sim_lcd_row' + row + '"></div>');
             }
@@ -204,26 +197,25 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
             // LED 0 is the one on the right.
             $('#sim_board').append('<div id="sim_lights"></div>');
             for (let i = parts.leds.length - 1; i >= 0; i--) {
-                $('#sim_lights').append('<div class="sim_light sim_light_off" id ="sim_light_' + i + '"></div>');
+                $('#sim_lights').append('<div class="sim_light sim_light_off" id ="sim_light_' + i + '" role="img"></div>');
             }
         }
         if (parts.rgbLed) {
-            $('#sim_board').append('<div class="sim_rgb_led sim_rgb_led_off" id="sim_rgb_led"></div>');
+            $('#sim_board').append('<div class="sim_rgb_led sim_rgb_led_off" id="sim_rgb_led" role="img"></div>');
         }
         if (parts.buttons) {
+            // The reset button is drawn and does nothing.
+            $('#sim_board').append('<div id="sim_button_reset" class="sim_button" aria-hidden="true"></div>');
+            // In the order of a keyboard's Tab key: north, west, centre, east, south.
             $('#sim_board').append('<div id="sim_buttons"></div>');
-            $('#sim_board').append('<div id="sim_button_reset" class="sim_button"></div>');
-
-            $('#sim_buttons').append('<div id="sim_buttons_top"></div>');
-            $('#sim_buttons').append('<div id="sim_buttons_middle"></div>');
-            $('#sim_buttons').append('<div id="sim_buttons_bottom"></div>');
-
-            $('#sim_buttons_top').append('<div id="sim_button_N" class="sim_button"></div>');
-            $('#sim_buttons_middle').append('<div id="sim_button_W" class="sim_button"></div>');
-            $('#sim_buttons_middle').append('<div id="sim_button_C" class="sim_button"></div>');
-            $('#sim_buttons_middle').append('<div id="sim_button_E" class="sim_button"></div>');
-            $('#sim_buttons_bottom').append('<div id="sim_button_S" class="sim_button"></div>');
+            for (const letter of ["N", "W", "C", "E", "S"]) {
+                $('#sim_buttons').append($('<button type="button" class="sim_button" aria-pressed="false"></button>')
+                    .attr('id', 'sim_button_' + letter)
+                    .attr('aria-label', DwengoUI.t('simulator.button') + ' ' + letter)
+                    .attr('title', DwengoUI.t('simulator.button') + ' ' + letter));
+            }
         }
+        this.labelLights();
 
         // Keep controls hidden until the simulation starts.
         this.updateSonarDisplay();
@@ -250,19 +242,128 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
             window.addEventListener('pointercancel', release, true);
             this.setButton(index, 0);
         });
+        // And for the keyboard: Space or Enter holds a button down as long as the key is down.
+        buttons.on('keydown', (event) => {
+            if (event.key !== ' ' && event.key !== 'Enter') {
+                return;
+            }
+            event.preventDefault(); // no scroll, and no click of the button itself
+            if (event.repeat) {
+                return;
+            }
+            const index = ButtonMap.mapButtonIdToIndex(event.currentTarget.id);
+            if (this.getIsSimulationPaused()) {
+                this.setButton(index, this.inputsState.buttons[index] === 1 ? 0 : 1);
+                return;
+            }
+            this.keyHeldButton = index;
+            this.setButton(index, 0);
+        });
+        const releaseKey = (event) => {
+            const index = ButtonMap.mapButtonIdToIndex(event.currentTarget.id);
+            if (this.keyHeldButton === index && (event.type === 'blur' || event.key === ' ' || event.key === 'Enter')) {
+                this.keyHeldButton = null;
+                this.setButton(index, 1);
+            }
+        };
+        buttons.on('keyup', releaseKey);
+        buttons.on('blur', releaseKey);
 
         $('#db_simulator_mute').on("click", () => {
             this.muteClickHandler();
         });
-    
+
+        this.watchSize(view[0], frame[0]);
+    }
+
+    /**
+     * Makes the picture as large as its pane allows, now and whenever the pane changes size. The
+     * sonar goes next to the picture or under it, whichever leaves the larger picture.
+     */
+    watchSize(view, frame) {
+        const fit = () => {
+            const width = view.clientWidth - 2 * VIEW_PADDING;
+            const height = view.clientHeight - 2 * VIEW_PADDING;
+            if (width <= 0 || height <= 0) {
+                return; // not laid out (yet): the style sheet's size holds
+            }
+            // The room the sonar takes, next to the picture or under it.
+            const side = Math.max(110, Math.min(170, width * 0.24));
+            const sonarWidth = this.showsSonar ? side + VIEW_GAP : 0;
+            const sonarHeight = this.showsSonar ? SONAR_HEIGHT + VIEW_GAP : 0;
+            const beside = Math.min(width - sonarWidth, height / BOARD_PICTURE_RATIO);
+            const below = Math.min(width, (height - sonarHeight) / BOARD_PICTURE_RATIO);
+            const size = Math.round(Math.max(BOARD_MIN_WIDTH, Math.min(BOARD_MAX_WIDTH, Math.max(beside, below))));
+            view.classList.toggle('sim_board_beside', beside >= below);
+            view.style.setProperty('--sim-side-width', side + 'px');
+            frame.style.width = size + 'px';
+            // The text of the LCD is as large as 16 letters fit its screen.
+            frame.style.setProperty('--sim-board-width', size + 'px');
+        };
+        fit();
+        if (typeof ResizeObserver !== 'undefined') {
+            this.resizeObserver = new ResizeObserver(fit);
+            this.resizeObserver.observe(view);
+        }
+    }
+
+    stopWatchingSize() {
+        if (this.resizeObserver) {
+            this.resizeObserver.disconnect();
+            this.resizeObserver = null;
+        }
+    }
+
+    /** The scenario with this picture is left: nothing of it stays behind. */
+    destroy() {
+        this.stopWatchingSize();
+        this.stopSound();
+        this.keyHeldButton = null;
+    }
+
+    /** Gives every light its name and its state, for a screen reader. */
+    labelLights() {
+        for (const element of document.querySelectorAll('#sim_board .sim_light')) {
+            this.labelLight(element, element.classList.contains('sim_light_on'));
+        }
+        const rgb = document.getElementById('sim_rgb_led');
+        if (rgb) {
+            this.labelLight(rgb, rgb.classList.contains('sim_rgb_led_on'));
+        }
+    }
+
+    labelLight(element, on) {
+        const name = element.id === 'sim_rgb_led'
+            ? DwengoUI.t('simulator.rgbled')
+            : DwengoUI.t('simulator.led') + ' ' + element.id.replace('sim_light_', '');
+        const label = name + ': ' + DwengoUI.t(on ? 'simulator.lightOn' : 'simulator.lightOff');
+        if (element.getAttribute('aria-label') !== label) {
+            element.setAttribute('aria-label', label);
+        }
+    }
+
+    /** Shows on the sound button whether the buzzer is heard. */
+    showMuteButton() {
+        const button = document.getElementById('db_simulator_mute');
+        if (!button) {
+            return;
+        }
+        button.className = this.muted ? "fas fa-volume-mute" : "fas fa-volume-up";
+        button.setAttribute('aria-pressed', String(!this.muted));
+        button.setAttribute('aria-label', DwengoUI.t('simulator.buzzerSound'));
+        button.title = DwengoUI.t('simulator.buzzerSound');
     }
 
     /** Presses (0) or releases (1) a board button, and shows it at once. */
     setButton(index, state) {
         this.inputsState.buttons[index] = state;
-        const element = document.getElementById(ButtonMap.mapIndexToButtonId(index));
+        this.showButton(document.getElementById(ButtonMap.mapIndexToButtonId(index)), state === 0);
+    }
+
+    showButton(element, pushed) {
         if (element) {
-            element.className = state === 0 ? "sim_button sim_button_pushed" : "sim_button";
+            element.className = pushed ? "sim_button sim_button_pushed" : "sim_button";
+            element.setAttribute('aria-pressed', String(pushed));
         }
     }
 
@@ -272,17 +373,14 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         }
         if (this.muted && !setMute){
             this.muted = false;
-            $('#db_simulator_mute').removeClass();
-            $('#db_simulator_mute').attr("class", "fas fa-volume-up")
             if (this.getIsSimulationRunning()) {
                 this.updateSound(this.boardFrequency);
             }
         }else{
             this.muted = true;
-            $('#db_simulator_mute').removeClass();
-            $('#db_simulator_mute').attr("class", "fas fa-volume-mute")
             this.stopSound();
         }
+        this.showMuteButton();
     }
 
     /**
@@ -370,7 +468,7 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
     /** Shows the sonar and its distance while a program was started: running, paused or stepping. */
     updateSonarDisplay(){
         const distance = this.sonarDistance;
-        if (!this.hasProgram() || distance <= -1){
+        if (!this.showsSonar || !this.hasProgram() || distance <= -1){
             this.hideSonar();
         } else {
             this.showSonar();
@@ -403,43 +501,24 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
 
         // Update the button view
         for (let i = 0 ; i < 5 ; i++){
-            const button = document.getElementById(ButtonMap.mapIndexToButtonId(i));
-            if (button) {
-                button.className = board.getButtonState(i) === 0 ? "sim_button sim_button_pushed" : "sim_button";
-            }
+            this.showButton(document.getElementById(ButtonMap.mapIndexToButtonId(i)), board.getButtonState(i) === 0);
         }
-        
-    
+
         // Turn lcd backlight on or off.
-        if (board.getBackLightStatus() == 1){
-            $("#sim_lcds").addClass("on");
-        }else{
-            $("#sim_lcds").removeClass("on");
+        const lcd = document.getElementById("sim_lcds");
+        if (lcd) {
+            lcd.classList.toggle("on", board.getBackLightStatus() == 1);
         }
-        
-        // Set the board text on the screen
-        for (var row = 0 ; row < (parts.lcd ? parts.lcd.rows : 0) ; ++row){
-            // write new text to lcd screen and replace spaces with &nbsp;
-            $("#sim_lcd_row" + row).text(board.getLcdContent(row));
-            if(document.getElementById('sim_lcd_row' + row) !== null){
-                document.getElementById('sim_lcd_row' + row).innerHTML =
-                document.getElementById('sim_lcd_row' + row).innerHTML.replace(/ /g, '&numsp;');
+
+        // The text of the screen. A space is as wide as a letter, so the columns stay in line.
+        for (let row = 0 ; row < (parts.lcd ? parts.lcd.rows : 0) ; ++row){
+            const element = document.getElementById('sim_lcd_row' + row);
+            const text = String(board.getLcdContent(row)).replace(/ /g, '\u2007');
+            if (element && element.textContent !== text) {
+                element.textContent = text;
             }
         }
-        // repaint
-        var element = document.getElementById("sim_lcds");
-        if(element !== null){
-          element.style.display = 'none';
-          element.offsetHeight;
-          element.style.display = 'block';
-          let lcdElement = $(".sim_lcd");
-          let boardElement = $("#sim_board")
-          let boardElementWidth = boardElement.width();
-          let fontSize = boardElementWidth/16*1.14;
-          lcdElement.css({"font-size": fontSize});
-        }
-        
-    
+
         // The LEDs: how bright each is, from the share of the time it was on in the last step.
         for (let i = 0; i < parts.leds.length; i++) {
             this.showLed(document.getElementById('sim_light_' + i), board.getLedBrightness(i));

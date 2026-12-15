@@ -142,6 +142,12 @@ class DwenguinoSimulationScenarioConveyor extends DwenguinoSimulationScenario {
     }
 
 
+    /** The user goes to another scenario. */
+    destroy(){
+        super.destroy();
+        this.dwenguinoBoardSimulation.destroy();
+    }
+
     /**
      * Initializes the simulator robot display.
      * This function puts all the nececary visuals inside the container with the id containerId.
@@ -217,15 +223,12 @@ class DwenguinoSimulationScenarioConveyor extends DwenguinoSimulationScenario {
         }
         
 
-        // init board simulation
-        this.dwenguinoBoardSimulation.setBoardDisplayWidthWidth("80%");
-        this.dwenguinoBoardSimulation.setComponentsRightPosition("-1000px");
+        // init board simulation: the board alone, the conveyor has no sonar
+        this.dwenguinoBoardSimulation.setShowsSonar(false);
         this.dwenguinoBoardSimulation.initSimulationDisplay(boardContainerId);
-        $("#sim_board").addClass("sim_board_column_placement");
 
         // Render on resize of container
         new ResizeSensor(self.container, function () {
-            console.log('myelement has been resized');
             self.containerWidth = self.container.width();
             self.containerHeight = self.container.height();
         });

@@ -56,6 +56,15 @@ class SimulationControlsController {
     scenarioShown = Promise.resolve();
     scenarioShownListeners = [];
 
+    /** The controls bar: <dwengo-sim-controls> (dashboards/js/src/components/ide/sim_controls.ts). */
+    controls = null;
+    /** What the bar shows: the state of the run in its buttons, the texts under it. */
+    shownRunState = "stopped";
+    pace = PACES[0][0];
+    message = "";
+    note = "";
+    boardNotes = [];
+
     logger = null;
 
     stateChangedListeners = [];
@@ -131,7 +140,7 @@ class SimulationControlsController {
             this.handleSimulationStop();
         }
         runner.setBoard(boardKey);
-        this.updateScenarioPicker();
+        this.updateControls();
         // A scenario that does not fit this board makes place for the plain board.
         if (this.scenarioTicket > 0 && chooseScenario(this.scenarioView, boardKey).instead) {
             this.setCurrentScenario(this.scenarioView);
@@ -149,7 +158,6 @@ class SimulationControlsController {
         const choice = chooseScenario(scenarioName, this.simulationRunner.board.boardKey);
         const name = choice.manifest.name;
         this.scenarioView = name;
-        this.translateSimulatorInterface();
 
         // Only stop simulation if a scenario was previously set
         if (this.simulationRunner.getCurrentScenario()) {
@@ -162,7 +170,7 @@ class SimulationControlsController {
             : "");
         this.updateProgrammingBlocks();
         this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.changedScenario, { "scenario": name }));
-        this.setCurrentScenarioActiveButton(name);
+        this.updateControls();
         this.fireStateChangedEvent();
         return this.showScenario(name);
     }
@@ -201,13 +209,6 @@ class SimulationControlsController {
         return this.scenarioShown;
     }
 
-    setCurrentScenarioActiveButton(scenarioName){
-        $(".sim_scenario_btn").removeClass("active");
-        $("#scenario_label_" + scenarioName).addClass("active");
-        $(".sim_scenario_radio").prop("checked", false);
-        $("#sim_scenario_" + scenarioName).prop("checked", true);
-    }
-
     /** @returns {string} why a scenario cannot be shown with the selected board */
     describeUnfit(manifest) {
         const boardKey = this.simulationRunner.board.boardKey;
@@ -217,176 +218,112 @@ class SimulationControlsController {
     }
 
     /**
-     * Shows in the picker which scenarios fit the selected board. One that does not is greyed
-     * out and says why; it can still get the focus, so that the reason can be read.
+     * Puts the controls bar above the simulator's panes and listens to it. The bar is a Lit part
+     * of the dashboards bundle; it only tells what the user asked for.
      */
-    updateScenarioPicker() {
-        const boardKey = this.simulationRunner.board.boardKey;
-        for (const manifest of offeredScenarios()) {
-            const radio = document.getElementById('sim_scenario_' + manifest.name);
-            const label = document.getElementById('scenario_label_' + manifest.name);
-            if (!radio || !label) {
-                continue;
-            }
-            const unfit = missingParts(manifest, boardKey).length > 0;
-            const text = unfit ? this.describeUnfit(manifest) : DwengoUI.t(manifest.label);
-            radio.setAttribute('aria-label', text);
-            radio.setAttribute('aria-disabled', String(unfit));
-            label.title = text;
-            label.classList.toggle('sim_scenario_unfit', unfit);
-        }
+    initSimulationControlsUI() {
+        $("#db_simulator_controls").remove();
+        this.controls = document.createElement('dwengo-sim-controls');
+        this.controls.id = 'db_simulator_controls';
+        $('#db_infopane').prepend(this.controls);
+        this.controls.addEventListener('sim-action', (event) => this.handleAction(event.detail.action));
+        this.controls.addEventListener('sim-speed', (event) => this.setSpeed(event.detail.speed));
+        this.controls.addEventListener('scenario-choose', (event) => this.chooseFromPicker(event.detail.name));
+        this.updateControls();
     }
 
-    initSimulationControlsUI() {
-        $("#db_simulator_menu").empty();
-
-       // Add the simulator controls menu as first child of the db_infopane
-        $('#db_infopane').prepend('<div id="db_simulator_menu"></div>');
-        $('#db_simulator_menu').append('<div id="sim_menu"></div>');
-
-        $('#sim_menu').append('<div id="sim_menu_buttons"></div>');
-        // Buttons for the keyboard too: focusable, and Enter or Space clicks them.
-        $('#sim_menu_buttons').append('<div id="sim_start" class="sim_item" role="button" tabindex="0"></div>');
-        $('#sim_menu_buttons').append('<div id="sim_pause" class="sim_item_disabled" role="button" tabindex="0" aria-disabled="true"></div>');
-        $('#sim_menu_buttons').append('<div id="sim_stop" class="sim_item_disabled" role="button" tabindex="0" aria-disabled="true"></div>');
-        $('#sim_menu_buttons').append('<div id="sim_step" class="sim_item" role="button" tabindex="0"></div>');
-        // The speed: real time, or block by block at a pace that can be followed.
-        $('#sim_menu').append('<div id="sim_speed_control"><select id="sim_speed"></select></div>');
-        for (const [pace] of PACES) {
-            $('#sim_speed').append($('<option>').attr('value', pace));
+    /**
+     * Gives the controls bar what it shows: the state of the run, the speeds, the scenarios with
+     * the ones that do not fit the selected board (greyed out, with the reason), and the texts.
+     */
+    updateControls() {
+        const controls = this.controls;
+        if (!controls) {
+            return;
         }
-        // What went wrong in the program, in words; a screen reader reads it when it appears.
-        $('#db_simulator_menu').append('<div id="sim_message" role="alert" hidden></div>');
-        // What the user should know about the run and is no error.
-        $('#db_simulator_menu').append('<div id="sim_note" role="status" hidden></div>');
-        // What the board has to say about the program (board_state.ts): one line per note.
-        $('#db_simulator_menu').append('<div id="sim_board_notes" role="status" hidden></div>');
-        document.getElementById('sim_menu_buttons').addEventListener('keydown', (event) => {
-            const button = event.target;
-            if ((event.key === 'Enter' || event.key === ' ') && button.getAttribute('role') === 'button') {
-                event.preventDefault();
-                if (button.getAttribute('aria-disabled') !== 'true') {
-                    button.click();
+        const boardKey = this.simulationRunner.board.boardKey;
+        controls.runState = this.shownRunState;
+        controls.speeds = PACES.map(([value, text]) => ({ value, label: DwengoUI.t(text) }));
+        controls.speed = this.pace;
+        controls.scenarios = offeredScenarios().map((manifest) => ({
+            name: manifest.name,
+            label: DwengoUI.t(manifest.label),
+            icon: `${settings.basepath}DwenguinoIDE/img/scenarios/${manifest.icon}`,
+            reason: missingParts(manifest, boardKey).length > 0 ? this.describeUnfit(manifest) : "",
+        }));
+        controls.scenario = this.scenarioView;
+        controls.error = this.message;
+        controls.notes = [this.note, ...this.boardNotes].filter((text) => text);
+    }
+
+    /** The state of the run as the bar shows it: it decides which buttons are there. */
+    showRunState(state) {
+        this.shownRunState = state;
+        this.updateControls();
+    }
+
+    /** The user chose a scenario in the picker. One that is greyed out is not taken: the user reads why. */
+    chooseFromPicker(name) {
+        const manifest = findScenario(name);
+        if (!manifest) {
+            return;
+        }
+        if (missingParts(manifest, this.simulationRunner.board.boardKey).length > 0) {
+            this.showNote(this.describeUnfit(manifest));
+            return;
+        }
+        this.setCurrentScenario(name);
+    }
+
+    /**
+     * A button of the bar, or the IDE itself (a drag of the split pauses a run): what can be
+     * done in this state of the run is done, anything else is ignored.
+     * @param {"start" | "pause" | "stop" | "step"} action
+     */
+    handleAction(action) {
+        const runner = this.simulationRunner;
+        switch (action) {
+            case "start": {
+                if (runner.isSimulationRunning) {
+                    return;
                 }
-            }
-        });
-
-
-        $('#sim_menu').append('<div id="sim_scenarios" role="radiogroup"></div>');
-        $('#sim_scenarios').append('<div id="sim_scenarioTag" ></div>');
-        $.each(offeredScenarios(), (index, manifest) => {
-            const value = manifest.name;
-            let scenarioItem = '<div id="scenario_item_' + value + '" class="sim_scenario_item"></div>';
-            let label = '<label id="scenario_label_' + value + '" class="btn sim_scenario_btn"></label>';
-            let radioButton = '<input id="sim_scenario_' + value + '"' + 
-                'type="radio" ' +
-                'name="scenario_type" ' +
-                'class="sim_scenario_radio" '+
-                'value="'+ value +'" ' +
-                'autocomplete="off">' +
-                `<img src="${settings.basepath}DwenguinoIDE/img/scenarios/${manifest.icon}" class="scenario_image">`;
-            
-            
-            $('#sim_scenarios').append(scenarioItem);
-            $('#scenario_item_' + value).append(label);
-            $('#scenario_label_' + value).append(radioButton);
-            $('#scenario_label_' + value + ' .scenario_image').attr('alt', '');
-        });
-        this.setCurrentScenarioActiveButton(this.scenarioView);
-
-        //this.updateProgrammingBlocks();
-        this.translateSimulatorInterface();
-
-        // change speed of simulation
-        $("#sim_speed").on('change', () => {
-            this.setSpeed();
-        });
-
-        $("input[name=scenario_type]:radio").on("change", (event) => {
-            const manifest = findScenario($(event.currentTarget).val());
-            if (manifest && missingParts(manifest, this.simulationRunner.board.boardKey).length > 0) {
-                // Greyed out: the choice is not taken, and the user reads why.
-                this.setCurrentScenarioActiveButton(this.scenarioView);
-                this.showNote(this.describeUnfit(manifest));
+                const resuming = runner.isSimulationPaused;
+                this.logger.recordEvent(this.logger.createEvent(resuming ? EVENT_NAMES.simResume : EVENT_NAMES.simStart, this.programSnapshot()));
+                this.showRunState("running");
+                if (resuming) {
+                    runner.resume();
+                } else {
+                    this.prepareRun();
+                    runner.start(); // a program that cannot be read ends the run at once: see handleRunEnded
+                }
                 return;
             }
-            this.setCurrentScenario($(event.currentTarget).val());
-        });
-
-        
-
-        // start/stop/pause
-        $("#sim_start").on("click", () => {
-            const runner = this.simulationRunner;
-            if (runner.isSimulationRunning) {
+            case "pause":
+                if (!runner.isSimulationRunning) {
+                    return;
+                }
+                this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simPause, this.programSnapshot()));
+                runner.pause();
+                this.showRunState("paused");
                 return;
-            }
-            const resuming = runner.isSimulationPaused;
-            this.logger.recordEvent(this.logger.createEvent(resuming ? EVENT_NAMES.simResume : EVENT_NAMES.simStart, this.programSnapshot()));
-            this.setButtonsStart();
-            if (resuming) {
-                runner.resume();
-            } else {
-                this.prepareRun();
-                runner.start(); // a program that cannot be read ends the run at once: see handleRunEnded
-            }
-        });
-
-        $("#sim_pause").click(() => {
-            if (!this.simulationRunner.isSimulationRunning) {
+            case "stop":
+                this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simStopButtonClicked, this.programSnapshot()));
+                this.handleSimulationStop();
                 return;
-            }
-            this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simPause, this.programSnapshot()));
-            this.simulationRunner.pause();
-            this.setButtonsPause();
-        });
-
-        $("#sim_stop").click(() => {
-            this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simStopButtonClicked, this.programSnapshot()));
-            this.handleSimulationStop();
-        });
-
-        $("#sim_step").click(() => {
-            const runner = this.simulationRunner;
-            if (runner.isSimulationRunning) {
+            case "step":
+                if (runner.isSimulationRunning) {
+                    return;
+                }
+                this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simStep, this.programSnapshot()));
+                this.showRunState("paused"); // between two steps the run is paused
+                if (!runner.isSimulationPaused) {
+                    this.prepareRun();
+                }
+                runner.stepOnce(); // a step that ends the program ends the run: see handleRunEnded
                 return;
-            }
-            this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simStep, this.programSnapshot()));
-            this.setButtonsStep();
-            if (!runner.isSimulationPaused) {
-                this.prepareRun();
-            }
-            runner.stepOnce(); // a step that ends the program ends the run: see handleRunEnded
-        });
-
-        var toggleSimulatorPaneView = (currentPane, otherPanes, e) => {
-            $.each(otherPanes, function (index, pane) {
-                let $content = $(pane.attr("href"));
-                pane.removeClass("active");
-                $content.hide();
-            });
-
-
-            $(currentPane).addClass("active");
-            $(currentPane.hash).show();
-
-            e.preventDefault();
-        };
-
-        $("a[href$='#db_code_pane']").on("click", (e) => {
-            toggleSimulatorPaneView(this, [$("a[href$='#db_robot_pane']")], e);
-        });
-
-        $("a[href$='#db_robot_pane']").on("click", (e) => {
-            toggleSimulatorPaneView(this, [$("a[href$='#db_code_pane']")], e);
-        });
-
-
-        //Select the scenario view by default.
-        $("a[href$='#db_robot_pane']").trigger("click");
-
-
-
+            default:
+                return;
+        }
     }
 
     /**
@@ -408,45 +345,10 @@ class SimulationControlsController {
     }
 
 
-    /** Gives a simulator button its icon and its name, as tooltip and for screen readers. */
-    labelControl(id, icon, label) {
-        const button = document.getElementById(id);
-        button.innerHTML = `<span class="fas ${icon}" aria-hidden="true"></span>`;
-        button.title = label;
-        button.setAttribute('aria-label', label);
-    }
-
-    /** Shows a simulator button as usable or not; the click handlers check the simulation state. */
-    setControlEnabled(id, enabled) {
-        const button = document.getElementById(id);
-        button.className = enabled ? "sim_item" : "sim_item_disabled";
-        button.setAttribute('aria-disabled', String(!enabled));
-    }
-
-    translateSimulatorInterface() {
-        // translation
-        this.labelControl('sim_start', 'fa-play', DwengoUI.t('simulator.start'));
-        this.labelControl('sim_stop', 'fa-stop', DwengoUI.t('simulator.stop'));
-        this.labelControl('sim_pause', 'fa-pause', DwengoUI.t('simulator.pause'));
-        this.labelControl('sim_step', 'fa-step-forward', DwengoUI.t('simulator.step'));
-        document.getElementById('sim_scenarioTag').textContent =
-            DwengoUI.t('simulator.scenario') + ": " +
-            DwengoUI.t(findScenario(this.scenarioView).label);
-        this.updateScenarioPicker();
-        const speed = document.getElementById('sim_speed');
-        speed.title = DwengoUI.t('simulator.speed');
-        speed.setAttribute('aria-label', DwengoUI.t('simulator.speed'));
-        for (const [pace, text] of PACES) {
-            speed.querySelector(`option[value="${pace}"]`).textContent = DwengoUI.t(text);
-        }
-
-    }
-
-    /** Before a new run: the texts of the last run go, and the page shows that a simulation runs. */
+    /** Before a new run: the texts of the last run go. */
     prepareRun() {
         this.showMessage("");
         this.showNote("");
-        this.startDebuggingView();
     }
 
     /**
@@ -455,8 +357,7 @@ class SimulationControlsController {
      * @param {Error | null} error
      */
     handleRunEnded(error) {
-        this.setButtonsStop();
-        this.stopDebuggingView();
+        this.showRunState("stopped");
         if (error) {
             console.error(error);
             this.showMessage(this.describeProgramError(error));
@@ -480,12 +381,14 @@ class SimulationControlsController {
 
     /** Shows what went wrong under the simulator's buttons; an empty text removes it. */
     showMessage(text) {
-        this.showText('sim_message', text);
+        this.message = text;
+        this.updateControls();
     }
 
     /** Shows a note that is no error (slow motion, a run stopped by an edit); an empty text removes it. */
     showNote(text) {
-        this.showText('sim_note', text);
+        this.note = text;
+        this.updateControls();
     }
 
     /**
@@ -493,18 +396,8 @@ class SimulationControlsController {
      * @param {import("./board_state.ts").BoardNote[]} notes
      */
     showBoardNotes(notes) {
-        const element = document.getElementById('sim_board_notes');
-        if (!element) {
-            return;
-        }
-        element.textContent = "";
-        for (const note of notes) {
-            const line = document.createElement('div');
-            line.className = 'sim_board_note';
-            line.textContent = this.describeBoardNote(note);
-            element.appendChild(line);
-        }
-        element.hidden = notes.length === 0;
+        this.boardNotes = notes.map((note) => this.describeBoardNote(note));
+        this.updateControls();
     }
 
     /** @returns {string} a note of the board, in the user's language */
@@ -532,14 +425,6 @@ class SimulationControlsController {
         }
     }
 
-    showText(id, text) {
-        const element = document.getElementById(id);
-        if (element) {
-            element.textContent = text;
-            element.hidden = !text;
-        }
-    }
-
     /** Stops the run, if there is one, and clears the board and the scenario. */
     handleSimulationStop() {
         const runner = this.simulationRunner;
@@ -547,106 +432,17 @@ class SimulationControlsController {
             this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.simStop, this.programSnapshot()));
         }
         runner.stop();
-        this.setButtonsStop();
-        this.showMessage("");
-        this.showNote("");
-        this.stopDebuggingView();
+        this.message = "";
+        this.note = "";
+        this.showRunState("stopped");
     }
 
 
-
-    /*
-   * Adjust css when simulation is started
-   */
-    setButtonsStart() {
-        // enable pauze and stop
-        this.setControlEnabled('sim_pause', true);
-        this.setControlEnabled('sim_stop', true);
-        // disable start and step
-        this.setControlEnabled('sim_start', false);
-        this.setControlEnabled('sim_step', false);
-    }
-
-    /*
-    * Adjust css when simulation is paused
-    */
-    setButtonsPause() {
-        // enable start, stop and step
-        this.setControlEnabled('sim_start', true);
-        this.setControlEnabled('sim_step', true);
-        this.setControlEnabled('sim_stop', true);
-        // disable pause
-        this.setControlEnabled('sim_pause', false);
-    }
-
-    /*
-    * Adjust css when simulation is stopped
-    */
-    setButtonsStop() {
-        // enable start, stop and step
-        this.setControlEnabled('sim_start', true);
-        this.setControlEnabled('sim_step', true);
-        // disable pause
-        this.setControlEnabled('sim_stop', false);
-        this.setControlEnabled('sim_pause', false);
-    }
-
-    /*
-    * Adjust css when simulation is run step by step
-    */
-    setButtonsStep() {
-        // enable start, stop and step
-        this.setControlEnabled('sim_start', true);
-        this.setControlEnabled('sim_step', true);
-        this.setControlEnabled('sim_stop', true);
-        // disable pause
-        this.setControlEnabled('sim_pause', false);
-    }
-
-    /** Shows, above the blocks, that a simulation runs and that it stops when the program is changed. */
-    startDebuggingView() {
-        if (document.getElementsByClassName("alertDebug").length !== 0) {
-            document.getElementsByClassName("alertDebug")[0].remove();
-        }
-        var alertMessage = '<div class ="alertDebug">' + DwengoUI.t('simulator.alertDebug') + '</div>';
-        $('#db_body').append(alertMessage);
-        document.getElementsByClassName('alertDebug')[0].style.width = document.getElementById("blocklyDiv").style.width;
-
-        let codeViewCheckbox = document.querySelector('input[id="code_checkbox"]');
-        if (codeViewCheckbox.checked) {
-            document.getElementById("blocklyDiv").style.visibility = 'hidden';
-            document.getElementById('db_code_pane').style.visibility = 'visible';
-        } else {
-            document.getElementById("blocklyDiv").style.visibility = 'visible';
-            document.getElementById('db_code_pane').style.visibility = 'hidden';
-        }
-        // The blocks are not dimmed: the block the program is at is marked in the workspace.
-    }
-    /*
-    * Returns to normal view when debugging is finished
-    */
-    stopDebuggingView() {
-        let codeViewCheckbox = document.querySelector('input[id="code_checkbox"]');
-        if (codeViewCheckbox.checked) {
-            document.getElementById("blocklyDiv").style.visibility = 'hidden';
-            document.getElementById('db_code_pane').style.visibility = 'visible';
-
-        } else {
-            document.getElementById("blocklyDiv").style.visibility = 'visible';
-            document.getElementById('db_code_pane').style.visibility = 'hidden';
-        }
-        document.getElementById('db_code_pane').style.opacity = "1";
-        document.getElementById('blocklyDiv').style.opacity = "1";
-
-        document.getElementById('blocklyDiv').style.pointerEvents = "auto";
-        if (document.getElementsByClassName("alertDebug").length !== 0) {
-            document.getElementsByClassName("alertDebug")[0].remove();
-        }
-    }
 
     /** The user chose another speed; it also holds for the run that is going on. */
-    setSpeed() {
-        const pace = document.getElementById("sim_speed").value;
+    setSpeed(pace) {
+        this.pace = pace;
+        this.updateControls();
         this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.setSpeed, "", "", "", pace));
         this.simulationRunner.setPace(pace);
     }

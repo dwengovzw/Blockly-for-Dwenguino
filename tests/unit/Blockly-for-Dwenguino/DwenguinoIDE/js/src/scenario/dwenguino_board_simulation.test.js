@@ -11,6 +11,7 @@ beforeAll(() => {
     global.DwenguinoBlocklyLanguageSettings = {
         translateFrom: () => "distance",
     };
+    global.DwengoUI = { t: (id) => id };
 });
 
 test("Wall sonar value is rounded to no decimals", () => {
@@ -38,7 +39,7 @@ function boardPicture(key = "dwenguino") {
     const board = new BoardState(key);
     const clock = { t: 0 };
     board.setClock(() => clock.t);
-    // The states of the five buttons as the board has them: N, E, C, W, S... by index.
+    // The states of the five buttons as the board has them, by index: N, W, C, E, S.
     const buttons = new Proxy([], { get: (target, index) => board.getButtonState(Number(index)) });
     global.DwengoUI = { t: (id) => id };
     const simulation = new DwenguinoBoardSimulation(null);
@@ -276,4 +277,222 @@ test("the board picture takes the audio context of the page, and the page has on
     } finally {
         delete globalThis.AudioContext;
     }
+});
+
+
+describe("the board by keyboard and for a screen reader (A12.5)", () => {
+    const key = (id, type, name, more = {}) => {
+        const event = new KeyboardEvent(type, { key: name, bubbles: true, cancelable: true, ...more });
+        document.getElementById(id).dispatchEvent(event);
+        return event;
+    };
+
+    test("the five buttons are buttons, in the order north, west, centre, east, south, each with its name", () => {
+        boardPicture();
+        const buttons = [...document.querySelectorAll("#sim_buttons button")];
+        expect(buttons.map((button) => button.id)).toEqual(["sim_button_N", "sim_button_W", "sim_button_C", "sim_button_E", "sim_button_S"]);
+        expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual(["N", "W", "C", "E", "S"].map((letter) => "simulator.button " + letter));
+        expect(buttons.every((button) => button.getAttribute("aria-pressed") === "false" && button.type === "button")).toBe(true);
+        // The reset button does nothing: it is not there for the keyboard or a screen reader.
+        expect(document.getElementById("sim_button_reset").tagName).toBe("DIV");
+        expect(document.getElementById("sim_button_reset").getAttribute("aria-hidden")).toBe("true");
+    });
+
+    test.each([" ", "Enter"])("the key '%s' holds a button down as long as the key is down", (name) => {
+        const { simulation, board, buttons } = boardPicture();
+        simulation.setIsSimulationRunning(true);
+        const down = key("sim_button_E", "keydown", name);
+        expect(down.defaultPrevented).toBe(true); // no scroll and no click
+        simulation.updateScenarioState(board);
+        expect(buttons[3]).toBe(0);
+        expect(document.getElementById("sim_button_E").getAttribute("aria-pressed")).toBe("true");
+
+        key("sim_button_E", "keydown", name, { repeat: true }); // the key repeats while it is held
+        simulation.updateScenarioState(board);
+        expect(buttons[3]).toBe(0);
+
+        key("sim_button_E", "keyup", name);
+        simulation.updateScenarioState(board);
+        expect(buttons[3]).toBe(1);
+        expect(document.getElementById("sim_button_E").getAttribute("aria-pressed")).toBe("false");
+    });
+
+    test("another key does not press a button, and is left to the page", () => {
+        const { simulation, board, buttons } = boardPicture();
+        expect(key("sim_button_N", "keydown", "Tab").defaultPrevented).toBe(false);
+        expect(key("sim_button_N", "keydown", "a").defaultPrevented).toBe(false);
+        simulation.updateScenarioState(board);
+        expect(buttons[0]).toBe(1);
+    });
+
+    test("a button a key holds is released when the focus leaves it", () => {
+        const { simulation, board, buttons } = boardPicture();
+        key("sim_button_W", "keydown", " ");
+        simulation.updateScenarioState(board);
+        expect(buttons[1]).toBe(0);
+        document.getElementById("sim_button_W").dispatchEvent(new FocusEvent("blur"));
+        simulation.updateScenarioState(board);
+        expect(buttons[1]).toBe(1);
+        // the key that comes up later changes nothing
+        key("sim_button_W", "keyup", " ");
+        expect(document.getElementById("sim_button_W").getAttribute("aria-pressed")).toBe("false");
+    });
+
+    test("while paused a key switches a button, and it stays that way", () => {
+        const { simulation, board, buttons } = boardPicture();
+        simulation.setIsSimulationPaused(true);
+        key("sim_button_C", "keydown", "Enter");
+        key("sim_button_C", "keyup", "Enter");
+        simulation.updateScenarioState(board);
+        expect(buttons[2]).toBe(0);
+        expect(document.getElementById("sim_button_C").getAttribute("aria-pressed")).toBe("true");
+        key("sim_button_C", "keydown", "Enter");
+        key("sim_button_C", "keyup", "Enter");
+        simulation.updateScenarioState(board);
+        expect(buttons[2]).toBe(1);
+    });
+
+    test("every light says which it is and whether it is on", () => {
+        const { simulation, board } = boardPicture();
+        const label = (id) => document.getElementById(id).getAttribute("aria-label");
+        expect(document.getElementById("sim_light_5").getAttribute("role")).toBe("img");
+        expect(label("sim_light_5")).toBe("simulator.led 5: simulator.lightOff");
+        expect(label("sim_light_13")).toBe("simulator.led 13: simulator.lightOff");
+        board.setLedState(5, 1);
+        board.settle();
+        simulation.updateScenarioDisplay(board);
+        expect(label("sim_light_5")).toBe("simulator.led 5: simulator.lightOn");
+        expect(label("sim_light_4")).toBe("simulator.led 4: simulator.lightOff");
+        simulation.resetScenario();
+        expect(label("sim_light_5")).toBe("simulator.led 5: simulator.lightOff");
+    });
+
+    test("the RGB LED of the Halberd says whether it is on", () => {
+        const { simulation, board } = boardPicture("halberd");
+        const led = document.getElementById("sim_rgb_led");
+        expect(led.getAttribute("aria-label")).toBe("simulator.rgbled: simulator.lightOff");
+        board.output("RGB_1_R", "pwm", 255);
+        board.settle();
+        simulation.updateScenarioDisplay(board);
+        expect(led.getAttribute("aria-label")).toBe("simulator.rgbled: simulator.lightOn");
+    });
+
+    test("the picture and its screen are named groups", () => {
+        boardPicture("dwenguino_v3");
+        const picture = document.getElementById("sim_board");
+        expect(picture.getAttribute("role")).toBe("group");
+        expect(picture.getAttribute("aria-label")).toBeTruthy();
+        expect(document.getElementById("sim_lcds").getAttribute("role")).toBe("group");
+        expect(document.getElementById("sim_lcds").getAttribute("aria-label")).toBe("simulator.lcd");
+    });
+
+    test("the sound button is a button that says whether the buzzer is heard", () => {
+        const { simulation } = boardPicture();
+        simulation.audiocontext = fakeAudio();
+        const button = document.getElementById("db_simulator_mute");
+        expect(button.tagName).toBe("BUTTON");
+        expect(button.getAttribute("aria-label")).toBe("simulator.buzzerSound");
+        expect(button.getAttribute("aria-pressed")).toBe("false");
+        button.click();
+        expect(button.getAttribute("aria-pressed")).toBe("true");
+        expect(button.className).toBe("fas fa-volume-up");
+        button.click();
+        expect(button.getAttribute("aria-pressed")).toBe("false");
+        expect(button.className).toBe("fas fa-volume-mute");
+    });
+
+    test("the slider of the sonar has its text as its name", () => {
+        boardPicture();
+        for (const input of document.querySelectorAll("#sim_sonar_input input")) {
+            const label = document.getElementById(input.getAttribute("aria-labelledby"));
+            expect(label.textContent).toContain("simulator.distance");
+        }
+        expect(document.querySelectorAll("#sim_sonar_input input").length).toBe(2);
+    });
+});
+
+describe("the text on the screen of the board", () => {
+    test("is the board's two rows of sixteen places, and is written only when it changes", () => {
+        const { simulation, board } = boardPicture();
+        simulation.setIsSimulationRunning(true);
+        board.setLcdContent(0, "Hello");
+        simulation.updateScenarioDisplay(board);
+        const row = document.getElementById("sim_lcd_row0");
+        expect(row.textContent.replace(/\u2007/g, " ").trimEnd()).toBe("Hello");
+        const node = row.firstChild;
+        simulation.updateScenarioDisplay(board);
+        expect(row.firstChild).toBe(node); // not written again
+    });
+});
+
+describe("the size of the picture (A12.5)", () => {
+    /** Stands in for the browser's ResizeObserver: keeps who watches, and can tell them of a change. */
+    let observers;
+    class FakeObserver {
+        constructor(callback) { this.callback = callback; }
+        observe(element) { this.element = element; observers.add(this); }
+        disconnect() { observers.delete(this); }
+    }
+    beforeEach(() => { observers = new Set(); globalThis.ResizeObserver = FakeObserver; });
+    afterEach(() => { delete globalThis.ResizeObserver; });
+
+    /** Gives the pane of the picture a size (jsdom lays nothing out) and tells the picture of it. */
+    const resize = (width, height) => {
+        const view = document.getElementById("db_simulator_pane");
+        Object.defineProperty(view, "clientWidth", { value: width, configurable: true });
+        Object.defineProperty(view, "clientHeight", { value: height, configurable: true });
+        observers.forEach((observer) => observer.callback());
+        return { view, frame: view.querySelector(".sim_board_frame") };
+    };
+
+    test("the picture watches its pane, once, and stops when its scenario is left", () => {
+        const { simulation } = boardPicture();
+        expect(observers.size).toBe(1);
+        expect([...observers][0].element.id).toBe("db_simulator_pane");
+        document.getElementById("sim_container").innerHTML = "";
+        simulation.initSimulationDisplay("sim_container");
+        expect(observers.size).toBe(1);
+        simulation.destroy();
+        expect(observers.size).toBe(0);
+        simulation.destroy(); // a second time does no harm
+    });
+
+    test("in a wide, low pane the sonar is next to the picture, which is as high as the pane", () => {
+        boardPicture();
+        const { view, frame } = resize(700, 220);
+        expect(view.classList.contains("sim_board_beside")).toBe(true);
+        expect(frame.style.width).toBe(Math.round((220 - 20) * 2358 / 1887) + "px");
+        expect(frame.style.getPropertyValue("--sim-board-width")).toBe(frame.style.width);
+    });
+
+    test("in a narrow, high pane the sonar is under the picture, which is as wide as the pane", () => {
+        boardPicture();
+        const { view, frame } = resize(360, 640);
+        expect(view.classList.contains("sim_board_beside")).toBe(false);
+        expect(frame.style.width).toBe("340px");
+    });
+
+    test("the picture is never wider than 520 px or narrower than 120 px", () => {
+        boardPicture();
+        expect(resize(2000, 1500).frame.style.width).toBe("520px");
+        expect(resize(90, 60).frame.style.width).toBe("120px");
+    });
+
+    test("a pane that is not laid out leaves the picture as it is", () => {
+        boardPicture();
+        resize(360, 640);
+        expect(resize(0, 0).frame.style.width).toBe("340px");
+    });
+
+    test("without a sonar the picture has the whole pane", () => {
+        document.body.innerHTML = '<div id="sim_container"></div>';
+        const simulation = new DwenguinoBoardSimulation(null);
+        simulation.setShowsSonar(false);
+        simulation.initSimulationState(new BoardState("dwenguino"));
+        simulation.initSimulationDisplay("sim_container");
+        const { view, frame } = resize(360, 300);
+        expect(view.classList.contains("sim_board_no_sonar")).toBe(true);
+        // 340 wide would be 272 high: it fits, and nothing is kept free for the sonar
+        expect(frame.style.width).toBe("340px");
+    });
 });
