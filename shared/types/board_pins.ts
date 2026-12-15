@@ -32,10 +32,12 @@ export interface BoardParts {
     motors: number;
     /** The servo connectors, connector 1 first. */
     servos: string[];
+    /** True when the board has the expansion connector, which takes the expansion shield with its breadboard. */
+    expansion: boolean;
 }
 
 /** A built-in part that a board has or does not have. */
-export type BoardPart = "lcd" | "motors" | "buttons" | "buzzer" | "leds" | "rgbLed";
+export type BoardPart = "lcd" | "motors" | "buttons" | "buzzer" | "leds" | "rgbLed" | "expansion";
 
 export type ButtonName = "N" | "E" | "S" | "W" | "C";
 
@@ -127,6 +129,7 @@ const DWENGUINO_PARTS: BoardParts = {
     buzzer: "BUZZER",
     motors: 2,
     servos: ["SERVO_1", "SERVO_2"],
+    expansion: true,
 };
 
 // Dwenguino (ATmega): PWM only where a timer is wired (see digital_pin_to_timer_PGM in the
@@ -205,6 +208,7 @@ const halberd = makeBoard("halberd", "Halberd", [
         buzzer: null,
         motors: 0,
         servos: ["SERVO_1", "SERVO_2", "SERVO_3", "SERVO_4"],
+        expansion: false,
     },
 });
 
@@ -292,5 +296,6 @@ export function boardHas(board: BoardPins, part: BoardPart): boolean {
     const parts = board.parts;
     if (part === "motors") return parts.motors > 0;
     if (part === "leds") return parts.leds.length > 0;
+    if (part === "expansion") return parts.expansion;
     return parts[part] !== null;
 }

@@ -134,6 +134,16 @@
     background: var(--dwengo-surface, #fff);
 }
 
+/* The breadboard (A12.7): its editor fills the field, and the board under it is a little smaller. */
+.sim_breadboard_field + .sim_board_pane{
+    height: clamp(150px, 32%, 280px);
+}
+@media (max-width: 700px){
+    .sim_breadboard_field + .sim_board_pane{
+        height: clamp(110px, 24%, 200px);
+    }
+}
+
 /* The spirograph's colour and buttons, in a corner of its field. */
 .sim_spyrograph_controls{
     position: absolute;
