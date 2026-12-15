@@ -189,7 +189,8 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
     (wires, resistors, LEDs, push buttons, potentiometers). The model is plain TypeScript
     (`expansion_board.ts`, `parts/`, `circuit.ts`, `editing.ts`, and the circuit solver in `solver/`); the editor is the Lit part
     `<dwengo-breadboard-editor>` in `dashboards/js/src/components/ide/`. The circuit is saved with the
-    project. Hidden until it runs with the program (plan A12.9).
+    project. While a program runs the circuit works: the pins drive it, LEDs light, and `digitalRead` and
+    `analogRead` give what the circuit puts on a pin (`live.ts`; plan A12.9).
   - `conveyor/`, `plotter/` (and `gripper/`) — hidden scenarios (`hidden: true` in the manifest): not in the
     picker unless the server setting `EXTRA_SCENARIOS` names them. A project made with one opens with the
     plain board and keeps its scenario.

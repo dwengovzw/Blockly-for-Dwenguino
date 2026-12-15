@@ -44,7 +44,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A9 Code view (Monaco) | ✅ done | ✓ | A9.1 only |
 | A10 Backend | ✅ done; two points wait for others (A10.7, A10.8) | ✓ | |
 | A11 Projects and saving | ✅ done | ✓ | |
-| A12 Simulator | A12.1 to A12.8 ✅ done; A12.9 to A12.11 open | ✓ | |
+| A12 Simulator | A12.1 to A12.9 ✅ done; A12.9b, A12.10 and A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
@@ -64,7 +64,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
    as the database, and it is deleted before each new dump. The off-site backup has never run. C1 needs almost no
    downtime.
 2. **`develop` to `unified` and to production**, when you decide. Nothing in A12 blocks it any more.
-3. **The breadboard goes on:** the run with the program (A12.9), after which it is offered to everyone. Then the social robot (A12.10) and the gripper (A12.11). Each step leaves the simulator
+3. **The breadboard is offered to everyone** since A12.9; its modules (servo, sonar, LCD, buzzer) are A12.9b. Then the social robot (A12.10) and the gripper (A12.11). Each step leaves the simulator
    working, so each can go to production on its own.
 4. **A13, the accessibility audit**, when you say. The breadboard editor (A12.7) was built before it, for
    keyboard, touch and screen reader from the start; the audit looks at it with the rest.
@@ -83,7 +83,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12.4 | A look at the name of the plain board ("Board only", in Dutch "Alleen het bord") and its icon (`img/scenarios/scenario_board.svg`). |
 | A12.5 | A look at the controls bar and the board picture on your own phone and with your own keyboard. The choices made while building are listed under A12.5. |
 | A12.6 | A look at the riding robot: the field (150 × 100 cm), its speed (50 cm/s), and the robot's size. The size is not the 20 × 15 cm of the question: the picture is wider than long, so the robot is 15 cm long and 19 cm wide, with its wheels 15 cm apart (about one turn per second on the spot). Three numbers in `robot_world.ts`. |
-| A12.7 | A look at the breadboard editor, on a site with `EXTRA_SCENARIOS=breadboard` (your own computer; staging when its settings get the line). And a check of what the photo of the shield does not say: that an Arduino socket carries the board's pin of the same name (13 is D13, SDA is D15, SCL is D14); that "+" is the board's supply; that the top socket of the power row is connected to nothing; that the V3 takes the same shield. All in `expansion_board.ts`. |
+| A12.7, A12.9 | A look at the breadboard, which every site now offers (staging after the push). And a check of what the photo of the shield does not say: that an Arduino socket carries the board's pin of the same name (13 is D13, SDA is D15, SCL is D14); that the top socket of the power row is connected to nothing; that the V3 takes the same shield. All in `expansion_board.ts`. |
 | A12.11 | A 3D model of the gripper with its joints (from the CAD files), and the definition of the gripper blocks. |
 | A10.7 | Logging in with GitHub, LeerID and ACM on a staging site: it needs the real client ids and secrets, which only the servers have. Also: does ACM have a user info URL of its own? It uses LeerID's unless `ACM_OAUTH_USERINFO_URL` is set. |
 | A10.8 | With the research team: do activity logs carry the user? Today they are anonymous, as they always were. The `userId` field stays in the model until this is decided. |
@@ -119,6 +119,7 @@ Collected from the steps; each was checked again on 15 December unless it says o
 | Code view | The serial monitor is a prebuilt, English element whose source is not in this repo. Monaco's own texts stay English in Greek, Arabic and Malay. | not planned |
 | Projects | A copy gets the original's name. The read-only pages have no project bar. A project file opens only through "Open a file…". The gripper's settings are not saved. | not planned |
 | Simulator | The scenario moves in steps of 16 ms, so a wait of 1000 ms drives the robot for 992 ms (49.6 cm, not 50). The same on every computer. | not planned |
+| Simulator | Breadboard: a button of the board itself (SW_N, …) does nothing on a pin that the circuit reaches; there the circuit decides. The LED of pin 13 on the board takes no current from the circuit. | when someone needs it |
 | Simulator | Breadboard on a phone: the shield is 340 px wide (a hole every 11 px) and scrolls; Larger makes it twice or three times that. The picture of the board under it is small there. | A13 looks at it |
 | `shared/types/` | The `.js` and `.js.map` files next to `boards.ts`, `saved_state.types.ts` and three more are committed copies, and the IDE bundle reads the `.js` before the `.ts`: a change in one of these `.ts` files has to be made in its `.js` too. | a step of its own: remove the copies |
 | Simulator | The chunks `scenario-moving` and `scenario-wall` hold the same code (4.8 kB each). | not planned |
@@ -295,8 +296,13 @@ further down.
 - **A12.8 (15 December). Limits:** more than 20 mA through an LED or a pin is too much, on every board (the
   value the parts are made for, not the most they survive). **"+" on the V3's shield is 3.3 V.** **No limit
   for the whole circuit:** only a short is named.
+- **A12.9 (15 December). Too much current breaks the LED until Stop**, or until the circuit is changed.
+  **Measuring is by selecting:** a selected part shows its current and voltage, and the keyboard place says the
+  voltage of a hole; no multimeter tool. **The modules are a step of their own** (A12.9b). **The breadboard is
+  offered to everyone** from this step on. **The three pin blocks** (set a pin, analog write, analog read) are
+  in the shared toolbox `board.xml`, for every scenario that uses it; A14 orders them.
 
-### Done: A12.1 to A12.8
+### Done: A12.1 to A12.9
 
 **A12.1. The bugs that needed no design choice.** A robot design is no longer emptied by a reload; a program
 error ends the run with a message; the board's buttons and the sonar work while stepping and paused; the sonar
@@ -363,7 +369,7 @@ table), so not the Halberd. Choices made while building, a first version for you
   walk over the holes and Enter chooses. A list names every part and wire with its holes.
 - A drag with the mouse from hole to hole also places a wire; on a touch screen a drag scrolls.
 - The potentiometer's knob position is a property of the part and is saved; a press of the button is not.
-- A circuit can be edited while a program runs. Nothing reacts to the program yet.
+- A circuit can be edited while a program runs.
 
 **A12.8. The circuit solver.** In `scenario/breadboard/solver/`, without the page: `netlist.ts` (everything
 that is one piece of metal is one node), `board_conditions.ts` (what the board supplies and what each pin
@@ -371,7 +377,7 @@ does) and `solve.ts` (nodal analysis; Newton's method for the LEDs). A part's de
 electrical model (`electrical()`: resistors, diodes, contacts). `solveCircuit` gives the voltage of every net,
 the current through every part and pin, and what is wrong: `short`, `ledCurrent`, `pinCurrent`, `looseInput`,
 `pinVoltage` (more than the board's voltage on a pin: the "5V" socket on a V3), `unsolved`. A table of known
-circuits is the test; 50 parts take about 4 ms. Nothing calls the solver yet (A12.9). The model's values:
+circuits is the test; 50 parts take about 4 ms. The model's values:
 - A pin that gives a voltage has 25 Ω inside (30 Ω on the V3), so a pin wired to "−" gives 200 mA and not
   infinitely much; a pull-up is 35 kΩ (45 kΩ).
 - An LED has its data sheet's voltage at 20 mA (red 2.0 V, yellow 2.1, green 2.2, blue and white 3.2).
@@ -381,6 +387,28 @@ circuits is the test; 50 parts take about 4 ms. Nothing calls the solver yet (A1
 - A loose input is named only when something is in the pin's socket.
 - The sockets Vin, RESET and AREF supply nothing.
 - No current is given for a wire or the contacts of a button.
+
+**A12.9. The breadboard runs with the program.** While a program runs or is paused the circuit works; after
+Stop it is a drawing again. Every step of the scenario `breadboard_scenario.ts` takes what the program does on
+the shield's pins from the board, `live.ts` solves the circuit, the pins the circuit reaches get its voltage
+(`setInputVolt` of `board_state.ts`), and the editor gets what to show (`live_view.ts`). The breadboard is no
+longer hidden.
+- **PWM is not an average voltage** (the plan said so): an LED would stay dark below its own voltage, and too
+  much current would go unseen. A step is cut in phases, each solved with its pins high or low; currents and
+  voltages are the average, and too much current in one phase is too much. A pin that the program switches
+  faster than the screen is treated the same way. Answers are kept, so a blinking LED is solved twice in all.
+- **Reading:** `digitalRead` gives 1 from 0.6 of the board's voltage on and 0 up to 0.3 of it, and keeps its
+  value between; `analogRead` gives the voltage as 0 to 1023 (4095 on the V3). A pin the circuit does not
+  reach reads as before.
+- **A pin is an output once the program wrote to it**, and an input otherwise: the simulator has no pin modes,
+  so no internal pull-up either. The pins of the board's own buttons have the board's pull-up.
+- **A loose input** reads 0 and is named when the program reads that pin.
+- **The pupil sees:** how bright each LED is; a broken LED, dark with a cross; a push button that is held with
+  the pointer (also under a wire) or with "Hold down" for the keyboard; the current and voltage of what is
+  selected; every problem in words in the status line, and all of them behind a "Problems" button.
+- Checked in the browser: a blinking LED with its resistor, a button with a pull-down, a potentiometer that
+  dims an LED through `analogRead` and `analogWrite`, a missing resistor, a loose input and a short, on a
+  desktop and a phone, in English and Dutch.
 
 ### Findings that are still open
 
@@ -398,7 +426,7 @@ circuits is the test; 50 parts take about 4 ms. Nothing calls the solver yet (A1
 
 | # | Step | Where | Done when |
 |---|------|-------|-----------|
-| A12.9 | **The breadboard runs with the program.** *(M–L)* The board's pins are sources and meters in the circuit. The circuit is solved again when a pin or a part changes, at most once per frame. PWM counts as its average voltage. `digitalRead` uses the thresholds of the board's voltage; `analogRead` reads the net's voltage. The pupil sees how bright an LED is and reads warnings in words. Modules (servo, sonar, LCD, buzzer) are parts with supply and signal terminals. | `scenario/breadboard/`, `simulation/` | A blinking LED with its resistor, a button with a pull-down, and a potentiometer that dims an LED behave as on a real breadboard. A missing resistor is named. |
+| A12.9b | **Modules on the breadboard.** *(M)* Servo, sonar, LCD and buzzer as parts with supply and signal terminals: a part's description gets what it does with a signal (an angle, a distance, a tone) next to its electrical model. | `scenario/breadboard/parts/`, `live.ts` | A servo on a pin of the shield turns with the program, and does nothing without its supply. |
 | A12.10 | **The social robot on the parts system** (18, 20, 25, 26). *(L)* The robot's parts are the same descriptions, with a picture for the stage. Designs in the old XML are converted when opened. The builder's problems of finding 26 are solved in the new builder. The old factory and renderer and `costumes/` go. | `scenario/socialrobot/`, the parts of A12.7 | Old designs, also from before A11, open as the same robot (tests with saved designs). A part written once works on the breadboard and on the robot. |
 | A12.11 | **The gripper** (27, 28). *(L)* It starts with questions (below). Then: gripper blocks with C++ and JavaScript generators, a model of the sensors, and the scene as a module: the model loaded once and compressed, Stop puts the pose back, drawing only when something changed, a message without WebGL2, no developer panel for pupils, settings saved, tests for the kinematics. The doubled files in `documentation/gripper/` go. | `scenario/gripper/`, `blockly/blocks/`, `blockly/generators/` | The same block program opens and closes the simulated and the real gripper. The gripper is no longer hidden. |
 
@@ -407,7 +435,7 @@ explained; the answers are written under "Decided". Known so far:
 
 | Step | Questions |
 |------|-----------|
-| A12.9 | What too much current does: the LED breaks until Stop, or only a warning. Whether the pupil gets a meter to measure voltage and current. |
+| A12.9b | Which modules come first, and whether a module without its supply is named as a problem. |
 | A12.10 | How a robot part is connected: by choosing a pin as today, or with wires. |
 | A12.11 | What a pupil programs. `HalberdGripper` is firmware for a gripper that gets its commands over Bluetooth (axes, poses, sensors), so which of it becomes blocks has to be defined first. Which sensor readings the simulation gives. How a grasp is decided: by a rule, or by a physics engine. |
 

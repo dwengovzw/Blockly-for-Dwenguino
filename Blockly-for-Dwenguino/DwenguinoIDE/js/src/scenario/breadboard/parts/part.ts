@@ -69,6 +69,15 @@ export type ElectricalElement =
 /** What the user does to a part while the circuit works and that is not saved: a button held down. */
 export type PartInputs = Record<string, boolean | number>;
 
+/** How a part looks while the circuit works. */
+export interface PartLive {
+    /** How bright it is, from 0 to 1. */
+    light: number;
+    /** It got too much current and works no more. */
+    broken: boolean;
+    inputs: PartInputs;
+}
+
 export interface PartDescription {
     /** Its name in a circuit document. */
     type: string;
@@ -80,9 +89,11 @@ export interface PartDescription {
     /**
      * Its picture, as the inside of an SVG group, in pitches, in the part's own frame: the first
      * terminal is at (0, 0) and the second at (length, 0). Built from numbers and from the
-     * values of its own properties only, which are checked before they get here.
+     * values of its own properties only, which are checked before they get here. `live` is how
+     * it looks while the circuit works (an LED that lights, a button held down); without it the
+     * part is drawn at rest.
      */
-    picture(properties: PartProperties, length: number): string;
+    picture(properties: PartProperties, length: number, live?: PartLive): string;
     /** Its electrical model, for these properties and with what the user does to it now. */
     electrical(properties: PartProperties, inputs: PartInputs): ElectricalElement[];
     /** Its picture in the palette: the length to draw it at, and the box around it (SVG viewBox). */

@@ -230,7 +230,7 @@ test("an accessibility scan of the simulator pane is clean, also with the list o
     assert.deepEqual(await simulatorViolations(), []);
     await page.click(`${BAR} >>> #sim_scenario_button`);
     const names = await page.$eval(BAR, (bar) => [...bar.shadowRoot.querySelector("dwengo-scenario-picker").shadowRoot.querySelectorAll("[role=menuitemradio] .label")].map((label) => label.textContent.trim()));
-    assert.equal(names.length, 5); // the hidden scenarios (conveyor, plotter, gripper) are not in the list
+    assert.equal(names.length, 6); // the hidden scenarios (conveyor, plotter, gripper) are not in the list
     assert.ok(names.every((name) => name.length > 3), "a scenario in the list has no name");
     assert.deepEqual(await simulatorViolations(), []);
     await page.keyboard.press("Escape");
@@ -349,7 +349,7 @@ test("the code of a scenario is loaded when the scenario is chosen (A12.4)", asy
 test("the riding robot stands in a world of centimetres; a hidden scenario is not offered (A12.6)", async () => {
     // The scenarios with `hidden: true` are offered only on a site that names them in EXTRA_SCENARIOS.
     assert.deepEqual(await page.$eval(BAR, (bar) => bar.scenarios.map((scenario) => scenario.name)),
-        ["board", "spyrograph", "moving", "wall", "socialrobot"]);
+        ["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard"]);
     // The robot starts 30 cm from the left and from the top of a field of 150 x 100 cm, at any size of the pane.
     const robot = await page.evaluate(() => {
         const element = document.getElementById("sim_animation"), field = document.getElementById("sim_robot_field");
@@ -367,8 +367,8 @@ test("the riding robot stands in a world of centimetres; a hidden scenario is no
 });
 
 test("the breadboard editor places a wire with two clicks, by mouse and by keyboard (A12.7)", async () => {
-    // The breadboard scenario is hidden until A12.9 (EXTRA_SCENARIOS=breadboard shows it), but its
-    // editor is part of the page: it is put over the page here.
+    // The editor is part of the page: it is put over the page here, so that the simulator's own
+    // layout plays no part.
     await page.evaluate(() => {
         const editor = document.createElement("dwengo-breadboard-editor");
         editor.id = "smoke_breadboard";
@@ -408,5 +408,47 @@ test("the breadboard editor places a wire with two clicks, by mouse and by keybo
     });
     assert.deepEqual(violations, []);
     await page.evaluate(() => document.getElementById("smoke_breadboard").remove());
+    assert.deepEqual(problems, []);
+});
+
+test("on the breadboard an LED lights when the program makes its pin high, and breaks without a resistor (A12.9)", async () => {
+    await chooseScenario("breadboard");
+    const EDITOR = "#sim_breadboard";
+    await page.waitForSelector(`${EDITOR} >>> #shield`, { visible: true });
+    const give = (circuit) => page.$eval(EDITOR, (editor, circuit) => {
+        editor.circuit = circuit;
+        editor.dispatchEvent(new CustomEvent("circuit-change", { detail: { circuit }, bubbles: true, composed: true }));
+    }, circuit);
+    const led = () => page.$eval(EDITOR, (editor) => editor.live && editor.live.parts.p2);
+    // Pin 13 (xr5) - 220 ohm - LED - "-" (xl1).
+    const wires = [{ id: "w1", from: "xr5", to: "a1", color: "red" }, { id: "w2", from: "a6", to: "xl1", color: "black" }];
+    const ledPart = { id: "p2", type: "led", at: ["c5", "c6"], props: { color: "red" } };
+    await give({ parts: [{ id: "p1", type: "resistor", at: ["b1", "b5"], props: { ohm: 220 } }, ledPart], wires });
+    await page.evaluate(() => {
+        const workspace = Blockly.getMainWorkspace();
+        workspace.clear();
+        Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(
+            '<xml xmlns="https://developers.google.com/blockly/xml"><block type="setup_loop_structure" x="10" y="10"><statement name="LOOP">'
+            + '<block type="dwenguino_digital_write"><value name="PIN"><block type="dwenguino_pins"><field name="PIN">D13</field></block></value>'
+            + '<value name="NUM"><block type="dwenguino_highlow"><field name="BOOL">HIGH</field></block></value></block>'
+            + "</statement></block></xml>"), workspace);
+    });
+    assert.equal(await led(), null); // no run: the circuit is a drawing
+    await page.click(`${BAR} >>> #sim_start`);
+    await page.waitForFunction(() => document.getElementById("sim_breadboard").live?.parts.p2.light > 0.5, { timeout: 10000 });
+    const lit = await led();
+    assert.ok(lit.amp > 0.011 && lit.amp < 0.013, JSON.stringify(lit)); // about 12 mA
+    assert.deepEqual(await page.$eval(EDITOR, (editor) => editor.live.problems), []);
+    assert.deepEqual(await simulatorViolations(), []);
+
+    // A wire in place of the resistor: the LED breaks, and the editor says so.
+    await give({ parts: [ledPart], wires: [...wires, { id: "w3", from: "b1", to: "b5", color: "red" }] });
+    await page.waitForFunction(() => document.getElementById("sim_breadboard").live?.parts.p2.broken === true, { timeout: 10000 });
+    assert.deepEqual(await page.$eval(EDITOR, (editor) => editor.live.problems), [{ kind: "ledBroken", part: "p2" }]);
+    await page.waitForSelector(`${EDITOR} >>> #bb_problems`, { visible: true });
+    assert.match(await page.$eval(`${EDITOR} >>> #bb_status`, (status) => status.textContent), /20 mA/);
+    assert.deepEqual(await simulatorViolations(), []);
+    await page.click(`${BAR} >>> #sim_stop`);
+    assert.equal(await led(), null);
     assert.deepEqual(problems, []);
 });
