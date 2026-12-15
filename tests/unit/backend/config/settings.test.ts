@@ -35,6 +35,22 @@ describe('defaults', () => {
         expect(s).toMatchObject({ testLogins: false, seedMockData: false, classroomFeatures: true, securityHeaders: false, trustProxyHops: 0 });
     });
 
+    it('offers no hidden scenario unless EXTRA_SCENARIOS names it', () => {
+        expect(loadSettings({ ...base, NODE_ENV: 'production' }).extraScenarios).toEqual([]);
+        expect(loadSettings({ ...base, NODE_ENV: 'development' }).extraScenarios).toEqual([]);
+        const s = loadSettings({ ...base, NODE_ENV: 'production', EXTRA_SCENARIOS: ' conveyor, plotter ,conveyor,' });
+        expect(s.problems).toEqual([]);
+        expect(s.extraScenarios).toEqual(['conveyor', 'plotter']);
+    });
+
+    it('refuses an EXTRA_SCENARIOS that is no list of names', () => {
+        for (const value of ['conveyor;plotter', '<script>', 'Conveyor', 'a'.repeat(41), Array(21).fill('x').map((x, i) => x + i).join(',')]) {
+            const s = loadSettings({ ...base, NODE_ENV: 'production', EXTRA_SCENARIOS: value });
+            expect(s.problems.join(' ')).toMatch(/EXTRA_SCENARIOS must be a list/);
+            expect(s.extraScenarios).toEqual([]);
+        }
+    });
+
     it('uses a local database outside production', () => {
         const { MONGODB_URI, ...rest } = base;
         expect(loadSettings({ ...rest, NODE_ENV: 'development' }).mongodbUri).toMatch(/^mongodb:\/\/localhost\//);

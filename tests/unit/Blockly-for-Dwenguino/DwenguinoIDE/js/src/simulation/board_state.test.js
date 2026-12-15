@@ -358,11 +358,14 @@ describe("another board", () => {
 });
 
 describe("sonars and the values of a scenario", () => {
-    test("the scenario's sonar survives a reset of the board as a sonar, at distance 0", () => {
+    test("the scenario's sonar and its distance survive a reset of the board: a program reads it from its first instruction", () => {
         const board = new BoardState();
         expect(board.getScenarioSonarDistance()).toBe(0);
         board.setScenarioSonarDistance(55);
         expect(board.getSonarDistance(11, 12)).toBe(55);
+        board.resetBoard();
+        expect(board.getSonarDistance(11, 12)).toBe(55);
+        board.setScenarioSonarDistance(null);
         board.resetBoard();
         expect(board.getSonarDistance(11, 12)).toBe(0);
     });

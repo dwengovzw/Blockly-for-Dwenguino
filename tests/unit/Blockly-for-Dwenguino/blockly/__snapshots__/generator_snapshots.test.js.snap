@@ -685,7 +685,7 @@ while (true) {
 item}"
 `;
 
-exports[`blocks conveyor.xml Comments #0 line_comment: arduino 1`] = `
+exports[`blocks board.xml Comments #0 line_comment: arduino 1`] = `
 "
 
 void setup() 
@@ -701,12 +701,989 @@ void loop()
 }"
 `;
 
-exports[`blocks conveyor.xml Comments #0 line_comment: javascript 1`] = `
+exports[`blocks board.xml Comments #0 line_comment: javascript 1`] = `
 "
 
 while (true) {
 // 
 }"
+`;
+
+exports[`blocks board.xml Dwenguino #0 setup_loop_structure: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+void setup() 
+{
+  initDwenguino();
+
+  
+}
+
+
+void loop() 
+{
+  
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #0 setup_loop_structure: javascript 1`] = `
+"
+
+while (true) {
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #1 dwenguino_delay: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  delay(100);
+
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #1 dwenguino_delay: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.sleep(100);
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #2 dwenguino_wait_for_switch: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  while(digitalRead(SW_N)){}
+
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #2 dwenguino_wait_for_switch: javascript 1`] = `
+"
+
+while (true) {
+while(DwenguinoSimulation.digitalRead("SW_N")){}
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #3 clear_lcd: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  dwenguinoLCD.clear();
+
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #3 clear_lcd: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.clearLcd();
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #4 dwenguino_lcd: arduino 1`] = `
+"#include <LiquidCrystal.h>
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  dwenguinoLCD.setCursor(0,0);
+  dwenguinoLCD.print(String("Hallo Dwenguino"));
+
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #4 dwenguino_lcd: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.writeLcd('Hallo Dwenguino', 0, 0);
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #5 dc_motor: arduino 1`] = `
+"#include <DwenguinoMotor.h>
+
+DCMotor dcMotor1(MOTOR_1_0, MOTOR_1_1);
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  dcMotor1.setSpeed(100);
+
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #5 dc_motor: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.startDcMotor(1, 100);
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #6 dwenguino_servo: arduino 1`] = `
+"#include <Servo.h>
+
+Servo servoOnPinSERVO_1;
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  servoOnPinSERVO_1.attach(SERVO_1);
+  servoOnPinSERVO_1.write(45);
+
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #6 dwenguino_servo: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.servoWithPin(SERVO_1, 45);
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #7 dwenguino_servo_dropdown: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  SERVO_1
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #7 dwenguino_servo_dropdown: javascript 1`] = `
+"
+
+while (true) {
+SERVO_1}"
+`;
+
+exports[`blocks board.xml Dwenguino #8 dwenguino_pins: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  D0
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #8 dwenguino_pins: javascript 1`] = `
+"
+
+while (true) {
+D0}"
+`;
+
+exports[`blocks board.xml Dwenguino #9 dwenguino_tone_on_pin: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(BUZZER, OUTPUT);
+  tone(BUZZER, 440);
+
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #9 dwenguino_tone_on_pin: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.tone(BUZZER, 440);
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #10 dwenguino_no_tone_on_pin: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(BUZZER, OUTPUT);
+  noTone(BUZZER);
+
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #10 dwenguino_no_tone_on_pin: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.noTone(BUZZER);
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #11 dwenguino_digital_read_switch: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  digitalRead(SW_N)
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #11 dwenguino_digital_read_switch: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.digitalRead("SW_N")}"
+`;
+
+exports[`blocks board.xml Dwenguino #12 dwenguino_pressed: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  PRESSED
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #12 dwenguino_pressed: javascript 1`] = `
+"
+
+while (true) {
+0}"
+`;
+
+exports[`blocks board.xml Dwenguino #13 dwenguino_highlow: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  HIGH
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #13 dwenguino_highlow: javascript 1`] = `
+"
+
+while (true) {
+1}"
+`;
+
+exports[`blocks board.xml Dwenguino #14 input_read_pin: arduino 1`] = `
+"
+
+void setup() 
+{
+  pinMode(D12, INPUT_PULLUP);
+
+}
+
+
+void loop() 
+{
+  digitalRead(D12)
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #14 input_read_pin: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.digitalRead(D12)}"
+`;
+
+exports[`blocks board.xml Dwenguino #15 sonar_sensor: arduino 1`] = `
+"#include <NewPing.h>
+
+#define TRIGGER_PIN_D11 D11
+
+#define ECHO_PIN_D12 D12
+
+#define MAX_DISTANCE 200 
+
+NewPing sonarD11D12(TRIGGER_PIN_D11, ECHO_PIN_D12, MAX_DISTANCE);
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  sonarD11D12.ping_cm()
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #15 sonar_sensor: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.sonar(D11, D12)}"
+`;
+
+exports[`blocks board.xml Dwenguino #16 dwenguino_set_led: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(LED13, OUTPUT);
+  digitalWrite(LED13, HIGH);
+
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #16 dwenguino_set_led: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.digitalWrite(LED13, 1);
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #17 dwenguino_leds_reg: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  LEDS = 0b01010101;
+
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #17 dwenguino_leds_reg: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.setLeds(85);
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #18 dwenguino_led_pins: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  LED0
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #18 dwenguino_led_pins: javascript 1`] = `
+"
+
+while (true) {
+LED0}"
+`;
+
+exports[`blocks board.xml Dwenguino #19 dwenguino_on_off: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  HIGH
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #19 dwenguino_on_off: javascript 1`] = `
+"
+
+while (true) {
+1}"
+`;
+
+exports[`blocks board.xml Logic #0 controls_if: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  if (false) {
+  
+  }
+
+}"
+`;
+
+exports[`blocks board.xml Logic #0 controls_if: javascript 1`] = `
+"
+
+while (true) {
+if (false) {
+}
+}"
+`;
+
+exports[`blocks board.xml Logic #1 controls_if: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  if (false) {
+  
+  } else {
+  
+  }
+
+}"
+`;
+
+exports[`blocks board.xml Logic #1 controls_if: javascript 1`] = `
+"
+
+while (true) {
+if (false) {
+} else {
+}
+}"
+`;
+
+exports[`blocks board.xml Logic #2 logic_compare: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0 == 0
+}"
+`;
+
+exports[`blocks board.xml Logic #2 logic_compare: javascript 1`] = `
+"
+
+while (true) {
+0 == 0}"
+`;
+
+exports[`blocks board.xml Logic #3 logic_operation: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  false && false
+}"
+`;
+
+exports[`blocks board.xml Logic #3 logic_operation: javascript 1`] = `
+"
+
+while (true) {
+false && false}"
+`;
+
+exports[`blocks board.xml Logic #4 logic_negate: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  !false
+}"
+`;
+
+exports[`blocks board.xml Logic #4 logic_negate: javascript 1`] = `
+"
+
+while (true) {
+!true}"
+`;
+
+exports[`blocks board.xml Logic #5 logic_boolean: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  true
+}"
+`;
+
+exports[`blocks board.xml Logic #5 logic_boolean: javascript 1`] = `
+"
+
+while (true) {
+true}"
+`;
+
+exports[`blocks board.xml Loops #0 controls_for: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  for ( int i = 0 ; i <= 10 ; i+=1) {
+  }
+
+}"
+`;
+
+exports[`blocks board.xml Loops #0 controls_for: javascript 1`] = `
+"var i;
+
+while (true) {
+for (i = 0; i <= 10; i++) {
+}
+}"
+`;
+
+exports[`blocks board.xml Loops #1 controls_whileUntil: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  while (false) {
+  }
+
+}"
+`;
+
+exports[`blocks board.xml Loops #1 controls_whileUntil: javascript 1`] = `
+"
+
+while (true) {
+while (false) {
+}
+}"
+`;
+
+exports[`blocks board.xml Math #0 char_type: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  100
+}"
+`;
+
+exports[`blocks board.xml Math #0 char_type: javascript 1`] = `
+"
+
+while (true) {
+100}"
+`;
+
+exports[`blocks board.xml Math #1 char_type: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0b10101010
+}"
+`;
+
+exports[`blocks board.xml Math #1 char_type: javascript 1`] = `
+"
+
+while (true) {
+170}"
+`;
+
+exports[`blocks board.xml Math #2 math_arithmetic: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0 + 0
+}"
+`;
+
+exports[`blocks board.xml Math #2 math_arithmetic: javascript 1`] = `
+"
+
+while (true) {
+0 + 0}"
+`;
+
+exports[`blocks board.xml Math #3 math_arithmetic: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0 - 0
+}"
+`;
+
+exports[`blocks board.xml Math #3 math_arithmetic: javascript 1`] = `
+"
+
+while (true) {
+0 - 0}"
+`;
+
+exports[`blocks board.xml Math #4 math_arithmetic: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0 * 0
+}"
+`;
+
+exports[`blocks board.xml Math #4 math_arithmetic: javascript 1`] = `
+"
+
+while (true) {
+0 * 0}"
+`;
+
+exports[`blocks board.xml Math #5 math_arithmetic: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  0 / 0
+}"
+`;
+
+exports[`blocks board.xml Math #5 math_arithmetic: javascript 1`] = `
+"
+
+while (true) {
+0 / 0}"
+`;
+
+exports[`blocks board.xml Math #6 math_random_int: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  random(0, 10)
+}"
+`;
+
+exports[`blocks board.xml Math #6 math_random_int: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.mathRandomInt(0, 10)}"
+`;
+
+exports[`blocks board.xml Math #7 random_seed: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  randomSeed(42);
+
+}"
+`;
+
+exports[`blocks board.xml Math #7 random_seed: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.setRandomSeed(42);
+}"
+`;
+
+exports[`blocks board.xml Text #0 text: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  String("")
+}"
+`;
+
+exports[`blocks board.xml Text #0 text: javascript 1`] = `
+"
+
+while (true) {
+''}"
+`;
+
+exports[`blocks board.xml Text #1 text_join: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+   + String()
+}"
+`;
+
+exports[`blocks board.xml Text #1 text_join: javascript 1`] = `
+"
+
+while (true) {
+'' + ''}"
+`;
+
+exports[`blocks board.xml catFunctions #0 procedures_defnoreturn: arduino 1`] = `
+"
+
+void unnamed() {
+}
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  
+}"
+`;
+
+exports[`blocks board.xml catFunctions #0 procedures_defnoreturn: javascript 1`] = `
+"var unnamed = function() {
+}
+
+while (true) {
+}"
+`;
+
+exports[`blocks board.xml catFunctions #1 procedures_defreturn: arduino 1`] = `
+"
+
+void unnamed() {
+}
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  
+}"
+`;
+
+exports[`blocks board.xml catFunctions #1 procedures_defreturn: javascript 1`] = `
+"var unnamed = function() {
+}
+
+while (true) {
+}"
+`;
+
+exports[`blocks board.xml catFunctions #2 procedures_callreturn: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  unnamed()
+}"
+`;
+
+exports[`blocks board.xml catFunctions #2 procedures_callreturn: javascript 1`] = `
+"
+
+while (true) {
+unnamed()}"
 `;
 
 exports[`blocks conveyor.xml Conveyor #0 conveyor_belt: arduino 1`] = `
@@ -927,157 +1904,6 @@ while (true) {
 DwenguinoSimulation.areColorsSimilar(0, 0, 20)}"
 `;
 
-exports[`blocks conveyor.xml Dwenguino #0 setup_loop_structure: arduino 1`] = `
-"#include <Wire.h>
-
-#include <Dwenguino.h>
-
-#include <LiquidCrystal.h>
-
-void setup() 
-{
-  initDwenguino();
-
-  
-}
-
-
-void loop() 
-{
-  
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #0 setup_loop_structure: javascript 1`] = `
-"
-
-while (true) {
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #1 dwenguino_delay: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  delay(100);
-
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #1 dwenguino_delay: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.sleep(100);
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #2 dwenguino_wait_for_switch: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  while(digitalRead(SW_N)){}
-
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #2 dwenguino_wait_for_switch: javascript 1`] = `
-"
-
-while (true) {
-while(DwenguinoSimulation.digitalRead("SW_N")){}
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #3 clear_lcd: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  dwenguinoLCD.clear();
-
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #3 clear_lcd: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.clearLcd();
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #4 dwenguino_lcd: arduino 1`] = `
-"#include <LiquidCrystal.h>
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  dwenguinoLCD.setCursor(0,0);
-  dwenguinoLCD.print(String("Hallo Dwenguino"));
-
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #4 dwenguino_lcd: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.writeLcd('Hallo Dwenguino', 0, 0);
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #5 dc_motor: arduino 1`] = `
-"#include <DwenguinoMotor.h>
-
-DCMotor dcMotor1(MOTOR_1_0, MOTOR_1_1);
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  dcMotor1.setSpeed(100);
-
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #5 dc_motor: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.startDcMotor(1, 100);
-}"
-`;
-
 exports[`blocks conveyor.xml Dwenguino #6 dwenguino_servo: arduino 1`] = `
 "#include <Servo.h>
 
@@ -1103,805 +1929,6 @@ exports[`blocks conveyor.xml Dwenguino #6 dwenguino_servo: javascript 1`] = `
 while (true) {
 DwenguinoSimulation.servoWithPin(SERVO_1, 45);
 }"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #7 dwenguino_servo_dropdown: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  SERVO_1
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #7 dwenguino_servo_dropdown: javascript 1`] = `
-"
-
-while (true) {
-SERVO_1}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #8 dwenguino_pins: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  D0
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #8 dwenguino_pins: javascript 1`] = `
-"
-
-while (true) {
-D0}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #9 dwenguino_tone_on_pin: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  pinMode(BUZZER, OUTPUT);
-  tone(BUZZER, 440);
-
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #9 dwenguino_tone_on_pin: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.tone(BUZZER, 440);
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #10 dwenguino_no_tone_on_pin: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  pinMode(BUZZER, OUTPUT);
-  noTone(BUZZER);
-
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #10 dwenguino_no_tone_on_pin: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.noTone(BUZZER);
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #11 dwenguino_digital_read_switch: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  digitalRead(SW_N)
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #11 dwenguino_digital_read_switch: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.digitalRead("SW_N")}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #12 dwenguino_pressed: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  PRESSED
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #12 dwenguino_pressed: javascript 1`] = `
-"
-
-while (true) {
-0}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #13 dwenguino_highlow: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  HIGH
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #13 dwenguino_highlow: javascript 1`] = `
-"
-
-while (true) {
-1}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #14 input_read_pin: arduino 1`] = `
-"
-
-void setup() 
-{
-  pinMode(D12, INPUT_PULLUP);
-
-}
-
-
-void loop() 
-{
-  digitalRead(D12)
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #14 input_read_pin: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.digitalRead(D12)}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #15 sonar_sensor: arduino 1`] = `
-"#include <NewPing.h>
-
-#define TRIGGER_PIN_D11 D11
-
-#define ECHO_PIN_D12 D12
-
-#define MAX_DISTANCE 200 
-
-NewPing sonarD11D12(TRIGGER_PIN_D11, ECHO_PIN_D12, MAX_DISTANCE);
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  sonarD11D12.ping_cm()
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #15 sonar_sensor: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.sonar(D11, D12)}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #16 dwenguino_set_led: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  pinMode(LED13, OUTPUT);
-  digitalWrite(LED13, HIGH);
-
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #16 dwenguino_set_led: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.digitalWrite(LED13, 1);
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #17 dwenguino_leds_reg: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  LEDS = 0b01010101;
-
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #17 dwenguino_leds_reg: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.setLeds(85);
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #18 dwenguino_led_pins: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  LED0
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #18 dwenguino_led_pins: javascript 1`] = `
-"
-
-while (true) {
-LED0}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #19 dwenguino_on_off: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  HIGH
-}"
-`;
-
-exports[`blocks conveyor.xml Dwenguino #19 dwenguino_on_off: javascript 1`] = `
-"
-
-while (true) {
-1}"
-`;
-
-exports[`blocks conveyor.xml Logic #0 controls_if: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  if (false) {
-  
-  }
-
-}"
-`;
-
-exports[`blocks conveyor.xml Logic #0 controls_if: javascript 1`] = `
-"
-
-while (true) {
-if (false) {
-}
-}"
-`;
-
-exports[`blocks conveyor.xml Logic #1 controls_if: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  if (false) {
-  
-  } else {
-  
-  }
-
-}"
-`;
-
-exports[`blocks conveyor.xml Logic #1 controls_if: javascript 1`] = `
-"
-
-while (true) {
-if (false) {
-} else {
-}
-}"
-`;
-
-exports[`blocks conveyor.xml Logic #2 logic_compare: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  0 == 0
-}"
-`;
-
-exports[`blocks conveyor.xml Logic #2 logic_compare: javascript 1`] = `
-"
-
-while (true) {
-0 == 0}"
-`;
-
-exports[`blocks conveyor.xml Logic #3 logic_operation: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  false && false
-}"
-`;
-
-exports[`blocks conveyor.xml Logic #3 logic_operation: javascript 1`] = `
-"
-
-while (true) {
-false && false}"
-`;
-
-exports[`blocks conveyor.xml Logic #4 logic_negate: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  !false
-}"
-`;
-
-exports[`blocks conveyor.xml Logic #4 logic_negate: javascript 1`] = `
-"
-
-while (true) {
-!true}"
-`;
-
-exports[`blocks conveyor.xml Logic #5 logic_boolean: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  true
-}"
-`;
-
-exports[`blocks conveyor.xml Logic #5 logic_boolean: javascript 1`] = `
-"
-
-while (true) {
-true}"
-`;
-
-exports[`blocks conveyor.xml Loops #0 controls_for: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  for ( int i = 0 ; i <= 10 ; i+=1) {
-  }
-
-}"
-`;
-
-exports[`blocks conveyor.xml Loops #0 controls_for: javascript 1`] = `
-"var i;
-
-while (true) {
-for (i = 0; i <= 10; i++) {
-}
-}"
-`;
-
-exports[`blocks conveyor.xml Loops #1 controls_whileUntil: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  while (false) {
-  }
-
-}"
-`;
-
-exports[`blocks conveyor.xml Loops #1 controls_whileUntil: javascript 1`] = `
-"
-
-while (true) {
-while (false) {
-}
-}"
-`;
-
-exports[`blocks conveyor.xml Math #0 char_type: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  100
-}"
-`;
-
-exports[`blocks conveyor.xml Math #0 char_type: javascript 1`] = `
-"
-
-while (true) {
-100}"
-`;
-
-exports[`blocks conveyor.xml Math #1 char_type: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  0b10101010
-}"
-`;
-
-exports[`blocks conveyor.xml Math #1 char_type: javascript 1`] = `
-"
-
-while (true) {
-170}"
-`;
-
-exports[`blocks conveyor.xml Math #2 math_arithmetic: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  0 + 0
-}"
-`;
-
-exports[`blocks conveyor.xml Math #2 math_arithmetic: javascript 1`] = `
-"
-
-while (true) {
-0 + 0}"
-`;
-
-exports[`blocks conveyor.xml Math #3 math_arithmetic: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  0 - 0
-}"
-`;
-
-exports[`blocks conveyor.xml Math #3 math_arithmetic: javascript 1`] = `
-"
-
-while (true) {
-0 - 0}"
-`;
-
-exports[`blocks conveyor.xml Math #4 math_arithmetic: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  0 * 0
-}"
-`;
-
-exports[`blocks conveyor.xml Math #4 math_arithmetic: javascript 1`] = `
-"
-
-while (true) {
-0 * 0}"
-`;
-
-exports[`blocks conveyor.xml Math #5 math_arithmetic: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  0 / 0
-}"
-`;
-
-exports[`blocks conveyor.xml Math #5 math_arithmetic: javascript 1`] = `
-"
-
-while (true) {
-0 / 0}"
-`;
-
-exports[`blocks conveyor.xml Math #6 math_random_int: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  random(0, 10)
-}"
-`;
-
-exports[`blocks conveyor.xml Math #6 math_random_int: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.mathRandomInt(0, 10)}"
-`;
-
-exports[`blocks conveyor.xml Math #7 random_seed: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  randomSeed(42);
-
-}"
-`;
-
-exports[`blocks conveyor.xml Math #7 random_seed: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.setRandomSeed(42);
-}"
-`;
-
-exports[`blocks conveyor.xml Text #0 text: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  String("")
-}"
-`;
-
-exports[`blocks conveyor.xml Text #0 text: javascript 1`] = `
-"
-
-while (true) {
-''}"
-`;
-
-exports[`blocks conveyor.xml Text #1 text_join: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-   + String()
-}"
-`;
-
-exports[`blocks conveyor.xml Text #1 text_join: javascript 1`] = `
-"
-
-while (true) {
-'' + ''}"
-`;
-
-exports[`blocks conveyor.xml catFunctions #0 procedures_defnoreturn: arduino 1`] = `
-"
-
-void unnamed() {
-}
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  
-}"
-`;
-
-exports[`blocks conveyor.xml catFunctions #0 procedures_defnoreturn: javascript 1`] = `
-"var unnamed = function() {
-}
-
-while (true) {
-}"
-`;
-
-exports[`blocks conveyor.xml catFunctions #1 procedures_defreturn: arduino 1`] = `
-"
-
-void unnamed() {
-}
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  
-}"
-`;
-
-exports[`blocks conveyor.xml catFunctions #1 procedures_defreturn: javascript 1`] = `
-"var unnamed = function() {
-}
-
-while (true) {
-}"
-`;
-
-exports[`blocks conveyor.xml catFunctions #2 procedures_callreturn: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  unnamed()
-}"
-`;
-
-exports[`blocks conveyor.xml catFunctions #2 procedures_callreturn: javascript 1`] = `
-"
-
-while (true) {
-unnamed()}"
 `;
 
 exports[`blocks gripper.xml Dwenguino #2 dwenguino_pins: arduino 1`] = `
@@ -3179,33 +3206,6 @@ exports[`blocks lvl1.xml Math #2 math_arithmetic: javascript 1`] = `
 
 while (true) {
 0 + 0}"
-`;
-
-exports[`blocks moving.xml Dwenguino #6 dwenguino_servo: arduino 1`] = `
-"#include <Servo.h>
-
-Servo servoOnPinSERVO_1;
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  servoOnPinSERVO_1.attach(SERVO_1);
-  servoOnPinSERVO_1.write(45);
-
-}"
-`;
-
-exports[`blocks moving.xml Dwenguino #6 dwenguino_servo: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.servoWithPin(SERVO_1, 45);
-}"
 `;
 
 exports[`blocks socialrobot.xml Output #8 output_show_ledmatrix_image: arduino 1`] = `

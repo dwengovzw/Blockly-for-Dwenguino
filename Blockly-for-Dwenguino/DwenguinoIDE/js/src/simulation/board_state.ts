@@ -146,9 +146,8 @@ class BoardState {
         for (const name of Object.values(this.definition.parts.buttons || {})) {
             this.setInput(name, 1);
         }
-        if (this.scenarioSonarDistance !== null) {
-            this.scenarioSonarDistance = 0;
-        }
+        // The scenario's own sonar is kept: its distance belongs to the scenario's world (the robot
+        // before a wall, the slider), so a program reads it right from its first instruction.
         this.sonars.clear();
         this.scenarioValues.clear();
         this.uses.clear();

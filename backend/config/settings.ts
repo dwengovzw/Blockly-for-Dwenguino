@@ -57,6 +57,12 @@ export interface Settings {
      * Off in production until the research team turns them on.
      */
     classroomFeatures: boolean;
+    /**
+     * Simulator scenarios that are hidden from users and that this site offers all the same
+     * (REFACTORING_PLAN.md A12.6): their names, as in each scenario's manifest. The IDE ignores a
+     * name that is no hidden scenario.
+     */
+    extraScenarios: string[];
 
     rateLimitCompilePerMinute: number;
     rateLimitLoggingPerMinute: number;
@@ -115,6 +121,15 @@ export function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
             return fallback;
         }
         return parsed;
+    };
+    const names = (name: string): string[] => {
+        const list = text(name).split(",").map((part) => part.trim()).filter((part) => part !== "");
+        const wrong = list.filter((part) => !/^[a-z][a-z0-9_]{0,39}$/.test(part));
+        if (wrong.length > 0 || list.length > 20) {
+            problems.push(`${name} must be a list of at most 20 names (small letters, digits and _) with commas between them, not "${env[name]}".`);
+            return [];
+        }
+        return [...new Set(list)];
     };
     const secret = (name: string): string => {
         const value = required(name);
@@ -184,6 +199,7 @@ export function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
         testLogins,
         seedMockData,
         classroomFeatures: flag("CLASSROOM_FEATURES", development),
+        extraScenarios: names("EXTRA_SCENARIOS"),
 
         rateLimitCompilePerMinute: integer("RATE_LIMIT_COMPILE_PER_MINUTE", 120, 1),
         rateLimitLoggingPerMinute: integer("RATE_LIMIT_LOGGING_PER_MINUTE", 3000, 1),
@@ -210,6 +226,7 @@ export function describeSettings(s: Settings): string {
         on("test logins", s.testLogins),
         on("mock data", s.seedMockData),
         on("class groups and portfolios", s.classroomFeatures),
+        `extra scenarios ${s.extraScenarios.length > 0 ? s.extraScenarios.join(" ") : "none"}`,
     ].join(", ");
 }
 

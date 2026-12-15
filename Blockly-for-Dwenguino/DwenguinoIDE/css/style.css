@@ -198,14 +198,39 @@
 
 
 
-#db_robot_pane{
+/* The riding robot (A12.6). Its field keeps the shape of its world (its aspect-ratio is set
+   with the world's size) and is as large as the pane allows; the robot is placed in shares of
+   the field, so the picture is the same at every size. */
+.sim_robot_world{
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    display: flex;
     align-items: center;
     justify-content: center;
-    display: flex;
+}
+
+.sim_robot_field{
     position: relative;
-    width: 100%;
     box-sizing: border-box;
-    flex: 1 1 auto;
+    /* 150 x 100 cm: as wide as the pane, or as wide as its height allows. */
+    width: min(96cqw, 144cqh);
+    overflow: hidden;
+    background: var(--dwengo-surface-alt, #f4f6f1);
+    border: 2px dashed var(--dwengo-border-strong, #b6beae);
+    border-radius: 4px;
+}
+
+.sim_robot_field.sim_robot_walls{
+    border: 3px solid var(--dwengo-text, #1d2a16);
+    border-radius: 0;
+}
+
+.sim_robot{
+    position: absolute;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    will-change: transform, left, top;
 }
 #db_matterjs_pane{
   height: 100%;

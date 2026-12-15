@@ -2,9 +2,16 @@ import DwenguinoSimulationScenario from "../dwenguino_simulation_scenario.js"
 import SpyrographGraphicsLib from "./spyrograph_graphics_lib.js"
 import Point from "../../graphics_lib/point.js";
 import DwenguinoBoardSimulation from "../dwenguino_board_simulation.js"
+import { SpyrographDrawing } from "./spyrograph_drawing.ts";
 
 /** Height / width of the room the drawing needs: the arms reach about as high as the base is wide. */
 const FIELD_SHAPE = 1.05;
+
+/** How fast a motor at the highest value turns its arm, in radians per second. */
+const TURN_RATE = 1000 / (16 * 15);
+
+/** The radius of a dot of the pen, in mm. */
+const PEN_RADIUS = 1.6;
 
 class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
     startScale = 400;
@@ -43,7 +50,10 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         SPYROGRAPH_DRAWING_CANVAS: 1,
     };
     container = null;
-    imageData = null;
+    /** What the pen drew, in the machine's millimetres; the drawing canvas is a picture of it. */
+    drawing = new SpyrographDrawing();
+    /** How many dots of the drawing are on the drawing canvas. */
+    drawnDots = 0;
 
     graphicsLib = null;
 
@@ -87,21 +97,23 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         // The field with the drawing above, the board under it.
         const panes = this.makeFieldAndBoard(containerId);
         this.initDrawingEnvironment(panes.field.id);    // Setup drawing canvases
-        this.loadPreviousImageIfExists();               // Check if an image was saved before and load it
+        this.drawnDots = 0;                             // The new canvas is empty: the drawing is drawn on it again
         this.createControlsMenu();                      // Create the controls for scaling segments and changing color
-        this.convertToDisplayAndRender(false);                                  // Render the initial drawing
+        this.convertToDisplayAndRender();               // Render the initial drawing
 
         // init board simulation
         this.dwenguinoBoardSimulation.initSimulationDisplay(panes.board.id);
 
-        // Render on resize of the field. The observer goes when the user leaves the scenario (destroy).
+        // Render on resize of the field: a canvas that gets another size is empty, so the whole
+        // drawing is drawn again, at the new size. The observer goes when the user leaves the
+        // scenario (destroy).
         this.stopObservingResize();
         this.resizeObserver = new ResizeObserver(() => {
             for (let i = 0 ; i < this.canvases.length ; ++i){
                 this.sizeCanvas(this.canvases[i]);
             }
-            this.loadPreviousImageIfExists(); 
-            this.convertToDisplayAndRender(false);
+            this.drawnDots = 0;
+            this.convertToDisplayAndRender();
         });
         this.resizeObserver.observe(panes.field);
     }
@@ -131,12 +143,6 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         }       
     }
 
-    loadPreviousImageIfExists(){
-        // If there is a previous image, redraw it
-        if (this.imageData != null){
-            this.contexts[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].putImageData(this.imageData, 0, 0);
-        }
-    }
     /**
      * Adds canvas to dom and to the local array of canvases
      * @param {String} id the dom id the canvas should have
@@ -186,13 +192,8 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         //Create clear button
         let clearbutton = $("<button>").attr("type", "button").attr("value", "Clear").text(DwengoUI.t('clear'));
         clearbutton.on("click", (evt) => {
-            // Clear drawing canvas
-            this.contexts[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].clearRect(
-                0, 
-                0, 
-                this.canvases[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].width, 
-                this.canvases[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].height);
-            this.imageData = null;
+            this.drawing.clear();
+            this.clearDrawingCanvas();
         });
         controlscontainer.append(clearbutton);
 
@@ -240,7 +241,7 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
                 self.representationScale.segmentCount[i] = sliderValue;
                 self.representationScale.segmentLengths[i] = self.representationScale.segmentIncrement*sliderValue;
                 self.calculateHingePoints();
-                self.convertToDisplayAndRender(false); 
+                self.convertToDisplayAndRender();
             });
 
             l1SliderContainer.append(l1SliderLabel);
@@ -249,11 +250,24 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         }
     }
 
-    updateScenario(boardState){
-        super.updateScenario(boardState)
-        this.updateScenarioState(boardState);
+    /** A step of simulated time has passed (dt, in ms): the motors turn the arms, and the pen draws. */
+    update(dt, boardState){
+        for (let i = 0 ; i < 2 ; i++){
+            this.representationScale.motorAngles[i] += boardState.getMotorSpeed(i+1) / 255 * TURN_RATE * dt / 1000;
+        }
+        this.calculateHingePoints();
+        const pen = this.representationScale.hinges[5];
+        this.drawing.add(pen[0], pen[1], this.currentColor);
+        if (this.drawing.trim()) {
+            this.drawnDots = 0; // the oldest dots are gone: the canvas shows the drawing anew
+        }
         this.updateScenarioDisplay(boardState);
         this.dwenguinoBoardSimulation.updateScenario(boardState);
+    }
+
+    /** The older name of a step: one of 16 ms. */
+    updateScenario(boardState){
+        this.update(16, boardState);
     }
 
     /** The run stands still: the picture of the board shows the board as it is at this moment. */
@@ -261,12 +275,9 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         this.dwenguinoBoardSimulation.updateScenarioDisplay(boardState);
     }
 
+    /** Works out where the arms are for the angles of the motors. */
     updateScenarioState(boardState){
         super.updateScenarioState(boardState);
-        this.timestep++;
-        for (let i = 0 ; i < 2 ; i++){
-            this.representationScale.motorAngles[i] += boardState.getMotorSpeed(i+1)/(255*15);
-        }
         this.calculateHingePoints();
     }
 
@@ -356,15 +367,44 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
   
     updateScenarioDisplay(boardState){
         super.updateScenarioDisplay(boardState);
-        this.convertToDisplayAndRender(true);
+        this.convertToDisplayAndRender();
     }
 
-    convertToDisplayAndRender(paintOnDrawingCanvas = true){
+    convertToDisplayAndRender(){
         this.scaleRepresentationToDrawing(this.canvases[this.canvasNames.SPYROGRAPH_CANVAS].width);  // Rescale based on canvas width
         this.mirrorDisplayVertically(this.canvases[this.canvasNames.SPYROGRAPH_CANVAS].height);
         // Next time the screen gets repainted the render function 
         // will be called before the screen is repainted
-        window.requestAnimationFrame(() => { this.render(paintOnDrawingCanvas) });
+        window.requestAnimationFrame(() => { this.render() });
+    }
+
+    clearDrawingCanvas(){
+        const canvas = this.canvases[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS];
+        this.contexts[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].clearRect(0, 0, canvas.width, canvas.height);
+        this.drawnDots = 0;
+    }
+
+    /**
+     * Puts the dots of the drawing that are not yet on the drawing canvas on it. A dot is kept
+     * in the machine's millimetres and drawn at the size of the canvas, as the arms are (see
+     * scaleHingePoints and mirrorDisplayVertically).
+     */
+    paintDrawing(){
+        const canvas = this.canvases[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS];
+        const context = this.contexts[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS];
+        if (this.drawnDots === 0) {
+            context.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        const factor = canvas.width * this.scaleFactorForDisplay / this.startScale; // pixels per mm
+        const radius = Math.max(1, PEN_RADIUS * factor);
+        for (const dot of this.drawing.from(this.drawnDots)) {
+            context.fillStyle = dot.color;
+            context.beginPath();
+            context.arc(dot.x * factor, canvas.height - dot.y * factor, radius, 0, 2 * Math.PI);
+            context.closePath();
+            context.fill();
+        }
+        this.drawnDots = this.drawing.length;
     }
 
     mirrorDisplayVertically(currentHeight){
@@ -414,7 +454,7 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         this.currentScale = scale;
     }
 
-    render(paintOnDrawingCanvas = TextTrackCueList){
+    render(){
         let canvasWidth = this.canvases[this.canvasNames.SPYROGRAPH_CANVAS].width;
         let canvasHeight = this.canvases[this.canvasNames.SPYROGRAPH_CANVAS].height;
         // Clear canvas
@@ -489,25 +529,8 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
 
 
         
-        // Draw a point on the drawingcanvas
-        if (paintOnDrawingCanvas){
-            this.contexts[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].fillStyle = this.currentColor;
-            this.contexts[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].beginPath();
-            this.contexts[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].arc(
-                this.drawingScale.hinges[5][0], 
-                this.drawingScale.hinges[5][1], 1, 0, 360);
-            this.contexts[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].closePath();
-            this.contexts[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].fill();
-        }
-
-        // Save drawing in imageData
-        try { 
-            this.imageData = this.contexts[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].getImageData(0, 0, this.container.width(), this.container.height());
-        } catch(err){
-            
-        }
-        
-
+        // The dots the pen made since the last picture.
+        this.paintDrawing();
     }
 
     setIsSimulationRunning(isSimulationRunning){

@@ -19,8 +19,9 @@ can run independently.
 
 ### Headline features
 - Block editor that generates Arduino/Dwenguino **C++** with **live block→code translation**.
-- **In-browser simulation** with multiple pluggable *scenarios* (social robot, riding robot,
-  plotter, spyrograph, conveyor, and a 3D **gripper** simulator).
+- **In-browser simulation** with multiple pluggable *scenarios*: the plain board, a riding robot (in an open
+  field and between walls), a spirograph and a social robot. Three more are hidden and offered only on a site
+  that names them in `EXTRA_SCENARIOS`: the conveyor, the plotter and a 3D **gripper** prototype.
 - Example programs for classroom workshops (`DwenguinoIDE/exercise_templates/`).
 - **Textual editor** (Monaco) as an alternative to blocks, with tabs and error logging.
 - **Server-side compilation & upload** to the Dwenguino/Halberd board.
@@ -179,8 +180,14 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
     `GraspableObject`, driven by JSON **kinematics descriptors**. This is an **actively developed
     area** — see `documentation/gripper/` (`KINEMATICS_DESCRIPTOR_GUIDE.md`, `PER_ENTITY_WEIGHTS_*`,
     `ROTATION_GAIN_TUNING.md`) and the many markdown notes inside `gripper/`.
-  - `ridingrobot/`, `spyrograph/`, `conveyor/` — additional 2D scenarios; `plotter/` is listed and cannot
-    be chosen.
+  - `ridingrobot/` — the riding robot, with and without walls: `robot_world.ts` is its world (a field of
+    150 × 100 cm, a robot on two wheels, movement by `dt`; no DOM), `riding_robot_scenario.ts` draws it in
+    shares of the field, so a program drives the same path at every screen size.
+  - `spyrograph/` — the spirograph; `spyrograph_drawing.ts` keeps the drawing in the machine's millimetres, so
+    it is drawn again after a resize.
+  - `conveyor/`, `plotter/` (and `gripper/`) — hidden scenarios (`hidden: true` in the manifest): not in the
+    picker unless the server setting `EXTRA_SCENARIOS` names them. A project made with one opens with the
+    plain board and keeps its scenario.
 - **`textual_editor/`** — the code view's files and its one Monaco editor, with a text model per tab:
   `textual_editor.ts` (puts the editor, Output and serial monitor into `<dwengo-code-view>` and handles its
   toolbar), `editor_pane.ts` (tabs and editor; tells the view which files are open and acts on its events,

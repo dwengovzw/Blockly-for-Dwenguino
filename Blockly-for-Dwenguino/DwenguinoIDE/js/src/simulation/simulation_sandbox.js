@@ -7,6 +7,8 @@
  * them in every scenario; in another scenario than its own a function does nothing, and the user
  * is told.
  */
+import { isOffered } from "./scenario_registry.ts";
+
 /** Functions of the sandbox that are not for the program: the simulator calls them itself. */
 const NOT_FOR_THE_PROGRAM = ["constructor", "setCurrentScenario", "programFunctions"];
 
@@ -68,8 +70,8 @@ class SimulationSandbox {
       return own(...args);
     }
     const owner = this.scenarioFunctionOwners.get(name);
-    const offered = owner && (owner.offered ? owner.offered() : true);
-    this.boardState.addNote({ id: "otherScenario", scenario: offered ? owner.name : null });
+    // A scenario that is hidden on this site is not named: the user could not choose it.
+    this.boardState.addNote({ id: "otherScenario", scenario: owner && isOffered(owner) ? owner.name : null });
     return 0;
   }
 

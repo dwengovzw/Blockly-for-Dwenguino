@@ -95,7 +95,7 @@ test("the sonar slider's distance goes to the board, free of pins, and is kept o
 
     simulation.resetScenario();
     board.resetBoard();
-    expect(board.getScenarioSonarDistance()).toBe(0);
+    expect(board.getScenarioSonarDistance()).toBe(120);
     simulation.updateScenarioDisplay(board);
     simulation.updateScenarioState(board);
     expect(board.getScenarioSonarDistance()).toBe(120);

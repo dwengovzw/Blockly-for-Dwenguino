@@ -32,7 +32,15 @@ const PROGRAMS = [
     ...xmlFiles("tests/fixtures/block_programs"),
     ...xmlFiles("tests/integration/frontend/test_block_programs"),
 ];
-const TOOLBOXES = xmlFiles("Blockly-for-Dwenguino/DwenguinoIDE/levels");
+/**
+ * The toolboxes: the ones of the scenarios, and three old ones the IDE no longer has
+ * (tests/fixtures/old_toolboxes, removed in A12.6). Saved programs can hold the blocks they
+ * offered, so their generated code stays snapshotted.
+ */
+const TOOLBOXES = [
+    ...xmlFiles("Blockly-for-Dwenguino/DwenguinoIDE/levels"),
+    ...xmlFiles("tests/fixtures/old_toolboxes"),
+].sort((a, b) => path.basename(a).localeCompare(path.basename(b)));
 
 // Loaded before the tests are collected: the block cases below depend on the defined block types.
 await loadBlockly();
@@ -64,11 +72,15 @@ describe("example programs", () => {
     });
 });
 
-/** The toolboxes the simulator loads, one per scenario (levels/<scenario>.xml). */
-const SCENARIO_TOOLBOXES = ["spyrograph", "moving", "wall", "socialrobot", "conveyor", "gripper"]
+/**
+ * The toolboxes the simulator loads (a scenario's manifest names its file): board.xml for the
+ * plain board, the riding robot and the spirograph, and one for each other scenario, also the
+ * hidden ones.
+ */
+const SCENARIO_TOOLBOXES = ["board", "socialrobot", "conveyor", "plotter", "gripper"]
     .map((name) => `Blockly-for-Dwenguino/DwenguinoIDE/levels/${name}.xml`);
 
-/** Toolbox files that are not valid XML (the old lvl2-4 files, which the IDE never loads). */
+/** Toolbox files that are not valid XML. */
 const invalidToolboxes = [];
 /** Block types a toolbox lists but no script defines any more, with the toolbox that lists them. */
 const unknownTypes = [];

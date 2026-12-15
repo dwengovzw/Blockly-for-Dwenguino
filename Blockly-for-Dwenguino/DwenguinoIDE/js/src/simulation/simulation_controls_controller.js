@@ -44,10 +44,16 @@ const PROGRAM_CHANGES = ["create", "delete", "change", "move", "var_create", "va
 class SimulationControlsController {
     simulationRunner = null;
     /**
-     * The name of the scenario the project is at: the one the user chose. It is shown as soon as
-     * its code is loaded; until then, and when that fails, another one is shown.
+     * The name of the scenario the user sees chosen. It is shown as soon as its code is loaded;
+     * until then, and when that fails, another one is shown.
      */
     scenarioView = DEFAULT_SCENARIO;
+    /**
+     * The name of the scenario the project is at. That is the one the user sees chosen, except
+     * for a project made with a scenario that is hidden on this site (A12.6): the plain board is
+     * shown, and the project keeps its scenario until the user chooses another one.
+     */
+    projectScenario = DEFAULT_SCENARIO;
     /** The loaded scenarios and what the project keeps of each (scenario_store.ts). */
     scenarios = null;
     /** Counts the requests to show a scenario: only the last one is shown. */
@@ -113,7 +119,7 @@ class SimulationControlsController {
 
     /** @returns {string} the name of the scenario the project is at */
     getScenarioName(){
-        return this.scenarioView;
+        return this.projectScenario;
     }
 
     /** The listener is called with a scenario when it is shown. */
@@ -149,25 +155,32 @@ class SimulationControlsController {
 
     /**
      * The project goes to the scenario with this name. Its code is loaded when it was not yet,
-     * and then it is shown; a run stops. A name that is no scenario the user can choose, or a
-     * scenario that does not fit the selected board, gives the plain board.
+     * and then it is shown; a run stops. A name that is no scenario, or a scenario that does not
+     * fit the selected board, gives the plain board. So does a scenario that is hidden on this
+     * site, but then the project stays at that scenario.
      * @param {string} scenarioName
      * @returns {Promise<void>} resolves when the scenario is shown, or could not be
      */
     setCurrentScenario(scenarioName){
         const choice = chooseScenario(scenarioName, this.simulationRunner.board.boardKey);
         const name = choice.manifest.name;
+        const hidden = choice.instead && choice.instead.hidden ? choice.instead.of : null;
         this.scenarioView = name;
+        this.projectScenario = choice.project;
 
         // Only stop simulation if a scenario was previously set
         if (this.simulationRunner.getCurrentScenario()) {
             this.handleSimulationStop();
         }
         this.showMessage("");
-        // A scenario that does not fit the board: the user reads why the board is shown instead.
-        this.showNote(choice.instead && choice.instead.of
-            ? this.describeUnfit(choice.instead.of) + " " + DwengoUI.t('simulator.scenarioBoardInstead')
-            : "");
+        // A scenario that is hidden or does not fit the board: the user reads why the board is shown instead.
+        if (hidden) {
+            this.showNote(fill(DwengoUI.t('simulator.scenarioHidden'), DwengoUI.t(hidden.label)));
+        } else {
+            this.showNote(choice.instead && choice.instead.of
+                ? this.describeUnfit(choice.instead.of) + " " + DwengoUI.t('simulator.scenarioBoardInstead')
+                : "");
+        }
         this.updateProgrammingBlocks();
         this.logger.recordEvent(this.logger.createEvent(EVENT_NAMES.changedScenario, { "scenario": name }));
         this.updateControls();

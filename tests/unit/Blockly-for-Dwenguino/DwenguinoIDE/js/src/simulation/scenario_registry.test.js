@@ -8,7 +8,8 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { afterEach, describe, expect, test } from "@jest/globals";
 import {
-    SCENARIOS, DEFAULT_SCENARIO, chooseScenario, findScenario, isOffered, missingParts, offeredScenarios, scenarioFunctionOwners,
+    SCENARIOS, DEFAULT_SCENARIO, chooseScenario, extraScenarios, findScenario, isOffered, missingParts, offeredScenarios,
+    scenarioFunctionOwners,
 } from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/scenario_registry.ts";
 import SimulationSandbox from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/simulation_sandbox.js";
 import BoardState from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/board_state.ts";
@@ -18,8 +19,11 @@ const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const IDE = path.join(REPO, "Blockly-for-Dwenguino/DwenguinoIDE");
 const names = (manifests) => manifests.map((manifest) => manifest.name);
 
+/** The page as a server with this EXTRA_SCENARIOS setting gives it. */
+const siteOffers = (...extra) => { globalThis.globalSettings = { extraScenarios: extra }; };
+
 afterEach(() => {
-    delete globalThis.__DWENGUINO_FEATURE_FLAGS__;
+    delete globalThis.globalSettings;
 });
 
 describe("the registry", () => {
@@ -31,20 +35,41 @@ describe("the registry", () => {
     });
 
     test("offers the plain board first, then the scenarios a user can choose", () => {
+        expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot"]);
+    });
+
+    test("keeps the conveyor, the plotter and the gripper, hidden (A12.6)", () => {
+        for (const name of ["conveyor", "plotter", "gripper"]) {
+            expect(findScenario(name).hidden).toBe(true);
+            expect(isOffered(findScenario(name))).toBe(false);
+        }
+        expect(names(SCENARIOS.filter((manifest) => manifest.hidden))).toEqual(["conveyor", "plotter", "gripper"]);
+    });
+
+    test("offers a hidden scenario on a site whose setting names it, after the others", () => {
+        siteOffers("conveyor");
         expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "conveyor"]);
-        expect(isOffered(findScenario("plotter"))).toBe(false);
+        siteOffers("gripper", "plotter", "conveyor");
+        expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "conveyor", "plotter", "gripper"]);
     });
 
-    test("offers the gripper only when the page sets its flag", () => {
-        expect(isOffered(findScenario("gripper"))).toBe(false);
-        globalThis.__DWENGUINO_FEATURE_FLAGS__ = { ENABLE_GRIPPER_SCENARIO: true };
-        expect(names(offeredScenarios())).toContain("gripper");
+    test("reads the site's setting with care: only a list of names counts", () => {
+        expect(extraScenarios()).toEqual([]); // a page without the setting
+        for (const value of [undefined, null, "conveyor", { conveyor: true }, 7]) {
+            globalThis.globalSettings = { extraScenarios: value };
+            expect(extraScenarios()).toEqual([]);
+            expect(isOffered(findScenario("conveyor"))).toBe(false);
+        }
+        globalThis.globalSettings = { extraScenarios: ["conveyor", 7, null, "toaster"] };
+        expect(extraScenarios()).toEqual(["conveyor", "toaster"]);
+        expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "conveyor"]);
+        globalThis.globalSettings = null;
+        expect(extraScenarios()).toEqual([]);
     });
 
-    test("has a picture, a toolbox and a text for every scenario a user can get", () => {
+    test("has a picture, a toolbox and a text for every scenario, also the hidden ones", () => {
         const messages = fs.readFileSync(path.join(REPO, "Blockly-for-Dwenguino/dashboards/js/src/localization/ide_messages.ts"), "utf8");
-        globalThis.__DWENGUINO_FEATURE_FLAGS__ = { ENABLE_GRIPPER_SCENARIO: true };
-        for (const manifest of offeredScenarios()) {
+        for (const manifest of SCENARIOS) {
             expect(fs.existsSync(path.join(IDE, "img/scenarios", manifest.icon))).toBe(true);
             expect(fs.existsSync(path.join(IDE, "levels", manifest.toolbox))).toBe(true);
             expect(messages).toContain('"' + manifest.label + '"');
@@ -76,19 +101,43 @@ describe("a scenario and the selected board", () => {
     });
 
     test("a scenario that fits is the one that is shown", () => {
-        expect(chooseScenario("moving", "dwenguino")).toEqual({ manifest: findScenario("moving"), instead: null });
-        expect(chooseScenario("socialrobot", "halberd")).toEqual({ manifest: findScenario("socialrobot"), instead: null });
+        expect(chooseScenario("moving", "dwenguino")).toEqual({ manifest: findScenario("moving"), project: "moving", instead: null });
+        expect(chooseScenario("socialrobot", "halberd")).toEqual({ manifest: findScenario("socialrobot"), project: "socialrobot", instead: null });
     });
 
     test("a scenario that does not fit gives the plain board, with the scenario and what the board lacks", () => {
         expect(chooseScenario("moving", "halberd")).toEqual({
             manifest: findScenario("board"),
-            instead: { of: findScenario("moving"), missing: ["motors"] },
+            project: "board",
+            instead: { of: findScenario("moving"), missing: ["motors"], hidden: false },
         });
     });
 
-    test.each(["plotter", "gripper", "toaster", "", undefined, null, 7])("the name %p, which no user can choose, gives the plain board", (name) => {
-        expect(chooseScenario(name, "dwenguino")).toEqual({ manifest: findScenario("board"), instead: { of: null, missing: [] } });
+    test.each(["toaster", "", undefined, null, 7])("the name %p, which is no scenario, gives the plain board", (name) => {
+        expect(chooseScenario(name, "dwenguino")).toEqual({
+            manifest: findScenario("board"),
+            project: "board",
+            instead: { of: null, missing: [], hidden: false },
+        });
+    });
+
+    test.each(["conveyor", "plotter", "gripper"])("the hidden scenario %s gives the plain board, and the project keeps its scenario", (name) => {
+        expect(chooseScenario(name, "dwenguino")).toEqual({
+            manifest: findScenario("board"),
+            project: name,
+            instead: { of: findScenario(name), missing: [], hidden: true },
+        });
+    });
+
+    test("on a site that offers it, a hidden scenario is shown as any other", () => {
+        siteOffers("conveyor");
+        expect(chooseScenario("conveyor", "dwenguino")).toEqual({ manifest: findScenario("conveyor"), project: "conveyor", instead: null });
+        // And it follows the board as any other: the conveyor needs the motors.
+        expect(chooseScenario("conveyor", "halberd")).toEqual({
+            manifest: findScenario("board"),
+            project: "board",
+            instead: { of: findScenario("conveyor"), missing: ["motors"], hidden: false },
+        });
     });
 });
 

@@ -155,7 +155,7 @@ test("an RGB LED gets its three values on its three pins", () => {
 // ------------------------------------------------------------------------------------------
 
 const conveyor = { name: "conveyor", functions: ["rgbColorSensor", "ledStrip"] };
-const plotter = { name: "plotter", functions: ["changeColor"], offered: () => false };
+const plotter = { name: "plotter", functions: ["changeColor"], hidden: true };
 const owners = () => new Map([["rgbColorSensor", conveyor], ["ledStrip", conveyor], ["changeColor", plotter]]);
 
 test("the program gets every function a scenario adds, next to the board's", () => {

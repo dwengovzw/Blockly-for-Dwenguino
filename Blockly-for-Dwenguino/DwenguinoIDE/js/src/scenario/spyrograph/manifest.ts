@@ -6,7 +6,7 @@ const spyrograph: ScenarioManifest = {
     name: SCENARIO.spyrograph,
     label: "simulator.scenario_spyrograph",
     icon: "scenario_spyrograph.png",
-    toolbox: "spyrograph.xml",
+    toolbox: "board.xml",
     needs: ["motors"],
     functions: [],
     load: () => import(/* webpackChunkName: "scenario-spyrograph" */ "./index.js"),
