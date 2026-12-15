@@ -2,8 +2,7 @@
  * What a part of the breadboard is (REFACTORING_PLAN.md A12.7). A part is one description in
  * one file of this folder: its name, its terminals, how it goes into the holes, what the user
  * can set on it, and its picture. parts/index.ts lists the descriptions; nothing else names a
- * part. The electrical model and the behaviour come with the solver (A12.8, A12.9) and go in
- * the same description.
+ * part. Its electrical model (`electrical`) is what the solver reads (A12.8).
  *
  * A description knows nothing of the page. Texts are ids of ide_messages.ts.
  */
@@ -55,6 +54,21 @@ export type Placement =
     | { kind: "legs"; min: number; max: number }
     | { kind: "footprint"; offsets: [number, number][]; rotations: number[] };
 
+/**
+ * What a part is for the solver, between two of its terminals (their index in `terminals`):
+ *  - resistor: `ohm` between a and b.
+ *  - diode: lets current through from a (anode) to b (cathode). `forward` is the voltage over
+ *    it at 20 mA; `maxAmp` is the current it is made for.
+ *  - link: a and b are one piece of metal.
+ */
+export type ElectricalElement =
+    | { kind: "resistor"; a: number; b: number; ohm: number }
+    | { kind: "diode"; a: number; b: number; forward: number; maxAmp: number }
+    | { kind: "link"; a: number; b: number };
+
+/** What the user does to a part while the circuit works and that is not saved: a button held down. */
+export type PartInputs = Record<string, boolean | number>;
+
 export interface PartDescription {
     /** Its name in a circuit document. */
     type: string;
@@ -69,6 +83,8 @@ export interface PartDescription {
      * values of its own properties only, which are checked before they get here.
      */
     picture(properties: PartProperties, length: number): string;
+    /** Its electrical model, for these properties and with what the user does to it now. */
+    electrical(properties: PartProperties, inputs: PartInputs): ElectricalElement[];
     /** Its picture in the palette: the length to draw it at, and the box around it (SVG viewBox). */
     icon: { length: number; viewBox: string };
 }
