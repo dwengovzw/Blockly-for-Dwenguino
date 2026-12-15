@@ -44,7 +44,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A9 Code view (Monaco) | ✅ done | ✓ | A9.1 only |
 | A10 Backend | ✅ done; two points wait for others (A10.7, A10.8) | ✓ | |
 | A11 Projects and saving | ✅ done | ✓ | |
-| A12 Simulator | A12.1 to A12.9b ✅ done; A12.10 and A12.11 open | ✓ | |
+| A12 Simulator | A12.1 to A12.9b ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
@@ -306,6 +306,11 @@ further down.
   sonar, buzzer, light sensor, RGB LED, sound sensor, touch sensor, motion sensor. The LED matrix, the
   continuous servo and the LCD come with A12.10. **A module without supply is named as a problem.** **No new
   blocks:** a sensor is read with the pin blocks; A14 decides on the social robot's sensor blocks.
+- **A12.10 (15 December): waits until you say.** Already answered for when it starts: a design is saved as a
+  versioned document, and the old XML is converted when a project is opened and stays in the project
+  untouched; the work goes in two steps (A12.10a: the LED matrix, the continuous servo and the LCD as parts on
+  the breadboard, with the display blocks and groups in the bar; A12.10b: the new robot builder, old designs
+  converted, the old code removed). Still open: how a robot part is connected.
 
 ### Done: A12.1 to A12.9b
 
