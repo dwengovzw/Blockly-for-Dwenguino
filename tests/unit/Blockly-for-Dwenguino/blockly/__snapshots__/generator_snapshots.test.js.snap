@@ -1070,7 +1070,80 @@ while (true) {
 DwenguinoSimulation.digitalRead(D12)}"
 `;
 
-exports[`blocks board.xml Dwenguino #15 sonar_sensor: arduino 1`] = `
+exports[`blocks board.xml Dwenguino #15 dwenguino_digital_write: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(D13, OUTPUT);
+  digitalWrite(D13, HIGH);
+
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #15 dwenguino_digital_write: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.digitalWrite(D13, 1);
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #16 dwenguino_analog_write: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(D11, OUTPUT);
+  analogWrite(D11, 128);
+
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #16 dwenguino_analog_write: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.analogWrite(D11, 128);
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #17 dwenguino_analog_read: arduino 1`] = `
+"
+
+void setup() 
+{
+  
+}
+
+
+void loop() 
+{
+  pinMode(A0, INPUT);
+  analogRead(A0)
+}"
+`;
+
+exports[`blocks board.xml Dwenguino #17 dwenguino_analog_read: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.analogRead(A0)}"
+`;
+
+exports[`blocks board.xml Dwenguino #18 sonar_sensor: arduino 1`] = `
 "#include <NewPing.h>
 
 #define TRIGGER_PIN_D11 D11
@@ -1093,14 +1166,14 @@ void loop()
 }"
 `;
 
-exports[`blocks board.xml Dwenguino #15 sonar_sensor: javascript 1`] = `
+exports[`blocks board.xml Dwenguino #18 sonar_sensor: javascript 1`] = `
 "
 
 while (true) {
 DwenguinoSimulation.sonar(D11, D12)}"
 `;
 
-exports[`blocks board.xml Dwenguino #16 dwenguino_set_led: arduino 1`] = `
+exports[`blocks board.xml Dwenguino #19 dwenguino_set_led: arduino 1`] = `
 "
 
 void setup() 
@@ -1117,7 +1190,7 @@ void loop()
 }"
 `;
 
-exports[`blocks board.xml Dwenguino #16 dwenguino_set_led: javascript 1`] = `
+exports[`blocks board.xml Dwenguino #19 dwenguino_set_led: javascript 1`] = `
 "
 
 while (true) {
@@ -1125,7 +1198,7 @@ DwenguinoSimulation.digitalWrite(LED13, 1);
 }"
 `;
 
-exports[`blocks board.xml Dwenguino #17 dwenguino_leds_reg: arduino 1`] = `
+exports[`blocks board.xml Dwenguino #20 dwenguino_leds_reg: arduino 1`] = `
 "
 
 void setup() 
@@ -1141,7 +1214,7 @@ void loop()
 }"
 `;
 
-exports[`blocks board.xml Dwenguino #17 dwenguino_leds_reg: javascript 1`] = `
+exports[`blocks board.xml Dwenguino #20 dwenguino_leds_reg: javascript 1`] = `
 "
 
 while (true) {
@@ -1149,7 +1222,7 @@ DwenguinoSimulation.setLeds(85);
 }"
 `;
 
-exports[`blocks board.xml Dwenguino #18 dwenguino_led_pins: arduino 1`] = `
+exports[`blocks board.xml Dwenguino #21 dwenguino_led_pins: arduino 1`] = `
 "
 
 void setup() 
@@ -1164,14 +1237,14 @@ void loop()
 }"
 `;
 
-exports[`blocks board.xml Dwenguino #18 dwenguino_led_pins: javascript 1`] = `
+exports[`blocks board.xml Dwenguino #21 dwenguino_led_pins: javascript 1`] = `
 "
 
 while (true) {
 LED0}"
 `;
 
-exports[`blocks board.xml Dwenguino #19 dwenguino_on_off: arduino 1`] = `
+exports[`blocks board.xml Dwenguino #22 dwenguino_on_off: arduino 1`] = `
 "
 
 void setup() 
@@ -1186,7 +1259,7 @@ void loop()
 }"
 `;
 
-exports[`blocks board.xml Dwenguino #19 dwenguino_on_off: javascript 1`] = `
+exports[`blocks board.xml Dwenguino #22 dwenguino_on_off: javascript 1`] = `
 "
 
 while (true) {
@@ -3110,29 +3183,6 @@ exports[`blocks lvl1.xml Dwenguino #12 dwenguino_digital_write: javascript 1`] =
 while (true) {
 DwenguinoSimulation.digitalWrite(D1, 1);
 }"
-`;
-
-exports[`blocks lvl1.xml Dwenguino #19 dwenguino_analog_read: arduino 1`] = `
-"
-
-void setup() 
-{
-  
-}
-
-
-void loop() 
-{
-  pinMode(A0, INPUT);
-  analogRead(A0)
-}"
-`;
-
-exports[`blocks lvl1.xml Dwenguino #19 dwenguino_analog_read: javascript 1`] = `
-"
-
-while (true) {
-DwenguinoSimulation.analogRead(A0)}"
 `;
 
 exports[`blocks lvl1.xml Dwenguino #20 dwenguino_analog_write: arduino 1`] = `

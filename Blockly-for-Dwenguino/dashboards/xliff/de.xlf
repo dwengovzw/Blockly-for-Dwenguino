@@ -3307,6 +3307,33 @@ Du versuchst außerhalb des Papieres zu zeichnen</target>
 <trans-unit id="s8ba1ecad234ba26a">
   <source>Parts and wires</source>
 </trans-unit>
+<trans-unit id="scaa74121bfc32f9f">
+  <source>Short circuit: + and − are connected with nothing between them. Nothing works until that connection is gone.</source>
+</trans-unit>
+<trans-unit id="sf09625e69a1fd68d">
+  <source><x id="0" equiv-text="${name}"/> at <x id="1" equiv-text="${where}"/> got more than 20 mA and is broken. Give it a resistor. It works again after Stop.</source>
+</trans-unit>
+<trans-unit id="s8ddaa4fbbb97eafd">
+  <source><x id="0" equiv-text="${amp}"/> flows through pin <x id="1" equiv-text="${pin}"/>. A pin is made for <x id="2" equiv-text="${most}"/> at most: put a resistor in its path.</source>
+</trans-unit>
+<trans-unit id="s49dd59f8a6321da9">
+  <source>The program reads pin <x id="0" equiv-text="${pin}"/>, but nothing decides its voltage: it reads 0. Connect it to − or to + through a resistor.</source>
+</trans-unit>
+<trans-unit id="s05d3162d00490499">
+  <source>Pin <x id="0" equiv-text="${pin}"/> gets <x id="1" equiv-text="${volt}"/>, but this board works at <x id="2" equiv-text="${most}"/>. That can damage the pin.</source>
+</trans-unit>
+<trans-unit id="s16432d572f3eac12">
+  <source>The circuit could not be worked out.</source>
+</trans-unit>
+<trans-unit id="sb164662ad16fa660">
+  <source>broken</source>
+</trans-unit>
+<trans-unit id="s7ea84a03564b37d4">
+  <source>Hold down</source>
+</trans-unit>
+<trans-unit id="se9bca023e3816913">
+  <source>Problems: <x id="0" equiv-text="${this.live.problems.length}"/></source>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -43,6 +43,8 @@ interface Pin {
     out: Signal | null;
     /** What a part puts on the pin, or null when no part does. */
     in: unknown;
+    /** The voltage a circuit puts on the pin, when `in` comes from one (the breadboard); else null. */
+    volt: number | null;
     /** Which of the two was set last: a read gives that one. */
     last: "out" | "in" | null;
     /** The share of the time the pin was high, for a part that shows it: now, and summed since the last tick. */
@@ -183,7 +185,7 @@ class BoardState {
         }
         let pin = this.pins.get(id);
         if (!pin) {
-            pin = { out: null, in: null, last: null, duty: 0, dutySince: this.now(), dutySum: 0, shown: 0 };
+            pin = { out: null, in: null, volt: null, last: null, duty: 0, dutySince: this.now(), dutySum: 0, shown: 0 };
             this.pins.set(id, pin);
         }
         return pin;
@@ -211,6 +213,19 @@ class BoardState {
     /** The program reads a pin: what was put on it last, by a part or by the program itself. */
     input(name: unknown): unknown {
         const pin = this.usedPin(name, "input");
+        return pin ? this.valueOf(pin) : 0;
+    }
+
+    /**
+     * The program reads a pin with analogRead. A pin with a voltage of a circuit on it gives that
+     * voltage as a number from 0 to the board's highest value; any other pin gives what input() gives.
+     */
+    inputAnalog(name: unknown): unknown {
+        const pin = this.usedPin(name, "input");
+        if (pin && pin.last === "in" && pin.volt !== null) {
+            const share = Math.max(0, Math.min(1, pin.volt / this.definition.voltage));
+            return Math.round(share * this.definition.analogMax);
+        }
         return pin ? this.valueOf(pin) : 0;
     }
 
@@ -277,8 +292,51 @@ class BoardState {
         const pin = this.pin(name);
         if (pin) {
             pin.in = value;
+            pin.volt = null;
             pin.last = "in";
         }
+    }
+
+    /**
+     * A circuit puts a voltage on a pin (the breadboard). A digital read gives 1 from 0.6 of the
+     * board's voltage on and 0 up to 0.3 of it, as the chips do; between the two it keeps what it
+     * gave before. An analog read gives the voltage (inputAnalog).
+     */
+    setInputVolt(name: unknown, volt: number): void {
+        const pin = this.pin(name);
+        if (pin) {
+            const share = volt / this.definition.voltage;
+            const before = pin.volt !== null && pin.in === 1 ? 1 : 0;
+            pin.in = share >= 0.6 ? 1 : share <= 0.3 ? 0 : before;
+            pin.volt = volt;
+            pin.last = "in";
+        }
+    }
+
+    /** No part puts a value on the pin any more: a read gives what the program wrote, or 0. */
+    clearInput(name: unknown): void {
+        const pin = this.pin(name);
+        if (pin) {
+            pin.in = null;
+            pin.volt = null;
+            pin.last = pin.out ? "out" : null;
+        }
+    }
+
+    /**
+     * The share of the time the program held the pin high in the last step of the scenario (0 to 1;
+     * a PWM value counts as its share). null when the program does not drive the pin high or low:
+     * it wrote nothing to it, or a servo or tone signal.
+     */
+    outputDuty(name: unknown): number | null {
+        const pin = this.pin(name);
+        return pin && pin.out && (pin.out.kind === "level" || pin.out.kind === "pwm") ? pin.shown : null;
+    }
+
+    /** @returns true when the program used the pin for this in this run */
+    isUsedAs(name: unknown, use: PinUse): boolean {
+        const id = this.pinOf(name);
+        return id !== null && !!this.uses.get(id)?.has(use);
     }
 
     /** What a part puts on the pin; null when no part does. */

@@ -22,12 +22,15 @@ const button: PartDescription = {
         return inputs.pressed ? [...sides, { kind: "link", a: 0, b: 2 }] : sides;
     },
     icon: { length: 3, viewBox: "-0.2 -0.7 3.4 3.4" },
-    picture() {
+    picture(_properties, _length, live) {
+        const pressed = !!live?.inputs.pressed;
         return leg(0, 0, 0.6, 0.3) + leg(3, 0, 2.4, 0.3) + leg(0, 2, 0.6, 1.7) + leg(3, 2, 2.4, 1.7)
             + `<rect x="0.45" y="-0.15" width="2.1" height="2.3" rx="0.18" fill="#2b2b2b" stroke="#000000" stroke-width="0.05"/>`
             + `<circle cx="0.75" cy="0.15" r="0.1" fill="#6b6b6b"/><circle cx="2.25" cy="0.15" r="0.1" fill="#6b6b6b"/>`
             + `<circle cx="0.75" cy="1.85" r="0.1" fill="#6b6b6b"/><circle cx="2.25" cy="1.85" r="0.1" fill="#6b6b6b"/>`
-            + `<circle cx="1.5" cy="1" r="0.68" fill="#c0392b" stroke="#7d2219" stroke-width="0.07"/>`;
+            + (pressed
+                ? `<circle cx="1.5" cy="1" r="0.68" fill="#7d2219"/><circle cx="1.5" cy="1" r="0.54" fill="#a93226" stroke="#5c1912" stroke-width="0.07"/>`
+                : `<circle cx="1.5" cy="1" r="0.68" fill="#c0392b" stroke="#7d2219" stroke-width="0.07"/>`);
     },
 };
 

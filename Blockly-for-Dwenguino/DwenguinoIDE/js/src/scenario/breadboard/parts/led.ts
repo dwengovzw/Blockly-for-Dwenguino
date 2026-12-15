@@ -38,16 +38,24 @@ const led: PartDescription = {
             default: "red",
         },
     ],
-    picture(properties, length) {
-        const color = COLORS[String(properties.color)] ?? COLORS.red;
+    picture(properties, length, live) {
+        const broken = !!live?.broken;
+        const light = broken ? 0 : Math.max(0, Math.min(1, live?.light ?? 0));
+        const color = broken ? { fill: "#4a4441", edge: "#1f1b19" } : COLORS[String(properties.color)] ?? COLORS.red;
+        const glow = (COLORS[String(properties.color)] ?? COLORS.red).fill;
         const middle = length / 2;
         const r = 0.62;
         // The flat side is at the cathode: the circle is cut off there.
         const flat = middle + r * 0.78;
         const dy = Math.sqrt(r * r - (r * 0.78) ** 2);
         return leg(0, 0, length, 0)
+            // The light around a lit LED, and at the end a bright heart; a broken one has a burnt cross.
+            + (light > 0 ? `<circle cx="${middle.toFixed(3)}" cy="0" r="${(0.8 + 0.9 * light).toFixed(3)}" fill="${glow}" opacity="${(0.15 + 0.4 * light).toFixed(3)}"/>` : "")
             + `<path d="M ${flat.toFixed(3)} ${(-dy).toFixed(3)} A ${r} ${r} 0 1 0 ${flat.toFixed(3)} ${dy.toFixed(3)} Z" fill="${color.fill}" stroke="${color.edge}" stroke-width="0.07"/>`
-            + `<circle cx="${(middle - 0.18).toFixed(3)}" cy="-0.2" r="0.16" fill="#ffffff" opacity="0.55"/>`
+            + (light > 0 ? `<circle cx="${middle.toFixed(3)}" cy="0" r="0.42" fill="#ffffff" opacity="${(0.25 + 0.6 * light).toFixed(3)}"/>` : "")
+            + (broken
+                ? `<path d="M ${(middle - 0.3).toFixed(3)} -0.3 l 0.6 0.6 m 0 -0.6 l -0.6 0.6" stroke="#f2d21b" stroke-width="0.14" stroke-linecap="round" fill="none"/>`
+                : `<circle cx="${(middle - 0.18).toFixed(3)}" cy="-0.2" r="0.16" fill="#ffffff" opacity="0.55"/>`)
             + `<text x="${(middle - r - 0.12).toFixed(3)}" y="-0.3" font-size="0.6" font-weight="700" text-anchor="end" fill="#1a1a1a" stroke="#ffffff" stroke-width="0.12" paint-order="stroke">+</text>`;
     },
 };

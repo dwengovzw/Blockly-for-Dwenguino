@@ -27,8 +27,9 @@ beforeEach(() => {
 });
 
 describe("the breadboard scenario", () => {
-    test("its manifest: hidden, for boards with the expansion connector, with a document of the circuit's version", () => {
-        expect(manifest).toMatchObject({ name: "breadboard", hidden: true, needs: ["expansion"], toolbox: "board.xml", functions: [] });
+    test("its manifest: offered, for boards with the expansion connector, with a document of the circuit's version", () => {
+        expect(manifest).toMatchObject({ name: "breadboard", needs: ["expansion"], toolbox: "board.xml", functions: [] });
+        expect(manifest.hidden).toBeUndefined();
         expect(manifest.documentVersion).toBe(DOCUMENT_VERSION);
     });
 

@@ -175,7 +175,8 @@ class SimulationSandbox {
 
   /** Reads the value a part puts on a pin. */
   analogRead(pin) {
-    return this._read(pin);
+    const value = this.boardState.inputAnalog(pin);
+    return typeof value === "boolean" ? Number(value) : value;
   }
 
   /**

@@ -11,7 +11,7 @@
  * change by the user.
  */
 import { LitElement, css, html, svg, nothing, type PropertyValues, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
 import { localized, msg, str } from "@lit/localize";
 import { t } from "../../localization/ide_text";
@@ -26,7 +26,8 @@ import {
     type Editing, type Message, type Outcome,
 } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/editing";
 import { PARTS, partDescription } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/parts/index";
-import { defaultProperties, type PartDescription, type PartProperty, type PropertyValue } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/parts/part";
+import { defaultProperties, type PartDescription, type PartInputs, type PartProperty, type PropertyValue } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/parts/part";
+import type { LiveProblem, LiveView } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/live_view";
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -67,6 +68,47 @@ export class BreadboardEditor extends LitElement {
     @state() private listOpen = false;
     /** The socket where the mouse button went down: a drag from there to another socket is two taps. */
     private pressed: string | null = null;
+    /**
+     * The circuit at work, while a program runs: how bright the LEDs are, the values to read and
+     * what is wrong. null when no program runs: then the circuit is a drawing.
+     */
+    @property({ attribute: false }) live: LiveView | null = null;
+    /** The push button that a pointer holds down. */
+    private holding: string | null = null;
+    /** The push button the pointer went down on: the click that follows selects it. */
+    private held: string | null = null;
+    /** The problems that were told already, so that a new one is said once. */
+    private toldProblems = new Set<string>();
+    private readonly onPointerUp = (): void => this.release();
+
+    connectedCallback(): void {
+        super.connectedCallback();
+        window.addEventListener("pointerup", this.onPointerUp);
+        window.addEventListener("pointercancel", this.onPointerUp);
+    }
+
+    disconnectedCallback(): void {
+        window.removeEventListener("pointerup", this.onPointerUp);
+        window.removeEventListener("pointercancel", this.onPointerUp);
+        super.disconnectedCallback();
+    }
+
+    /** A problem that is new is put in the status line, where a screen reader reads it too. */
+    protected willUpdate(changed: PropertyValues): void {
+        if (!changed.has("live")) {
+            return;
+        }
+        const problems = this.live?.problems ?? [];
+        const keys = new Set(problems.map((problem) => this.problemKey(problem)));
+        const fresh = problems.find((problem) => !this.toldProblems.has(this.problemKey(problem)));
+        if (fresh) {
+            this.status = this.problemText(fresh);
+        }
+        this.toldProblems = keys;
+        if (!this.live) {
+            this.holding = null;
+        }
+    }
 
     /** The circuit that is shown. Setting another one starts anew: nothing selected, nothing to undo. */
     get circuit(): Circuit {
@@ -119,6 +161,63 @@ export class BreadboardEditor extends LitElement {
         }
         const first = description.properties[0];
         return first ? `${t(description.label)} (${this.optionText(first, item.part.props[first.name])})` : t(description.label);
+    }
+
+    private problemKey(problem: LiveProblem): string {
+        return problem.kind + ("part" in problem ? problem.part : "pin" in problem ? problem.pin : "");
+    }
+
+    /** A number as the user's language writes it. */
+    private number(value: number, digits: number): string {
+        return value.toLocaleString(document.documentElement.lang || undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    }
+
+    private milliamp(amp: number): string {
+        const mA = Math.abs(amp) * 1000;
+        return `${this.number(mA, mA < 10 ? 2 : mA < 100 ? 1 : 0)} mA`;
+    }
+
+    private volt(volt: number): string {
+        return `${this.number(Math.abs(volt) < 0.005 ? 0 : volt, 2)} V`;
+    }
+
+    /** The name of a pin as it is printed on the shield: "13", "A0". */
+    private pinName(net: string): string {
+        return SOCKETS.find((each) => each.net === net)?.label ?? net;
+    }
+
+    /** What is wrong in the circuit at work, and what to do about it. */
+    private problemText(problem: LiveProblem): string {
+        switch (problem.kind) {
+            case "short":
+                return msg("Short circuit: + and − are connected with nothing between them. Nothing works until that connection is gone.");
+            case "ledBroken": {
+                const name = this.itemName(problem.part);
+                const where = socketsOf(this.editing.circuit, problem.part).map((id) => this.socketShort(id)).join(" – ");
+                return msg(str`${name} at ${where} got more than 20 mA and is broken. Give it a resistor. It works again after Stop.`);
+            }
+            case "pinCurrent": {
+                const pin = this.pinName(problem.pin), amp = this.milliamp(problem.amp), most = this.milliamp(problem.maxAmp);
+                return msg(str`${amp} flows through pin ${pin}. A pin is made for ${most} at most: put a resistor in its path.`);
+            }
+            case "looseInput": {
+                const pin = this.pinName(problem.pin);
+                return msg(str`The program reads pin ${pin}, but nothing decides its voltage: it reads 0. Connect it to − or to + through a resistor.`);
+            }
+            case "pinVoltage": {
+                const pin = this.pinName(problem.pin), volt = this.volt(problem.volt), most = this.volt(problem.maxVolt);
+                return msg(str`Pin ${pin} gets ${volt}, but this board works at ${most}. That can damage the pin.`);
+            }
+            default:
+                return msg("The circuit could not be worked out.");
+        }
+    }
+
+    /** The voltage of a socket while the circuit works: "3.20 V"; "" when nothing decides it or no program runs. */
+    private socketVolt(id: string): string {
+        const found = socket(id);
+        const volt = this.live && found ? this.live.volts[found.net ?? "socket:" + found.id] : null;
+        return volt === null || volt === undefined ? "" : this.volt(volt);
     }
 
     /** "hole c5", "extension connector A7". */
@@ -226,7 +325,37 @@ export class BreadboardEditor extends LitElement {
         return null;
     }
 
+    /** Holds a push button down or lets it go; the scenario solves the circuit again. */
+    private setInputs(part: string, inputs: PartInputs): void {
+        this.dispatchEvent(new CustomEvent<{ part: string; inputs: PartInputs }>("part-input", { detail: { part, inputs }, bubbles: true, composed: true }));
+    }
+
+    private release(): void {
+        if (this.holding !== null) {
+            this.setInputs(this.holding, {});
+            this.holding = null;
+        }
+    }
+
+    /** True for a part the user can hold down while the circuit works. */
+    private isButton(id: string | null): boolean {
+        const item = findItem(this.editing.circuit, id);
+        return !!item && "part" in item && item.part.type === "button";
+    }
+
     private onPointerDown(event: PointerEvent): void {
+        // A push button is held down as long as the pointer is, while the circuit works; also a
+        // button that lies under a wire.
+        this.held = null;
+        if (this.live && this.editing.tool === "select" && this.editing.moving === null) {
+            const under = (this.renderRoot as ShadowRoot).elementsFromPoint(event.clientX, event.clientY)
+                .map((element) => element.closest("[data-item]")?.getAttribute("data-item") ?? null)
+                .find((id) => this.isButton(id));
+            if (under) {
+                this.holding = this.held = under;
+                this.setInputs(under, { pressed: true });
+            }
+        }
         this.pressed = event.pointerType === "mouse" && event.button === 0 ? this.socketAtPoint(event, REACH.mouse)?.id ?? null : null;
     }
 
@@ -245,7 +374,8 @@ export class BreadboardEditor extends LitElement {
         const at = this.socketAtPoint(event, touch ? REACH.touch : REACH.mouse);
         const pressed = this.pressed;
         this.pressed = null;
-        const item = this.itemAt(event);
+        const item = this.held ?? this.itemAt(event);
+        this.held = null;
         const { tool, moving, pending } = this.editing;
 
         if (tool === "select" && moving === null) {
@@ -281,7 +411,8 @@ export class BreadboardEditor extends LitElement {
             if (next) {
                 this.cursor = next.id;
                 const holder = occupied(this.editing.circuit).get(next.id);
-                this.status = `${this.socketName(next.id)}: ${holder ? this.itemName(holder) : msg("free")}`;
+                const volt = this.socketVolt(next.id);
+                this.status = `${this.socketName(next.id)}: ${holder ? this.itemName(holder) : msg("free")}${volt ? ", " + volt : ""}`;
             }
             return;
         }
@@ -433,9 +564,10 @@ export class BreadboardEditor extends LitElement {
         }
         const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
         const length = Math.hypot(b.x - a.x, b.y - a.y);
+        const view = this.live?.parts[part.id];
         return svg`
             <g class="item part ${selected ? "selected" : ""}" data-item=${part.id} transform="translate(${a.x} ${a.y}) rotate(${angle})">
-                ${unsafeSVG(description.picture(part.props, length))}
+                ${unsafeSVG(description.picture(part.props, length, view ? { light: view.light, broken: view.broken, inputs: this.live?.inputs[part.id] ?? {} } : undefined))}
             </g>
         `;
     }
@@ -509,8 +641,12 @@ export class BreadboardEditor extends LitElement {
                 )}
             </span>
         `;
+        // What a meter would show, while the circuit works.
+        const measured = (texts: string[]): TemplateResult | typeof nothing =>
+            texts.length > 0 ? html`<span class="measured" id="bb_measured">${texts.join(" · ")}</span>` : nothing;
         if (item && "wire" in item) {
-            return html`<span class="name">${msg("Wire")}</span>${colors(item.wire.color)}${remove}`;
+            const volt = this.socketVolt(item.wire.from);
+            return html`<span class="name">${msg("Wire")}</span>${measured(volt ? [volt] : [])}${colors(item.wire.color)}${remove}`;
         }
         if (item && "part" in item) {
             const description = partDescription(item.part.type);
@@ -541,8 +677,23 @@ export class BreadboardEditor extends LitElement {
                     </label>
                 `;
             };
+            const view = this.live?.parts[part.id];
+            const values: string[] = [];
+            if (view?.broken) {
+                values.push(msg("broken"));
+            } else if (view) {
+                if (view.amp !== null) values.push(this.milliamp(view.amp));
+                if (view.volt !== null && part.type !== "button") values.push(this.volt(Math.abs(view.volt)));
+            }
+            const held = !!this.live?.inputs[part.id]?.pressed;
             return html`
                 <span class="name">${t(description.label)}</span>
+                ${measured(values)}
+                ${this.live && part.type === "button"
+                    ? html`<button class="action" id="bb_hold" aria-pressed=${held ? "true" : "false"} @click=${() => this.setInputs(part.id, held ? {} : { pressed: true })}>
+                          <span class="icon" aria-hidden="true">${held ? "radio_button_checked" : "radio_button_unchecked"}</span>${msg("Hold down")}
+                      </button>`
+                    : nothing}
                 ${description.properties.map(field)}
                 ${description.placement.kind === "footprint"
                     ? html`<button class="action" id="bb_turn" @click=${() => this.apply(turn(this.editing))}><span class="icon" aria-hidden="true">rotate_90_degrees_cw</span>${msg("Turn")}</button>`
@@ -569,8 +720,12 @@ export class BreadboardEditor extends LitElement {
         }
         const { circuit, selected } = this.editing;
         const items = [...circuit.parts, ...circuit.wires];
+        const problems = this.live?.problems ?? [];
         return html`
             <div class="list" id="bb_list" role="region" aria-label=${msg("Parts and wires")}>
+                ${problems.length > 0
+                    ? html`<ul class="problems" id="bb_problem_list">${problems.map((problem) => html`<li><span class="icon" aria-hidden="true">warning</span>${this.problemText(problem)}</li>`)}</ul>`
+                    : nothing}
                 ${items.length === 0
                     ? html`<p>${msg("The breadboard is empty. Choose a part or the wire above, then a hole.")}</p>`
                     : html`
@@ -625,8 +780,13 @@ export class BreadboardEditor extends LitElement {
                 ${this.renderList()}
                 <div class="foot">
                     <button class="action" id="bb_list_button" aria-expanded=${this.listOpen ? "true" : "false"} aria-controls="bb_list" @click=${() => (this.listOpen = !this.listOpen)}>
-                        <span class="icon" aria-hidden="true">${this.listOpen ? "expand_more" : "list"}</span>${msg(str`Parts and wires: ${circuit.parts.length + circuit.wires.length}`)}
+                        <span class="icon" aria-hidden="true">${this.listOpen ? "expand_more" : "list"}</span><span class="wide">${msg(str`Parts and wires: ${circuit.parts.length + circuit.wires.length}`)}</span><span class="narrow" aria-hidden="true">${circuit.parts.length + circuit.wires.length}</span>
                     </button>
+                    ${this.live && this.live.problems.length > 0
+                        ? html`<button class="action warn" id="bb_problems" @click=${() => (this.listOpen = true)}>
+                              <span class="icon" aria-hidden="true">warning</span><span class="wide">${msg(str`Problems: ${this.live.problems.length}`)}</span><span class="narrow" aria-hidden="true">${this.live.problems.length}</span>
+                          </button>`
+                        : nothing}
                     <span class="spacer"></span>
                     <button class="tool plain" id="bb_undo" title=${msg("Undo")} aria-label=${msg("Undo")} ?disabled=${past.length === 0} @click=${() => this.apply(undo(this.editing))}>
                         <span class="icon" aria-hidden="true">undo</span>
@@ -788,6 +948,51 @@ export class BreadboardEditor extends LitElement {
         }
         .name {
             font-weight: 600;
+        }
+        .measured {
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--dwengo-surface-alt, #f4f6f1);
+            font-variant-numeric: tabular-nums;
+        }
+        /* In a narrow pane the buttons of the foot show their number only; the full text stays their name. */
+        .narrow {
+            display: none;
+        }
+        @container (max-width: 520px) {
+            .foot .wide {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+                white-space: nowrap;
+            }
+            .foot .narrow {
+                display: inline;
+            }
+        }
+        .action.warn {
+            border-color: #8a5a00;
+            background: #fff4d6;
+            color: #5c3c00;
+        }
+        .problems {
+            margin: 0 0 var(--dwengo-space-s, 8px);
+            padding: 0;
+            list-style: none;
+        }
+        .problems li {
+            display: flex;
+            gap: 6px;
+            align-items: flex-start;
+            padding: 4px 6px;
+            border-radius: 4px;
+            background: #fff4d6;
+            color: #3d2800;
+        }
+        .problems li + li {
+            margin-top: 4px;
         }
         .field {
             display: inline-flex;

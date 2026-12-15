@@ -159,6 +159,35 @@
             </block>    
         </value>
     </block>
+    <block type="dwenguino_digital_write">
+        <value name="PIN">
+            <block type="dwenguino_pins">
+                <field name="PIN">D13</field>
+            </block>
+        </value>
+        <value name="NUM">
+            <block type="dwenguino_highlow"></block>
+        </value>
+    </block>
+    <block type="dwenguino_analog_write">
+        <value name="PIN">
+            <block type="dwenguino_pins">
+                <field name="PIN">D11</field>
+            </block>
+        </value>
+        <value name="VAL">
+            <block type="math_number">
+                <field name="NUM">128</field>
+            </block>
+        </value>
+    </block>
+    <block type="dwenguino_analog_read">
+        <value name="PIN">
+            <block type="dwenguino_pins">
+                <field name="PIN">A0</field>
+            </block>
+        </value>
+    </block>
     <block type="sonar_sensor">
         <value name="trig">
             <block type="dwenguino_pins" id="72">
