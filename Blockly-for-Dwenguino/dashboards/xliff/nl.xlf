@@ -3846,13 +3846,109 @@ Je probeert buiten het papier te tekenen</source>
   <source>broken</source>
   <target>stuk</target>
 </trans-unit>
-<trans-unit id="s7ea84a03564b37d4">
-  <source>Hold down</source>
-  <target>Ingedrukt houden</target>
-</trans-unit>
 <trans-unit id="se9bca023e3816913">
   <source>Problems: <x id="0" equiv-text="${this.live.problems.length}"/></source>
   <target>Problemen: <x id="0" equiv-text="${this.live.problems.length}"/></target>
+</trans-unit>
+<trans-unit id="s7bac08c2ab9af35b">
+  <source><x id="0" equiv-text="${name}"/> has no supply and does nothing: connect its + pin to + and its − pin to −.</source>
+  <target><x id="0" equiv-text="${name}"/> heeft geen voeding en doet niets: verbind de + pin met + en de − pin met −.</target>
+</trans-unit>
+<trans-unit id="breadboard.part_servo">
+  <source>Servo</source>
+  <target>Servo</target>
+</trans-unit>
+<trans-unit id="breadboard.part_sonar">
+  <source>Sonar sensor</source>
+  <target>Sonarsensor</target>
+</trans-unit>
+<trans-unit id="breadboard.part_buzzer">
+  <source>Buzzer</source>
+  <target>Zoemer</target>
+</trans-unit>
+<trans-unit id="breadboard.part_light_sensor">
+  <source>Light sensor</source>
+  <target>Lichtsensor</target>
+</trans-unit>
+<trans-unit id="breadboard.part_rgb_led">
+  <source>RGB LED</source>
+  <target>RGB-led</target>
+</trans-unit>
+<trans-unit id="breadboard.part_sound_sensor">
+  <source>Sound sensor</source>
+  <target>Geluidssensor</target>
+</trans-unit>
+<trans-unit id="breadboard.part_touch_sensor">
+  <source>Touch sensor</source>
+  <target>Aanraaksensor</target>
+</trans-unit>
+<trans-unit id="breadboard.part_pir_sensor">
+  <source>Motion sensor</source>
+  <target>Bewegingssensor</target>
+</trans-unit>
+<trans-unit id="breadboard.terminal_minus">
+  <source>− pin</source>
+  <target>− pin</target>
+</trans-unit>
+<trans-unit id="breadboard.terminal_plus">
+  <source>+ pin</source>
+  <target>+ pin</target>
+</trans-unit>
+<trans-unit id="breadboard.terminal_signal">
+  <source>signal pin</source>
+  <target>signaalpin</target>
+</trans-unit>
+<trans-unit id="breadboard.terminal_trig">
+  <source>trigger pin</source>
+  <target>triggerpin</target>
+</trans-unit>
+<trans-unit id="breadboard.terminal_echo">
+  <source>echo pin</source>
+  <target>echopin</target>
+</trans-unit>
+<trans-unit id="breadboard.terminal_out">
+  <source>output pin</source>
+  <target>uitgangspin</target>
+</trans-unit>
+<trans-unit id="breadboard.terminal_red">
+  <source>red leg</source>
+  <target>rood pootje</target>
+</trans-unit>
+<trans-unit id="breadboard.terminal_common">
+  <source>common leg (−)</source>
+  <target>gemeenschappelijk pootje (−)</target>
+</trans-unit>
+<trans-unit id="breadboard.terminal_green">
+  <source>green leg</source>
+  <target>groen pootje</target>
+</trans-unit>
+<trans-unit id="breadboard.terminal_blue">
+  <source>blue leg</source>
+  <target>blauw pootje</target>
+</trans-unit>
+<trans-unit id="breadboard.property_distance">
+  <source>Distance</source>
+  <target>Afstand</target>
+</trans-unit>
+<trans-unit id="breadboard.property_light">
+  <source>Light</source>
+  <target>Licht</target>
+</trans-unit>
+<trans-unit id="breadboard.hold_button">
+  <source>Hold down</source>
+  <target>Ingedrukt houden</target>
+</trans-unit>
+<trans-unit id="breadboard.hold_sound">
+  <source>Make sound</source>
+  <target>Geluid maken</target>
+</trans-unit>
+<trans-unit id="breadboard.hold_touch">
+  <source>Touch</source>
+  <target>Aanraken</target>
+</trans-unit>
+<trans-unit id="breadboard.hold_motion">
+  <source>Move in front of it</source>
+  <target>Ervoor bewegen</target>
 </trans-unit>
 </body>
 </file>

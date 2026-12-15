@@ -333,6 +333,12 @@ class BoardState {
         return pin && pin.out && (pin.out.kind === "level" || pin.out.kind === "pwm") ? pin.shown : null;
     }
 
+    /** The signal the program put on the pin last; null when it wrote nothing to it. */
+    outputSignal(name: unknown): Signal | null {
+        const pin = this.pin(name);
+        return pin && pin.out ? { ...pin.out } : null;
+    }
+
     /** @returns true when the program used the pin for this in this run */
     isUsedAs(name: unknown, use: PinUse): boolean {
         const id = this.pinOf(name);
@@ -553,6 +559,11 @@ class BoardState {
         if (echo !== null) {
             this.sonars.set(echo, dist);
         }
+    }
+
+    /** No sonar part is connected to any pin any more. */
+    clearSonarDistances(): void {
+        this.sonars.clear();
     }
 
     /**

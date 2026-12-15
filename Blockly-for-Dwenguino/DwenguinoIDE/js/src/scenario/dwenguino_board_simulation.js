@@ -49,6 +49,8 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
     soundingFrequency = 0;
     /** The frequency the board asked for at the last update. */
     boardFrequency = 0;
+    /** The frequency of a buzzer that is not the board's own (one on the breadboard); it sounds when the board's is silent. */
+    extraFrequency = 0;
     /** Watches the size of the pane the picture is in; null when the picture is not shown. */
     resizeObserver = null;
     /** The board button a key holds down; null for none. */
@@ -125,6 +127,10 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         element.style.backgroundColor = on
             ? "rgb(" + rgb.map((share) => Math.round(255 * seen(share))).join(", ") + ")"
             : "";
+    }
+
+    setExtraFrequency(frequency){
+        this.extraFrequency = Number(frequency) || 0;
     }
 
     setShowsSonar(showsSonar){
@@ -497,7 +503,7 @@ class DwenguinoBoardSimulation extends DwenguinoSimulationScenario{
         const parts = this.definition.parts;
 
         // Play audio on the buzzer
-        this.updateSound(parts.buzzer ? board.getTonePlaying() : 0);
+        this.updateSound((parts.buzzer && board.getTonePlaying()) || this.extraFrequency);
 
         // Update the button view
         for (let i = 0 ; i < 5 ; i++){

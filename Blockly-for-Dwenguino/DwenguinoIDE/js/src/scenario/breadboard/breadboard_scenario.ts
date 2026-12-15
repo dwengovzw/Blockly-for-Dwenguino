@@ -70,6 +70,9 @@ class BreadboardScenario implements Scenario {
     constructor(logger: unknown, name: string) {
         this.name = name;
         this.picture = new DwenguinoBoardSimulation(logger);
+        // The only sonars here are the ones on the breadboard.
+        this.picture.setShowsSonar(false);
+        this.picture.setUseSonarSlider(false);
     }
 
     /** The circuit as it is now. */
@@ -145,17 +148,25 @@ class BreadboardScenario implements Scenario {
             return;
         }
         if (this.runState === "stopped") {
+            this.picture.setExtraFrequency(0);
             this.unfeed(board, new Set());
             this.show(null);
             return;
         }
         const duties: Record<string, number> = {};
+        const signals: Record<string, { kind: "servo" | "tone"; value: number }> = {};
         const read = new Set<string>();
         const pins = SHIELD_PINS.filter((pin) => board.pinOf(pin) !== null);
         for (const pin of pins) {
             const duty = board.outputDuty(pin);
+            const signal = board.outputSignal(pin);
             if (duty !== null) {
                 duties[pin] = duty;
+            } else if (signal && (signal.kind === "tone" || signal.kind === "servo")) {
+                // A tone is high half of the time; the pulses for a servo are short: the pin counts as low.
+                const value = Number(signal.value) || 0;
+                signals[pin] = { kind: signal.kind, value };
+                duties[pin] = signal.kind === "tone" && value > 0 ? 0.5 : 0;
             }
             if (board.isUsedAs(pin, "input")) {
                 read.add(pin);
@@ -165,8 +176,18 @@ class BreadboardScenario implements Scenario {
         const buttonPins = new Set(Object.values(board.definition.parts.buttons || {}).map((name) => board.pinOf(name)));
         const pullups = pins.filter((pin) => !(pin in duties) && buttonPins.has(board.pinOf(pin)));
 
-        const result = this.solver.solve(this.circuit, { board: board.boardKey, duties, pullups, read, inputs: this.inputs, broken: this.broken });
+        const result = this.solver.solve(this.circuit, { board: board.boardKey, duties, pullups, read, signals, inputs: this.inputs, broken: this.broken });
         this.broken = result.broken;
+
+        // The sonars on the breadboard are the only ones: the program reads their distance on their pins.
+        board.setScenarioSonarDistance(null);
+        board.clearSonarDistances();
+        for (const sonar of result.sonars) {
+            board.setSonarDistance(sonar.trig, sonar.echo, sonar.distance);
+        }
+        // A buzzer on the breadboard sounds through the board's sound, when the board's own buzzer is silent.
+        const sounding = this.circuit.parts.find((part) => part.type === "buzzer" && (result.view.parts[part.id]?.signal ?? 0) > 0);
+        this.picture.setExtraFrequency(sounding ? result.view.parts[sounding.id].signal : 0);
 
         // What the program reads: the voltage of the circuit, on the pins the circuit reaches.
         const feeding = new Set<string>();

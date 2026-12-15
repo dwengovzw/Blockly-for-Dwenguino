@@ -15,6 +15,8 @@ export type LiveProblem =
     /** The program reads this pin, and nothing decides its voltage. */
     | { kind: "looseInput"; pin: string }
     | { kind: "pinVoltage"; pin: string; volt: number; maxVolt: number }
+    /** A module that is connected to a pin of the board has no supply. */
+    | { kind: "noSupply"; part: string }
     | { kind: "unsolved" };
 
 export interface PartView {
@@ -24,6 +26,10 @@ export interface PartView {
     volt: number | null;
     /** How bright it is, from 0 to 1; 0 for a part that gives no light. */
     light: number;
+    /** How bright each of its elements is, in the order of the part's `electrical()`. */
+    lights: number[];
+    /** The program's signal the part acts on (a servo's angle, a buzzer's frequency); null when it has none or cannot act. */
+    signal: number | null;
     broken: boolean;
 }
 

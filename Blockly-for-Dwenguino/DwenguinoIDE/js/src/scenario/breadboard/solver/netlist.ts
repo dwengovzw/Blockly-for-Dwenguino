@@ -28,7 +28,18 @@ export interface NetDiode {
     maxAmp: number;
 }
 
-export type NetElement = NetResistor | NetDiode;
+/** A voltage that a part puts on `a`, measured from `b`, through a resistance. */
+export interface NetSource {
+    kind: "source";
+    part: string;
+    index: number;
+    a: number;
+    b: number;
+    volt: number;
+    ohm: number;
+}
+
+export type NetElement = NetResistor | NetDiode | NetSource;
 
 export interface Netlist {
     /** The nets of the shield (expansion_board.ts) that each node is made of. */
@@ -53,9 +64,9 @@ const ALL_NETS: string[] = [...new Set(SOCKETS.map((each) => netOfSocket(each.id
 /**
  * The nodes and elements of a circuit. `inputs` is what the user does to the parts now, by
  * part id (a button held down). A part of an unknown type, or in a socket that does not
- * exist, is left out.
+ * exist, is left out. `supplies` is the supply voltage of each module, by part id.
  */
-export function makeNetlist(circuit: Circuit, inputs: Record<string, PartInputs> = {}): Netlist {
+export function makeNetlist(circuit: Circuit, inputs: Record<string, PartInputs> = {}, supplies: Record<string, number> = {}): Netlist {
     const parent = new Map<string, string>(ALL_NETS.map((net) => [net, net]));
     const find = (net: string): string => {
         let root = net;
@@ -86,7 +97,7 @@ export function makeNetlist(circuit: Circuit, inputs: Record<string, PartInputs>
             continue;
         }
         nets.forEach((net) => touched.add(net as string));
-        const elements = description.electrical(part.props, inputs[part.id] ?? {});
+        const elements = description.electrical(part.props, inputs[part.id] ?? {}, supplies[part.id] ?? 0);
         elementCount.set(part.id, elements.length);
         elements.forEach((element, index) => {
             if (element.kind === "link") {

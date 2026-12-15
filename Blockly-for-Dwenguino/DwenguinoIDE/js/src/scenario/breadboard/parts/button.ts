@@ -16,6 +16,7 @@ const button: PartDescription = {
     ],
     placement: { kind: "footprint", offsets: [[0, 0], [3, 0], [0, 2], [3, 2]], rotations: [0, 1] },
     properties: [],
+    hold: { label: "breadboard.hold_button" },
     /** `pressed`: the button is held down. */
     electrical(_properties, inputs) {
         const sides: ElectricalElement[] = [{ kind: "link", a: 0, b: 1 }, { kind: "link", a: 2, b: 3 }];

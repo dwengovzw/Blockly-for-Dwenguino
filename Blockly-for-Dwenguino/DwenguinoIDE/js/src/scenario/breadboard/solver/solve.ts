@@ -148,9 +148,10 @@ function unsolved(netlist: Netlist, problems: CircuitProblem[]): Solution {
 /**
  * Solves a circuit on a board.
  * @param inputs what the user does to the parts now, by part id: `{ p3: { pressed: true } }`
+ * @param supplies the supply voltage of each module, by part id; a module without one gives no output
  */
-export function solveCircuit(circuit: Circuit, board: BoardConditions, inputs: Record<string, PartInputs> = {}): Solution {
-    const netlist = makeNetlist(circuit, inputs);
+export function solveCircuit(circuit: Circuit, board: BoardConditions, inputs: Record<string, PartInputs> = {}, supplies: Record<string, number> = {}): Solution {
+    const netlist = makeNetlist(circuit, inputs, supplies);
     const nodeCount = netlist.nodes.length;
 
     // The nodes of a known voltage: ground and the supply sockets.
@@ -244,6 +245,11 @@ export function solveCircuit(circuit: Circuit, board: BoardConditions, inputs: R
     for (const element of netlist.elements) {
         if (element.kind === "resistor") {
             conduct(baseMatrix, baseRight, placeOf(element.a), placeOf(element.b), 1 / Math.max(element.ohm, 1e-3));
+        } else if (element.kind === "source") {
+            // A voltage behind a resistance is a conductance with a current beside it.
+            const conductance = 1 / Math.max(element.ohm, 1e-3);
+            conduct(baseMatrix, baseRight, placeOf(element.a), placeOf(element.b), conductance);
+            flow(baseRight, placeOf(element.b), placeOf(element.a), element.volt * conductance);
         }
     }
     for (const diode of diodes) {
@@ -296,6 +302,9 @@ export function solveCircuit(circuit: Circuit, board: BoardConditions, inputs: R
         let amp: number;
         if (element.kind === "resistor") {
             amp = (nodeVolt(element.a) - nodeVolt(element.b)) / Math.max(element.ohm, 1e-3);
+            joined.push([element.a, element.b]);
+        } else if (element.kind === "source") {
+            amp = (nodeVolt(element.a) - nodeVolt(element.b) - element.volt) / Math.max(element.ohm, 1e-3);
             joined.push([element.a, element.b]);
         } else {
             const diode = diodes.find((each) => each.element === element) as Diode;
