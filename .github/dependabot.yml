@@ -52,6 +52,7 @@ updates:
           - "mongodb-memory-server"
           - "supertest"
           - "puppeteer"
+          - "axe-core"
           - "jsdoc"
         # Its helpers end up in the bundles.
         exclude-patterns:

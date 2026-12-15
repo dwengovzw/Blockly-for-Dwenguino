@@ -3,6 +3,9 @@ import SpyrographGraphicsLib from "./spyrograph_graphics_lib.js"
 import Point from "../../graphics_lib/point.js";
 import DwenguinoBoardSimulation from "../dwenguino_board_simulation.js"
 
+/** Height / width of the room the drawing needs: the arms reach about as high as the base is wide. */
+const FIELD_SHAPE = 1.05;
+
 class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
     startScale = 400;
     currentScale = 400;
@@ -54,7 +57,6 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         //this.initSimulationState(null);
         this.graphicsLib = new SpyrographGraphicsLib();
         this.dwenguinoBoardSimulation = new DwenguinoBoardSimulation(logger);
-        this.dwenguinoBoardSimulation.setBoardDisplayWidthWidth("100%");
     }
 
     /**
@@ -82,37 +84,26 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         this.canvases = [];
         this.contexts = [];
 
-        this.initDrawingEnvironment(containerId);       // Setup drawing canvases
+        // The field with the drawing above, the board under it.
+        const panes = this.makeFieldAndBoard(containerId);
+        this.initDrawingEnvironment(panes.field.id);    // Setup drawing canvases
         this.loadPreviousImageIfExists();               // Check if an image was saved before and load it
         this.createControlsMenu();                      // Create the controls for scaling segments and changing color
         this.convertToDisplayAndRender(false);                                  // Render the initial drawing
 
-        this.container = $(`#${containerId}`);
-        let boardContainerId = "boardContainer";
-
-        let boardContainer = $("<div>").attr("id", boardContainerId).css({"position": "absolute", "width": "40%", "right": "10px", "top": "10px"});
-        this.container.append(boardContainer);
-        
         // init board simulation
-        this.dwenguinoBoardSimulation.setBoardDisplayWidthWidth("100%");
-        this.dwenguinoBoardSimulation.setComponentsTopOffset("60%");
-        this.dwenguinoBoardSimulation.setComponentsRightPosition("55px");
-        
-        this.dwenguinoBoardSimulation.initSimulationDisplay(boardContainerId);
-        $("#sim_board").addClass("sim_board_column_placement");
+        this.dwenguinoBoardSimulation.initSimulationDisplay(panes.board.id);
 
-        // Render on resize of container. The container outlives the scenario: the observer goes
-        // when the user leaves it (destroy).
+        // Render on resize of the field. The observer goes when the user leaves the scenario (destroy).
         this.stopObservingResize();
         this.resizeObserver = new ResizeObserver(() => {
             for (let i = 0 ; i < this.canvases.length ; ++i){
-                this.canvases[i].width = this.container.width();
-                this.canvases[i].height = this.container.height();
+                this.sizeCanvas(this.canvases[i]);
             }
             this.loadPreviousImageIfExists(); 
             this.convertToDisplayAndRender(false);
         });
-        this.resizeObserver.observe(document.querySelector(`#${containerId}`));
+        this.resizeObserver.observe(panes.field);
     }
 
     stopObservingResize(){
@@ -126,6 +117,7 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
     destroy(){
         super.destroy();
         this.stopObservingResize();
+        this.dwenguinoBoardSimulation.destroy();
     }
 
     initDrawingEnvironment(containerId){
@@ -152,29 +144,37 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
     setupCanvas(id, container){
         let canvas = $("<canvas>").attr("id", id).css({"position": "absolute", "left": "10px", "top": 0})[0];
         let context = canvas.getContext("2d");
-        canvas.width = container.width();
-        canvas.height = container.height();
+        this.sizeCanvas(canvas);
         this.canvases.push(canvas);
         this.contexts.push(context);
         this.container.append(canvas);
     }
 
+    /**
+     * Gives a canvas the size of the field. The drawing is scaled to the width of its canvas
+     * and is about as high as it is wide: in a field that is lower than that, the canvas is
+     * narrower than the field and stands in its middle, so that the whole drawing is in view.
+     */
+    sizeCanvas(canvas){
+        const width = this.container.width();
+        const height = this.container.height();
+        const drawingWidth = Math.max(1, Math.min(width, Math.round(height / FIELD_SHAPE)));
+        canvas.width = drawingWidth;
+        canvas.height = height;
+        canvas.style.left = Math.max(0, Math.round((width - drawingWidth) / 2)) + "px";
+    }
+
     createControlsMenu(){
-        // Create slider for the different arm segments
-        let controlscontainer = $("<span>").css({"position": "absolute", 
-                                                "right": 0,
-                                                "bottom": 0, 
-                                                "width": "15%", 
-                                                "text-align": "center", 
-                                                "margin-right": "20px",
-                                                "margin-bottom": "20px"
-                                            });
+        // The colour and the two buttons, in a corner of the field: as wide as their texts
+        // (css/style.css), so that the texts fit at every size of the field.
+        let controlscontainer = $("<div>").addClass("sim_spyrograph_controls");
 
         // Create segment sliders
         //this.createSlidersForSegments(controlscontainer);
 
         // Create color picker
-        let colorpicker = $("<input>").attr("type", "color").attr("id", "spyrograph_color").attr("value", this.currentColor);
+        let colorpicker = $("<input>").attr("type", "color").attr("id", "spyrograph_color").attr("value", this.currentColor)
+            .attr("aria-label", DwengoUI.t('simulator.lineColour')).attr("title", DwengoUI.t('simulator.lineColour'));
         let self = this;
         colorpicker.on("change", function(event){
             self.currentColor = $(this).val();
@@ -184,7 +184,7 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         controlscontainer.append(colorpicker);
 
         //Create clear button
-        let clearbutton = $("<button>").attr("value", "Clear").html(DwengoUI.t('clear')).css({"width": "90%", "margin-top": "5px"});
+        let clearbutton = $("<button>").attr("type", "button").attr("value", "Clear").text(DwengoUI.t('clear'));
         clearbutton.on("click", (evt) => {
             // Clear drawing canvas
             this.contexts[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].clearRect(
@@ -197,7 +197,7 @@ class DwenguinoSimulationScenarioSpyrograph extends DwenguinoSimulationScenario{
         controlscontainer.append(clearbutton);
 
         //Create save button
-        let saveButton = $("<button>").attr("value", "Save").html(DwengoUI.t('save')).css({"width": "90%", "margin-top": "5px"});
+        let saveButton = $("<button>").attr("type", "button").attr("value", "Save").text(DwengoUI.t('save'));
         saveButton.on("click", (evt) => {
             // Clear drawing canvas
             var img = this.canvases[this.canvasNames.SPYROGRAPH_DRAWING_CANVAS].toDataURL('image/png');

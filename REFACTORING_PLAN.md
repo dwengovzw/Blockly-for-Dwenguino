@@ -32,7 +32,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | Jan–Mar 2027 | A10 backend (A10.1–A10.4 first) | — | — |
 | Spring–Summer 2027 | A7 Blockly v12 | — | Shut down the old server |
 | Dec 2026–Jan 2027 | A11 projects and saving | — | — |
-| From Dec 2026 | A12 simulator: A12.1 to A12.4 ✅ done (14 December), then the rest of the core (A12.5–A12.6), the breadboard (A12.7–A12.9), the social robot (A12.10) and the gripper (A12.11) | — | — |
+| From Dec 2026 | A12 simulator: A12.1 to A12.5 ✅ done (15 December), then the rest of the core (A12.6), the breadboard (A12.7–A12.9), the social robot (A12.10) and the gripper (A12.11) | — | — |
 | Later, opportunistic | A8 UI refresh; A9 textual editor | — | — |
 
 > ⚠️ The one exception to "application first": **Window 1 (backups) should be scheduled as soon as possible.**
@@ -54,7 +54,7 @@ Effort estimates assume an agent does most of the typing and you review: **S** �
 | A9 Textual editor | Audited 11 December. A9.1 (a script injection through file names) ✅ done, on `develop` and `unified` (cherry-picked, commit `c823246b`); not yet deployed to production. A9.2 (Monaco upgraded and loaded only for the code view) ✅ done, on `develop`. A9.3 (one editor that follows its pane) ✅ done, on `develop`. A9.4 (the code view in Lit + Vaadin) ✅ done, on `develop`. A9.5 (IntelliSense from a board catalog) ✅ done, on `develop`. A9.6 (compile errors in the editor) ✅ done, on `develop`. A9.7 (Monaco's own texts in the IDE language) ✅ done, on `develop`. |
 | A10 Backend | Analysed 12 December. A10.1 (settings) ✅ done, on `develop`. A10.2 (dead code) ✅ done, on `develop`. A10.4 (seed data) ✅ done, on `develop`. The request size limit (part of A10.6) was fixed separately the same day. A10.3 decided: keep class groups, assignments and portfolios; their access checks are finished, on `develop`, behind `CLASSROOM_FEATURES`. A10.5 (one way to handle a request) ✅ done, on `develop`. A10.6 (request bodies) ✅ done, on `develop`. A10.7 (one OAuth flow) ✅ done in code, on `develop`; logging in with all three providers still has to be tried on staging. A10.8 (event names) ✅ one list, on `develop`; whether logs carry the user is still the research team's decision, until then they stay anonymous. A10.9 (type checker) ✅ `noImplicitAny` on, on `develop`; `strict` is a later step. A10.10 (Express 5) ✅ done, on `develop`. A10.11 (server packages only in the image) ✅ done, on `develop`. The test logins on the dev site were fixed separately the same day (they follow `/oauth/platforms`). |
 | A11 Projects and saving | Audited 13 December. A11.1 (save bugs that need no design choice) ✅ done, on `develop`. A11.2 (the project's name, status and menu in the header) ✅ done, on `develop`. A11.3 (one draft per window, kept 30 days) ✅ done, on `develop`. A11.4 (two windows on one project cannot overwrite each other unnoticed) ✅ done, on `develop`. A11.5 (scenario settings saved, the project as one file) ✅ done, on `develop`. **A11 is complete.** |
-| A12 Simulator | Audited 14 December; the design decisions are taken (engine, time, boards, scenarios, breadboard, parts, gripper, order). A12.1 (the bugs that need no design choice) ✅ done, on `develop`; not yet on `unified`. The robot design that a page reload emptied no longer keeps `develop` from going to `unified`. A12.2 (the new runner, JS-Interpreter in place of `debugjs`, and the CSP without `'unsafe-eval'`) ✅ done, on `develop`. A12.3 (the board model: one pin table, the selected board simulated and drawn, notes) ✅ done, on `develop`. A12.4 (scenarios as modules: a registry, a scenario's code loaded when it is chosen, the plain board, the scenario document in the saved project) ✅ done, on `develop`. A12.5 and later not started. |
+| A12 Simulator | Audited 14 December; the design decisions are taken (engine, time, boards, scenarios, breadboard, parts, gripper, order). A12.1 (the bugs that need no design choice) ✅ done, on `develop`; not yet on `unified`. The robot design that a page reload emptied no longer keeps `develop` from going to `unified`. A12.2 (the new runner, JS-Interpreter in place of `debugjs`, and the CSP without `'unsafe-eval'`) ✅ done, on `develop`. A12.3 (the board model: one pin table, the selected board simulated and drawn, notes) ✅ done, on `develop`. A12.4 (scenarios as modules: a registry, a scenario's code loaded when it is chosen, the plain board, the scenario document in the saved project) ✅ done, on `develop`. A12.5 (the simulator's UI: a controls bar and a scenario picker in Lit, the board picture that fills its pane and works by keyboard, an accessibility scan in the smoke test) ✅ done, on `develop`. A12.6 and later not started. |
 | B1 | ✅ Done, on `develop`: `.github/workflows/ci.yml`. The first run on GitHub (13 December) passed in under 2 minutes. Not yet on `unified`. Jenkins is unchanged (see "Jenkins and GitHub Actions side by side" in Part B). |
 | B2 | ✅ Done, on `develop`: `.github/workflows/image.yml`. The first run on GitHub (13 December) built the image, passed the smoke test with compiling and pushed `ghcr.io/dwengovzw/blockly:develop` (private) in 7 minutes. Not yet on `unified`, so no `:prod` image and no weekly rebuild yet. Open: a rule for removing old `:sha-` tags; and the layer cache: the first build with a changed `package-lock.json` (14 December) reused no layer at all, also not the unchanged system and toolchain layers (build 4 minutes instead of seconds, and the server downloads the whole image again). |
 | B3 | ✅ Active since 14 December: `.github/dependabot.yml` is on `unified` (GitHub reads it only there) and on `develop`; the job in `ci.yml` merges the tooling updates. **The first round:** the tooling update (#254, 11 packages, only the lock file) passed CI, was merged by the job, and the job started the image build; the staging site ran it 10 minutes after the merge. The other updates were left open for review, as intended: the browser group, the server group and three major updates (one of them fails at `npm ci`). |
@@ -1221,6 +1221,17 @@ riding robot (with and without wall) and the spirograph need the two motors, whi
   JSON within a size limit; a scenario checks its own content. No scenario writes one before the breadboard
   (A12.7). The social robot's design stays in `socialRobotXml` until A12.10.
 
+**Decided for A12.5 (15 December)**, from a mock-up of the options.
+- **The controls bar shows only the buttons that can be used**, each with its word: stopped, Start and Step;
+  running, Stop and Pause; paused, Start, Step and Stop. The state is in words next to them, and errors and
+  notes are in a strip under the bar.
+- **The scenario picker is a button that opens a list.** The button shows the chosen scenario with its icon and
+  name; the list has a name for every scenario, and the reason under one that does not fit the board.
+- **In a scenario with a field** (the riding robot, the spirograph) the pane is split: the field above, the
+  board under it, as large as its part of the pane allows. Nothing lies over the field.
+- **No notice at the blocks while a program runs.** The text over the list of block categories goes. The bar
+  says that a program runs, and when a change of the blocks stops the run, the message under the bar says why.
+
 **Tasks**
 
 | # | Task | Where | Done when |
@@ -1445,6 +1456,76 @@ riding robot (with and without wall) and the spirograph need the two motors, whi
 >   of A12.3 (one changed: the riding robot can no longer be chosen with the Halberd) and the 10 of the social
 >   robot.
 
+> **A12.5 done** (on `develop`).
+> - **The controls bar** is a Lit part, `dwengo-sim-controls` (`dashboards/js/src/components/ide/sim_controls.ts`;
+>   what it shows in each state is in `sim_controls_model.ts`, tested without a browser). Real buttons with their
+>   words; only the ones that can be used; the state in words with a coloured dot, announced to a screen reader;
+>   the speed as a list; an error in a red strip under the bar (an alert) and notes in a yellow one (a status).
+>   `simulation_controls_controller.js` fills the bar and acts on its events (from 686 to 482 lines).
+> - **The scenario picker** (`scenario_picker.ts`) is a button with the icon and the name of the chosen scenario
+>   that opens a list with every name. With the keyboard: Enter or an arrow opens it, the arrows, Home and End
+>   move, Enter chooses, Escape and Tab close it. A scenario that does not fit the board is grey with the
+>   reason under its name; choosing it changes nothing and shows the reason under the bar.
+> - **The board picture** (`scenario/dwenguino_board_simulation.js`) fills its pane, up to 520 px wide: on a
+>   desktop it was 251 px with buttons of 15 px and is 520 px with buttons of 42 px; on a phone of 390 px it
+>   was 105 px with buttons of 10 px and is 370 px with buttons of 30 px. Every part is placed in shares of
+>   the picture. The five buttons are buttons: Tab reaches them, Space or Enter holds one down as long as the
+>   key is down (while paused the key switches it, so that the keyboard is free for Step). Every LED, the LCD,
+>   the buttons and the sound button have a name for a screen reader, and an LED says whether it is on. The
+>   sonar is next to the picture or under it, whichever leaves the larger picture.
+> - **A scenario with a field** (riding robot, wall, spirograph) has the field above and the board under it
+>   (`makeFieldAndBoard` in the base class). Nothing lies over the field any more.
+> - **No notice at the blocks.** The text over the list of block categories is gone, with its message
+>   `simulator.alertDebug`. A change of the program stops the run, and the note under the bar says why.
+> - **The accessibility scan** is axe-core, a new development dependency (in Dependabot's `tooling` group). The
+>   smoke test scans the simulator pane stopped, running, with the list open and in a scenario with a field. The
+>   first scan found three kinds of controls without a name, now named: the sonar's slider and number, the
+>   spirograph's colour, and the counters of the social robot's parts.
+> - **Findings:** 22, 23 and 24 are closed. Of 25: the riding robot uses its pane and nothing is cut off; the
+>   conveyor (A12.6 decides on it) and the social robot's stage (A12.10) are as they were.
+> - **Choices made while building** (not asked before; easy to change):
+>   - The first button of a paused run keeps the word "Start"; it goes on with the run.
+>   - The bar keeps its size in every state: the buttons and the state word of the other states take their room
+>     without being shown. So nothing moves under the pointer when the state changes.
+>   - A double click on Start does not land on Stop, which takes Start's place: the second click is ignored.
+>   - After a state change the keyboard focus stays in the bar: on the same button when it is still there,
+>     else on Pause during a run and on Start otherwise, never on Stop.
+>   - In a bar narrower than 640 px the state is the coloured dot alone, with the word as its title and for a
+>     screen reader. The speed has no visible label (it has one for a screen reader). A bar of 636 px is one
+>     row; one of 546 px, and the bar on a phone, are two. A name that does not fit the picker is cut off: of
+>     the six only "Bewegende robot met muur", seen in bars of 636, 679 and 696 px (a window of 1280 to
+>     1400 px); the whole name is in the list and in the button's title.
+>   - With only the usable buttons there is no Stop after a run has ended, so an error message stays until the
+>     next run or another scenario.
+>   - The board picture stays in the older code (jQuery, the page's own elements, the same ids and classes), with
+>     an observer of its pane's size that is freed when the scenario is left. The conveyor's board has no sonar.
+>   - The spirograph is drawn as large as its field allows, in the middle, and its base plate scales with it.
+>     Its colour and two buttons got a box that fits their texts (on a phone the texts ran over the edge).
+> - **Seen, not changed:**
+>   - On a phone the board's buttons are 26 to 30 px, under the 44 px that a finger needs to hit easily. They are
+>     drawn where the real board has them; larger ones would overlap.
+>   - On a screen of 360 px the IDE's header is 387 px wide, so the page is shown a little smaller. This is
+>     older than A12.5; nothing of the simulator is wider than the screen.
+>   - The scanner cannot decide on the contrast of a note whose last line is a single word (it reports
+>     "partially overlaps"); nothing overlaps, and the contrast is 7.1 to 1.
+> - **Not in this step:** the riding robot's world in centimetres and the fate of the conveyor (A12.6), the
+>   social robot's own panes and menus (A12.10). The new texts are in Dutch and English only.
+> - **Checked:** 757 unit tests of the frontend (31 new: the buttons of each state, the focus after a state
+>   change and the keys of the list; the board picture's buttons by key, its names for a screen reader, its
+>   size in a wide, a narrow and a very large pane, its observer freed; the spirograph's base plate) and 341
+>   of the backend. The smoke test: 10, two new (start, step and a board button by keyboard alone; the scan
+>   with axe-core, also with the list open) and two moved to the new controls. In the browser, on the
+>   development and the production build: 136 new checks (the buttons and words of each state, a double click,
+>   every step of the keyboard route from the top of the page to the board's buttons, the picker by keyboard,
+>   greyed-out scenarios, the error and note strips, an edit during a run, the divider, the picture inside its
+>   pane in every scenario and for every board, phones of 390 and 360 px with a finger on a board button, the
+>   bar as high in every state and scenario, and 24 scans with axe-core: no violations), and again the 24 of
+>   A12.1 (23 before: an error message now stays until the next run), the 24 of A12.2, the 27 of A12.3,
+>   the 55 of A12.4 and
+>   the 10 of the social robot, read through the new controls. After 60 more scenario switches with a run each,
+>   the page holds as many listeners (47), timers (1), observers (25) and elements (623) as before them. The
+>   IDE bundle is 386,587 bytes (112,448 gzipped), from 390,086 (113,274).
+
 The breadboard (A12.7 to A12.9) is about half of the work of A12. A12.2 to A12.6 can go to production step by
 step; each of them leaves the simulator working.
 
@@ -1456,7 +1537,7 @@ options explained, and the answer is written under "Decided". Known so far:
 | A12.2 | Asked and answered: see "Decided for A12.2". |
 | A12.3 | Asked and answered: see "Decided for A12.3". |
 | A12.4 | Asked and answered: see "Decided for A12.4". |
-| A12.5 | The look of the controls bar and the scenario picker, from a mock-up. |
+| A12.5 | Asked and answered: see "Decided for A12.5". |
 | A12.6 | The conveyor's blocks also generate C++ for the real conveyor. Do they stay in a toolbox once the scenario is gone? Before the removal: a count of the saved projects that use the conveyor (a read-only query on production, with your approval). |
 | A12.7 | The first set of parts. A breadboard as in real life (holes, rows, rails), a schematic, or both. How a wire is drawn on a touch screen. |
 | A12.8 | The limits: the current an LED and a pin can take, for each board. |
@@ -1469,6 +1550,8 @@ options explained, and the answer is written under "Decided". Known so far:
   Dwenguino V3 and of the Halberd (2358 x 1887, as `img/board/dwenguino.png`), and a look at the list of parts.
 - A12.4: a look at the name of the plain board ("Board only", in Dutch "Alleen het bord") and at its icon
   (`img/scenarios/scenario_board.svg`): both are a first choice.
+- A12.5: a look at the new bar and the board on your own phone and with your own keyboard. The choices under
+  "Choices made while building" are a first version: say what you want different.
 - A12.11: a 3D model of the gripper with its joints (from the CAD files), and the definition of the gripper blocks.
 
 ## What we are deliberately **not** doing

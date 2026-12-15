@@ -11,7 +11,8 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, execSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,6 +26,32 @@ const BASE = process.env.SMOKE_URL ? process.env.SMOKE_URL.replace(/\/$/, "") : 
 let mongo, server, serverLog = "", browser, page, downloads;
 const problems = [];
 const ideScripts = []; // scripts the page loaded from DwenguinoIDE/js/dist/ (not Blockly's dist/blockly/)
+
+// The simulator's controls bar is <dwengo-sim-controls id="db_simulator_controls"> (A12.5): its
+// buttons and the scenario picker are in shadow roots, which ">>>" looks into.
+const BAR = "#db_simulator_controls";
+const runState = () => page.$eval(BAR, (bar) => bar.runState);
+/** The id of the element that has the keyboard focus, also inside a shadow root. */
+const focused = () => page.evaluate(() => {
+    let element = document.activeElement;
+    while (element && element.shadowRoot && element.shadowRoot.activeElement) element = element.shadowRoot.activeElement;
+    return element ? element.id : "";
+});
+async function chooseScenario(name) {
+    await page.click(`${BAR} >>> #sim_scenario_button`);
+    await page.click(`${BAR} >>> #sim_scenario_${name}`);
+}
+/** The accessibility rules (axe-core) that the simulator pane breaks, each with the elements. */
+async function simulatorViolations() {
+    if (!(await page.evaluate(() => typeof window.axe !== "undefined"))) {
+        await page.evaluate(readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8"));
+    }
+    return page.evaluate(async () => {
+        // preload: false: the rules here need no style sheet of another site.
+        const result = await window.axe.run(document.getElementById("db_infopane"), { resultTypes: ["violations"], preload: false });
+        return result.violations.map((rule) => `${rule.id}: ${rule.nodes.map((node) => node.target.flat().join(" >>> ")).join(", ")}`);
+    });
+}
 
 function hasAvrToolchain() {
     try {
@@ -151,11 +178,63 @@ test("a block dragged from the toolbox snaps into the loop", async () => {
 
 test("the simulator runs the program and turns LED 13 on", async () => {
     // The simulator is open when the IDE starts, with the board alone and the code of no scenario (A12.4).
-    await page.waitForSelector("#db_simulator_top_pane.sim_board_only #sim_light_13.sim_light_off", { visible: true });
+    await page.waitForSelector("#sim_board_pane.sim_board_only #sim_light_13.sim_light_off", { visible: true });
     assert.deepEqual(ideScripts.filter((name) => name.startsWith("scenario-")), []);
-    await page.click("#sim_start");
+    // The bar shows what can be done: Start and Step now, Stop and Pause during the run (A12.5).
+    const buttons = () => page.$eval(BAR, (bar) => [...bar.shadowRoot.querySelectorAll(".set:not(.sizer) button")].map((button) => button.id));
+    assert.deepEqual(await buttons(), ["sim_start", "sim_step"]);
+    await page.click(`${BAR} >>> #sim_start`);
     await page.waitForSelector("#sim_light_13.sim_light_on", { timeout: 10000 });
-    await page.click("#sim_stop");
+    assert.equal(await runState(), "running");
+    assert.deepEqual(await buttons(), ["sim_stop", "sim_pause"]);
+    await page.click(`${BAR} >>> #sim_stop`);
+    await page.waitForSelector("#sim_light_13.sim_light_off");
+    assert.equal(await runState(), "stopped");
+    assert.deepEqual(problems, []);
+});
+
+test("a program is started and stepped, and a board button pressed, by keyboard alone (A12.5)", async () => {
+    // From the top of the page the Tab key reaches the bar.
+    await page.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex"); });
+    for (let presses = 0; presses < 100 && (await focused()) !== "sim_start"; presses++) await page.keyboard.press("Tab");
+    assert.equal(await focused(), "sim_start", "Tab does not reach the Start button");
+    // Step: the run is paused at its first block, and the focus stays on Step for the next one.
+    await page.keyboard.press("Tab");
+    assert.equal(await focused(), "sim_step");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction((bar) => document.querySelector(bar).runState === "paused", {}, BAR);
+    assert.equal(await focused(), "sim_step");
+    // Start: the run goes on, and the focus moves to Pause (not to Stop, where Start was).
+    await page.keyboard.down("Shift");
+    await page.keyboard.press("Tab");
+    await page.keyboard.up("Shift");
+    assert.equal(await focused(), "sim_start");
+    await page.keyboard.press("Enter");
+    await page.waitForFunction((bar) => document.querySelector(bar).runState === "running", {}, BAR);
+    assert.equal(await focused(), "sim_pause");
+    await page.waitForSelector("#sim_light_13.sim_light_on", { timeout: 10000 });
+    // On to the board: the north button is held down for as long as Space is.
+    for (let presses = 0; presses < 10 && (await focused()) !== "sim_button_N"; presses++) await page.keyboard.press("Tab");
+    assert.equal(await focused(), "sim_button_N", "Tab does not go from the bar to the board's buttons");
+    const pressed = () => page.$eval("#sim_button_N", (button) => button.getAttribute("aria-pressed"));
+    await page.keyboard.down("Space");
+    assert.equal(await pressed(), "true");
+    await page.keyboard.up("Space");
+    assert.equal(await pressed(), "false");
+    assert.deepEqual(await simulatorViolations(), [], "the accessibility scan of the running simulator finds faults");
+    await page.click(`${BAR} >>> #sim_stop`);
+    assert.deepEqual(problems, []);
+});
+
+test("an accessibility scan of the simulator pane is clean, also with the list of scenarios open (A12.5)", async () => {
+    assert.deepEqual(await simulatorViolations(), []);
+    await page.click(`${BAR} >>> #sim_scenario_button`);
+    const names = await page.$eval(BAR, (bar) => [...bar.shadowRoot.querySelector("dwengo-scenario-picker").shadowRoot.querySelectorAll("[role=menuitemradio] .label")].map((label) => label.textContent.trim()));
+    assert.equal(names.length, 6);
+    assert.ok(names.every((name) => name.length > 3), "a scenario in the list has no name");
+    assert.deepEqual(await simulatorViolations(), []);
+    await page.keyboard.press("Escape");
+    assert.equal(await focused(), "sim_scenario_button");
     assert.deepEqual(problems, []);
 });
 
@@ -244,7 +323,7 @@ test("the social robot of a project with a design shows the design's background"
         localStorage.setItem(key, JSON.stringify(draft));
     });
     await page.reload({ waitUntil: "networkidle0" });
-    await page.click("#sim_scenario_socialrobot");
+    await chooseScenario("socialrobot");
     await page.waitForSelector("#sim_background_img");
     await new Promise((resolve) => setTimeout(resolve, 1000));
     const background = await page.evaluate(() => {
@@ -258,8 +337,11 @@ test("the social robot of a project with a design shows the design's background"
 
 test("the code of a scenario is loaded when the scenario is chosen (A12.4)", async () => {
     assert.deepEqual(ideScripts.filter((name) => name.startsWith("scenario-wall")), []);
-    await page.click("#sim_scenario_wall");
-    await page.waitForSelector("#sim_animation", { visible: true });
+    await chooseScenario("wall");
+    // The field with the robot above, the board under it (A12.5).
+    await page.waitForSelector("#sim_field_pane #sim_animation", { visible: true });
+    await page.waitForSelector("#sim_field_pane + #sim_board_pane #sim_board", { visible: true });
+    assert.deepEqual(await simulatorViolations(), []);
     assert.equal(ideScripts.filter((name) => name.startsWith("scenario-wall")).length, 1);
     assert.deepEqual(problems, []);
 });

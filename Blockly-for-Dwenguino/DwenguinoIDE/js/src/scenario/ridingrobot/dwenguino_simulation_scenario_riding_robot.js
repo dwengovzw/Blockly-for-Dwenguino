@@ -50,11 +50,9 @@ class DwenguinoSimulationScenarioRidingRobot extends DwenguinoSimulationScenario
         // init superclass
         super.initSimulationDisplay(containerId);
 
-        // Create the bottom and top pane and init the Board simulation into the top pane
-        let db_simulator_panes = $(`#${containerId}`);
-
-        let top_pane = $("<div>").attr("id", "db_simulator_top_pane");
-        let bottom_pane = $("<div>").attr("id", "db_simulator_bottom_pane");//.attr("class", "resize-sensor");
+        // The field above, the board under it.
+        const panes = this.makeFieldAndBoard(containerId);
+        let bottom_pane = $(panes.field);
 
 
         let robot_pane = $("<div>").attr("id", "db_robot_pane"); //.attr("class", "resize-sensor");
@@ -70,12 +68,8 @@ class DwenguinoSimulationScenarioRidingRobot extends DwenguinoSimulationScenario
         code_pane.append('<pre id="content_arduino" class="content"></pre>');
         bottom_pane.append(code_pane);*/
 
-        db_simulator_panes.append(top_pane).append(bottom_pane);
-
         // init board simulation
-        
-        this.dwenguinoBoardSimulation.initSimulationDisplay("db_simulator_top_pane");
-        $("#sim_board").addClass("sim_board_row_placement");
+        this.dwenguinoBoardSimulation.initSimulationDisplay(panes.board.id);
 
         //Init the display elements
         var container = $("#db_robot_pane");
@@ -83,7 +77,6 @@ class DwenguinoSimulationScenarioRidingRobot extends DwenguinoSimulationScenario
         //Add resize listerner to the conainer and update width and height accordingly
         var self = this;
         new ResizeSensor(sim_container, function () {
-            console.log('myelement has been resized');
             self.containerWidth = sim_container.width();
             self.containerHeight = sim_container.height();
         });
@@ -95,7 +88,7 @@ class DwenguinoSimulationScenarioRidingRobot extends DwenguinoSimulationScenario
         container.append(sim_container);
 
 
-        $("#db_simulator_bottom_pane")
+        bottom_pane
             .css("display", "flex")
             .css("flex-direction", "column");
 
@@ -118,6 +111,12 @@ class DwenguinoSimulationScenarioRidingRobot extends DwenguinoSimulationScenario
             .css("background-size", "100%")
             .css('top', this.robot.position.y + 'px')
             .css('left', this.robot.position.x + 'px');  
+    }
+
+    /** The user goes to another scenario. */
+    destroy(){
+        super.destroy();
+        this.dwenguinoBoardSimulation.destroy();
     }
 
     resetScenario(){

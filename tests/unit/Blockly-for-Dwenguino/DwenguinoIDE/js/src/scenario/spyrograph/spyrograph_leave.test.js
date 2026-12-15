@@ -30,9 +30,12 @@ beforeEach(async () => {
 afterEach(() => { jest.restoreAllMocks(); delete globalThis.ResizeObserver; });
 
 describe("the spirograph", () => {
-    test("watches the size of its pane while it is shown", () => {
+    // Two watch: the drawing its field, and the board picture its pane (A12.5).
+    test("watches the size of its field and of the board's pane while it is shown", () => {
         scenario.init(new BoardState("dwenguino"), "panes");
-        expect(watching.size).toBe(1);
+        expect(watching.size).toBe(2);
+        expect(document.querySelector("#panes > #sim_field_pane canvas")).not.toBeNull();
+        expect(document.querySelector("#panes > #sim_board_pane #sim_board")).not.toBeNull();
     });
 
     test("stops watching when the user leaves it", () => {
@@ -45,7 +48,7 @@ describe("the spirograph", () => {
         for (let visit = 0; visit < 5; visit++) {
             scenario.init(new BoardState("dwenguino"), "panes");
         }
-        expect(watching.size).toBe(1);
+        expect(watching.size).toBe(2);
         scenario.destroy();
         expect(watching.size).toBe(0);
         scenario.destroy(); // a second time does no harm

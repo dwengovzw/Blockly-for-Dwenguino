@@ -222,7 +222,12 @@ class DwenguinoSimulationRobotComponentsMenu {
   translateRobotComponents() {
     for (const [type, t] of Object.entries(TypesEnum)) {
       if(document.getElementById('rc_' + t + '_tag') != null){
-        document.getElementById('rc_' + t + '_tag').textContent = DwengoUI.t('simulator.' + t);
+        const name = DwengoUI.t('simulator.' + t);
+        document.getElementById('rc_' + t + '_tag').textContent = name;
+        // The number of this part and its two buttons say for a screen reader what they are of.
+        document.querySelector('#rc_' + t + '_options input')?.setAttribute('aria-label', name);
+        document.querySelector('#rc_' + t + '_options button[data-type="minus"]')?.setAttribute('aria-label', DwengoUI.t('simulator.oneFewer') + ': ' + name);
+        document.querySelector('#rc_' + t + '_options button[data-type="plus"]')?.setAttribute('aria-label', DwengoUI.t('simulator.oneMore') + ': ' + name);
       } else {
         console.debug('Translation error --- No component of type ', t);
       }

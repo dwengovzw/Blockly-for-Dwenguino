@@ -87,6 +87,12 @@ class Slider {
             const rangeInput = document.getElementById(this.getSliderRangeId());
             const valueInput = document.getElementById(this.getSliderValueId());
 
+            if (rangeInput && valueInput && this.getLabel() != '') {
+                // The text above the slider is the name of both inputs, for a screen reader.
+                rangeInput.setAttribute('aria-labelledby', this.getSliderLabelId());
+                valueInput.setAttribute('aria-labelledby', this.getSliderLabelId());
+            }
+
             if (rangeInput && valueInput) {
                 const clampValue = (value) => {
                     const numericValue = Number(value);
