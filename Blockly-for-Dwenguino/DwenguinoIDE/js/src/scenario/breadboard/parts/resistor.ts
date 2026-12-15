@@ -28,6 +28,9 @@ const resistor: PartDescription = {
         { name: "b", label: "breadboard.terminal_leg2" },
     ],
     placement: { kind: "legs", min: 2, max: 8 },
+    electrical(properties) {
+        return [{ kind: "resistor", a: 0, b: 1, ohm: Number(properties.ohm) }];
+    },
     icon: { length: 2.6, viewBox: "-0.2 -1.5 3 3" },
     properties: [
         {

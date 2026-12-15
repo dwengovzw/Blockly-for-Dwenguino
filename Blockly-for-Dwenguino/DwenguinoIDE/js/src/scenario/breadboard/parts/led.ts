@@ -12,6 +12,11 @@ const COLORS: Record<string, { fill: string; edge: string }> = {
  * An LED. Its first terminal is the anode (the long leg, +), its second the cathode (the short
  * leg, at the flat side): current flows from the first to the second.
  */
+/** The voltage over an LED of each colour at 20 mA, as its data sheet gives it. */
+export const FORWARD_VOLT: Record<string, number> = { red: 2.0, yellow: 2.1, green: 2.2, blue: 3.2, white: 3.2 };
+/** The current a 5 mm LED is made for. */
+export const LED_MAX_AMP = 0.02;
+
 const led: PartDescription = {
     type: "led",
     label: "breadboard.part_led",
@@ -21,6 +26,9 @@ const led: PartDescription = {
     ],
     placement: { kind: "legs", min: 1, max: 4 },
     icon: { length: 2, viewBox: "-0.4 -1.4 2.8 2.8" },
+    electrical(properties) {
+        return [{ kind: "diode", a: 0, b: 1, forward: FORWARD_VOLT[String(properties.color)] ?? FORWARD_VOLT.red, maxAmp: LED_MAX_AMP }];
+    },
     properties: [
         {
             kind: "choice",

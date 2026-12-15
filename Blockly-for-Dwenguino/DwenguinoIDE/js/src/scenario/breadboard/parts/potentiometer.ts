@@ -7,6 +7,9 @@ const VALUES = [1000, 10000, 100000];
  * A potentiometer with three legs in a row: the two ends of its resistance, and between them
  * the wiper. `position` is where the knob stands: 0 % is at the first end, 100 % at the second.
  */
+/** What is left between the wiper and an end when the knob is turned fully to it, in ohm. */
+const END_OHM = 1;
+
 const potentiometer: PartDescription = {
     type: "potentiometer",
     label: "breadboard.part_potentiometer",
@@ -17,6 +20,14 @@ const potentiometer: PartDescription = {
     ],
     placement: { kind: "footprint", offsets: [[0, 0], [1, 0], [2, 0]], rotations: [1, 0] },
     icon: { length: 1, viewBox: "-0.6 -2.3 3.2 3.2" },
+    electrical(properties) {
+        const ohm = Number(properties.ohm);
+        const share = Math.min(1, Math.max(0, Number(properties.position) / 100));
+        return [
+            { kind: "resistor", a: 0, b: 1, ohm: END_OHM + ohm * share },
+            { kind: "resistor", a: 1, b: 2, ohm: END_OHM + ohm * (1 - share) },
+        ];
+    },
     properties: [
         {
             kind: "choice",

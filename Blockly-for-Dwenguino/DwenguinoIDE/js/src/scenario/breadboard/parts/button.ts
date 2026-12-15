@@ -1,4 +1,4 @@
-import { leg, type PartDescription } from "./part";
+import { leg, type ElectricalElement, type PartDescription } from "./part";
 
 /**
  * A push button with four legs, as in the kit. The two legs of a side (a1 and a2, b1 and b2)
@@ -16,6 +16,11 @@ const button: PartDescription = {
     ],
     placement: { kind: "footprint", offsets: [[0, 0], [3, 0], [0, 2], [3, 2]], rotations: [0, 1] },
     properties: [],
+    /** `pressed`: the button is held down. */
+    electrical(_properties, inputs) {
+        const sides: ElectricalElement[] = [{ kind: "link", a: 0, b: 1 }, { kind: "link", a: 2, b: 3 }];
+        return inputs.pressed ? [...sides, { kind: "link", a: 0, b: 2 }] : sides;
+    },
     icon: { length: 3, viewBox: "-0.2 -0.7 3.4 3.4" },
     picture() {
         return leg(0, 0, 0.6, 0.3) + leg(3, 0, 2.4, 0.3) + leg(0, 2, 0.6, 1.7) + leg(3, 2, 2.4, 1.7)
