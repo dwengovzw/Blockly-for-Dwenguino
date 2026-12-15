@@ -186,7 +186,8 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
   - `spyrograph/` — the spirograph; `spyrograph_drawing.ts` keeps the drawing in the machine's millimetres, so
     it is drawn again after a resize.
   - `breadboard/` — the Dwengo expansion shield with its breadboard, on which the user builds a circuit
-    (wires, resistors, LEDs, push buttons, potentiometers). The model is plain TypeScript
+    (wires, resistors, LEDs, push buttons, potentiometers, light sensors, RGB LEDs, buzzers, servos,
+    sonar sensors, and sound, touch and motion sensors). The model is plain TypeScript
     (`expansion_board.ts`, `parts/`, `circuit.ts`, `editing.ts`, and the circuit solver in `solver/`); the editor is the Lit part
     `<dwengo-breadboard-editor>` in `dashboards/js/src/components/ide/`. The circuit is saved with the
     project. While a program runs the circuit works: the pins drive it, LEDs light, and `digitalRead` and

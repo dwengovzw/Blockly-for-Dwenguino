@@ -3332,11 +3332,83 @@ Vous essayez de dessiner en dehors du papier</target>
 <trans-unit id="sb164662ad16fa660">
   <source>broken</source>
 </trans-unit>
-<trans-unit id="s7ea84a03564b37d4">
-  <source>Hold down</source>
-</trans-unit>
 <trans-unit id="se9bca023e3816913">
   <source>Problems: <x id="0" equiv-text="${this.live.problems.length}"/></source>
+</trans-unit>
+<trans-unit id="s7bac08c2ab9af35b">
+  <source><x id="0" equiv-text="${name}"/> has no supply and does nothing: connect its + pin to + and its − pin to −.</source>
+</trans-unit>
+<trans-unit id="breadboard.part_servo">
+  <source>Servo</source>
+</trans-unit>
+<trans-unit id="breadboard.part_sonar">
+  <source>Sonar sensor</source>
+</trans-unit>
+<trans-unit id="breadboard.part_buzzer">
+  <source>Buzzer</source>
+</trans-unit>
+<trans-unit id="breadboard.part_light_sensor">
+  <source>Light sensor</source>
+</trans-unit>
+<trans-unit id="breadboard.part_rgb_led">
+  <source>RGB LED</source>
+</trans-unit>
+<trans-unit id="breadboard.part_sound_sensor">
+  <source>Sound sensor</source>
+</trans-unit>
+<trans-unit id="breadboard.part_touch_sensor">
+  <source>Touch sensor</source>
+</trans-unit>
+<trans-unit id="breadboard.part_pir_sensor">
+  <source>Motion sensor</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_minus">
+  <source>− pin</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_plus">
+  <source>+ pin</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_signal">
+  <source>signal pin</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_trig">
+  <source>trigger pin</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_echo">
+  <source>echo pin</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_out">
+  <source>output pin</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_red">
+  <source>red leg</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_common">
+  <source>common leg (−)</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_green">
+  <source>green leg</source>
+</trans-unit>
+<trans-unit id="breadboard.terminal_blue">
+  <source>blue leg</source>
+</trans-unit>
+<trans-unit id="breadboard.property_distance">
+  <source>Distance</source>
+</trans-unit>
+<trans-unit id="breadboard.property_light">
+  <source>Light</source>
+</trans-unit>
+<trans-unit id="breadboard.hold_button">
+  <source>Hold down</source>
+</trans-unit>
+<trans-unit id="breadboard.hold_sound">
+  <source>Make sound</source>
+</trans-unit>
+<trans-unit id="breadboard.hold_touch">
+  <source>Touch</source>
+</trans-unit>
+<trans-unit id="breadboard.hold_motion">
+  <source>Move in front of it</source>
 </trans-unit>
 </body>
 </file>

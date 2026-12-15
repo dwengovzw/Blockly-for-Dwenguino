@@ -116,13 +116,17 @@ describe("stiff parts", () => {
 
 describe("the parts", () => {
     test("every part has a name, terminals that fit its placement, and a picture of plain SVG", () => {
-        expect(PARTS.map((part) => part.type)).toEqual(["resistor", "led", "button", "potentiometer"]);
+        expect(PARTS.map((part) => part.type)).toEqual(["resistor", "led", "button", "potentiometer",
+            "light_sensor", "rgb_led", "buzzer", "servo", "sonar", "sound_sensor", "touch_sensor", "pir_sensor"]);
         for (const part of PARTS) {
             expect(part.label).toMatch(/^breadboard\./);
             expect(part.terminals.length).toBe(part.placement.kind === "legs" ? 2 : part.placement.offsets.length);
-            const picture = part.picture(defaultProperties(part), 3);
-            expect(picture).toMatch(/^</);
-            expect(picture).not.toMatch(/script|href|on\w+=|NaN|undefined/i);
+            // At rest, and at work: lit, acting on a signal, held, and broken.
+            for (const live of [undefined, { light: 1, lights: [1, 0.5, 0.2], signal: 120, broken: false, inputs: { pressed: true } }, { light: 0, lights: [], signal: null, broken: true, inputs: {} }]) {
+                const picture = part.picture(defaultProperties(part), 3, live);
+                expect(picture).toMatch(/^</);
+                expect(picture).not.toMatch(/script|href|on\w+=|NaN|undefined/i);
+            }
         }
     });
 

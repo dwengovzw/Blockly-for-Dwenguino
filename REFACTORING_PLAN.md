@@ -44,7 +44,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A9 Code view (Monaco) | ✅ done | ✓ | A9.1 only |
 | A10 Backend | ✅ done; two points wait for others (A10.7, A10.8) | ✓ | |
 | A11 Projects and saving | ✅ done | ✓ | |
-| A12 Simulator | A12.1 to A12.9 ✅ done; A12.9b, A12.10 and A12.11 open | ✓ | |
+| A12 Simulator | A12.1 to A12.9b ✅ done; A12.10 and A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
@@ -64,7 +64,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
    as the database, and it is deleted before each new dump. The off-site backup has never run. C1 needs almost no
    downtime.
 2. **`develop` to `unified` and to production**, when you decide. Nothing in A12 blocks it any more.
-3. **The breadboard is offered to everyone** since A12.9; its modules (servo, sonar, LCD, buzzer) are A12.9b. Then the social robot (A12.10) and the gripper (A12.11). Each step leaves the simulator
+3. **The breadboard is offered to everyone** since A12.9, with its modules since A12.9b. Then the social robot (A12.10) and the gripper (A12.11). Each step leaves the simulator
    working, so each can go to production on its own.
 4. **A13, the accessibility audit**, when you say. The breadboard editor (A12.7) was built before it, for
    keyboard, touch and screen reader from the start; the audit looks at it with the rest.
@@ -120,6 +120,7 @@ Collected from the steps; each was checked again on 15 December unless it says o
 | Projects | A copy gets the original's name. The read-only pages have no project bar. A project file opens only through "Open a file…". The gripper's settings are not saved. | not planned |
 | Simulator | The scenario moves in steps of 16 ms, so a wait of 1000 ms drives the robot for 992 ms (49.6 cm, not 50). The same on every computer. | not planned |
 | Simulator | Breadboard: a button of the board itself (SW_N, …) does nothing on a pin that the circuit reaches; there the circuit decides. The LED of pin 13 on the board takes no current from the circuit. | when someone needs it |
+| Simulator | Breadboard: the bar has fourteen tools and scrolls sideways on a phone; with A12.10 it gets more parts and needs groups. A module covers the holes beside its pins, and those holes can still be chosen with the keyboard. | A12.10 |
 | Simulator | Breadboard on a phone: the shield is 340 px wide (a hole every 11 px) and scrolls; Larger makes it twice or three times that. The picture of the board under it is small there. | A13 looks at it |
 | `shared/types/` | The `.js` and `.js.map` files next to `boards.ts`, `saved_state.types.ts` and three more are committed copies, and the IDE bundle reads the `.js` before the `.ts`: a change in one of these `.ts` files has to be made in its `.js` too. | a step of its own: remove the copies |
 | Simulator | The chunks `scenario-moving` and `scenario-wall` hold the same code (4.8 kB each). | not planned |
@@ -301,8 +302,12 @@ further down.
   voltage of a hole; no multimeter tool. **The modules are a step of their own** (A12.9b). **The breadboard is
   offered to everyone** from this step on. **The three pin blocks** (set a pin, analog write, analog read) are
   in the shared toolbox `board.xml`, for every scenario that uses it; A14 orders them.
+- **A12.9b (15 December). The breadboard gets the parts the social robot has.** Now the simple ones: servo,
+  sonar, buzzer, light sensor, RGB LED, sound sensor, touch sensor, motion sensor. The LED matrix, the
+  continuous servo and the LCD come with A12.10. **A module without supply is named as a problem.** **No new
+  blocks:** a sensor is read with the pin blocks; A14 decides on the social robot's sensor blocks.
 
-### Done: A12.1 to A12.9
+### Done: A12.1 to A12.9b
 
 **A12.1. The bugs that needed no design choice.** A robot design is no longer emptied by a reload; a program
 error ends the run with a message; the board's buttons and the sonar work while stepping and paused; the sonar
@@ -410,6 +415,21 @@ longer hidden.
   dims an LED through `analogRead` and `analogWrite`, a missing resistor, a loose input and a short, on a
   desktop and a phone, in English and Dutch.
 
+**A12.9b. Modules and more parts.** Eight parts, each one file in `parts/` (what the modules share is in
+`parts/module.ts`): light sensor, RGB LED, buzzer, servo, sonar, and the sound, touch and motion sensors. A
+description can now say more than its electrical model, and nothing else names a part:
+- `supply`: the + and − terminals of a module. A module is solved twice: without its output, which gives its
+  supply voltage, then with the output that supply allows (a new element, `source`). Under 3 V it does nothing,
+  and when a pin of the board is on it, that is said (`noSupply`).
+- `signal`: a servo shows the angle and a buzzer the tone that the program puts on its pin; a buzzer sounds
+  through the board's sound button. A tone counts as a pin that is high half of the time.
+- `sonar`: the sonar block reads the part's distance on the pins its trigger and echo are wired to. The slider
+  for the sonar next to the board is gone in this scenario.
+- `hold`: what the user does to it while the circuit works ("Touch", "Make sound"), by pointer or by keyboard.
+- The light sensor has 1 MΩ in the dark and 1 kΩ in full light, set with a slider; each colour of the RGB LED
+  is an LED of its own with the same 20 mA.
+- A module lies beside its pins and covers the holes next to them; its prints are readable only when zoomed in.
+
 ### Findings that are still open
 
 | # | Finding | Step |
@@ -426,8 +446,7 @@ longer hidden.
 
 | # | Step | Where | Done when |
 |---|------|-------|-----------|
-| A12.9b | **Modules on the breadboard.** *(M)* Servo, sonar, LCD and buzzer as parts with supply and signal terminals: a part's description gets what it does with a signal (an angle, a distance, a tone) next to its electrical model. | `scenario/breadboard/parts/`, `live.ts` | A servo on a pin of the shield turns with the program, and does nothing without its supply. |
-| A12.10 | **The social robot on the parts system** (18, 20, 25, 26). *(L)* The robot's parts are the same descriptions, with a picture for the stage. Designs in the old XML are converted when opened. The builder's problems of finding 26 are solved in the new builder. The old factory and renderer and `costumes/` go. | `scenario/socialrobot/`, the parts of A12.7 | Old designs, also from before A11, open as the same robot (tests with saved designs). A part written once works on the breadboard and on the robot. |
+| A12.10 | **The social robot on the parts system** (18, 20, 25, 26). *(L)* The robot's parts are the same descriptions, with a picture for the stage. The LED matrix, the continuous servo and the LCD become parts too, for the robot and the breadboard, and the robot's display blocks work in both; the breadboard's bar of tools gets groups. Designs in the old XML are converted when opened. The builder's problems of finding 26 are solved in the new builder. The old factory and renderer and `costumes/` go. | `scenario/socialrobot/`, the parts of A12.7 | Old designs, also from before A11, open as the same robot (tests with saved designs). A part written once works on the breadboard and on the robot. |
 | A12.11 | **The gripper** (27, 28). *(L)* It starts with questions (below). Then: gripper blocks with C++ and JavaScript generators, a model of the sensors, and the scene as a module: the model loaded once and compressed, Stop puts the pose back, drawing only when something changed, a message without WebGL2, no developer panel for pupils, settings saved, tests for the kinematics. The doubled files in `documentation/gripper/` go. | `scenario/gripper/`, `blockly/blocks/`, `blockly/generators/` | The same block program opens and closes the simulated and the real gripper. The gripper is no longer hidden. |
 
 **Asked at the start of a step.** Every step with a design choice starts with questions to you, with the options
@@ -435,7 +454,6 @@ explained; the answers are written under "Decided". Known so far:
 
 | Step | Questions |
 |------|-----------|
-| A12.9b | Which modules come first, and whether a module without its supply is named as a problem. |
 | A12.10 | How a robot part is connected: by choosing a pin as today, or with wires. |
 | A12.11 | What a pupil programs. `HalberdGripper` is firmware for a gripper that gets its commands over Bluetooth (axes, poses, sensors), so which of it becomes blocks has to be defined first. Which sensor readings the simulation gives. How a grasp is decided: by a rule, or by a physics engine. |
 

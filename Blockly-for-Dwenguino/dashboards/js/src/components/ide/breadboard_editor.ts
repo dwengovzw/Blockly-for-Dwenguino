@@ -208,6 +208,10 @@ export class BreadboardEditor extends LitElement {
                 const pin = this.pinName(problem.pin), volt = this.volt(problem.volt), most = this.volt(problem.maxVolt);
                 return msg(str`Pin ${pin} gets ${volt}, but this board works at ${most}. That can damage the pin.`);
             }
+            case "noSupply": {
+                const name = this.itemName(problem.part);
+                return msg(str`${name} has no supply and does nothing: connect its + pin to + and its − pin to −.`);
+            }
             default:
                 return msg("The circuit could not be worked out.");
         }
@@ -337,10 +341,10 @@ export class BreadboardEditor extends LitElement {
         }
     }
 
-    /** True for a part the user can hold down while the circuit works. */
+    /** True for a part the user can act on while the circuit works: a button to hold down, a sensor to touch. */
     private isButton(id: string | null): boolean {
         const item = findItem(this.editing.circuit, id);
-        return !!item && "part" in item && item.part.type === "button";
+        return !!item && "part" in item && !!partDescription(item.part.type)?.hold;
     }
 
     private onPointerDown(event: PointerEvent): void {
@@ -567,7 +571,7 @@ export class BreadboardEditor extends LitElement {
         const view = this.live?.parts[part.id];
         return svg`
             <g class="item part ${selected ? "selected" : ""}" data-item=${part.id} transform="translate(${a.x} ${a.y}) rotate(${angle})">
-                ${unsafeSVG(description.picture(part.props, length, view ? { light: view.light, broken: view.broken, inputs: this.live?.inputs[part.id] ?? {} } : undefined))}
+                ${unsafeSVG(description.picture(part.props, length, view ? { light: view.light, lights: view.lights, signal: view.signal, broken: view.broken, inputs: this.live?.inputs[part.id] ?? {} } : undefined))}
             </g>
         `;
     }
@@ -684,14 +688,17 @@ export class BreadboardEditor extends LitElement {
             } else if (view) {
                 if (view.amp !== null) values.push(this.milliamp(view.amp));
                 if (view.volt !== null && part.type !== "button") values.push(this.volt(Math.abs(view.volt)));
+                if (view.signal !== null && description.signal) {
+                    values.push(description.signal.kind === "servo" ? `${this.number(view.signal, 0)}°` : `${this.number(view.signal, 0)} Hz`);
+                }
             }
             const held = !!this.live?.inputs[part.id]?.pressed;
             return html`
                 <span class="name">${t(description.label)}</span>
                 ${measured(values)}
-                ${this.live && part.type === "button"
+                ${this.live && description.hold
                     ? html`<button class="action" id="bb_hold" aria-pressed=${held ? "true" : "false"} @click=${() => this.setInputs(part.id, held ? {} : { pressed: true })}>
-                          <span class="icon" aria-hidden="true">${held ? "radio_button_checked" : "radio_button_unchecked"}</span>${msg("Hold down")}
+                          <span class="icon" aria-hidden="true">${held ? "radio_button_checked" : "radio_button_unchecked"}</span>${t(description.hold.label)}
                       </button>`
                     : nothing}
                 ${description.properties.map(field)}
