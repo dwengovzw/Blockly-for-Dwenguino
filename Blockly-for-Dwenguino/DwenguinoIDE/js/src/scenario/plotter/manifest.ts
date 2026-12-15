@@ -1,9 +1,8 @@
 import type { ScenarioManifest } from "../scenario.ts";
 
 /**
- * The drawing robot (plotter). It cannot be chosen and goes in A12.6; its blocks are in no
- * toolbox. It is listed so that a program with its blocks still runs: they do nothing, and the
- * user is told.
+ * The drawing robot (plotter). Hidden, to be updated (A12.6); its blocks are only in its own
+ * toolbox. A program with its blocks still runs: they do nothing, and the user is told.
  */
 const plotter: ScenarioManifest = {
     name: "plotter",
@@ -12,7 +11,7 @@ const plotter: ScenarioManifest = {
     toolbox: "plotter.xml",
     needs: [],
     functions: ["stepperMotorStep", "stepMotorsTo", "drawRobotLine", "drawRobotLowerStylus", "drawRobotLiftStylus", "changeColor"],
-    offered: () => false,
+    hidden: true,
     load: () => import(/* webpackChunkName: "scenario-plotter" */ "./index.js"),
 };
 

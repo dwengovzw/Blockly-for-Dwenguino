@@ -147,7 +147,7 @@ describe('static file guard', () => {
         '/dashboards/js/dist/dashboards.bundle.js',
         '/dashboards/js/dist/ide_i18n.bundle.js',
         '/dashboards/js/dist/locale-nl.chunk.js',
-        '//DwenguinoIDE/levels/spyrograph.xml',
+        '//DwenguinoIDE/levels/board.xml',
         '/',
     ])('serves %s', (path) => {
         expect(isBlockedStaticPath(path, true)).toBe(false);

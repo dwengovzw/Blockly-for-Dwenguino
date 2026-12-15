@@ -1,6 +1,6 @@
-import DwenguinoSimulationScenarioRidingRobotWithWall from "./dwenguino_simulation_scenario_riding_robot_with_wall.js";
+import RidingRobotScenario from "./riding_robot_scenario.ts";
 
-/** @type {import("../scenario.ts").ScenarioModule} */
+/** The riding robot between walls. @type {import("../scenario.ts").ScenarioModule} */
 export default {
-    create: (logger, name) => new DwenguinoSimulationScenarioRidingRobotWithWall(logger, name),
+    create: (logger, name) => new RidingRobotScenario(logger, name, true),
 };

@@ -1,6 +1,6 @@
-import DwenguinoSimulationScenarioRidingRobot from "./dwenguino_simulation_scenario_riding_robot.js";
+import RidingRobotScenario from "./riding_robot_scenario.ts";
 
-/** @type {import("../scenario.ts").ScenarioModule} */
+/** The riding robot in the open field. @type {import("../scenario.ts").ScenarioModule} */
 export default {
-    create: (logger, name) => new DwenguinoSimulationScenarioRidingRobot(logger, name),
+    create: (logger, name) => new RidingRobotScenario(logger, name, false),
 };

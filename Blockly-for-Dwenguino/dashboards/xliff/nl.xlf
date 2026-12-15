@@ -3530,6 +3530,14 @@ Je probeert buiten het papier te tekenen</source>
   <source>One more</source>
   <target>Eén meer</target>
 </trans-unit>
+<trans-unit id="simulator.scenario_plotter">
+  <source>Drawing robot</source>
+  <target>Tekenrobot</target>
+</trans-unit>
+<trans-unit id="simulator.scenarioHidden">
+  <source>This project was made for the scenario "%1", which is not available at the moment. The simulator shows only the board; the project keeps its scenario.</source>
+  <target>Dit project is gemaakt voor het scenario "%1", dat op dit moment niet beschikbaar is. De simulator toont alleen het bord; het project behoudt zijn scenario.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

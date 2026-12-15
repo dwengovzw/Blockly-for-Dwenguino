@@ -11,9 +11,8 @@ const board: ScenarioManifest = {
     name: SCENARIO.board,
     label: "simulator.scenario_board",
     icon: "scenario_board.svg",
-    // The blocks of the board. The riding robot and the spirograph have the same ones, each in a
-    // file of its own; the doubles go in A12.6.
-    toolbox: "moving.xml",
+    // The blocks of the board; the riding robot and the spirograph offer the same ones.
+    toolbox: "board.xml",
     needs: [],
     functions: [],
     load: () => Promise.resolve({ default: boardModule }),

@@ -230,7 +230,7 @@ test("an accessibility scan of the simulator pane is clean, also with the list o
     assert.deepEqual(await simulatorViolations(), []);
     await page.click(`${BAR} >>> #sim_scenario_button`);
     const names = await page.$eval(BAR, (bar) => [...bar.shadowRoot.querySelector("dwengo-scenario-picker").shadowRoot.querySelectorAll("[role=menuitemradio] .label")].map((label) => label.textContent.trim()));
-    assert.equal(names.length, 6);
+    assert.equal(names.length, 5); // the hidden scenarios (conveyor, plotter, gripper) are not in the list
     assert.ok(names.every((name) => name.length > 3), "a scenario in the list has no name");
     assert.deepEqual(await simulatorViolations(), []);
     await page.keyboard.press("Escape");
@@ -344,4 +344,24 @@ test("the code of a scenario is loaded when the scenario is chosen (A12.4)", asy
     assert.deepEqual(await simulatorViolations(), []);
     assert.equal(ideScripts.filter((name) => name.startsWith("scenario-wall")).length, 1);
     assert.deepEqual(problems, []);
+});
+
+test("the riding robot stands in a world of centimetres; a hidden scenario is not offered (A12.6)", async () => {
+    // The scenarios with `hidden: true` are offered only on a site that names them in EXTRA_SCENARIOS.
+    assert.deepEqual(await page.$eval(BAR, (bar) => bar.scenarios.map((scenario) => scenario.name)),
+        ["board", "spyrograph", "moving", "wall", "socialrobot"]);
+    // The robot starts 30 cm from the left and from the top of a field of 150 x 100 cm, at any size of the pane.
+    const robot = await page.evaluate(() => {
+        const element = document.getElementById("sim_animation"), field = document.getElementById("sim_robot_field");
+        const box = element.getBoundingClientRect(), around = field.getBoundingClientRect();
+        return {
+            x: Number(element.dataset.x), y: Number(element.dataset.y),
+            left: ((box.left + box.right) / 2 - around.left - field.clientLeft) / field.clientWidth,
+            top: ((box.top + box.bottom) / 2 - around.top - field.clientTop) / field.clientHeight,
+            shape: field.clientWidth / field.clientHeight,
+        };
+    });
+    assert.deepEqual([robot.x, robot.y], [30, 30]);
+    assert.ok(Math.abs(robot.left - 0.2) < 0.01 && Math.abs(robot.top - 0.3) < 0.01, JSON.stringify(robot));
+    assert.ok(Math.abs(robot.shape - 1.5) < 0.03, JSON.stringify(robot));
 });

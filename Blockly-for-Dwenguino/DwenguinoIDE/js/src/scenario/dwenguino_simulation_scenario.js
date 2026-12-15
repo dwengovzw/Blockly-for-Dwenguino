@@ -8,6 +8,7 @@
  * This class has a dependency on the JQuery library
  */
 import { getAudioContext } from "./utilities/audio.js"
+import { makeFieldAndBoard } from "./field_and_board.ts";
 
 class DwenguinoSimulationScenario {
 
@@ -138,14 +139,7 @@ class DwenguinoSimulationScenario {
      * @returns {{ field: HTMLElement, board: HTMLElement }}
      */
     makeFieldAndBoard(containerId) {
-        const field = document.createElement("div");
-        field.id = "sim_field_pane";
-        field.className = "sim_field_pane";
-        const board = document.createElement("div");
-        board.id = "sim_board_pane";
-        board.className = "sim_board_pane";
-        document.getElementById(containerId).append(field, board);
-        return { field, board };
+        return makeFieldAndBoard(containerId);
     }
 
 

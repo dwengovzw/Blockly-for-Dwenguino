@@ -44,8 +44,9 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A9 Code view (Monaco) | ✅ done | ✓ | A9.1 only |
 | A10 Backend | ✅ done; two points wait for others (A10.7, A10.8) | ✓ | |
 | A11 Projects and saving | ✅ done | ✓ | |
-| A12 Simulator | A12.1 to A12.5 ✅ done; **A12.6 is next**; A12.7 to A12.11 open | ✓ | |
-| A13 Accessibility audit | not started | | |
+| A12 Simulator | A12.1 to A12.6 ✅ done; A12.7 to A12.11 open | ✓ | |
+| A13 Accessibility audit | not started; **proposed as the next step** | | |
+| A14 Toolboxes by input, processing, output | not started | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -63,11 +64,12 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
    as the database, and it is deleted before each new dump. The off-site backup has never run. C1 needs almost no
    downtime.
 2. **`develop` to `unified` and to production**, when you decide. Nothing in A12 blocks it any more.
-3. **A12.6**, then the breadboard (A12.7 to A12.9, about half of the work of A12), the social robot (A12.10) and
-   the gripper (A12.11). Each step leaves the simulator working, so each can go to production on its own.
-4. **A13, the accessibility audit.** Proposed after A12.6 and before the breadboard, so that the new editors are
-   built to its findings.
-5. **B5** when you confirm the new pipeline is stable; **C2** in a school holiday; **A7.1** when it suits.
+3. **A13, the accessibility audit.** Proposed now, before the breadboard, so that the new editors are built to
+   its findings.
+4. **The breadboard** (A12.7 to A12.9, about half of the work of A12), the social robot (A12.10) and the gripper
+   (A12.11). Each step leaves the simulator working, so each can go to production on its own.
+5. **B5** when you confirm the new pipeline is stable; **C2** in a school holiday; **A7.1** and **A14** when it
+   suits.
 
 ## Open points
 
@@ -80,6 +82,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12.3 | Welcome: a real picture of the Dwenguino V3 and of the Halberd (2358 × 1887, as `img/board/dwenguino.png`), and a look at the list of their built-in parts. The present pictures are plain drawings. |
 | A12.4 | A look at the name of the plain board ("Board only", in Dutch "Alleen het bord") and its icon (`img/scenarios/scenario_board.svg`). |
 | A12.5 | A look at the controls bar and the board picture on your own phone and with your own keyboard. The choices made while building are listed under A12.5. |
+| A12.6 | A look at the riding robot: the field (150 × 100 cm), its speed (50 cm/s), and the robot's size. The size is not the 20 × 15 cm of the question: the picture is wider than long, so the robot is 15 cm long and 19 cm wide, with its wheels 15 cm apart (about one turn per second on the spot). Three numbers in `robot_world.ts`. |
 | A12.11 | A 3D model of the gripper with its joints (from the CAD files), and the definition of the gripper blocks. |
 | A10.7 | Logging in with GitHub, LeerID and ACM on a staging site: it needs the real client ids and secrets, which only the servers have. Also: does ACM have a user info URL of its own? It uses LeerID's unless `ACM_OAUTH_USERINFO_URL` is set. |
 | A10.8 | With the research team: do activity logs carry the user? Today they are anonymous, as they always were. The `userId` field stays in the model until this is decided. |
@@ -114,6 +117,8 @@ Collected from the steps; each was checked again on 15 December unless it says o
 | IDE | At 360 px the header is 387 px wide, so the page is shown a little smaller. On a phone the board picture's buttons are 26 to 30 px. | A13 |
 | Code view | The serial monitor is a prebuilt, English element whose source is not in this repo. Monaco's own texts stay English in Greek, Arabic and Malay. | not planned |
 | Projects | A copy gets the original's name. The read-only pages have no project bar. A project file opens only through "Open a file…". The gripper's settings are not saved. | not planned |
+| Simulator | The scenario moves in steps of 16 ms, so a wait of 1000 ms drives the robot for 992 ms (49.6 cm, not 50). The same on every computer. | not planned |
+| Simulator | The chunks `scenario-moving` and `scenario-wall` hold the same code (4.8 kB each). | not planned |
 | Saving | A project may hold 2 MB of scenario documents, and a request may be 2 MB (`BODY_LIMIT_KB`), so the request limit is reached first. | A12.7 |
 | A7 | Saved programs from a real database dump were never loaded in Blockly 13, only the test programs. | at the first deploy |
 | Dev site | Its database may hold doubles and loose portfolios from before A10.4. | by hand |
@@ -244,8 +249,7 @@ further down.
 - **Scenarios that are offered:** the plain board, the riding robot (with and without wall), the spirograph and
   the social robot.
 - **The conveyor and the plotter are hidden, not deleted** (changed 15 December; first decided: deleted). Their
-  code stays in the repo and keeps building, so that they can be updated and offered again. The user cannot
-  choose them, and a saved project that names one opens with the plain board.
+  code stays in the repo and keeps building, so that they can be updated and offered again.
 - **Breadboard:** a real circuit solver of our own that gives voltages and currents for the steady state:
   resistors, LEDs and diodes, buttons, potentiometers, light sensors, transistors as switches, and the board's
   pins. No capacitors or coils. The known open solvers are GPL (CircuitJS) or large and made for batch runs
@@ -273,8 +277,15 @@ further down.
 - **A12.5 (15 December). The controls bar shows only the buttons that can be used**, each with its word, and the
   state in words. **The scenario picker is a button that opens a list** with names. **In a scenario with a field
   the field is above and the board under it.** **No notice at the blocks** while a program runs.
+- **A12.6 (15 December). A hidden scenario is offered again by a server setting**, `EXTRA_SCENARIOS` (a list of
+  names; empty by default). The gripper prototype uses the same setting; its flag is gone. **A project made
+  with a hidden scenario opens with the plain board and keeps its scenario** and settings, with a note; it
+  changes only when the user chooses another scenario. **The conveyor's blocks are hidden with it** (see A14).
+  **The riding robot's world:** a field of 150 × 100 cm, 50 cm/s with both motors at 255, turning as the
+  distance between the wheels gives it. In the open field a robot that leaves on one side comes back in on the
+  other; between walls it stops at the wall.
 
-### Done: A12.1 to A12.5
+### Done: A12.1 to A12.6
 
 **A12.1. The bugs that needed no design choice.** A robot design is no longer emptied by a reload; a program
 error ends the run with a message; the board's buttons and the sonar work while stepping and paused; the sonar
@@ -315,36 +326,44 @@ first version for you to look at:
 - An error message stays until the next run or another scenario.
 - While paused, a key switches a board button instead of holding it, so that the keyboard is free for Step.
 
+**A12.6. The kept scenarios on a real world; the others hidden.** The riding robot's world is
+`scenario/ridingrobot/robot_world.ts`: centimetres, two wheels, movement by `dt`, without the DOM.
+`riding_robot_scenario.ts` draws it against the contract, in shares of a field that keeps its shape, so the same
+program drives the same path at every screen size (checked on a desktop and on phones of 390 and 360 px). The
+spirograph keeps its drawing as dots in the machine's millimetres and draws them again after a resize. A
+manifest with `hidden: true` is offered only on a site that names it in `EXTRA_SCENARIOS`: the conveyor, the
+plotter ("Drawing robot") and the gripper. The toolbox of the board, the robots and the spirograph is one file,
+`levels/board.xml`; its two copies and the six unused toolbox files are gone, and three of those are kept in
+`tests/fixtures/old_toolboxes/` so that their blocks stay in the generator snapshots (84 snapshot names changed,
+no generated code did). Also fixed: a program read 0 from the scenario's sonar in its first instruction.
+
 ### Findings that are still open
 
 | # | Finding | Step |
 |---|---------|------|
 | 10 | Only block programs can be simulated. | stays so (decided) |
 | 18 | Social robot: nothing checks for two parts on one pin when the user chooses the pins. | A12.10 |
-| 19 | The riding robot's world is its pane in screen pixels, so a program behaves differently on a phone; the model is mixed with the picture. The spirograph's drawing shifts after a resize. | A12.6 |
-| 20 | Dead files: `levels/lvl0–4.xml` and `lvl_arduino.xml`; `levels/moving.xml`, `wall.xml` and `spyrograph.xml` are the same file three times. The social robot's `costumes/`. | A12.6, A12.10 |
+| 20 | Dead files: the social robot's `costumes/`. | A12.10 |
 | 25 | On a phone the conveyor is cut off and the social robot's stage is cropped. | conveyor: when it is offered again; A12.10 |
 | 26 | Social robot builder: new parts land on the same spot, pin labels show only on hover, options open only by double-click, and only the part of a type that was added last can be removed. The design is kept in four places and its XML has no version. One new kind of part touches about 12 places in 5 files. | A12.10 |
-| 27 | The gripper prototype (behind the flag `ENABLE_GRIPPER_SCENARIO`, off) is a 3D viewer, not yet a gripper: 2 of 150 parts move, the solver cannot meet its constraints, every Stop loads the 11.5 MB model again, nothing can be sensed or grasped, and the panel is a developer tool in English. | A12.11 |
+| 27 | The gripper prototype (hidden; offered with `EXTRA_SCENARIOS=gripper`) is a 3D viewer, not yet a gripper: 2 of 150 parts move, the solver cannot meet its constraints, every Stop loads the 11.5 MB model again, nothing can be sensed or grasped, and the panel is a developer tool in English. | A12.11 |
 | 28 | The prototype is moved by servo 1 and 2 of a simulated Dwenguino. The real gripper runs on a Halberd with the libraries `HalberdGripper` and `HalberdGripperSensor`, and has no blocks. | A12.11 |
 
 ### Steps to do
 
 | # | Step | Where | Done when |
 |---|------|-------|-----------|
-| A12.6 | **The kept scenarios on a real world; the conveyor and the plotter hidden** (19, 20). *(M)* Riding robot and wall: a world in centimetres, movement by `dt`, the model apart from the picture, tests with a fixed `dt`. Spirograph: the drawing survives a resize. The conveyor and the plotter are not offered: the picker does not list them, a project that names one opens with the plain board, and a program with their blocks still opens, runs and compiles. Their folders, blocks, generators and tests stay and keep building, and one place says how to offer them again. The dead `levels/` files go and the three equal toolbox files become one. | `scenario/`, `simulation/`, `levels/` | The same program drives the same path on a phone and on a desktop. A project saved with the conveyor opens and compiles. Offering a hidden scenario again is one line, and a test shows it still loads. |
 | A12.7 | **Parts and the breadboard editor.** *(L)* A part is one description: picture, terminals, properties, electrical model, behaviour, texts. A circuit is a document: parts, their places and wires (versioned JSON in the scenario document). The editor in Lit: a breadboard with rows and rails next to the selected board, parts dragged from a palette, wires drawn by mouse, touch and keyboard, undo. No simulation yet. | a new `scenario/breadboard/`, `dashboards/js/src/components/ide/` | A circuit can be built, saved, downloaded in the project file and opened again. A new part is one file. |
 | A12.8 | **The circuit solver.** *(L)* Our own, in TypeScript, without the DOM. It makes a netlist from the document (a breadboard row is one net) and solves it (modified nodal analysis, with iterations for diodes and LEDs). Sources are the board's supply and its output pins; an input pin draws no current, or has a pull-up. It returns the voltage of every net and the current through every part, and it names what is wrong: a short, an input connected to nothing, too much current through an LED or a pin. | `scenario/breadboard/solver/` | A table of known circuits with expected values passes: series, parallel, divider, LED with and without resistor, LED reversed, short, loose input. A circuit of 50 parts is solved within one frame. |
 | A12.9 | **The breadboard runs with the program.** *(M–L)* The board's pins are sources and meters in the circuit. The circuit is solved again when a pin or a part changes, at most once per frame. PWM counts as its average voltage. `digitalRead` uses the thresholds of the board's voltage; `analogRead` reads the net's voltage. The pupil sees how bright an LED is and reads warnings in words. Modules (servo, sonar, LCD, buzzer) are parts with supply and signal terminals. | `scenario/breadboard/`, `simulation/` | A blinking LED with its resistor, a button with a pull-down, and a potentiometer that dims an LED behave as on a real breadboard. A missing resistor is named. |
 | A12.10 | **The social robot on the parts system** (18, 20, 25, 26). *(L)* The robot's parts are the same descriptions, with a picture for the stage. Designs in the old XML are converted when opened. The builder's problems of finding 26 are solved in the new builder. The old factory and renderer and `costumes/` go. | `scenario/socialrobot/`, the parts of A12.7 | Old designs, also from before A11, open as the same robot (tests with saved designs). A part written once works on the breadboard and on the robot. |
-| A12.11 | **The gripper** (27, 28). *(L)* It starts with questions (below). Then: gripper blocks with C++ and JavaScript generators, a model of the sensors, and the scene as a module: the model loaded once and compressed, Stop puts the pose back, drawing only when something changed, a message without WebGL2, no developer panel for pupils, settings saved, tests for the kinematics. The doubled files in `documentation/gripper/` go. | `scenario/gripper/`, `blockly/blocks/`, `blockly/generators/` | The same block program opens and closes the simulated and the real gripper. The flag `ENABLE_GRIPPER_SCENARIO` is gone. |
+| A12.11 | **The gripper** (27, 28). *(L)* It starts with questions (below). Then: gripper blocks with C++ and JavaScript generators, a model of the sensors, and the scene as a module: the model loaded once and compressed, Stop puts the pose back, drawing only when something changed, a message without WebGL2, no developer panel for pupils, settings saved, tests for the kinematics. The doubled files in `documentation/gripper/` go. | `scenario/gripper/`, `blockly/blocks/`, `blockly/generators/` | The same block program opens and closes the simulated and the real gripper. The gripper is no longer hidden. |
 
 **Asked at the start of a step.** Every step with a design choice starts with questions to you, with the options
 explained; the answers are written under "Decided". Known so far:
 
 | Step | Questions |
 |------|-----------|
-| A12.6 | How the hidden scenarios are reached by a developer (a flag, as for the gripper, or only in the code). Whether a project that names a hidden scenario keeps that name and its settings when it is saved again. Where the conveyor's blocks stay available: they also generate C++ for the real conveyor. The riding robot's world: the size of the field and of the robot, and how fast it drives. |
 | A12.7 | The first set of parts. A breadboard as in real life (holes, rows, rails), a schematic, or both. How a wire is drawn on a touch screen. |
 | A12.8 | The limits: the current an LED and a pin can take, for each board. |
 | A12.9 | What too much current does: the LED breaks until Stop, or only a warning. Whether the pupil gets a meter to measure voltage and current. |
@@ -416,6 +435,21 @@ fixed.
 colleague, or a pupil or teacher who uses one daily. Whether the site gets an accessibility statement (a page
 that says what works, what does not, and where to report a problem). Whether the audit comes before the
 breadboard, as proposed, or later.
+
+## A14. Toolboxes by input, processing and output *(S–M; not started; asked for on 15 December)*
+
+**Why.** The Flemish educational goals teach three principles: input ("invoer"), processing ("verwerking") and
+output ("uitvoer"). The social robot's toolbox already has the categories Input and Output. The other toolboxes
+(`levels/board.xml` and those of the hidden scenarios) put every board block in one category, "Dwenguino".
+
+**What.** A review of the toolbox of each scenario, and a proposal that orders the blocks by these three
+principles: sensors and buttons as input; logic, loops, functions, math, text and variables as processing; LEDs,
+LCD, motors, servos and sound as output. The blocks of a scenario that is offered again (the conveyor's eight)
+get their place in it. Block IDs and generated code do not change; the generator snapshots name a block by its
+category, so their names do.
+
+**Asked at the start.** The names and the order of the categories, also in Dutch. Whether "processing" is one
+category with sub-categories or stays the present five. Whether every scenario gets the same structure.
 
 ## What we are deliberately **not** doing
 

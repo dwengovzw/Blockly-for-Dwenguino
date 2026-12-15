@@ -84,7 +84,11 @@ export interface ScenarioManifest {
     functions: string[];
     /** The version of the document it keeps (shared/types/scenario_document.ts); none: it keeps no document. */
     documentVersion?: number;
-    /** False: the scenario cannot be chosen (not finished, or gone). Default: it can. */
-    offered?: () => boolean;
+    /**
+     * True: the scenario is hidden from the user (not finished, or set aside to be updated). It
+     * is offered only on a site whose setting EXTRA_SCENARIOS names it: see isOffered in
+     * simulation/scenario_registry.ts. Its code stays, and a program with its blocks still runs.
+     */
+    hidden?: boolean;
     load: () => Promise<{ default: ScenarioModule }>;
 }

@@ -3095,6 +3095,12 @@ Vous essayez de dessiner en dehors du papier</target>
 <trans-unit id="simulator.oneMore">
   <source>One more</source>
 </trans-unit>
+<trans-unit id="simulator.scenario_plotter">
+  <source>Drawing robot</source>
+</trans-unit>
+<trans-unit id="simulator.scenarioHidden">
+  <source>This project was made for the scenario "%1", which is not available at the moment. The simulator shows only the board; the project keeps its scenario.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

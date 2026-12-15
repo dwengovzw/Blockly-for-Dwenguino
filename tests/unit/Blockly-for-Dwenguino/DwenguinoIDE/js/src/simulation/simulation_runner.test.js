@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from "@jest/globals";
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "@jest/globals";
 import SimulationRunner from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/simulation_runner.ts";
 import { ProgramSyntaxError } from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/program_runner.ts";
 import BoardState from "../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/simulation/board_state.ts";
@@ -466,6 +466,9 @@ describe("the board the runner simulates", () => {
 });
 
 describe("the scenario the runner shows (A12.4)", () => {
+    // A test that needs a site with the conveyor offered sets this.
+    afterEach(() => { delete globalThis.globalSettings; });
+
     test("is shown in the simulator's pane with the board, and hears whether a program runs", () => {
         const { runner, clock, scenario } = setup(`${B("a")}${wait(1000)}`);
         expect(scenario.container).toBe("db_simulator_panes");
@@ -508,6 +511,7 @@ describe("the scenario the runner shows (A12.4)", () => {
     });
 
     test("in another scenario such a call does nothing, the run goes on, and the controls get a note", () => {
+        globalThis.globalSettings = { extraScenarios: ["conveyor"] }; // a site that offers the conveyor
         const { runner, clock, ended, notes } = setup(
             "DwenguinoSimulation.ledStrip([1, 2, 3, 4, 5]);\n" + "DwenguinoSimulation.writeLcd(String(DwenguinoSimulation.rgbColorSensor('A3')), 0, 0);\n");
         runner.start();
@@ -517,7 +521,18 @@ describe("the scenario the runner shows (A12.4)", () => {
         expect(notes.at(-1)).toEqual([{ id: "otherScenario", scenario: "conveyor" }]);
     });
 
+    test("where its scenario is hidden (A12.6) the call does nothing too, and the note names no scenario", () => {
+        const { runner, clock, ended, notes } = setup(
+            "DwenguinoSimulation.ledStrip([1, 2, 3, 4, 5]);\n" + "DwenguinoSimulation.writeLcd(String(DwenguinoSimulation.rgbColorSensor('A3')), 0, 0);\n");
+        runner.start();
+        clock.frame();
+        expect(row0(runner)).toBe("0");
+        expect(ended).toEqual([null]);
+        expect(notes.at(-1)).toEqual([{ id: "otherScenario", scenario: null }]);
+    });
+
     test("the functions of the scenario before are gone when another scenario is shown", () => {
+        globalThis.globalSettings = { extraScenarios: ["conveyor"] };
         const { runner, clock, newScenario, notes } = setup("DwenguinoSimulation.writeLcd(String(DwenguinoSimulation.rgbColorSensor('A3')), 0, 0);\n");
         runner.setCurrentScenario(newScenario(), { rgbColorSensor: () => 255, ledStrip() {}, areColorsSimilar() {} });
         runner.setCurrentScenario(newScenario());

@@ -50,7 +50,8 @@ const NOTES = {
 };
 
 const BOARDS = ["dwenguino", "dwenguino_v3", "halberd"];
-const TOOLBOXES = xmlFiles("Blockly-for-Dwenguino/DwenguinoIDE/levels");
+// The toolboxes of the scenarios, and the old ones whose blocks saved programs can still hold.
+const TOOLBOXES = [...xmlFiles("Blockly-for-Dwenguino/DwenguinoIDE/levels"), ...xmlFiles("tests/fixtures/old_toolboxes")];
 
 await loadBlockly();
 
@@ -178,7 +179,7 @@ describe("the blocks of the toolboxes in the simulator", () => {
         for (const file of TOOLBOXES) {
             const dom = new DOMParser().parseFromString(`<toolbox>${fs.readFileSync(path.join(REPO, file), "utf8")}</toolbox>`, "text/xml");
             if (dom.querySelector("parsererror")) {
-                continue; // old toolbox files the IDE never loads
+                continue;
             }
             for (const element of dom.querySelectorAll("category > block")) {
                 const type = element.getAttribute("type");

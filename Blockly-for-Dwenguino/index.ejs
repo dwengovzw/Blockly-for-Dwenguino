@@ -99,6 +99,7 @@
             hostname: "<%- base_url -%>",
             savedProgramUUID: "<%= (typeof savedProgramUUID !== 'undefined') ? savedProgramUUID : undefined %>",
             ownProgram: <%- (typeof ownProgram !== 'undefined' && ownProgram === false) ? 'false' : 'true' %>,
+            extraScenarios: <%- (typeof extraScenarios !== 'undefined') ? extraScenarios : '[]' %>,
             editorState: <%- (typeof editorState !== 'undefined') ? editorState : undefined %>
         }
     </script>

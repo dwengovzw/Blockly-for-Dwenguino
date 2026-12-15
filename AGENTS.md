@@ -97,7 +97,7 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
   translate in `xliff/<lang>.xlf`, `npx lit-localize build` (the generated locales are committed).
 - Keep `.js` imports written with explicit extensions where the existing ESM/webpack setup requires it.
 - Add a new simulation as one folder `DwenguinoIDE/js/src/scenario/<name>/` with a `manifest.ts` (name, label,
-  icon, toolbox, the board parts it needs, the functions it gives a program) and the module the manifest loads
+  icon, toolbox in `DwenguinoIDE/levels/`, the board parts it needs, the functions it gives a program) and the module the manifest loads
   (`create`, and `functions` when it has any); then import the manifest in
   `DwenguinoIDE/js/src/simulation/scenario_registry.ts` and add it to `SCENARIOS`. No other file names a
   scenario. Write it against the contract in `scenario/scenario.ts` (as `scenario/board/` does);
@@ -106,6 +106,12 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
   `getSettings()` / `applySettings()` (plain values; call `fireStateChangedEvent()` on a change), and what the
   user builds in it through `getDocument()` / `applyDocument()` (versioned JSON within the limits of
   `shared/types/scenario_document.ts`): both are then saved and in the project file without other changes.
+  A scenario that moves does so in `update(dt, board)` in real units, with its model apart from its picture (as
+  `scenario/ridingrobot/robot_world.ts`), so that a program behaves the same at every screen size.
+- A scenario with `hidden: true` in its manifest (the conveyor, the plotter, the gripper prototype) is not
+  offered; its code, blocks and tests stay and keep building. A site offers it with the server setting
+  `EXTRA_SCENARIOS=<name>,<name>` (`backend/.env.example`); to offer it everywhere, remove `hidden`. A project
+  made with a hidden scenario opens with the plain board and keeps its scenario.
 - `/dwenguinoblockly` serves only an allow-list (`backend/middleware/static_file_guard.ts`). A page
   that loads a file from a new folder needs an entry there, or the file returns 404.
 - After edits, run the **narrowest** relevant build + tests and check `get_errors` before reporting.
