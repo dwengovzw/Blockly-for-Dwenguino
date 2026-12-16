@@ -7,12 +7,12 @@
  */
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
-import { localized, msg } from "@lit/localize";
+import { localized, msg, str } from "@lit/localize";
 
 /** Where the project stands (SaveStatus in DwenguinoIDE/js/src/project/project_saver.ts). */
 export type ProjectStatus = "saved" | "saving" | "failed" | "conflict" | "draft" | "notYours";
 
-export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "share" | "presentation";
+export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "share" | "unlock" | "presentation";
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -35,6 +35,10 @@ export class ProjectBar extends LitElement {
     @property() view = "blocks";
     /** Whether presentation mode is on (A15.4): the tick of its menu entry. */
     @property({ type: Boolean }) presenting = false;
+    /** The names of what is fixed in the project (a copy of a starter project, A15.6): the menu says so. */
+    @property({ attribute: false }) fixedParts: string[] = [];
+    /** Whether the user may take away what is fixed: the menu then has an entry for it. */
+    @property({ type: Boolean }) unlockable = false;
 
     @state() private menuOpen = false;
     @state() private flashing = false;
@@ -119,6 +123,7 @@ export class ProjectBar extends LitElement {
             { action: "picture" as const, icon: "image", label: msg("Save as picture or print…") },
             // A link to the project (A15.5): of a project in one's own account only.
             own && inAccount ? { action: "share" as const, icon: "link", label: msg("Share…") } : undefined,
+            this.fixedParts.length > 0 && this.unlockable ? { action: "unlock" as const, icon: "lock_open", label: msg("Make everything editable…") } : undefined,
             null,
             // Not of the project, but of showing it: here because this menu is on every screen.
             { action: "presentation" as const, icon: this.presenting ? "check_box" : "check_box_outline_blank", label: msg("Presentation mode"), checked: this.presenting },
@@ -203,6 +208,9 @@ export class ProjectBar extends LitElement {
                 </button>
                 <div id="project-menu" class="menu" role="menu" aria-label=${msg("Project menu")} ?hidden=${!this.menuOpen} @keydown=${this.onMenuKey}>
                     <p class="summary narrow-only"><strong>${this.displayName}</strong><span class=${this.status}>${status.text}</span></p>
+                    ${this.fixedParts.length > 0
+                        ? html`<p class="fixed" id="project-fixed"><span class="icon" aria-hidden="true">lock</span><span>${msg(str`Fixed in this project: ${this.fixedParts.join(", ")}.`)}</span></p>`
+                        : nothing}
                     ${this.actions().map((entry) =>
                         entry === null
                             ? html`<hr />`
@@ -373,6 +381,21 @@ export class ProjectBar extends LitElement {
         .status.conflict.flash {
             background: var(--dwengo-error-bg, #fbe7e7);
             color: var(--dwengo-error, #c62828);
+        }
+        .menu .fixed {
+            display: flex;
+            gap: var(--dwengo-space-s, 8px);
+            max-width: 18rem;
+            margin: 0;
+            padding: var(--dwengo-space-s, 8px) var(--dwengo-space-l, 16px);
+            border-bottom: 1px solid var(--dwengo-border, #d7ddd1);
+            color: var(--dwengo-text-secondary, #56614b);
+            font-size: var(--dwengo-font-size-s, 0.875rem);
+            white-space: normal;
+        }
+        .menu .fixed .icon {
+            flex: none;
+            font-size: 18px;
         }
         .narrow-only {
             display: none;

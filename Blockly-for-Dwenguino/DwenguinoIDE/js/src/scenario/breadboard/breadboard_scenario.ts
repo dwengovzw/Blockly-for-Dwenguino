@@ -50,6 +50,7 @@ class BreadboardScenario implements Scenario {
     private readonly picture: any;
     private circuit: Circuit = EMPTY_CIRCUIT;
     private editor: EditorElement | null = null;
+    private fixed = false;
     private panes: { field: HTMLElement; board: HTMLElement } | null = null;
     private readonly listeners: (() => void)[] = [];
     private board: BoardState | null = null;
@@ -101,6 +102,7 @@ class BreadboardScenario implements Scenario {
         this.editor = document.createElement("dwengo-breadboard-editor") as EditorElement;
         this.editor.id = "sim_breadboard";
         this.editor.circuit = this.circuit;
+        this.editor.fixed = this.fixed;
         this.editor.live = null;
         this.editor.addEventListener("circuit-change", this.onCircuitChange);
         this.editor.addEventListener("part-input", this.onPartInput);
@@ -268,6 +270,14 @@ class BreadboardScenario implements Scenario {
         await inlineImages(copied.copy);
         const { width, height } = copied.size;
         return { width, height, body: svgText(copied.copy), shown: { width: width * PICTURE_PITCH, height: height * PICTURE_PITCH } };
+    }
+
+    /** The circuit of a starter project (A15.6): shown and at work, not changed. */
+    setFixed(fixed: boolean): void {
+        this.fixed = fixed;
+        if (this.editor) {
+            this.editor.fixed = fixed;
+        }
     }
 
     /** The kit for this circuit (A15.2): the board with its shield, the parts counted, the wires. */

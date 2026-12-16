@@ -122,6 +122,14 @@ const SavedStateSchema = new Schema<ISavedStateDoc>({
   shareId: {
     type: String,
     select: false
+  },
+  // What is fixed in the copies of the share link, and in this project itself (A15.6): see
+  // shared/types/fixed_parts.ts. Checked by shareProgramBody and saveProgramBody.
+  starter: {
+    type: Schema.Types.Mixed
+  },
+  fixed: {
+    type: Schema.Types.Mixed
   }
 });
 

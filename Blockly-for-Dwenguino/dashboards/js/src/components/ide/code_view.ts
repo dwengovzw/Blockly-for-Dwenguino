@@ -117,6 +117,8 @@ export class CodeView extends LitElement {
 
     /** How much larger the text is shown than the size the user chose: above 1 in presentation mode (A15.4). */
     @property({ type: Number }) magnify = 1;
+    /** The code is fixed (a starter project, A15.6): no file is made, renamed or closed. */
+    @property({ type: Boolean }) fixed = false;
 
     /** The text size the user chose, or the usual one. */
     private get ownFontSize(): number {
@@ -341,6 +343,9 @@ export class CodeView extends LitElement {
         if (!file) {
             return;
         }
+        if (this.fixed) {
+            return;
+        }
         if (event.key === "F2") {
             event.preventDefault();
             this.renameFile(file);
@@ -359,13 +364,14 @@ export class CodeView extends LitElement {
             @selected-changed=${(event: CustomEvent<{ value: number }>) => this.selectFile(this.files[event.detail.value]?.id)}
             @keydown=${this.onFileTabsKey}
         >
-            ${this.files.map((file) => html`<vaadin-tab data-id=${file.id} @dblclick=${() => this.renameFile(file)}>
+            ${this.files.map((file) => html`<vaadin-tab data-id=${file.id} @dblclick=${() => (this.fixed ? undefined : this.renameFile(file))}>
                 <span class="file-title">${file.title}</span>
                 ${file.unsaved
                     ? html`<span class="unsaved" aria-hidden="true" title=${msg("Not saved")}></span><span class="sr-only">${msg("(not saved)")}</span>`
                     : nothing}
                 <button
                     class="close"
+                    ?hidden=${this.fixed}
                     tabindex="-1"
                     aria-label=${msg(str`Close ${file.title}`)}
                     title=${msg(str`Close ${file.title}`)}
@@ -395,10 +401,12 @@ export class CodeView extends LitElement {
     private renderToolbar() {
         const selected = this.file(this.selected);
         return html`<div class="toolbar" role="toolbar" aria-label=${msg("Code tools")}>
-            ${this.toolButton("new-file", "note_add", msg("New file"), () => this.emit("file-new"))}
-            ${this.toolButton("rename", "edit", msg("Rename file"), () => this.renameFile(selected))}
+            ${this.fixed
+                ? html`<span id="code_fixed" class="fixed-note"><span class="icon" aria-hidden="true">lock</span>${msg("This code is fixed")}</span>`
+                : html`${this.toolButton("new-file", "note_add", msg("New file"), () => this.emit("file-new"))}
+                      ${this.toolButton("rename", "edit", msg("Rename file"), () => this.renameFile(selected))}`}
             ${this.toolButton("copy", "content_copy", msg("Copy the code"), () => this.emit("copy-code"))}
-            <span class="menu-anchor">
+            <span class="menu-anchor" ?hidden=${this.fixed}>
                 ${this.toolButton("examples", "menu_book", msg("Examples"), () => (this.examplesOpen ? this.closeExamples(false) : this.openExamples()), {
                     "aria-haspopup": "menu",
                     "aria-expanded": String(this.examplesOpen),
@@ -562,6 +570,18 @@ export class CodeView extends LitElement {
             border-radius: 50%;
             background: var(--dwengo-error, #c62828);
             flex: none;
+        }
+        .close[hidden],
+        .menu-anchor[hidden] {
+            display: none;
+        }
+        .fixed-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0 8px;
+            font-size: var(--dwengo-font-size-s, 0.875rem);
+            white-space: nowrap;
         }
         .close {
             display: inline-flex;

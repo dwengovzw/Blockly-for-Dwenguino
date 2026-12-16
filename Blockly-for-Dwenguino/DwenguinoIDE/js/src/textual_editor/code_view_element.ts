@@ -22,6 +22,8 @@ export interface CodeViewElement extends HTMLElement {
     examples: string[];
     readonly fontSize?: number;
     readonly compact?: boolean;
+    /** The code is fixed (A15.6): the view offers no new, renamed or closed file. */
+    fixed?: boolean;
     showStatus?(text: string): void;
     revealPanel?(panel: CodePanel): void;
     revealEditor?(): void;

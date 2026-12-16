@@ -45,11 +45,14 @@ export interface ProjectContent {
     scenarioSettings?: ScenarioSettings;
     /** What the user built in each scenario, per scenario name (A12.4). */
     scenarioDocuments?: ScenarioDocuments;
+    /** What is fixed in the project (a copy of a starter project, A15.6); null: nothing. */
+    fixed?: FixedParts | null;
 }
 
 import type { DraftStore, StoredDraft } from "./draft_store";
 import type { ScenarioSettings } from "../../../../../shared/types/saved_state.types";
 import type { ScenarioDocuments } from "../../../../../shared/types/scenario_document.ts";
+import type { FixedParts } from "../../../../../shared/types/fixed_parts.ts";
 import { newId } from "./new_id";
 
 export interface ProjectSaverOptions {

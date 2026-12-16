@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 to A15.5 ✅ done; A15.6 to A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.6 ✅ done; A15.7 to A15.16 open, in the proposed order | ✓ | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -599,7 +599,7 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.3 | ✅ **Printable handout** of a project. Done, see below. | S |
 | A15.4 | ✅ **Presentation mode:** everything larger for the projector. Done, see below. | S |
 | A15.5 | ✅ **Share link** to a project. Done, see below. | M |
-| A15.6 | **Starter project:** a share link meant as a template, optionally with fixed parts (the circuit locked, or the blocks). After A15.5. | M |
+| A15.6 | ✅ **Starter project:** a share link whose copies have fixed parts. Done, see below. | M |
 | A15.7 | **Lesson toolbox:** the teacher chooses which block categories and breadboard parts a project offers. It only takes away, so the pupil's screen gets simpler. Fits with A14. | M |
 | A15.8 | **Embed code** for a teacher's own site or learning platform. Small in code, but it widens the frame rule of the security settings: a decision of its own first. | S |
 | A15.9 | **Join a class by link or QR code** instead of typing the code. | S |
@@ -711,6 +711,28 @@ Opening is limited per network (`RATE_LIMIT_SHARE_PER_MINUTE`, 300), is not cach
 mark. Nobody counts how often a link is opened. The page of a dead link is in English and Dutch. A pupil who
 opens the link again after the teacher changed the project starts from the new version; the earlier work stays
 in the list of projects in the browser.
+
+### Done: A15.6, the starter project (16 December)
+
+**Decided.** The teacher can fix, each by itself: **the breadboard circuit, the blocks, the board, the text
+code, the scenario** ("and so on": the list is made to grow). Fixed blocks can be **added to**, not moved,
+changed or removed. The choice is in the **Share dialog, under options that are closed**. Whether a pupil may
+take the fixing away is **the teacher's choice**.
+
+**What it gave.** The Share dialog has "Fix parts of the copy": five tick boxes and "They may make everything
+editable again themselves", all off. The choice is kept with the project (`starter`) and the link follows it
+at once; the teacher's own project stays free. The copy carries it as `fixed` (`shared/types/fixed_parts.ts`)
+in every save, draft and project file, and a link of a copy passes it on. In the copy: fixed blocks say so in
+the project's XML, so Blockly keeps to it and added blocks are free; the breadboard has no tray and takes no
+change, but a button is still pressed and a knob turned; the code view is read-only without file actions; the
+board's list and the other scenarios are not offered. The project menu says what is fixed and, when allowed,
+has "Make everything editable…".
+
+**Left open.** It is a help in a lesson, not a lock: who edits a project file or the saved data gets around
+it. Not fixable yet: the switch between blocks and code, the settings of a scenario (the riding robot's
+world), the social robot's design. With the blocks fixed a pupil can still switch to the code view and write
+there, unless the code is fixed too. A new part to fix is a name in `FIXED_PARTS`, its place in `applyFixed`
+and a tick box in the dialog.
 
 ## What we are deliberately **not** doing
 

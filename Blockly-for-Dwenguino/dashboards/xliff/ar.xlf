@@ -3376,6 +3376,81 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="sde10202b78e90bf9">
   <source>Share this project</source>
 </trans-unit>
+<trans-unit id="sb55f5de2b0f525d5">
+  <source>This circuit is fixed: you cannot change it.</source>
+</trans-unit>
+<trans-unit id="s730df30f638de430">
+  <source>This code is fixed</source>
+</trans-unit>
+<trans-unit id="s927b66f2acc490c6">
+  <source>Make everything editable…</source>
+</trans-unit>
+<trans-unit id="s07ed9206b67f7c33">
+  <source>Fixed in this project: <x id="0" equiv-text="${this.fixedParts.join(&quot;, &quot;)}"/>.</source>
+</trans-unit>
+<trans-unit id="sebb590e42c06f3c7">
+  <source>The blocks: they stay as they are, and blocks can be added</source>
+</trans-unit>
+<trans-unit id="s1879aea42101469f">
+  <source>The code: it is read, not changed</source>
+</trans-unit>
+<trans-unit id="s3d47db3b461f6716">
+  <source>The breadboard circuit: it works, and stays as it is</source>
+</trans-unit>
+<trans-unit id="se82aab6baa78e39c">
+  <source>The board</source>
+</trans-unit>
+<trans-unit id="s660b6a37a3a3d9f2">
+  <source>The scenario of the simulator</source>
+</trans-unit>
+<trans-unit id="s9d51ff873d934b2c">
+  <source>Fixed in the copy: <x id="0" equiv-text="${chosen.length}"/></source>
+</trans-unit>
+<trans-unit id="sad893932cd36dfb1">
+  <source>Fix parts of the copy</source>
+</trans-unit>
+<trans-unit id="s7d92df85c8659380">
+  <source>What others cannot change in their copy: for a starter project. Your own project stays as it is.</source>
+</trans-unit>
+<trans-unit id="s22900005d18d587d">
+  <source>They may make everything editable again themselves</source>
+</trans-unit>
+<trans-unit id="s125dffc43332aea1">
+  <source>Kept: the link now gives a copy like this.</source>
+</trans-unit>
+<trans-unit id="s68dc6a5067e91184">
+  <source>Kept for when you make a link.</source>
+</trans-unit>
+<trans-unit id="fixedScenario">
+  <source>The scenario of this project is fixed.</source>
+</trans-unit>
+<trans-unit id="fixedBlocks">
+  <source>the blocks that were there</source>
+</trans-unit>
+<trans-unit id="fixedCode">
+  <source>the code</source>
+</trans-unit>
+<trans-unit id="fixedCircuit">
+  <source>the breadboard circuit</source>
+</trans-unit>
+<trans-unit id="fixedBoard">
+  <source>the board</source>
+</trans-unit>
+<trans-unit id="fixedScenarioPart">
+  <source>the scenario</source>
+</trans-unit>
+<trans-unit id="unlockTitle">
+  <source>Make everything editable?</source>
+</trans-unit>
+<trans-unit id="unlockText">
+  <source>This project was made with fixed parts. After this, everything in it can be changed, and that cannot be undone.</source>
+</trans-unit>
+<trans-unit id="unlockConfirm">
+  <source>Make editable</source>
+</trans-unit>
+<trans-unit id="unlockCancel">
+  <source>Cancel</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

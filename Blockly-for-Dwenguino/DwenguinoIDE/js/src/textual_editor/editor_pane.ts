@@ -29,6 +29,7 @@ class EditorPane{
     /**
      * view: the <dwengo-code-view> element; editorContainer: its "editor" slot, in which the editor is made.
      */
+    _fixed = false;
     constructor(view:CodeViewElement, editorContainer:HTMLElement){
         BindMethods(this);
         this._view = view;
@@ -100,7 +101,15 @@ class EditorPane{
         return {
             fontSize: settings.fontSize ?? 14,
             minimap: { enabled: !settings.compact },
+            readOnly: this._fixed,
         };
+    }
+
+    /** The code is fixed, or free again (a starter project, A15.6): it is read, not typed in, and its files stay. */
+    setFixed(fixed:boolean){
+        this._fixed = fixed;
+        this._view.fixed = fixed;
+        this._editor?.updateOptions({ readOnly: fixed });
     }
 
     applySettings(settings:EditorSettings){

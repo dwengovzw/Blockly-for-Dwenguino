@@ -22,7 +22,7 @@ const file = (changes) => JSON.stringify({ format: "dwengo-project", version: 1,
 describe("a project file", () => {
     it("holds the whole project and its name, and gives them back", () => {
         const text = toProjectFile(project(), "Lamp");
-        expect(parseProjectFile(text)).toEqual({ name: "Lamp", content: project() });
+        expect(parseProjectFile(text)).toEqual({ name: "Lamp", content: { ...project(), fixed: null } }); // nothing is fixed (A15.6)
         // Readable: one part per line.
         expect(text).toContain('\n  "name": "Lamp"');
     });
@@ -56,7 +56,7 @@ describe("a project file", () => {
     it("gives a missing or unknown part its default", () => {
         const { name, content } = parseProjectFile(JSON.stringify({ format: "dwengo-project", version: 7, extra: "of a newer editor" }));
         expect(name).toBe("");
-        expect(content).toEqual({ blocklyXml: "", view: "blocks", scenario: "board", board: "dwenguino", socialRobotXml: "", scenarioSettings: {}, scenarioDocuments: {}, cppCode: [] });
+        expect(content).toEqual({ blocklyXml: "", view: "blocks", scenario: "board", board: "dwenguino", socialRobotXml: "", scenarioSettings: {}, scenarioDocuments: {}, fixed: null, cppCode: [] });
         const odd = parseProjectFile(file({ view: "sideways", scenario: "<script>", board: "toaster", socialRobotXml: "<broken", name: 12 }));
         expect(odd).toMatchObject({ name: "", content: { view: "blocks", scenario: "board", board: "dwenguino", socialRobotXml: "" } });
     });

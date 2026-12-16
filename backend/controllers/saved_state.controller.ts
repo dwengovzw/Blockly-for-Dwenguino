@@ -15,6 +15,7 @@ import { Portfolio } from "../models/portfolio.model.js"
 import { PortfolioItem } from "../models/portfolio_items/portfolio_item.model.js"
 import { canAccessPortfolio } from "../queries/portfolio_access.js"
 import { settings } from "../config/settings.js"
+import { fixBlocks, joinFixedParts, validFixedParts } from "../../shared/types/fixed_parts.js"
 
 /**
  * The owner may open a saved program, and so may everyone who can open a portfolio with an item
@@ -70,6 +71,8 @@ function programFields(body: Body<typeof saveProgramBody>) {
         board: isBoardKey(body.board) ? body.board : DEFAULT_BOARD,
         // An IDE page of before A11.5 sends none: an update then keeps what the program has.
         ...(body.scenarioSettings ? {scenarioSettings: body.scenarioSettings} : {}),
+        // What is fixed (A15.6): a copy of a starter project sends it; null takes it away.
+        ...(body.fixed !== undefined ? {fixed: validFixedParts(body.fixed)} : {}),
         // The same for an IDE page of before A12.4, which sends no documents.
         ...(body.scenarioDocuments ? {scenarioDocuments: body.scenarioDocuments} : {}),
         savedAt: new Date(),
@@ -160,13 +163,13 @@ class SavedStateController {
         }
         const ownProgram = String(savedState.user) === String(req.user._id)
         // The owner is not needed in the page: leave it out. The share link is for the owner alone.
-        const { user: _owner, shareId, ...editorState } = savedState.toObject()
+        const { user: _owner, shareId, starter, ...editorState } = savedState.toObject()
         renderIdePage({
             startblock_xml: "", // No start code in editor, this is set using the savedState
             res: res, 
             savedProgramUUID: uuid,
             ownProgram: ownProgram,
-            editorState: ownProgram && shareId ? {...editorState, shareUrl: shareUrl(shareId)} : editorState,
+            editorState: ownProgram ? {...editorState, shareUrl: shareId ? shareUrl(shareId) : "", starter: validFixedParts(starter)} : editorState,
             includeEmptyProgram: false,
             loggedIn: true,
             userKey: res.locals.userKey,
@@ -181,8 +184,10 @@ class SavedStateController {
     static async share(req: Request, res: Response){
         const body: Body<typeof shareProgramBody> = req.body
         const filter = {uuid: body.uuid, user: req.user._id}
+        // What is fixed in the copies is kept with the program, also while it is not shared.
+        const starter = body.starter !== undefined ? {starter: validFixedParts(body.starter)} : {}
         if (!body.shared){
-            const prog = await SavedState.findOneAndUpdate(filter, {$unset: {shareId: 1}})
+            const prog = await SavedState.findOneAndUpdate(filter, {$unset: {shareId: 1}, ...starter})
             if (!prog){
                 throw notFound("Saved program not found")
             }
@@ -190,6 +195,9 @@ class SavedStateController {
         }
         // Only a program without a code gets one: two requests at once end with the same link.
         await SavedState.updateOne({...filter, shareId: {$exists: false}}, {shareId: randomBytes(18).toString("base64url")})
+        if (body.starter !== undefined){
+            await SavedState.updateOne(filter, starter)
+        }
         const prog = await SavedState.findOne(filter).select("+shareId")
         if (!prog?.shareId){
             throw notFound("Saved program not found")
@@ -212,12 +220,14 @@ class SavedStateController {
         // The link is a secret in the address: keep it out of caches and of other sites' logs.
         res.set("Cache-Control", "no-store")
         res.set("Referrer-Policy", "no-referrer")
+        // What the owner fixed for the copies (A15.6), with what was fixed in the program itself.
+        const fixed = joinFixedParts(validFixedParts(savedState.fixed), validFixedParts(savedState.starter))
         renderIdePage({
             startblock_xml: "",
             res: res,
             editorState: {
                 name: savedState.name,
-                blocklyXml: savedState.blocklyXml,
+                blocklyXml: fixed?.parts.includes("blocks") ? fixBlocks(savedState.blocklyXml) : savedState.blocklyXml,
                 cppCode: savedState.cppCode.map((file) => ({filename: file.filename, cppCode: file.cppCode})),
                 socialRobotXml: savedState.socialRobotXml,
                 view: savedState.view,
@@ -225,6 +235,7 @@ class SavedStateController {
                 board: savedState.board,
                 scenarioSettings: savedState.scenarioSettings ?? {},
                 scenarioDocuments: savedState.scenarioDocuments ?? {},
+                ...(fixed ? {fixed} : {}),
             },
             includeEmptyProgram: false,
             loggedIn: res.locals.loggedIn === true,

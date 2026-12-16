@@ -262,7 +262,8 @@ class SimulationControlsController {
             name: manifest.name,
             label: DwengoUI.t(manifest.label),
             icon: `${settings.basepath}DwenguinoIDE/img/scenarios/${manifest.icon}`,
-            reason: missingParts(manifest, boardKey).length > 0 ? this.describeUnfit(manifest) : "",
+            reason: missingParts(manifest, boardKey).length > 0 ? this.describeUnfit(manifest)
+                : this.scenarioFixed && manifest.name !== this.scenarioView ? DwengoUI.t("fixedScenario") : "",
         }));
         controls.scenario = this.scenarioView;
         controls.error = this.message;
@@ -276,6 +277,12 @@ class SimulationControlsController {
     }
 
     /** The user chose a scenario in the picker. One that is greyed out is not taken: the user reads why. */
+    /** The project stays with its scenario (a starter project, A15.6): the others are listed, not offered. */
+    setScenarioFixed(fixed) {
+        this.scenarioFixed = !!fixed;
+        this.updateControls();
+    }
+
     chooseFromPicker(name) {
         const manifest = findScenario(name);
         if (!manifest) {
@@ -283,6 +290,10 @@ class SimulationControlsController {
         }
         if (missingParts(manifest, this.simulationRunner.board.boardKey).length > 0) {
             this.showNote(this.describeUnfit(manifest));
+            return;
+        }
+        if (this.scenarioFixed) {
+            this.showNote(DwengoUI.t("fixedScenario"));
             return;
         }
         this.setCurrentScenario(name);
