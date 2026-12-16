@@ -3703,6 +3703,72 @@ Vous essayez de dessiner en dehors du papier</target>
 <trans-unit id="fixedFewerParts">
   <source>the choice of breadboard parts</source>
 </trans-unit>
+<trans-unit id="sbf31ab388a0b667d">
+  <source>Let pupils join</source>
+</trans-unit>
+<trans-unit id="s50ac43090b5d0e85">
+  <source>To your class groups</source>
+</trans-unit>
+<trans-unit id="s45ab4973b66e01a9">
+  <source>One moment…</source>
+</trans-unit>
+<trans-unit id="s8f8a2d38685b53ba">
+  <source>Join a class</source>
+</trans-unit>
+<trans-unit id="s218147e5d2559779">
+  <source>Log in first. You then come back to this page.</source>
+</trans-unit>
+<trans-unit id="scb04435672ac5410">
+  <source>Log in</source>
+</trans-unit>
+<trans-unit id="s1a8a055ed05f3c24">
+  <source>This link is for pupils. Your account is not a pupil's account, so you cannot join a class with it.</source>
+</trans-unit>
+<trans-unit id="sc1bba0a6173dfcde">
+  <source>This link does not work</source>
+</trans-unit>
+<trans-unit id="s3ab0470826e9846c">
+  <source>There is no class with this code. Ask your teacher for the link or the code again.</source>
+</trans-unit>
+<trans-unit id="sd08e0a49774d9024">
+  <source>Join this class?</source>
+</trans-unit>
+<trans-unit id="sf446c7a1f0899c93">
+  <source>Your teacher sees your name and approves you. Until then you are on the waiting list.</source>
+</trans-unit>
+<trans-unit id="sc31c0e9aa9123888">
+  <source>Wait for your teacher</source>
+</trans-unit>
+<trans-unit id="s47befd30625de957">
+  <source>You asked to join this class. You are in it as soon as your teacher approves you.</source>
+</trans-unit>
+<trans-unit id="sac737018f940833f">
+  <source>You are in this class</source>
+</trans-unit>
+<trans-unit id="s5ac8107ab96825e2">
+  <source>That did not work. Try again in a moment.</source>
+</trans-unit>
+<trans-unit id="scd1dd6ff53d0d01a">
+  <source>Try again</source>
+</trans-unit>
+<trans-unit id="s9c5346902dacbbac">
+  <source>Copying did not work. The link is selected: copy it yourself.</source>
+</trans-unit>
+<trans-unit id="s948c29ec1f45977f">
+  <source>Scan the code with a phone or tablet, or open the link. Then log in and confirm.</source>
+</trans-unit>
+<trans-unit id="s53f98130e47449ce">
+  <source>QR code of the link to join this class</source>
+</trans-unit>
+<trans-unit id="s071886af1aab5ffe">
+  <source>Link to join this class</source>
+</trans-unit>
+<trans-unit id="s0e0f5d40705c055f">
+  <source>Or under 'Class groups', 'Join class', with this code:</source>
+</trans-unit>
+<trans-unit id="s1663950f398aeaed">
+  <source>You approve each pupil afterwards, under 'Awaiting students'.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

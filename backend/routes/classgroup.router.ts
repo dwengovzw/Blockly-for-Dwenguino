@@ -19,6 +19,7 @@ classGroupRouter.get("/pending/:uuid", teacher, C.getPending)
 
 classGroupRouter.get("/mine", student, C.mine)
 classGroupRouter.delete("/leave/:uuid", student, C.leave)
+classGroupRouter.get("/invite/:sharingCode", student, C.invite)
 classGroupRouter.put("/join/:sharingCode", [...student, validateBody(noBody)], C.join)
 
 classGroupRouter.get("/:uuid", teacher, C.get)

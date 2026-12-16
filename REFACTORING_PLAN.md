@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 to A15.7 ✅ done; A15.8 to A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.7 and A15.9 ✅ done; A15.8 on hold; A15.10 to A15.16 open, in the proposed order | ✓ | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -601,8 +601,8 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.5 | ✅ **Share link** to a project. Done, see below. | M |
 | A15.6 | ✅ **Starter project:** a share link whose copies have fixed parts. Done, see below. | M |
 | A15.7 | ✅ **Lesson toolbox:** the copies of a share link offer fewer blocks and breadboard parts. Done, see below. | M |
-| A15.8 | **Embed code** for a teacher's own site or learning platform. Small in code, but it widens the frame rule of the security settings: a decision of its own first. | S |
-| A15.9 | **Join a class by link or QR code** instead of typing the code. | S |
+| A15.8 | ⏸ **On hold** (the user's word, 16 December). **Embed code** for a teacher's own site or learning platform. Small in code, but it widens the frame rule of the security settings: a decision of its own first. | S |
+| A15.9 | ✅ **Join a class by link or QR code** instead of typing the code. Done, see below. | S |
 | A15.10 | **A real assignment:** instructions, a starter project (A15.6), a deadline, a hand-in button. | M–L |
 | A15.11 | **Overview per assignment:** every pupil or team with its state and last change, and the work opened read-only. Fills "Insights". | M |
 | A15.12 | **Feedback:** comments on a project, shown to the pupil, with the attention marks that exist. | M |
@@ -752,6 +752,29 @@ without what is hidden (`project/lesson_toolbox.ts`); the breadboard's tray leav
 **Left open.** The list shows the toolbox of the scenario the project is at: blocks that only another
 scenario's toolbox has are not listed. A block that is added to the IDE later is offered in old copies too.
 After A14 a category id that no longer exists hides nothing: the single blocks still do.
+
+### Done: A15.9, join a class by link or QR code (16 December)
+
+**Decided.** The link **asks first** ("Join this class?", with the class's name); joining stays a request the
+teacher approves. The teacher gets **one button on the class page** ("Let pupils join") that opens a large
+view for the board: the QR code, the link with Copy, and the code in large letters.
+
+**What it gave.** The link is `/dashboard/join/<code>?lang=<teacher's language>`. Its page
+(`components/classes/join_class.ts`) is the one dashboard page that shows without a login: it then asks for
+the login and the link survives it. Logged in, a pupil sees the class's name and a Join button, then "wait
+for your teacher", and "you are in this class" once approved. A teacher's account is told the link is for
+pupils; a wrong code gets a page that says so. The name comes from a new route for pupils only,
+`GET /classgroup/invite/:sharingCode`, which gives the name and where the pupil stands, nothing else. The QR
+code is made in the browser with `qrcode-generator` (MIT, no dependencies of its own); the link goes to no
+other service.
+
+**Fixed on the way.** The return path after a login was built with the query twice (`?lang=nl??lang=nl`);
+the login menu now sends the path and the query apart.
+
+**Left open.** Texts in Dutch and English only. A test login (development) returns to the start page, not to
+the link; a real login returns to it, which was read in the code and not tried against a real provider here.
+The class code does not expire: who has the link can ask to join until the class is deleted, and the
+teacher's approval is the guard. Classroom features are still off in production.
 
 ## What we are deliberately **not** doing
 

@@ -73,6 +73,23 @@ describe('class groups', () => {
         expect((await as(sam).put('/classgroup/join/NOSUCHCODE')).status).toBe(404);
     });
 
+    it('tells a student the name of the class behind a join link, and nothing else', async () => {
+        const group = await classOfTess();
+        const invite = await as(otto).get(`/classgroup/invite/${group.sharingCode}`);
+        expect(invite.status).toBe(200);
+        expect(invite.body).toEqual({ name: 'Class 1A', state: 'new' });
+        expect((await as(sam).get(`/classgroup/invite/${group.sharingCode}`)).body.state).toBe('member');
+        await as(otto).put(`/classgroup/join/${group.sharingCode}`);
+        expect((await as(otto).get(`/classgroup/invite/${group.sharingCode}`)).body.state).toBe('pending');
+    });
+
+    it('keeps the invite for students: no answer without a login, to a teacher or for a wrong code', async () => {
+        const group = await classOfTess();
+        expect((await request(app()).get(`/classgroup/invite/${group.sharingCode}`)).status).toBe(401);
+        expect((await as(tom).get(`/classgroup/invite/${group.sharingCode}`)).status).toBe(403);
+        expect((await as(otto).get('/classgroup/invite/NOSUCHCODE')).status).toBe(404);
+    });
+
     it('lets a student leave, and answers 404 for a class the student is not in', async () => {
         const group = await classOfTess();
         expect((await as(sam).delete(`/classgroup/leave/${group.uuid}`)).status).toBe(200);

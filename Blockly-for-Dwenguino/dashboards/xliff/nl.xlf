@@ -4342,6 +4342,94 @@ Je probeert buiten het papier te tekenen</source>
   <source>the choice of breadboard parts</source>
   <target>de keuze aan breadboardonderdelen</target>
 </trans-unit>
+<trans-unit id="sbf31ab388a0b667d">
+  <source>Let pupils join</source>
+  <target>Leerlingen laten deelnemen</target>
+</trans-unit>
+<trans-unit id="s50ac43090b5d0e85">
+  <source>To your class groups</source>
+  <target>Naar je klasgroepen</target>
+</trans-unit>
+<trans-unit id="s45ab4973b66e01a9">
+  <source>One moment…</source>
+  <target>Een ogenblik…</target>
+</trans-unit>
+<trans-unit id="s8f8a2d38685b53ba">
+  <source>Join a class</source>
+  <target>Deelnemen aan een klas</target>
+</trans-unit>
+<trans-unit id="s218147e5d2559779">
+  <source>Log in first. You then come back to this page.</source>
+  <target>Log eerst in. Daarna kom je terug op deze pagina.</target>
+</trans-unit>
+<trans-unit id="scb04435672ac5410">
+  <source>Log in</source>
+  <target>Inloggen</target>
+</trans-unit>
+<trans-unit id="s1a8a055ed05f3c24">
+  <source>This link is for pupils. Your account is not a pupil's account, so you cannot join a class with it.</source>
+  <target>Deze link is voor leerlingen. Je account is geen leerlingenaccount, dus je kunt er niet mee aan een klas deelnemen.</target>
+</trans-unit>
+<trans-unit id="sc1bba0a6173dfcde">
+  <source>This link does not work</source>
+  <target>Deze link werkt niet</target>
+</trans-unit>
+<trans-unit id="s3ab0470826e9846c">
+  <source>There is no class with this code. Ask your teacher for the link or the code again.</source>
+  <target>Er is geen klas met deze code. Vraag de link of de code opnieuw aan je leerkracht.</target>
+</trans-unit>
+<trans-unit id="sd08e0a49774d9024">
+  <source>Join this class?</source>
+  <target>Deelnemen aan deze klas?</target>
+</trans-unit>
+<trans-unit id="sf446c7a1f0899c93">
+  <source>Your teacher sees your name and approves you. Until then you are on the waiting list.</source>
+  <target>Je leerkracht ziet je naam en keurt je goed. Tot dan sta je op de wachtlijst.</target>
+</trans-unit>
+<trans-unit id="sc31c0e9aa9123888">
+  <source>Wait for your teacher</source>
+  <target>Wacht op je leerkracht</target>
+</trans-unit>
+<trans-unit id="s47befd30625de957">
+  <source>You asked to join this class. You are in it as soon as your teacher approves you.</source>
+  <target>Je hebt gevraagd om aan deze klas deel te nemen. Je zit erin zodra je leerkracht je goedkeurt.</target>
+</trans-unit>
+<trans-unit id="sac737018f940833f">
+  <source>You are in this class</source>
+  <target>Je zit in deze klas</target>
+</trans-unit>
+<trans-unit id="s5ac8107ab96825e2">
+  <source>That did not work. Try again in a moment.</source>
+  <target>Dat is niet gelukt. Probeer het zo meteen opnieuw.</target>
+</trans-unit>
+<trans-unit id="scd1dd6ff53d0d01a">
+  <source>Try again</source>
+  <target>Opnieuw proberen</target>
+</trans-unit>
+<trans-unit id="s9c5346902dacbbac">
+  <source>Copying did not work. The link is selected: copy it yourself.</source>
+  <target>Kopiëren is niet gelukt. De link is geselecteerd: kopieer hem zelf.</target>
+</trans-unit>
+<trans-unit id="s948c29ec1f45977f">
+  <source>Scan the code with a phone or tablet, or open the link. Then log in and confirm.</source>
+  <target>Scan de code met een telefoon of tablet, of open de link. Log daarna in en bevestig.</target>
+</trans-unit>
+<trans-unit id="s53f98130e47449ce">
+  <source>QR code of the link to join this class</source>
+  <target>QR-code van de link om aan deze klas deel te nemen</target>
+</trans-unit>
+<trans-unit id="s071886af1aab5ffe">
+  <source>Link to join this class</source>
+  <target>Link om aan deze klas deel te nemen</target>
+</trans-unit>
+<trans-unit id="s0e0f5d40705c055f">
+  <source>Or under 'Class groups', 'Join class', with this code:</source>
+  <target>Of onder 'Klasgroepen', 'Klas betreden', met deze code:</target>
+</trans-unit>
+<trans-unit id="s1663950f398aeaed">
+  <source>You approve each pupil afterwards, under 'Awaiting students'.</source>
+  <target>Je keurt elke leerling daarna goed, onder 'Wachtende studenten'.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
