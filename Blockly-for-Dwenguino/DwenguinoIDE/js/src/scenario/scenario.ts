@@ -70,6 +70,13 @@ export interface Scenario {
      * is shown and it works, but it does not change. Only a scenario with a document needs this.
      */
     setFixed?(fixed: boolean): void;
+    /**
+     * What the user builds with in the scenario, by name and as shown: only a scenario with a
+     * tray of parts has this. A lesson can leave some of them out (A15.7): setHidden gets their
+     * names, and what is built with them already stays.
+     */
+    getPalette?(): { name: string; label: string }[];
+    setHidden?(names: string[]): void;
     /** The listener is called when settings or the document change. */
     addStateHasChangedListener(listener: () => void): void;
 }

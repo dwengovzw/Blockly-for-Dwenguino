@@ -364,7 +364,7 @@ class SimulationControlsController {
                 return; // the user chose another scenario in the meantime
             }
             DwenguinoBlockly.doTranslation();
-            DwenguinoBlockly.workspace.updateToolbox(document.getElementById("toolbox"));
+            DwenguinoBlockly.refreshToolbox();
         })
     }
 

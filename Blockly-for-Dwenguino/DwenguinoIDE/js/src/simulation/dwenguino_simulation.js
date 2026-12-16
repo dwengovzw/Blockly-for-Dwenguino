@@ -104,9 +104,16 @@ class DwenguinoSimulation {
      * What a starter project fixes in the simulator (A15.6): what is built in the scenarios
      * (`circuit`), and the choice of the scenario (`scenario`).
      */
-    setFixed({ circuit, scenario }){
+    setFixed({ circuit, scenario, hidden = [] }){
         this.scenarios.setFixed(circuit);
+        this.scenarios.setHidden(hidden);
         this.simControlsController.setScenarioFixed(scenario);
+    }
+
+    /** What the shown scenario offers to build with (A15.7): [{name, label}]; none for most. */
+    getPalette(){
+        const scenario = this.getCurrentScenario();
+        return scenario && scenario.getPalette ? scenario.getPalette() : [];
     }
 
     /** The listener is called when the project changes in the simulator: another scenario, a setting, a design. */

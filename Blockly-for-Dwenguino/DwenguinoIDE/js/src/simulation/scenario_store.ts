@@ -30,6 +30,7 @@ export class ScenarioStore {
     private readonly loading = new Map<string, Promise<LoadedScenario>>();
     private readonly loaded = new Map<string, LoadedScenario>();
     private fixed = false;
+    private hidden: string[] = [];
     private settings: ScenarioSettings = {};
     private documents: ScenarioDocuments = {};
     private readonly listeners: (() => void)[] = [];
@@ -82,6 +83,7 @@ export class ScenarioStore {
         this.giveSettings(entry);
         this.giveDocument(entry);
         scenario.setFixed?.(this.fixed);
+        scenario.setHidden?.(this.hidden);
         // After it has the project's values: taking those over is not a change of the project.
         scenario.addStateHasChangedListener(() => this.listeners.forEach((listener) => listener()));
         return entry;
@@ -169,6 +171,12 @@ export class ScenarioStore {
     setFixed(fixed: boolean): void {
         this.fixed = fixed;
         this.loaded.forEach((entry) => entry.scenario.setFixed?.(fixed));
+    }
+
+    /** What the scenarios do not offer to build with (A15.7): for the loaded ones and those that follow. */
+    setHidden(names: string[]): void {
+        this.hidden = names;
+        this.loaded.forEach((entry) => entry.scenario.setHidden?.(names));
     }
 
     /** Takes over the documents of a project that is opened; the loaded scenarios get theirs. */

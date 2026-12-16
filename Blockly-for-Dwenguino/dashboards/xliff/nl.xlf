@@ -4262,10 +4262,6 @@ Je probeert buiten het papier te tekenen</source>
   <source>What others cannot change in their copy: for a starter project. Your own project stays as it is.</source>
   <target>Wat anderen in hun kopie niet kunnen aanpassen: voor een startproject. Jouw eigen project blijft zoals het is.</target>
 </trans-unit>
-<trans-unit id="s22900005d18d587d">
-  <source>They may make everything editable again themselves</source>
-  <target>Ze mogen zelf alles weer bewerkbaar maken</target>
-</trans-unit>
 <trans-unit id="s125dffc43332aea1">
   <source>Kept: the link now gives a copy like this.</source>
   <target>Bewaard: de link geeft nu zo'n kopie.</target>
@@ -4313,6 +4309,38 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="unlockCancel">
   <source>Cancel</source>
   <target>Annuleren</target>
+</trans-unit>
+<trans-unit id="s0889687ea2628db5">
+  <source>Left out of the copy: <x id="0" equiv-text="${count}"/></source>
+  <target>Niet in de kopie: <x id="0" equiv-text="${count}"/></target>
+</trans-unit>
+<trans-unit id="sa59ca4d8d3641505">
+  <source>Choose what the copy offers</source>
+  <target>Kiezen wat de kopie aanbiedt</target>
+</trans-unit>
+<trans-unit id="s44fe811f757e31ab">
+  <source>Untick what the copy should not offer: a lesson with fewer blocks to choose from. Blocks and parts that are in the project already stay.</source>
+  <target>Vink uit wat de kopie niet moet aanbieden: een les met minder blokken om uit te kiezen. Blokken en onderdelen die al in het project zitten, blijven.</target>
+</trans-unit>
+<trans-unit id="s10ca6cb404d05a79">
+  <source>The blocks of <x id="0" equiv-text="${category.name}"/></source>
+  <target>De blokken van <x id="0" equiv-text="${category.name}"/></target>
+</trans-unit>
+<trans-unit id="s3e1dcf7b172553e1">
+  <source>Breadboard parts</source>
+  <target>Breadboardonderdelen</target>
+</trans-unit>
+<trans-unit id="s2475530d5b39c106">
+  <source>Who works in the copy may make everything editable again</source>
+  <target>Wie in de kopie werkt, mag alles weer bewerkbaar maken</target>
+</trans-unit>
+<trans-unit id="fixedFewerBlocks">
+  <source>the choice of blocks</source>
+  <target>de keuze aan blokken</target>
+</trans-unit>
+<trans-unit id="fixedFewerParts">
+  <source>the choice of breadboard parts</source>
+  <target>de keuze aan breadboardonderdelen</target>
 </trans-unit>
 </body>
 </file>

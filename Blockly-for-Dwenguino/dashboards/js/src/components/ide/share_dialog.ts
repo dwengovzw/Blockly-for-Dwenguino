@@ -5,7 +5,7 @@
  * only shows and hands over.
  */
 import "@vaadin/button";
-import { LitElement, css, html, type TemplateResult } from "lit";
+import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { localized, msg, str } from "@lit/localize";
 import { showDialog } from "../util/dialog";
@@ -14,6 +14,14 @@ import { showDialog } from "../util/dialog";
 export interface StarterChoice {
     parts: string[];
     unlockable: boolean;
+    /** What the copy does not offer (A15.7): toolbox categories by id, block types, breadboard part types. */
+    hidden?: { categories: string[]; blocks: string[]; breadboard: string[] };
+}
+
+/** What there is to leave out of a copy (A15.7): the project's toolbox and its scenario's parts. */
+export interface LessonChoices {
+    categories: { id: string; name: string; blocks: { type: string; label: string }[] }[];
+    parts: { name: string; label: string }[];
 }
 
 export interface ShareProjectOptions {
@@ -21,6 +29,7 @@ export interface ShareProjectOptions {
     url: string;
     /** What is fixed in the copies as it is now; null: nothing. */
     starter?: StarterChoice | null;
+    choices?: LessonChoices;
     /**
      * Switches the link on or off at the server, and keeps what is fixed in the copies: the link
      * after it ("" when off). Rejects when it failed.
@@ -40,6 +49,9 @@ export class SharePanel extends LitElement {
     @property() url = "";
     @property({ attribute: false }) change: ShareProjectOptions["change"] = async () => "";
     @property({ attribute: false }) starter: StarterChoice | null = null;
+    @property({ attribute: false }) choices: LessonChoices = { categories: [], parts: [] };
+    /** The category whose blocks are listed; "" when none is. */
+    @state() private openCategory = "";
 
     @state() private busy = false;
     /** What the last action gave, said to a screen reader too. */
@@ -62,10 +74,9 @@ export class SharePanel extends LitElement {
     }
 
     /** A tick box of the options: kept at once, so the link that is out follows. */
-    private async choose(part: string | null, on: boolean): Promise<void> {
-        const before = this.starter;
-        const parts = new Set(before?.parts ?? []);
-        let unlockable = before?.unlockable ?? false;
+    private choose(part: string | null, on: boolean): Promise<void> {
+        const parts = new Set(this.starter?.parts ?? []);
+        let unlockable = this.starter?.unlockable ?? false;
         if (part === null) {
             unlockable = on;
         } else if (on) {
@@ -73,7 +84,26 @@ export class SharePanel extends LitElement {
         } else {
             parts.delete(part);
         }
-        this.starter = parts.size > 0 ? { parts: [...parts], unlockable } : null;
+        return this.keep({ parts: [...parts], unlockable, hidden: this.starter?.hidden });
+    }
+
+    /** A tick box of "what the copy offers": off hides a category, a block or a breadboard part. */
+    private offer(kind: "categories" | "blocks" | "breadboard", names: string[], offered: boolean): Promise<void> {
+        const hidden = { categories: [...(this.starter?.hidden?.categories ?? [])], blocks: [...(this.starter?.hidden?.blocks ?? [])], breadboard: [...(this.starter?.hidden?.breadboard ?? [])] };
+        hidden[kind] = offered ? hidden[kind].filter((name) => !names.includes(name)) : [...new Set([...hidden[kind], ...names])];
+        if (kind === "categories" && offered) {
+            // A category that is offered again is offered whole.
+            const blocks = this.choices.categories.filter((category) => names.includes(category.id)).flatMap((category) => category.blocks.map((block) => block.type));
+            hidden.blocks = hidden.blocks.filter((type) => !blocks.includes(type));
+        }
+        return this.keep({ parts: this.starter?.parts ?? [], unlockable: this.starter?.unlockable ?? false, hidden });
+    }
+
+    /** Takes over a choice and keeps it at the server; a choice of nothing is no choice. */
+    private async keep(next: StarterChoice): Promise<void> {
+        const before = this.starter;
+        const hides = !!next.hidden && next.hidden.categories.length + next.hidden.blocks.length + next.hidden.breadboard.length > 0;
+        this.starter = next.parts.length > 0 || hides ? { parts: next.parts, unlockable: next.unlockable, ...(hides ? { hidden: next.hidden } : {}) } : null;
         this.note = "";
         try {
             this.url = await this.change(this.url !== "", this.starter);
@@ -101,10 +131,67 @@ export class SharePanel extends LitElement {
                     ([part, label]) => html`<label><input type="checkbox" data-part=${part} .checked=${chosen.includes(part)}
                         @change=${(event: Event) => this.choose(part, (event.target as HTMLInputElement).checked)} />${label}</label>`
                 )}
-                <label class="unlock"><input type="checkbox" id="share_unlockable" .checked=${this.starter?.unlockable ?? false} ?disabled=${chosen.length === 0}
-                    @change=${(event: Event) => this.choose(null, (event.target as HTMLInputElement).checked)} />${msg("They may make everything editable again themselves")}</label>
             </details>
         `;
+    }
+
+    /** What the copy offers (A15.7): the toolbox's categories, each openable to its blocks, and the breadboard's parts. */
+    private renderOffer(): TemplateResult | typeof nothing {
+        const { categories, parts } = this.choices;
+        if (categories.length === 0 && parts.length === 0) {
+            return nothing;
+        }
+        const hidden = this.starter?.hidden ?? { categories: [], blocks: [], breadboard: [] };
+        const left = (category: LessonChoices["categories"][number]): number =>
+            hidden.categories.includes(category.id) ? category.blocks.length || 1 : category.blocks.filter((block) => hidden.blocks.includes(block.type)).length;
+        const count = categories.filter((category) => left(category) > 0).length + parts.filter((part) => hidden.breadboard.includes(part.name)).length;
+        return html`
+            <details id="share_offer" ?open=${count > 0}>
+                <summary>${count > 0 ? msg(str`Left out of the copy: ${count}`) : msg("Choose what the copy offers")}</summary>
+                <p class="small">${msg("Untick what the copy should not offer: a lesson with fewer blocks to choose from. Blocks and parts that are in the project already stay.")}</p>
+                ${categories.length > 0 ? html`<p class="group">${msg("Blocks")}</p>` : nothing}
+                ${categories.map((category) => {
+                    const whole = hidden.categories.includes(category.id);
+                    const some = !whole && left(category) > 0 && left(category) < category.blocks.length;
+                    const all = !whole && category.blocks.length > 0 && left(category) === category.blocks.length;
+                    const open = this.openCategory === category.id;
+                    return html`
+                        <div class="category">
+                            <label><input type="checkbox" data-category=${category.id} .checked=${!whole && !all} .indeterminate=${some}
+                                @change=${(event: Event) => this.offer("categories", [category.id], (event.target as HTMLInputElement).checked)} />${category.name}</label>
+                            ${category.blocks.length > 1
+                                ? html`<button class="open" data-open=${category.id} aria-expanded=${open ? "true" : "false"} ?disabled=${whole}
+                                      title=${msg(str`The blocks of ${category.name}`)}
+                                      @click=${() => (this.openCategory = open ? "" : category.id)}>
+                                      <span class="sr-only">${msg(str`The blocks of ${category.name}`)}</span>${some ? html`<span class="some">${category.blocks.length - left(category)}/${category.blocks.length}</span>` : nothing}<span class="arrow" aria-hidden="true">${open ? "▾" : "▸"}</span>
+                                  </button>`
+                                : nothing}
+                        </div>
+                        ${open && !whole
+                            ? html`<div class="blocks" role="group" aria-label=${msg(str`The blocks of ${category.name}`)}>
+                                  ${category.blocks.map(
+                                      (block) => html`<label><input type="checkbox" data-block=${block.type} .checked=${!hidden.blocks.includes(block.type)}
+                                          @change=${(event: Event) => this.offer("blocks", [block.type], (event.target as HTMLInputElement).checked)} />${block.label}</label>`
+                                  )}
+                              </div>`
+                            : nothing}
+                    `;
+                })}
+                ${parts.length > 0 ? html`<p class="group">${msg("Breadboard parts")}</p>` : nothing}
+                <div class="parts">
+                    ${parts.map(
+                        (part) => html`<label><input type="checkbox" data-breadboard=${part.name} .checked=${!hidden.breadboard.includes(part.name)}
+                            @change=${(event: Event) => this.offer("breadboard", [part.name], (event.target as HTMLInputElement).checked)} />${part.label}</label>`
+                    )}
+                </div>
+            </details>
+        `;
+    }
+
+    /** One permission for all of the above: whether the copy's user may take it away. */
+    private renderUnlock(): TemplateResult {
+        return html`<label class="unlock"><input type="checkbox" id="share_unlockable" .checked=${this.starter?.unlockable ?? false} ?disabled=${this.starter === null}
+            @change=${(event: Event) => this.choose(null, (event.target as HTMLInputElement).checked)} />${msg("Who works in the copy may make everything editable again")}</label>`;
     }
 
     private async copy(): Promise<void> {
@@ -150,7 +237,7 @@ export class SharePanel extends LitElement {
                       <p>${msg("Make a link to this project, for your slides or your learning platform. Anyone who has the link can open the project, without logging in. They work in a copy of their own: your project does not change.")}</p>
                       <vaadin-button id="share_on" theme="primary" ?disabled=${this.busy} @click=${() => this.set(true)}>${msg("Make a link")}</vaadin-button>
                   `}
-            ${this.renderStarter()}
+            ${this.renderStarter()} ${this.renderOffer()} ${this.renderUnlock()}
             <p id="share_status" class="status ${this.note === "failed" || this.note === "copyFailed" ? "failed" : ""}" role="status">${this.noteText()}</p>
         `;
     }
@@ -216,12 +303,77 @@ export class SharePanel extends LitElement {
             gap: var(--dwengo-space-s, 8px);
             padding: 3px 0;
         }
-        details label.unlock {
-            margin-top: var(--dwengo-space-s, 8px);
-            padding-top: var(--dwengo-space-s, 8px);
-            border-top: 1px solid var(--dwengo-border, #d7ddd1);
+        label {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--dwengo-space-s, 8px);
+            padding: 3px 0;
         }
-        details input {
+        label.unlock {
+            margin: var(--dwengo-space-m, 12px) var(--dwengo-space-m, 12px) 0;
+        }
+        .group {
+            margin: var(--dwengo-space-s, 8px) 0 2px;
+            font-weight: 500;
+        }
+        .category {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--dwengo-space-s, 8px);
+        }
+        .category label {
+            flex: 1 1 auto;
+        }
+        .open {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-width: 2rem;
+            min-height: 1.75rem;
+            padding: 0 6px;
+            border: 0;
+            border-radius: var(--dwengo-radius-m, 8px);
+            background: none;
+            color: var(--dwengo-text-secondary, #56614b);
+            font: inherit;
+            font-size: var(--dwengo-font-size-s, 0.875rem);
+            cursor: pointer;
+        }
+        .open:hover:not(:disabled),
+        .open:focus-visible {
+            background: var(--dwengo-green-light, #eef6e6);
+            outline: none;
+        }
+        .open:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+        .open {
+            position: relative;
+        }
+        .blocks {
+            max-height: 14rem;
+            overflow-y: auto;
+            margin: 0 0 var(--dwengo-space-s, 8px) 1.6rem;
+            padding-left: var(--dwengo-space-s, 8px);
+            border-left: 2px solid var(--dwengo-border, #d7ddd1);
+            font-size: var(--dwengo-font-size-s, 0.875rem);
+        }
+        .parts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: var(--dwengo-space-m, 12px);
+        }
+        input[type="checkbox"] {
             flex: none;
             width: 1.1rem;
             height: 1.1rem;
@@ -247,6 +399,6 @@ export function shareProject(options: ShareProjectOptions): void {
         title: msg("Share this project"),
         width: "34rem",
         buttons: [{ label: msg("Close"), value: "close", theme: "tertiary" }],
-        body: html`<dwengo-share-panel .url=${options.url} .starter=${options.starter ?? null} .change=${options.change}></dwengo-share-panel>`,
+        body: html`<dwengo-share-panel .url=${options.url} .starter=${options.starter ?? null} .choices=${options.choices ?? { categories: [], parts: [] }} .change=${options.change}></dwengo-share-panel>`,
     });
 }

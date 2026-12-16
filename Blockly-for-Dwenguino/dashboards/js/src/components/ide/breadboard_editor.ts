@@ -116,6 +116,13 @@ export class BreadboardEditor extends LitElement {
      * moved, changed or removed.
      */
     @property({ type: Boolean }) fixed = false;
+    /** Part types the tray does not offer (a lesson's choice, A15.7). What is on the board stays. */
+    @property({ attribute: false }) hiddenParts: string[] = [];
+
+    /** The groups of the tray with the parts that are offered; a group without parts is left out. */
+    private get groups(): { name: (typeof PART_GROUPS)[number]["name"]; parts: readonly PartDescription[] }[] {
+        return PART_GROUPS.map((group) => ({ name: group.name, parts: group.parts.filter((part) => !this.hiddenParts.includes(part.type)) })).filter((group) => group.parts.length > 0);
+    }
     /** The push button that a pointer holds down. */
     private holding: string | null = null;
     /** The push button the pointer went down on: the click that follows selects it. */
@@ -152,7 +159,7 @@ export class BreadboardEditor extends LitElement {
         // How many rows the groups take above the shield: they stand next to each other as far as they fit.
         const line = width - 16;
         let rows = 0, used = 0;
-        for (const tiles of [2, ...PART_GROUPS.map((group) => group.parts.length)]) {
+        for (const tiles of [2, ...this.groups.map((group) => group.parts.length)]) {
             const need = tiles * TRAY.tile;
             if (used > 0 && used + 16 + need > line) {
                 rows++;
@@ -1127,7 +1134,7 @@ export class BreadboardEditor extends LitElement {
                                 ${this.renderTool("wire", msg("Wire"), wireIcon)}
                             </div>
                         </div>
-                        ${PART_GROUPS.map(
+                        ${this.groups.map(
                             (group) => html`
                                 <div class="group" role="group" aria-label=${groupName[group.name]}>
                                     <span class="heading" aria-hidden="true">${groupName[group.name]}</span>
