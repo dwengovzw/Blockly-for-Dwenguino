@@ -423,9 +423,6 @@
 <trans-unit id="compileAndDownload">
   <source>Compile and download the code to transfer it to the Dwenguino.</source>
 </trans-unit>
-<trans-unit id="compileEmptyProgram">
-  <source>Download an empty program.</source>
-</trans-unit>
 <trans-unit id="compileButton">
   <source>Compile</source>
 </trans-unit>

@@ -678,10 +678,6 @@
   <source>Compile and download the code to transfer it to the Dwenguino.</source>
   <target>Compileer en download je code om het over te zetten naar de Dwenguino</target>
 </trans-unit>
-<trans-unit id="compileEmptyProgram">
-  <source>Download an empty program.</source>
-  <target>Download een leeg programma.</target>
-</trans-unit>
 <trans-unit id="compileButton">
   <source>Compile</source>
   <target>Compileer</target>

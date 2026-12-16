@@ -1302,8 +1302,7 @@ let DwenguinoBlockly = {
 
   disableRunButton: function () {
     $("#db_menu_item_run").off("click");
-    $("#db_menu_item_clear").off("click");
-    $("#db_menu_item_run, #db_menu_item_clear").prop("disabled", true);
+    $("#db_menu_item_run").prop("disabled", true);
     $("#db_menu_item_loading_gear").css("display", "");
     $("#db_menu_item_run").hide();
   },
@@ -1316,19 +1315,7 @@ let DwenguinoBlockly = {
       DwenguinoBlockly.downloadDwenguinoBinaryHandler(code, filename);
     });
 
-    $("#db_menu_item_clear").click(function () {
-      const dwenguinoEmptyProgram = '#include <Wire.h>\n#include <Dwenguino.h>\n#include <LiquidCrystal.h>\n\nvoid setup(){\ninitDwenguino();\ndwenguinoLCD.setCursor(2,0);\ndwenguinoLCD.print(String("Dwenguino ;)"));\n}\n\nvoid loop(){}\n';
-      let emptyProgramCode = {
-        [BOARDS.dwenguino.key]: dwenguinoEmptyProgram,
-        [BOARDS.dwenguino_v3.key]: dwenguinoEmptyProgram,
-        [BOARDS.halberd.key]: 'void setup(){\n\n};\n\nvoid loop() {\n\n}\n',
-      }
-      var code = emptyProgramCode[DwenguinoBlockly.currentBoard] || emptyProgramCode[BOARDS.halberd.key]
-  '';
-      DwenguinoBlockly.downloadDwenguinoBinaryHandlerAjax(code);
-    });
-
-    $("#db_menu_item_run, #db_menu_item_clear").prop("disabled", false);
+    $("#db_menu_item_run").prop("disabled", false);
     $("#db_menu_item_loading_gear").hide();
     $("#db_menu_item_run").show();
 
@@ -1678,7 +1665,6 @@ let DwenguinoBlockly = {
     DwenguinoBlockly.setActionLabel("db_menu_item_download", t("downloadProjectTooltip"));
     DwenguinoBlockly.setActionLabel("db_menu_item_save", t("saveProjectToProfileTooltip"));
     DwenguinoBlockly.setActionLabel("db_menu_item_simulator", t("toggleSimulator"));
-    DwenguinoBlockly.setActionLabel("db_menu_item_clear", t("compileEmptyProgram"));
     DwenguinoBlockly.setActionLabel("db_menu_item_more", t("moreActions"));
     DwenguinoBlockly.setActionLabel("db_menu_item_cookies",
       DwengoUI.t("cookieConsent.whatAreCookiesTitle"));

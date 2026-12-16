@@ -679,7 +679,6 @@ Vérifiez s'il y a une erreur dans votre programme, avez-vous oublié un bloc qu
 'openFileFailed': `This file holds no project and no blocks that the editor can read. A file with code can be opened in the code view.`,
 'toggleSimulator': `Toggle simulator view.`,
 'compileAndDownload': `Compile and download the code to transfer it to the Dwenguino.`,
-'compileEmptyProgram': `Download an empty program.`,
 'compileButton': `Compile`,
 'moreActions': `More actions`,
 'boardSelection': `Board`,

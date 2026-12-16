@@ -281,7 +281,6 @@
 'colorOptions': `Kleur`,
 'compileAndDownload': `Compileer en download je code om het over te zetten naar de Dwenguino`,
 'compileButton': `Compileer`,
-'compileEmptyProgram': `Download een leeg programma.`,
 'compileError': `Het is niet gelukt om de code te compileren.
 Controleer of er een fout zit in je programma, is er ergens een blok tekort?`,
 'compileErrors.breakOutsideLoop': `break en continue kun je alleen in een lus gebruiken.`,
