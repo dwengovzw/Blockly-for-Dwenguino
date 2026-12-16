@@ -134,6 +134,7 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 | 3D gripper / kinematics | `DwenguinoIDE/js/src/scenario/gripper/` (+ root kinematics docs) |
 | Textual (Monaco) editor | `DwenguinoIDE/js/src/textual_editor/` |
 | Projects and saving | `DwenguinoIDE/js/src/project/project_saver.ts` (where a project is kept, when it is saved), `project/draft_store.ts` (the projects kept in the browser, one per window), `project/project_lock.ts` (the same project open in two windows), `project/project_file.ts` (the project as one `.dwengo` file), `dashboards/js/src/components/ide/project_bar.ts` and `project_dialogs.ts` (header and menu); plan part A11 |
+| A picture of the project | `DwenguinoIDE/js/src/project/picture/` (`sheet.ts`: the layout; `svg_copy.ts`: a drawing that needs no style sheet; `blocks_picture.ts`; `pane_picture.ts`: the image of a scenario's pane, in which `data-picture="no"` is left out), `dashboards/js/src/components/ide/picture_dialog.ts` (the dialog). A scenario that draws with SVG gives its own drawing with `getPicture()`; plan part A15.1 |
 | Dashboards | `Blockly-for-Dwenguino/dashboards/js/src/` (`components/`, `state/features/`) |
 | Backend endpoint | `backend/routes/` → `backend/controllers/` → `backend/models/` |
 | Auth / OAuth | `backend/middleware/`, `backend/controllers/oauth.*` |

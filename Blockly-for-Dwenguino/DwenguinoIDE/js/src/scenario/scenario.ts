@@ -13,6 +13,7 @@ import type BoardState from "../simulation/board_state.ts";
 import type { BoardPart } from "../../../../../shared/types/board_pins.ts";
 import type { ScenarioSettingValue } from "../../../../../shared/types/saved_state.types";
 import type { JsonValue } from "../../../../../shared/types/scenario_document.ts";
+import type { Picture } from "../project/picture/sheet.ts";
 
 /** Whether a program runs: a pause is also the stand between two steps. */
 export type RunState = "stopped" | "running" | "paused";
@@ -51,6 +52,13 @@ export interface Scenario {
     getDocument(): JsonValue | null;
     /** Takes over the document of a project, of this version or an older one. As for settings: check it. */
     applyDocument(data: JsonValue, version: number): void;
+    /**
+     * What the scenario shows at this moment, as a drawing for a picture of the project (A15.1),
+     * without the marks of editing; null when there is nothing to show. A scenario without this
+     * method gets a picture of its pane as the browser shows it (project/picture/pane_picture.ts),
+     * in which the elements with data-picture="no" are left out.
+     */
+    getPicture?(): Promise<Picture | null>;
     /** The listener is called when settings or the document change. */
     addStateHasChangedListener(listener: () => void): void;
 }

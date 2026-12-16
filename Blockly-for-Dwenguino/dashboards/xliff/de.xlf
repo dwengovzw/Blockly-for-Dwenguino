@@ -194,10 +194,6 @@
   <source>Social robot: Create human interactions by building and programming a social robot.</source>
   <target>Sozialer Roboter: Erstelle menschliche Interaktionen, indem du einen sozialen Roboter baust und programmierst.</target>
 </trans-unit>
-<trans-unit id="s5bd4accf9c38c00f">
-  <source>Conveyor belt robot: Build an automated system that can detect objects on the conveyor belt.</source>
-  <target>Förderbandroboter: Baue ein automatisiertes System, das Objekte auf dem Förderband erkennen kann.</target>
-</trans-unit>
 <trans-unit id="s954e6ea0b48ca8d4">
   <source>Textual Programming Environment</source>
   <target>Textbasierte Programmierumgebung</target>
@@ -3453,6 +3449,69 @@ Du versuchst außerhalb des Papieres zu zeichnen</target>
 </trans-unit>
 <trans-unit id="sc26501e3ade7da3c">
   <source>Tools</source>
+</trans-unit>
+<trans-unit id="saf57be62da04292c">
+  <source>Downloaded as <x id="0" equiv-text="${name}"/>.</source>
+</trans-unit>
+<trans-unit id="s7c5a89f27d64418a">
+  <source>The picture could not be made.</source>
+</trans-unit>
+<trans-unit id="s3e1194b4aa1970fc">
+  <source>Copied. Paste it in your document.</source>
+</trans-unit>
+<trans-unit id="saad3e902b6db1d19">
+  <source>Copying did not work in this browser. Download the picture instead.</source>
+</trans-unit>
+<trans-unit id="s5168cd5936a0aac3">
+  <source>Blocks</source>
+</trans-unit>
+<trans-unit id="sf7a5f7a7c80c3082">
+  <source>Both</source>
+</trans-unit>
+<trans-unit id="s2e29d8bbe12507d1">
+  <source>Making the picture…</source>
+</trans-unit>
+<trans-unit id="s49fbb9dbad5e468d">
+  <source>There is nothing to make a picture of. Open the simulator, or go to the blocks.</source>
+</trans-unit>
+<trans-unit id="s6dc680138d73bc5c">
+  <source>There are no blocks yet.</source>
+</trans-unit>
+<trans-unit id="s12b0e7d3c5698a08">
+  <source>There is nothing to show yet.</source>
+</trans-unit>
+<trans-unit id="s14d24142457ace01">
+  <source>Preview: the blocks of the project</source>
+</trans-unit>
+<trans-unit id="s71b28fab9ec7e1f1">
+  <source>Preview: <x id="0" equiv-text="${this.label(&quot;scene&quot;)}"/></source>
+</trans-unit>
+<trans-unit id="sf6b342db7ae3cca1">
+  <source>Preview: the blocks and <x id="0" equiv-text="${this.label(&quot;scene&quot;)}"/></source>
+</trans-unit>
+<trans-unit id="sdf51a332878e7433">
+  <source>In the picture</source>
+</trans-unit>
+<trans-unit id="s9b05fe84f2d561de">
+  <source>Download PNG</source>
+</trans-unit>
+<trans-unit id="s6be391718968f07a">
+  <source>A drawing that stays sharp at every size</source>
+</trans-unit>
+<trans-unit id="s7f058384e2676937">
+  <source>Download SVG</source>
+</trans-unit>
+<trans-unit id="s3687049d1af562c4">
+  <source>Copy</source>
+</trans-unit>
+<trans-unit id="seb30fcbbc2a67e2a">
+  <source>Save as picture</source>
+</trans-unit>
+<trans-unit id="s4a9b7f0bc0b1ce64">
+  <source>Save as picture…</source>
+</trans-unit>
+<trans-unit id="sfff4910446417078">
+  <source>Breadboard: Build a circuit with LEDs, buttons and sensors, and program it.</source>
 </trans-unit>
 </body>
 </file>

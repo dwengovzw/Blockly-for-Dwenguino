@@ -38,7 +38,7 @@ class WelcomePage extends connect(store)(LitElement) {
                 <li>${msg("Spirograph: Create beautiful geometric patterns with a virtual drawing robot.")}</li>
                 <li>${msg("Moving robot: Program a robot car to move, avoid obstacles, and complete missions.")}</li>
                 <li>${msg("Social robot: Create human interactions by building and programming a social robot.")}</li>
-                <li>${msg("Conveyor belt robot: Build an automated system that can detect objects on the conveyor belt.")}</li>
+                <li>${msg("Breadboard: Build a circuit with LEDs, buttons and sensors, and program it.")}</li>
             </ul>
             
             <h2>${msg("Textual Programming Environment")}</h2>

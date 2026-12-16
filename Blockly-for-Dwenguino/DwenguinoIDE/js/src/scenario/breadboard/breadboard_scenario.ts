@@ -22,13 +22,20 @@ import { SOCKETS } from "./expansion_board.ts";
 import { LiveSolver } from "./live.ts";
 import type { LiveView } from "./live_view.ts";
 import type { PartInputs } from "./parts/part.ts";
+import type { Picture } from "../../project/picture/sheet.ts";
+import { inlineImages, standaloneCopy, svgText } from "../../project/picture/svg_copy.ts";
 
 /** What this file uses of <dwengo-breadboard-editor>. */
 interface EditorElement extends HTMLElement {
     circuit: Circuit;
     /** The circuit at work; null when no program runs. */
     live: LiveView | null;
+    /** Lets `take` read the shield's drawing without the marks of editing. */
+    plainShield<T>(take: (shield: SVGSVGElement, size: { width: number; height: number }) => T): Promise<T>;
 }
+
+/** The size of a pitch of the shield in a picture, in CSS pixels. */
+const PICTURE_PITCH = 20;
 
 /** The pins of the board that have a socket on the shield, by their net there (D13, A0). */
 const SHIELD_PINS: string[] = [...new Set(SOCKETS.map((socket) => socket.net).filter((net): net is string => net !== null && /^(D|A)\d+$/.test(net)))];
@@ -245,6 +252,20 @@ class BreadboardScenario implements Scenario {
                 this.editor.live = view;
             }
         }
+    }
+
+    /** The shield with the circuit as it is now, as a drawing (A15.1); the board next to it is not in it. */
+    async getPicture(): Promise<Picture | null> {
+        if (!this.editor) {
+            return null;
+        }
+        const copied = await this.editor.plainShield((shield, size) => ({ size, copy: standaloneCopy(shield.querySelector("g") as Element) }));
+        if (!copied.copy) {
+            return null;
+        }
+        await inlineImages(copied.copy);
+        const { width, height } = copied.size;
+        return { width, height, body: svgText(copied.copy), shown: { width: width * PICTURE_PITCH, height: height * PICTURE_PITCH } };
     }
 
     destroy(): void {

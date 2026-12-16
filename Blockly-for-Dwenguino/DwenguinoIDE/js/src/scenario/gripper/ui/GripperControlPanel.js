@@ -18,6 +18,7 @@ class GripperControlPanel {
      */
     setup(container, callbacks) {
         let panel = $("<div>")
+            .attr("data-picture", "no") // not in a picture of the project (A15.1)
             .css({
                 "position": "absolute",
                 "left": "10px",

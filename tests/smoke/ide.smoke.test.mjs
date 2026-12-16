@@ -287,7 +287,7 @@ test("the header shows the project, and a visitor's project is kept in the brows
     // The project menu of a visitor: no saving in an account.
     await page.evaluate(() => document.getElementById("db_project_bar").shadowRoot.querySelector("#project-button").click());
     const actions = await page.evaluate(() => [...document.getElementById("db_project_bar").shadowRoot.querySelectorAll("[role=menuitem]")].map((item) => item.dataset.action));
-    assert.deepEqual(actions, ["new", "open", "rename", "download", "open-file", "export"]);
+    assert.deepEqual(actions, ["new", "open", "rename", "download", "open-file", "export", "picture"]);
     await page.evaluate(() => document.getElementById("db_project_bar").shadowRoot.querySelector('[data-action="rename"]').click());
     const field = await page.waitForSelector("#project-name", { visible: true });
     await field.evaluate((el) => { el.value = "Blink"; el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); });
@@ -464,5 +464,36 @@ test("on the breadboard an LED lights when the program makes its pin high, and b
     assert.deepEqual(await simulatorViolations(), []);
     await page.click(`${BAR} >>> #sim_stop`);
     assert.equal(await led(), null);
+    assert.deepEqual(problems, []);
+});
+
+test("\"Save as picture\" shows the blocks and the breadboard on one sheet (A15.1)", async () => {
+    // The breadboard of the test before, with its circuit and its blocks.
+    await page.evaluate(() => document.getElementById("db_project_bar").shadowRoot.querySelector("#project-button").click());
+    await page.evaluate(() => document.getElementById("db_project_bar").shadowRoot.querySelector("[role=menuitem][data-action=picture]").click());
+    const PANEL = "dwengo-picture-panel";
+    await page.waitForSelector(`${PANEL} >>> #picture_preview`, { visible: true, timeout: 15000 });
+    assert.deepEqual(await page.$$eval(`${PANEL} >>> input[type=radio]`, (radios) => radios.map((radio) => `${radio.value}${radio.checked ? "*" : ""}`)), ["blocks", "scene", "both*"]);
+    const sheet = await page.$eval(PANEL, (panel) => panel.sheet.svg);
+    const parts = await page.evaluate((svg) => {
+        const drawing = new DOMParser().parseFromString(svg, "image/svg+xml");
+        const pictures = [...drawing.querySelectorAll("svg > svg")];
+        return { error: drawing.querySelector("parsererror") !== null, pictures: pictures.length, texts: pictures.map((picture) => picture.querySelectorAll("text").length), classes: drawing.querySelectorAll("[class]").length };
+    }, sheet);
+    // Two drawings, both with texts (block labels, pin names), and nothing that needs the page's style sheets.
+    assert.equal(parts.error, false);
+    assert.equal(parts.pictures, 2);
+    assert.ok(parts.texts[0] > 3 && parts.texts[1] > 50, JSON.stringify(parts));
+    assert.equal(parts.classes, 0);
+    assert.doesNotMatch(sheet, /(href|src)="(?!data:|#)/);
+    // Only what the simulator shows: the same circuit alone, and the PNG of it is made.
+    await page.click(`${PANEL} >>> input[value=scene]`);
+    await page.waitForFunction(() => { const sheet = document.querySelector("dwengo-picture-panel").sheet; return sheet && sheet !== "making" && (sheet.svg.match(/<svg /g) || []).length === 2; }, { timeout: 15000 });
+    const png = await page.$eval(PANEL, async (panel) => { const blob = await panel.png; return { type: blob.type, size: blob.size }; });
+    assert.equal(png.type, "image/png");
+    assert.ok(png.size > 5000, JSON.stringify(png));
+    await page.$eval("vaadin-dialog#picture-dialog", (dialog) => { dialog.opened = false; });
+    await page.waitForFunction(() => !document.querySelector("vaadin-dialog#picture-dialog"));
+    await page.evaluate(() => localStorage.removeItem("dwengo.picture.content"));
     assert.deepEqual(problems, []);
 });

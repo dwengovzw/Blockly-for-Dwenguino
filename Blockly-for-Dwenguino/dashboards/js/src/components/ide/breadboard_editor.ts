@@ -99,6 +99,8 @@ export class BreadboardEditor extends LitElement {
     @state() private drag: Drag | null = null;
     /** The last choice was made with the keyboard: what the next one would do is shown at the arrow keys' place. */
     @state() private keyboard = false;
+    /** True while a picture is taken: the circuit is drawn without the marks of editing. */
+    @state() private plain = false;
     /** The socket where the mouse button went down: a drag from there to another socket is two taps. */
     private pressed: string | null = null;
     /** The click that follows a drag does nothing more. */
@@ -891,6 +893,21 @@ export class BreadboardEditor extends LitElement {
     }
 
     /** The rings on sockets: the ends of the selected item, the first socket, the mouse, the arrow keys. */
+    /**
+     * For a picture of the circuit (A15.1): draws the shield as it is at this moment, without
+     * the marks of editing (selection, cursor, handles, the ghost), lets `take` read it, and
+     * draws it as before. The user sees nothing of it: `take` must not wait.
+     */
+    async plainShield<T>(take: (shield: SVGSVGElement, size: { width: number; height: number }) => T): Promise<T> {
+        this.plain = true;
+        try {
+            await this.updateComplete;
+            return take(this.renderRoot.querySelector("#shield") as SVGSVGElement, { width: SHIELD.width, height: SHIELD.height });
+        } finally {
+            this.plain = false;
+        }
+    }
+
     private renderMarks(): TemplateResult {
         const { circuit, selected, moving, pending } = this.editing;
         const ring = (id: string | null, kind: string): TemplateResult | typeof nothing => {
@@ -1081,8 +1098,8 @@ export class BreadboardEditor extends LitElement {
     render() {
         const { circuit, selected, past, future } = this.editing;
         const selection = this.renderSelection();
-        const ghost = this.renderGhost();
-        const look = (id: string): string => (id === ghost.leaving ? "leaving" : id === selected ? "selected" : "");
+        const ghost: Ghost = this.plain ? { leaving: null, picture: nothing } : this.renderGhost();
+        const look = (id: string): string => (this.plain ? "" : id === ghost.leaving ? "leaving" : id === selected ? "selected" : "");
         const toolsName = msg("Tools");
         const groupName = { basics: msg("Basics"), light: msg("Light and sound"), sensors: msg("Sensors"), movement: msg("Movement") };
         const fold = this.folded ? msg("Show the parts with their names") : msg("Show the parts in one row");
@@ -1127,7 +1144,7 @@ export class BreadboardEditor extends LitElement {
                             ${circuit.parts.map((part) => this.renderPart(part, look(part.id)))}
                             ${circuit.wires.map((wire) => this.renderWire(wire, look(wire.id)))}
                             ${ghost.picture}
-                            ${this.renderMarks()}
+                            ${this.plain ? nothing : this.renderMarks()}
                         </g>
                     </svg>
                 </div>

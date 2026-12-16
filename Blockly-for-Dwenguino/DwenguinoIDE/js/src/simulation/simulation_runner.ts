@@ -125,6 +125,14 @@ class SimulationRunner {
         }
     }
 
+    /**
+     * Draws the scenario anew as it is at this moment. A picture of the pane is taken right
+     * after it (A15.1): a 3D drawing can only be read in the moment it is drawn.
+     */
+    redraw(): void {
+        this.currentScenario?.render(this.board);
+    }
+
     /** The run stands still: the scenario shows itself and the board as they are at this moment. */
     private showStandstill(): void {
         this.board.settle();
