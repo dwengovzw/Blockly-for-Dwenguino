@@ -8,6 +8,7 @@ import { User } from "../models/user.model.js"
 import { SavedState } from "../models/saved_state.model.js"
 import { HandIn, feedbackShown } from "../models/hand_in.model.js"
 import { renderIdePage } from "../utils/ide_page.js"
+import { DEFAULT_BOARD } from "../../shared/types/boards.js"
 import { languageOrDefault } from "../../shared/constants/languages.js"
 import type { AssignmentOverview, HandInShown, PupilInOverview } from "../../shared/types/assignment.js"
 import { badRequest, notFound, HttpError } from "../middleware/errors.js"
@@ -44,6 +45,16 @@ async function ownedHandIn(req: Request, uuid: unknown) {
         throw notFound("Handed-in work not found")
     }
     return { handIn, assignment }
+}
+
+/** The breadboard in a handed-in copy, for the report of its circuit (A15.13); null when it has none. */
+function breadboardOf(content: Record<string, unknown> | undefined): PupilInOverview["circuit"] {
+    const documents = content?.scenarioDocuments as Record<string, {version?: unknown, data?: unknown}> | undefined
+    const document = documents?.breadboard
+    if (!document || typeof document.version !== "number" || document.data === null || typeof document.data !== "object") {
+        return null
+    }
+    return {board: typeof content?.board === "string" ? content.board : DEFAULT_BOARD, version: document.version, data: document.data}
 }
 
 /** A note for the overview: its text stays with the work. */
@@ -166,7 +177,7 @@ class AssignmentGroupController {
         const assignment = await ownedAssignment(req, req.params.uuid)
         const classGroup = await ClassGroup.findById(assignment.inClassGroup, {students: 1}).lean()
         const inClass = new Set((classGroup?.students ?? []).map(String))
-        const handIns = await HandIn.find({assignment: assignment._id}, {uuid: 1, student: 1, handedInAt: 1, late: 1, feedback: 1}).lean()
+        const handIns = await HandIn.find({assignment: assignment._id}, {uuid: 1, student: 1, handedInAt: 1, late: 1, feedback: 1, "content.board": 1, "content.scenarioDocuments.breadboard": 1}).lean()
         const projects = await SavedState.find({assignment: assignment._id}, {user: 1, savedAt: 1}).lean()
         // The pupils of the class, and who handed in and left it since.
         const ids = [...new Set([...inClass, ...handIns.map((handIn) => String(handIn.student))])]
@@ -185,6 +196,7 @@ class AssignmentGroupController {
                 changedSince: !!handIn && !!project && new Date(project.savedAt).getTime() > new Date(handIn.handedInAt).getTime(),
                 left: !inClass.has(String(user._id)),
                 feedback: withoutText(feedbackShown(handIn)),
+                circuit: breadboardOf(handIn?.content),
             }
         }).sort((a, b) => a.lastname.localeCompare(b.lastname) || a.firstname.localeCompare(b.firstname))
         const overview: AssignmentOverview = {uuid: assignment.uuid, name: assignment.name, deadline: assignment.deadline ?? null, pupils}

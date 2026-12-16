@@ -2,8 +2,8 @@
  * What the board does to the circuit on its shield (REFACTORING_PLAN.md A12.8): the voltages it
  * supplies, and what each of its pins does. The solver reads only this of the board.
  */
-import { BOARD_PINS } from "../../../../../../../shared/types/board_pins.ts";
-import type { BoardKey } from "../../../../../../../shared/types/boards.ts";
+import { BOARD_PINS } from "../../../../../../../shared/types/board_pins";
+import type { BoardKey } from "../../../../../../../shared/types/boards";
 
 /** What a pin of the board does: it gives a voltage, or it only measures. */
 export type PinState =

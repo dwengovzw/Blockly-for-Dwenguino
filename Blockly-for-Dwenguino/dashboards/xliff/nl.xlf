@@ -4770,6 +4770,82 @@ Je probeert buiten het papier te tekenen</source>
   <source>handed in again since your feedback</source>
   <target>opnieuw ingediend sinds je feedback</target>
 </trans-unit>
+<trans-unit id="sa95a1cc3db6895c1">
+  <source>A part</source>
+  <target>Een onderdeel</target>
+</trans-unit>
+<trans-unit id="sd6254f94efe8a304">
+  <source><x id="0" equiv-text="${description ? t(description.label) : item.part.type}"/> at <x id="1" equiv-text="${where}"/></source>
+  <target><x id="0" equiv-text="${description ? t(description.label) : item.part.type}"/> op <x id="1" equiv-text="${where}"/></target>
+</trans-unit>
+<trans-unit id="sd78aee457db3fdcc">
+  <source>Short circuit while a button is held: the button joins + and − with nothing between them.</source>
+  <target>Kortsluiting terwijl een knop ingedrukt is: de knop verbindt + en − zonder iets ertussen.</target>
+</trans-unit>
+<trans-unit id="sf7bde2cc20c55b34">
+  <source>Short circuit: + and − are connected with nothing between them.</source>
+  <target>Kortsluiting: + en − zijn verbonden zonder iets ertussen.</target>
+</trans-unit>
+<trans-unit id="s3326551bf369e23e">
+  <source><x id="0" equiv-text="${this.partName(circuit, problem.part)}"/> has no resistor: it breaks when pin <x id="1" equiv-text="${this.pinName(problem.pin)}"/> is switched.</source>
+  <target><x id="0" equiv-text="${this.partName(circuit, problem.part)}"/> heeft geen weerstand: het gaat stuk wanneer pin <x id="1" equiv-text="${this.pinName(problem.pin)}"/> geschakeld wordt.</target>
+</trans-unit>
+<trans-unit id="sd96c88531cbd33bb">
+  <source><x id="0" equiv-text="${this.partName(circuit, problem.part)}"/> has no resistor: it is between + and − and breaks at once.</source>
+  <target><x id="0" equiv-text="${this.partName(circuit, problem.part)}"/> heeft geen weerstand: het staat tussen + en − en gaat meteen stuk.</target>
+</trans-unit>
+<trans-unit id="s23c307fd1b1df31b">
+  <source>Pin <x id="0" equiv-text="${this.pinName(problem.pin)}"/> is wired straight to <x id="1" equiv-text="${problem.supply === &quot;GND&quot; ? &quot;−&quot; : &quot;+&quot;}"/>: too much current flows when the program switches it the other way.</source>
+  <target>Pin <x id="0" equiv-text="${this.pinName(problem.pin)}"/> is rechtstreeks met <x id="1" equiv-text="${problem.supply === &quot;GND&quot; ? &quot;−&quot; : &quot;+&quot;}"/> verbonden: er loopt te veel stroom wanneer het programma de pin omschakelt.</target>
+</trans-unit>
+<trans-unit id="s30611f6ce634a243">
+  <source>Pin <x id="0" equiv-text="${this.pinName(problem.pin)}"/> gets a higher voltage than this board works at. That can damage the pin.</source>
+  <target>Pin <x id="0" equiv-text="${this.pinName(problem.pin)}"/> krijgt een hogere spanning dan die waarop dit bord werkt. Dat kan de pin beschadigen.</target>
+</trans-unit>
+<trans-unit id="see5a8d280b227303">
+  <source><x id="0" equiv-text="${this.partName(circuit, problem.part)}"/> has no supply: its + and − are not connected.</source>
+  <target><x id="0" equiv-text="${this.partName(circuit, problem.part)}"/> heeft geen voeding: de + en − zijn niet aangesloten.</target>
+</trans-unit>
+<trans-unit id="sab3a3af4f66f1782">
+  <source>No problems found</source>
+  <target>Geen problemen gevonden</target>
+</trans-unit>
+<trans-unit id="sce848b312c686333">
+  <source>1 problem</source>
+  <target>1 probleem</target>
+</trans-unit>
+<trans-unit id="sc3d431965f526cd3">
+  <source><x id="0" equiv-text="${report.problems.length}"/> problems</source>
+  <target><x id="0" equiv-text="${report.problems.length}"/> problemen</target>
+</trans-unit>
+<trans-unit id="s960ca24cf46b7fd4">
+  <source><x id="0" equiv-text="${withProblems}"/> with a problem in the circuit.</source>
+  <target><x id="0" equiv-text="${withProblems}"/> met een probleem in de schakeling.</target>
+</trans-unit>
+<trans-unit id="s1d25f5609df38374">
+  <source>Circuit</source>
+  <target>Schakeling</target>
+</trans-unit>
+<trans-unit id="s30613b26ea9d5156">
+  <source>The circuit is checked as it is built, without the program: a short circuit, an LED without a resistor, a pin wired straight to + or −, a module without supply. It does not say whether the program is right.</source>
+  <target>De schakeling wordt nagekeken zoals ze gebouwd is, zonder het programma: een kortsluiting, een led zonder weerstand, een pin die rechtstreeks met + of − verbonden is, een module zonder voeding. Dat zegt niet of het programma juist is.</target>
+</trans-unit>
+<trans-unit id="sba3a69b929e5bd91">
+  <source>1 part</source>
+  <target>1 onderdeel</target>
+</trans-unit>
+<trans-unit id="s88d2b435103bb627">
+  <source><x id="0" equiv-text="${report.parts}"/> parts</source>
+  <target><x id="0" equiv-text="${report.parts}"/> onderdelen</target>
+</trans-unit>
+<trans-unit id="s6fcad8ae2f659959">
+  <source>1 wire</source>
+  <target>1 draad</target>
+</trans-unit>
+<trans-unit id="sc393e1592ae38aff">
+  <source><x id="0" equiv-text="${report.wires}"/> wires</source>
+  <target><x id="0" equiv-text="${report.wires}"/> draden</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

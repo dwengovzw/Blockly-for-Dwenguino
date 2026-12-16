@@ -4019,6 +4019,63 @@ Du versuchst außerhalb des Papieres zu zeichnen</target>
 <trans-unit id="scbecad953da99cec">
   <source>handed in again since your feedback</source>
 </trans-unit>
+<trans-unit id="sa95a1cc3db6895c1">
+  <source>A part</source>
+</trans-unit>
+<trans-unit id="sd6254f94efe8a304">
+  <source><x id="0" equiv-text="${description ? t(description.label) : item.part.type}"/> at <x id="1" equiv-text="${where}"/></source>
+</trans-unit>
+<trans-unit id="sd78aee457db3fdcc">
+  <source>Short circuit while a button is held: the button joins + and − with nothing between them.</source>
+</trans-unit>
+<trans-unit id="sf7bde2cc20c55b34">
+  <source>Short circuit: + and − are connected with nothing between them.</source>
+</trans-unit>
+<trans-unit id="s3326551bf369e23e">
+  <source><x id="0" equiv-text="${this.partName(circuit, problem.part)}"/> has no resistor: it breaks when pin <x id="1" equiv-text="${this.pinName(problem.pin)}"/> is switched.</source>
+</trans-unit>
+<trans-unit id="sd96c88531cbd33bb">
+  <source><x id="0" equiv-text="${this.partName(circuit, problem.part)}"/> has no resistor: it is between + and − and breaks at once.</source>
+</trans-unit>
+<trans-unit id="s23c307fd1b1df31b">
+  <source>Pin <x id="0" equiv-text="${this.pinName(problem.pin)}"/> is wired straight to <x id="1" equiv-text="${problem.supply === &quot;GND&quot; ? &quot;−&quot; : &quot;+&quot;}"/>: too much current flows when the program switches it the other way.</source>
+</trans-unit>
+<trans-unit id="s30611f6ce634a243">
+  <source>Pin <x id="0" equiv-text="${this.pinName(problem.pin)}"/> gets a higher voltage than this board works at. That can damage the pin.</source>
+</trans-unit>
+<trans-unit id="see5a8d280b227303">
+  <source><x id="0" equiv-text="${this.partName(circuit, problem.part)}"/> has no supply: its + and − are not connected.</source>
+</trans-unit>
+<trans-unit id="sab3a3af4f66f1782">
+  <source>No problems found</source>
+</trans-unit>
+<trans-unit id="sce848b312c686333">
+  <source>1 problem</source>
+</trans-unit>
+<trans-unit id="sc3d431965f526cd3">
+  <source><x id="0" equiv-text="${report.problems.length}"/> problems</source>
+</trans-unit>
+<trans-unit id="s960ca24cf46b7fd4">
+  <source><x id="0" equiv-text="${withProblems}"/> with a problem in the circuit.</source>
+</trans-unit>
+<trans-unit id="s1d25f5609df38374">
+  <source>Circuit</source>
+</trans-unit>
+<trans-unit id="s30613b26ea9d5156">
+  <source>The circuit is checked as it is built, without the program: a short circuit, an LED without a resistor, a pin wired straight to + or −, a module without supply. It does not say whether the program is right.</source>
+</trans-unit>
+<trans-unit id="sba3a69b929e5bd91">
+  <source>1 part</source>
+</trans-unit>
+<trans-unit id="s88d2b435103bb627">
+  <source><x id="0" equiv-text="${report.parts}"/> parts</source>
+</trans-unit>
+<trans-unit id="s6fcad8ae2f659959">
+  <source>1 wire</source>
+</trans-unit>
+<trans-unit id="sc393e1592ae38aff">
+  <source><x id="0" equiv-text="${report.wires}"/> wires</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

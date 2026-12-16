@@ -13,6 +13,18 @@ import { AssignmentGroupInfo, getAssignmentOverview, setOverview } from "../../s
 import { getLocale } from "../../localization/localization";
 import { moment } from "./assignment_text";
 import { pupilState, type AssignmentOverview, type PupilInOverview, type PupilState } from "../../../../../../shared/types/assignment";
+import { isBoardKey, DEFAULT_BOARD } from "../../../../../../shared/types/boards";
+import { t } from "../../localization/ide_text";
+import { fromDocument, findItem, socketsOf, type Circuit } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/circuit";
+import { circuitReport, type CircuitReport, type ReportProblem } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/circuit_report";
+import { SOCKETS, socket } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/expansion_board";
+import { partDescription } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/parts/index";
+
+/** The circuit of a pupil's handed-in work with its report (A15.13). */
+interface Checked {
+    circuit: Circuit;
+    report: CircuitReport | null;
+}
 
 @localized()
 @customElement("dwengo-assignment-overview")
@@ -24,8 +36,94 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
     @state() private chosen = new URLSearchParams(window.location.search).get("assignment") ?? "";
     @state() private overview: AssignmentOverview | null = null;
 
+    /** The reports of the overview that is shown, by pupil: worked out once per overview. */
+    private checked = new Map<string, Checked>();
+    private checkedFor: AssignmentOverview | null = null;
+
     stateChanged(state: any): void {
         this.overview = state.assignments?.overview ?? null;
+    }
+
+    /** The report of the breadboard a pupil handed in; null when there is no breadboard in it. */
+    private check(pupil: PupilInOverview): Checked | null {
+        if (this.checkedFor !== this.overview) {
+            this.checked.clear();
+            this.checkedFor = this.overview;
+        }
+        if (!pupil.circuit) {
+            return null;
+        }
+        let checked = this.checked.get(pupil.uuid);
+        if (!checked) {
+            const circuit = fromDocument(pupil.circuit.data, pupil.circuit.version);
+            let report: CircuitReport | null = null;
+            try {
+                report = circuitReport(circuit, isBoardKey(pupil.circuit.board) ? pupil.circuit.board : DEFAULT_BOARD);
+            } catch (error) {
+                // One circuit that cannot be worked out does not take the overview away.
+                console.error("The circuit report failed", error);
+                report = { parts: circuit.parts.length, wires: circuit.wires.length, problems: [{ kind: "unsolved" }] };
+            }
+            checked = { circuit, report };
+            this.checked.set(pupil.uuid, checked);
+        }
+        return checked.report ? checked : null;
+    }
+
+    /** "LED (red) at c5 – c6". */
+    private partName(circuit: Circuit, id: string): string {
+        const item = findItem(circuit, id);
+        if (!item || !("part" in item)) {
+            return msg("A part");
+        }
+        const description = partDescription(item.part.type);
+        const short = (socketId: string) => { const found = socket(socketId); return !found ? socketId : found.group === "breadboard" ? found.id : found.label === "-" ? "−" : found.label || "·"; };
+        const where = socketsOf(circuit, id).map(short).join(" – ");
+        return msg(str`${description ? t(description.label) : item.part.type} at ${where}`);
+    }
+
+    private pinName(net: string): string {
+        return SOCKETS.find((each) => each.net === net)?.label ?? net;
+    }
+
+    /** A problem of the report in words, for the teacher. */
+    private problemText(circuit: Circuit, problem: ReportProblem): string {
+        switch (problem.kind) {
+            case "short":
+                return problem.held
+                    ? msg("Short circuit while a button is held: the button joins + and − with nothing between them.")
+                    : msg("Short circuit: + and − are connected with nothing between them.");
+            case "ledBreaks":
+                return problem.pin
+                    ? msg(str`${this.partName(circuit, problem.part)} has no resistor: it breaks when pin ${this.pinName(problem.pin)} is switched.`)
+                    : msg(str`${this.partName(circuit, problem.part)} has no resistor: it is between + and − and breaks at once.`);
+            case "pinOnSupply":
+                return msg(str`Pin ${this.pinName(problem.pin)} is wired straight to ${problem.supply === "GND" ? "−" : "+"}: too much current flows when the program switches it the other way.`);
+            case "pinVoltage":
+                return msg(str`Pin ${this.pinName(problem.pin)} gets a higher voltage than this board works at. That can damage the pin.`);
+            case "noSupply":
+                return msg(str`${this.partName(circuit, problem.part)} has no supply: its + and − are not connected.`);
+            default:
+                return msg("The circuit could not be worked out.");
+        }
+    }
+
+    private renderCircuit(pupil: PupilInOverview) {
+        const checked = this.check(pupil);
+        if (!checked?.report) {
+            return "–";
+        }
+        const { report, circuit } = checked;
+        const size = html`<span class="aside">${`${report.parts === 1 ? msg("1 part") : msg(str`${report.parts} parts`)}, ${report.wires === 1 ? msg("1 wire") : msg(str`${report.wires} wires`)}`}</span>`;
+        if (report.problems.length === 0) {
+            return html`${msg("No problems found")}<br>${size}`;
+        }
+        return html`
+            <details class="circuit_problems">
+                <summary>${report.problems.length === 1 ? msg("1 problem") : msg(str`${report.problems.length} problems`)}</summary>
+                <ul>${report.problems.map((problem) => html`<li>${this.problemText(circuit, problem)}</li>`)}</ul>
+            </details>
+            ${size}`;
     }
 
     protected willUpdate(changed: PropertyValueMap<this>): void {
@@ -52,6 +150,8 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
         url.searchParams.set("assignment", uuid);
         window.history.replaceState(null, "", url);
     }
+
+    private hasCircuits = false;
 
     private stateLabel(state: PupilState): string {
         switch (state) {
@@ -88,6 +188,7 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                 <td>${moment(pupil.savedAt) || "–"}</td>
                 <td>${moment(pupil.handedInAt) || "–"}${pupil.changedSince
                     ? html`<br><span class="aside">${msg("changed since; not handed in again")}</span>` : nothing}</td>
+                ${this.hasCircuits ? html`<td class="circuit_cell">${this.renderCircuit(pupil)}</td>` : nothing}
                 <td class="feedback_cell">${this.feedbackLabel(pupil)}</td>
                 <td>${pupil.handIn
                     ? html`<a class="open" target="_blank" rel="noopener"
@@ -102,6 +203,9 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
         }
         const overview = this.overview?.uuid === this.chosen ? this.overview : null;
         const pupils = overview?.pupils ?? [];
+        // The Circuit column is there when someone handed in a breadboard (A15.13).
+        const withProblems = pupils.filter((pupil) => (this.check(pupil)?.report?.problems.length ?? 0) > 0).length;
+        const hasCircuits = this.hasCircuits = pupils.some((pupil) => this.check(pupil));
         // Handed in, and no note on that version yet.
         const waiting = pupils.filter((pupil) => pupil.handIn && !pupil.feedback?.current).length;
         const count = (...states: PupilState[]) => pupils.filter((pupil) => states.includes(pupilState(pupil))).length;
@@ -120,6 +224,7 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                     ${msg(str`${count("handedIn", "handedInLate")} of ${pupils.length} handed in`)}${count("handedInLate") > 0 ? html`, ${msg(str`${count("handedInLate")} late`)}` : nothing}.
                     ${msg(str`${count("started")} started, ${count("notStarted")} not started.`)}
                     ${overview.deadline ? msg(str`Deadline: ${moment(overview.deadline)}.`) : nothing}
+                    ${withProblems > 0 ? html`<span id="overview_circuits">${msg(str`${withProblems} with a problem in the circuit.`)}</span>` : nothing}
                     ${waiting > 0 ? html`<strong id="overview_waiting">${msg(str`${waiting} waiting for your feedback.`)}</strong>` : nothing}
                 </p>
                 <div class="scroll">
@@ -130,6 +235,7 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                                 <th scope="col">${msg("State")}</th>
                                 <th scope="col">${msg("Last saved")}</th>
                                 <th scope="col">${msg("Handed in")}</th>
+                                ${hasCircuits ? html`<th scope="col">${msg("Circuit")}</th>` : nothing}
                                 <th scope="col">${msg("Feedback")}</th>
                                 <th scope="col">${msg("Work")}</th>
                             </tr>
@@ -137,6 +243,7 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                         <tbody>${pupils.map((pupil) => this.renderRow(pupil))}</tbody>
                     </table>
                 </div>
+                ${hasCircuits ? html`<p class="aside" id="overview_circuit_note">${msg("The circuit is checked as it is built, without the program: a short circuit, an LED without a resistor, a pin wired straight to + or −, a module without supply. It does not say whether the program is right.")}</p>` : nothing}
                 <p class="aside">${msg("You open what a pupil handed in, in a new tab. Work that is not handed in stays with the pupil.")}
                     ${msg("You write feedback there, in the project menu.")}</p>
             ` : html`<p>${msg("One moment…")}</p>`}
@@ -172,6 +279,8 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
             font: inherit;
         }
         .scroll {
+            /* Also holds the hidden texts for screen readers, which would else widen the page. */
+            position: relative;
             overflow-x: auto;
         }
         table {
@@ -206,6 +315,15 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
         .state.handedInLate {
             background: #fff3cd;
             color: #5c4300;
+        }
+        .circuit_problems summary {
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .circuit_problems ul {
+            max-width: 28rem;
+            margin: 0.25rem 0;
+            padding-inline-start: 1.25rem;
         }
         .todo {
             font-weight: 700;
