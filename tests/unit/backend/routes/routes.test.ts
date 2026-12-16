@@ -593,6 +593,40 @@ describe('a starter project: fixed parts in the copies of a share link (A15.6)',
     });
 });
 
+describe('the lesson toolbox: what the copies of a share link do not offer (A15.7)', () => {
+    let alice, aliceCookie, uuid;
+    const share = (body: object) => request(app()).put('/savedstates/share').set('Cookie', aliceCookie).send({ uuid, ...body });
+    const path = (url: string) => new URL(url).pathname;
+    const state = (page: { text: string }) => JSON.parse(page.text.match(/editorState: (\{.*\})\s*$/m)![1]);
+
+    beforeEach(async () => {
+        alice = await createUser('alice', ['user', 'teacher']);
+        aliceCookie = loginCookie(alice);
+        const save = await request(app()).post('/savedstates/save').set('Cookie', aliceCookie).send(program('Lesson'));
+        uuid = new URL(save.body.redirectUrl).searchParams.get('uuid');
+    });
+
+    it('gives the copy what is hidden, with or without fixed parts, and the owner the choice', async () => {
+        const hidden = { categories: ['catFunctions'], blocks: ['dwenguino_servo'], breadboard: ['servo'] };
+        const { shareUrl } = (await share({ shared: true, starter: { parts: [], unlockable: true, hidden } })).body;
+        const opened = state(await request(app()).get(path(shareUrl)));
+        expect(opened.fixed).toEqual({ parts: [], unlockable: true, hidden });
+        expect(opened.blocklyXml).not.toContain('deletable="false"');
+        expect(state(await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie)).starter.hidden).toEqual(hidden);
+        await share({ shared: true, starter: { parts: ['board'], unlockable: false, hidden: { categories: [], blocks: [], breadboard: [] } } });
+        expect(state(await request(app()).get(path(shareUrl))).fixed).toEqual({ parts: ['board'], unlockable: false });
+    });
+
+    it('refuses names that are none, and keeps what a copy hides in its saves', async () => {
+        expect((await share({ shared: true, starter: { parts: [], hidden: { blocks: ['<b>'] } } })).status).toBe(400);
+        expect((await share({ shared: true, starter: { parts: [], hidden: { toolbox: [] } } })).status).toBe(400);
+        const fixed = { parts: [], unlockable: false, hidden: { categories: [], blocks: ['dwenguino_lcd'], breadboard: [] } };
+        const saved = await request(app()).post('/savedstates/save').set('Cookie', aliceCookie).send({ ...program('Copy'), fixed });
+        const copy = new URL(saved.body.redirectUrl).searchParams.get('uuid');
+        expect((await ctx.SavedState.findOne({ uuid: copy })).fixed).toEqual(fixed);
+    });
+});
+
 describe('routes switched off in production', () => {
     // CLASSROOM_FEATURES defaults to off outside development (config/settings.ts).
     it.each(['/classgroup/all', '/assignment/all/x', '/portfolio/mine'])('%s does not exist', async (path) => {

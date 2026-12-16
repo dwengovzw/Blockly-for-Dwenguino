@@ -133,6 +133,8 @@ export const IDE_MESSAGES: Record<string, () => string> = {
     "fixedCircuit": () => msg("the breadboard circuit", { id: "fixedCircuit" }),
     "fixedBoard": () => msg("the board", { id: "fixedBoard" }),
     "fixedScenarioPart": () => msg("the scenario", { id: "fixedScenarioPart" }),
+    "fixedFewerBlocks": () => msg("the choice of blocks", { id: "fixedFewerBlocks" }),
+    "fixedFewerParts": () => msg("the choice of breadboard parts", { id: "fixedFewerParts" }),
     "unlockTitle": () => msg("Make everything editable?", { id: "unlockTitle" }),
     "unlockText": () => msg("This project was made with fixed parts. After this, everything in it can be changed, and that cannot be undone.", { id: "unlockText" }),
     "unlockConfirm": () => msg("Make editable", { id: "unlockConfirm" }),

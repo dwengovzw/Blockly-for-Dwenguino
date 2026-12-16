@@ -3412,9 +3412,6 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="s7d92df85c8659380">
   <source>What others cannot change in their copy: for a starter project. Your own project stays as it is.</source>
 </trans-unit>
-<trans-unit id="s22900005d18d587d">
-  <source>They may make everything editable again themselves</source>
-</trans-unit>
 <trans-unit id="s125dffc43332aea1">
   <source>Kept: the link now gives a copy like this.</source>
 </trans-unit>
@@ -3450,6 +3447,30 @@ Je probeert buiten het papier te tekenen</source>
 </trans-unit>
 <trans-unit id="unlockCancel">
   <source>Cancel</source>
+</trans-unit>
+<trans-unit id="s0889687ea2628db5">
+  <source>Left out of the copy: <x id="0" equiv-text="${count}"/></source>
+</trans-unit>
+<trans-unit id="sa59ca4d8d3641505">
+  <source>Choose what the copy offers</source>
+</trans-unit>
+<trans-unit id="s44fe811f757e31ab">
+  <source>Untick what the copy should not offer: a lesson with fewer blocks to choose from. Blocks and parts that are in the project already stay.</source>
+</trans-unit>
+<trans-unit id="s10ca6cb404d05a79">
+  <source>The blocks of <x id="0" equiv-text="${category.name}"/></source>
+</trans-unit>
+<trans-unit id="s3e1dcf7b172553e1">
+  <source>Breadboard parts</source>
+</trans-unit>
+<trans-unit id="s2475530d5b39c106">
+  <source>Who works in the copy may make everything editable again</source>
+</trans-unit>
+<trans-unit id="fixedFewerBlocks">
+  <source>the choice of blocks</source>
+</trans-unit>
+<trans-unit id="fixedFewerParts">
+  <source>the choice of breadboard parts</source>
 </trans-unit>
 </body>
 </file>

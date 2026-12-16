@@ -24,6 +24,7 @@ import type { LiveView } from "./live_view.ts";
 import type { PartInputs } from "./parts/part.ts";
 import type { CountedList, Picture } from "../../project/picture/sheet.ts";
 import { partsList } from "./parts_list.ts";
+import { PARTS } from "./parts/index.ts";
 import { BOARDS } from "../../../../../../shared/types/boards";
 import { inlineImages, standaloneCopy, svgText } from "../../project/picture/svg_copy.ts";
 
@@ -51,6 +52,7 @@ class BreadboardScenario implements Scenario {
     private circuit: Circuit = EMPTY_CIRCUIT;
     private editor: EditorElement | null = null;
     private fixed = false;
+    private hidden: string[] = [];
     private panes: { field: HTMLElement; board: HTMLElement } | null = null;
     private readonly listeners: (() => void)[] = [];
     private board: BoardState | null = null;
@@ -103,6 +105,7 @@ class BreadboardScenario implements Scenario {
         this.editor.id = "sim_breadboard";
         this.editor.circuit = this.circuit;
         this.editor.fixed = this.fixed;
+        this.editor.hiddenParts = this.hidden;
         this.editor.live = null;
         this.editor.addEventListener("circuit-change", this.onCircuitChange);
         this.editor.addEventListener("part-input", this.onPartInput);
@@ -270,6 +273,18 @@ class BreadboardScenario implements Scenario {
         await inlineImages(copied.copy);
         const { width, height } = copied.size;
         return { width, height, body: svgText(copied.copy), shown: { width: width * PICTURE_PITCH, height: height * PICTURE_PITCH } };
+    }
+
+    /** The parts of the tray, for a lesson's choice (A15.7). */
+    getPalette(): { name: string; label: string }[] {
+        return PARTS.map((part) => ({ name: part.type, label: DwengoUI.t(part.label) }));
+    }
+
+    setHidden(names: string[]): void {
+        this.hidden = names;
+        if (this.editor) {
+            this.editor.hiddenParts = names;
+        }
     }
 
     /** The circuit of a starter project (A15.6): shown and at work, not changed. */

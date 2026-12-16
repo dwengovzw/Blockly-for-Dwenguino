@@ -17,6 +17,7 @@ import { savePicture } from './project/picture/index.ts'
 import { PresentationMode } from './presentation/presentation_mode.ts'
 import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
 import { validFixedParts } from '../../../../shared/types/fixed_parts.ts'
+import { lessonToolbox, toolboxCategories } from './project/lesson_toolbox.ts'
 
 window.$ = window.jQuery = jQuery;
 
@@ -426,7 +427,12 @@ let DwenguinoBlockly = {
     bar.view = DwenguinoBlockly.currentProgrammingContext;
     bar.presenting = !!DwenguinoBlockly.presentation?.on;
     const fixedNames = { blocks: "fixedBlocks", code: "fixedCode", circuit: "fixedCircuit", board: "fixedBoard", scenario: "fixedScenarioPart" };
-    bar.fixedParts = DwenguinoBlockly.fixed ? DwenguinoBlockly.fixed.parts.map((part) => DwengoUI.t(fixedNames[part])) : [];
+    const hidden = (DwenguinoBlockly.fixed && DwenguinoBlockly.fixed.hidden) || { categories: [], blocks: [], breadboard: [] };
+    bar.fixedParts = DwenguinoBlockly.fixed ? [
+      ...DwenguinoBlockly.fixed.parts.map((part) => DwengoUI.t(fixedNames[part])),
+      ...(hidden.categories.length + hidden.blocks.length > 0 ? [DwengoUI.t("fixedFewerBlocks")] : []),
+      ...(hidden.breadboard.length > 0 ? [DwengoUI.t("fixedFewerParts")] : []),
+    ] : [];
     bar.unlockable = !!DwenguinoBlockly.fixed && DwenguinoBlockly.fixed.unlockable;
     document.title = `${bar.displayName} – dwengo IDE`;
   },
@@ -532,6 +538,8 @@ let DwenguinoBlockly = {
       url: inLanguage(DwenguinoBlockly.shareUrl),
       // What is fixed in the copies (A15.6): the owner's choice, kept with the project.
       starter: DwenguinoBlockly.starter,
+      // What the copy can do without (A15.7): the blocks of this project's toolbox, its scenario's parts.
+      choices: DwenguinoBlockly.lessonChoices(),
       change: async (shared, starter) => {
         const response = await fetch(`${globalSettings.hostname}/savedstates/share`, {
           method: "PUT",
@@ -1063,13 +1071,53 @@ let DwenguinoBlockly = {
    */
   applyFixed: function () {
     const has = (part) => !!DwenguinoBlockly.fixed && DwenguinoBlockly.fixed.parts.includes(part);
-    DwenguinoBlockly.simulationEnvironment.setFixed({ circuit: has("circuit"), scenario: has("scenario") });
+    const hidden = (DwenguinoBlockly.fixed && DwenguinoBlockly.fixed.hidden) || null;
+    DwenguinoBlockly.simulationEnvironment.setFixed({ circuit: has("circuit"), scenario: has("scenario"), hidden: hidden ? hidden.breadboard : [] });
+    DwenguinoBlockly.refreshToolbox();
     DwenguinoBlockly.textualEditor.getEditorPane().setFixed(has("code"));
     const boardSelect = document.getElementById("db_menu_item_board_selection");
     if (boardSelect) {
       boardSelect.readonly = has("board");
     }
     DwenguinoBlockly.renderProjectBar();
+  },
+  /**
+   * Gives Blockly the toolbox of the scenario (the page's #toolbox, filled from its file) without
+   * what the project does not offer (the lesson toolbox, A15.7).
+   */
+  refreshToolbox: function () {
+    const toolbox = document.getElementById("toolbox");
+    if (!toolbox || !DwenguinoBlockly.workspace || toolbox.children.length === 0) {
+      return; // the scenario's file is still on its way: it comes here when it is there
+    }
+    DwenguinoBlockly.workspace.updateToolbox(lessonToolbox(toolbox, DwenguinoBlockly.fixed && DwenguinoBlockly.fixed.hidden));
+  },
+  /** What a lesson can choose from (A15.7): the categories of the toolbox with their blocks as read on them, and the scenario's parts. */
+  lessonChoices: function () {
+    const toolbox = document.getElementById("toolbox");
+    const reading = new Blockly.Workspace();
+    const label = (type) => {
+      try {
+        // A block as its text, with a gap where a value goes.
+        return reading.newBlock(type).toString().replace(/\s\*(?=\s)/g, "").replace(/\s*\?\s*/g, " … ").replace(/\s+/g, " ").replace(/^ … | … $/g, "").trim() || type;
+      } catch (e) {
+        return type;
+      }
+    };
+    Blockly.Events.disable();
+    try {
+      return {
+        categories: (toolbox ? toolboxCategories(toolbox) : []).map((category) => ({
+          id: category.id,
+          name: category.name,
+          blocks: category.blocks.map((type) => ({ type, label: label(type) })),
+        })),
+        parts: DwenguinoBlockly.simulationEnvironment.getPalette(),
+      };
+    } finally {
+      Blockly.Events.enable();
+      reading.dispose();
+    }
   },
   /** "Make everything editable": takes away what a starter project fixed, when its maker allowed that. */
   unlockProject: async function () {

@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 to A15.6 ✅ done; A15.7 to A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.7 ✅ done; A15.8 to A15.16 open, in the proposed order | ✓ | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -600,7 +600,7 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.4 | ✅ **Presentation mode:** everything larger for the projector. Done, see below. | S |
 | A15.5 | ✅ **Share link** to a project. Done, see below. | M |
 | A15.6 | ✅ **Starter project:** a share link whose copies have fixed parts. Done, see below. | M |
-| A15.7 | **Lesson toolbox:** the teacher chooses which block categories and breadboard parts a project offers. It only takes away, so the pupil's screen gets simpler. Fits with A14. | M |
+| A15.7 | ✅ **Lesson toolbox:** the copies of a share link offer fewer blocks and breadboard parts. Done, see below. | M |
 | A15.8 | **Embed code** for a teacher's own site or learning platform. Small in code, but it widens the frame rule of the security settings: a decision of its own first. | S |
 | A15.9 | **Join a class by link or QR code** instead of typing the code. | S |
 | A15.10 | **A real assignment:** instructions, a starter project (A15.6), a deadline, a hand-in button. | M–L |
@@ -733,6 +733,25 @@ it. Not fixable yet: the switch between blocks and code, the settings of a scena
 world), the social robot's design. With the blocks fixed a pupil can still switch to the code view and write
 there, unless the code is fixed too. A new part to fix is a name in `FIXED_PARTS`, its place in `applyFixed`
 and a tick box in the dialog.
+
+### Done: A15.7, the lesson toolbox (16 December)
+
+**Decided.** The teacher chooses by **category, which opens to single blocks**. The choice is in the **Share
+dialog, for the copies**; the teacher's own project keeps everything. A pupil gets everything back with **the
+tick box of A15.6**, which is now one permission for fixed parts and toolbox together.
+
+**What it gave.** The Share dialog has a second closed section, "Choose what the copy offers": the categories
+of the project's toolbox, each with its blocks as they read, and the breadboard's parts when the breadboard is
+shown. Unticking only takes away; what is in the project already stays and works. The choice travels with the
+fixed parts (`hidden` in `shared/types/fixed_parts.ts`) and is kept **per block type**, so it holds in the
+toolbox of every scenario and when A14 moves blocks to other categories; a whole category is kept by its id
+(needed for functions and variables, which are filled as they are opened). Blockly gets the page's toolbox
+without what is hidden (`project/lesson_toolbox.ts`); the breadboard's tray leaves the parts out
+(`setHidden` of a scenario).
+
+**Left open.** The list shows the toolbox of the scenario the project is at: blocks that only another
+scenario's toolbox has are not listed. A block that is added to the IDE later is offered in old copies too.
+After A14 a category id that no longer exists hides nothing: the single blocks still do.
 
 ## What we are deliberately **not** doing
 
