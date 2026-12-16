@@ -477,7 +477,8 @@ test("\"Save as picture\" shows the blocks and the breadboard on one sheet (A15.
     const sheet = await page.$eval(PANEL, (panel) => panel.sheet.svg);
     const parts = await page.evaluate((svg) => {
         const drawing = new DOMParser().parseFromString(svg, "image/svg+xml");
-        const pictures = [...drawing.querySelectorAll("svg > svg")];
+        // The sheet holds one frame, and that the two pictures.
+        const pictures = [...drawing.querySelectorAll("svg > svg > svg")];
         return { error: drawing.querySelector("parsererror") !== null, pictures: pictures.length, texts: pictures.map((picture) => picture.querySelectorAll("text").length), classes: drawing.querySelectorAll("[class]").length };
     }, sheet);
     // Two drawings, both with texts (block labels, pin names), and nothing that needs the page's style sheets.
@@ -492,8 +493,21 @@ test("\"Save as picture\" shows the blocks and the breadboard on one sheet (A15.
     const png = await page.$eval(PANEL, async (panel) => { const blob = await panel.png; return { type: blob.type, size: blob.size }; });
     assert.equal(png.type, "image/png");
     assert.ok(png.size > 5000, JSON.stringify(png));
+    // With the parts list (A15.2): the board, the LED of the circuit, the three wires counted.
+    // The page's language depends on the tests before, so only names that are the same in each are looked for.
+    const texts = () => page.$eval(PANEL, (panel) => [...new DOMParser().parseFromString(panel.sheet.svg, "image/svg+xml").querySelectorAll("text")].map((text) => text.textContent));
+    const without = await texts();
+    assert.equal(await page.$eval(`${PANEL} >>> #picture_parts`, (box) => box.checked), false);
+    await page.click(`${PANEL} >>> #picture_parts`);
+    await page.waitForFunction((count) => { const sheet = document.querySelector("dwengo-picture-panel").sheet; return sheet && sheet !== "making" && (sheet.svg.match(/<text /g) || []).length > count; }, { timeout: 15000 }, without.length);
+    const listed = (await texts()).slice(without.length);
+    // A title, and three lines of a number and a name: the board, the LED, the wires.
+    assert.equal(listed.length, 7, listed.join(" | "));
+    assert.deepEqual([listed[1], listed[3], listed[5]], ["1 \u00d7", "1 \u00d7", "3 \u00d7"]);
+    assert.match(listed[2], /^Dwenguino /);
+    assert.match(listed[4], /^LED, /);
     await page.$eval("vaadin-dialog#picture-dialog", (dialog) => { dialog.opened = false; });
     await page.waitForFunction(() => !document.querySelector("vaadin-dialog#picture-dialog"));
-    await page.evaluate(() => localStorage.removeItem("dwengo.picture.content"));
+    await page.evaluate(() => { localStorage.removeItem("dwengo.picture.content"); localStorage.removeItem("dwengo.picture.partsList"); });
     assert.deepEqual(problems, []);
 });

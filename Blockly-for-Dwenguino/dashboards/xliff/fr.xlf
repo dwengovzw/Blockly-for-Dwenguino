@@ -3517,6 +3517,18 @@ Vous essayez de dessiner en dehors du papier</target>
 <trans-unit id="sfff4910446417078">
   <source>Breadboard: Build a circuit with LEDs, buttons and sensors, and program it.</source>
 </trans-unit>
+<trans-unit id="sf2ade6a1458bf4e0">
+  <source>With the parts list</source>
+</trans-unit>
+<trans-unit id="breadboard.list_title">
+  <source>Parts</source>
+</trans-unit>
+<trans-unit id="breadboard.list_board">
+  <source>%1 with the expansion shield</source>
+</trans-unit>
+<trans-unit id="breadboard.list_wire">
+  <source>Wire</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

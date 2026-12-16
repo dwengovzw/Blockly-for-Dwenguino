@@ -13,7 +13,7 @@ import type BoardState from "../simulation/board_state.ts";
 import type { BoardPart } from "../../../../../shared/types/board_pins.ts";
 import type { ScenarioSettingValue } from "../../../../../shared/types/saved_state.types";
 import type { JsonValue } from "../../../../../shared/types/scenario_document.ts";
-import type { Picture } from "../project/picture/sheet.ts";
+import type { CountedList, Picture } from "../project/picture/sheet.ts";
 
 /** Whether a program runs: a pause is also the stand between two steps. */
 export type RunState = "stopped" | "running" | "paused";
@@ -59,6 +59,12 @@ export interface Scenario {
      * in which the elements with data-picture="no" are left out.
      */
     getPicture?(): Promise<Picture | null>;
+    /**
+     * What the user needs to build what the scenario shows, counted (A15.2): the title of the
+     * list and its lines; null when there is nothing to list. Only a scenario that is built of
+     * parts has this method; the picture dialog then offers the list.
+     */
+    getPartsList?(): CountedList | null;
     /** The listener is called when settings or the document change. */
     addStateHasChangedListener(listener: () => void): void;
 }
