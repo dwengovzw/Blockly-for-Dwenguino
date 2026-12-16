@@ -357,10 +357,11 @@ describe('assignments: the pupil starts, works and hands in (A15.10)', () => {
         expect(overview.status).toBe(200);
         expect(overview.body.name).toBe('Traffic light');
         const [ofSam, ofSara] = ['sam', 'sara'].map((n) => overview.body.pupils.find((p) => p.firstname === n));
-        expect(ofSara).toEqual({ uuid: sara.uuid, firstname: 'sara', lastname: 'Test', savedAt: null, handedInAt: null, late: false, handIn: null, changedSince: false, left: false, feedback: null });
+        expect(ofSara).toEqual({ uuid: sara.uuid, firstname: 'sara', lastname: 'Test', savedAt: null, handedInAt: null, late: false, handIn: null, changedSince: false, left: false, feedback: null, circuit: null });
         expect(ofSam.handIn).toEqual(expect.any(String));
         expect([!!ofSam.savedAt, !!ofSam.handedInAt, ofSam.changedSince, ofSam.left]).toEqual([true, true, false, false]);
         expect(JSON.stringify(overview.body)).not.toContain(project); // no way to the pupil's own project
+        expect(ofSam.circuit).toBe(null); // no breadboard in this project
 
         // a later save: the teacher is told the copy is older, and still gets the copy
         await new Promise((r) => setTimeout(r, 15));
@@ -446,6 +447,21 @@ describe('assignments: the pupil starts, works and hands in (A15.10)', () => {
         expect((await as(tess).put(`/assignment/handedin/${sams}/feedback`, { text: 5 })).status).toBe(400);
         expect((await as(otto).put(`/assignment/feedback/${uuid}/read`)).status).toBe(404);
         expect((await as(tess).get(`/assignment/overview/${uuid}`)).body.pupils.find((p) => p.firstname === 'sam').feedback).toBe(null);
+    });
+
+    it("gives the overview the breadboard of handed-in work, for the circuit report (A15.13)", async () => {
+        const group = await classOfTess();
+        const uuid = await assignment(group);
+        const { project } = (await as(sam).put(`/assignment/start/${uuid}`)).body;
+        const breadboard = { version: 1, data: { parts: [{ id: 'p1', type: 'led', at: ['c5', 'c6'], props: { color: 'red' } }], wires: [] } };
+        const saved = await as(sam).post('/savedstates/save', { ...program('x'), uuid: project, blocklyXml: XML, board: 'dwenguino_v3', scenarioDocuments: { breadboard } });
+        expect(saved.status).toBe(200);
+        // not handed in: nothing of the circuit
+        expect((await as(tess).get(`/assignment/overview/${uuid}`)).body.pupils.find((p) => p.firstname === 'sam').circuit).toBe(null);
+        await as(sam).put(`/assignment/handin/${uuid}`);
+        const ofSam = (await as(tess).get(`/assignment/overview/${uuid}`)).body.pupils.find((p) => p.firstname === 'sam');
+        expect(ofSam.circuit).toEqual({ board: 'dwenguino_v3', ...breadboard });
+        expect(JSON.stringify(ofSam)).not.toContain('setup_loop_structure'); // the blocks stay with the work
     });
 
     it('no longer shows the assignment in the IDE to a pupil who left the class', async () => {

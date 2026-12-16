@@ -12,8 +12,8 @@
  * A module (a part with supply terminals) is solved twice: first without its output, which
  * gives the voltage of its supply, then with the output that this supply allows.
  */
-import type { BoardKey } from "../../../../../../shared/types/boards.ts";
-import { BOARD_PINS } from "../../../../../../shared/types/board_pins.ts";
+import type { BoardKey } from "../../../../../../shared/types/boards";
+import { BOARD_PINS } from "../../../../../../shared/types/board_pins";
 import type { Circuit } from "./circuit";
 import { partDescription } from "./parts/index";
 import type { PartInputs } from "./parts/part";

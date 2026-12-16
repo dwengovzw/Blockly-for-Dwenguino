@@ -52,6 +52,11 @@ export interface PupilInOverview {
     left: boolean;
     /** The teacher's note, without its text: that is with the work. */
     feedback: Omit<FeedbackShown, "text"> | null;
+    /**
+     * The breadboard of what was handed in (A15.13), for the report of its circuit: the board it
+     * is on and the breadboard's document. null: nothing handed in, or no breadboard in it.
+     */
+    circuit: { board: string; version: number; data: unknown } | null;
 }
 
 export interface AssignmentOverview {

@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 to A15.7 and A15.9 to A15.12 ✅ done; A15.8 on hold; A15.13 to A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.7 and A15.9 to A15.13 ✅ done; A15.8 on hold; A15.14 to A15.16 open, in the proposed order | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
@@ -607,7 +607,7 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.10 | ✅ **A real assignment:** instructions, a starter project (A15.6), a deadline, a hand-in button. Done, see below. | M–L |
 | A15.11 | ✅ **Overview per assignment:** every pupil with state and last change, and the handed-in work opened read-only. Fills "Insights". Done, see below. | M |
 | A15.12 | ✅ **Feedback:** the teacher's note on handed-in work, shown to the pupil, with marks for what is new. Done, see below. | M |
-| A15.13 | **Circuit report:** what the solver knows (a short, a broken LED, a part without supply) per pupil in the overview. After A15.11. | S |
+| A15.13 | ✅ **Circuit report:** what the solver knows (a short, a broken LED, a part without supply) per pupil in the overview. Done, see below. | S |
 | A15.14 | **Download all handed-in work** of an assignment at once: project files and pictures. | M |
 | A15.15 | **Version history** of a project, to see the process and not only the result. Starts with a privacy question (what is kept, how long, who sees it). | M |
 | A15.16 | **Automatic checks:** the teacher states expected behaviour ("D13 blinks once a second") and the . 
@@ -802,6 +802,27 @@ since A15.10 the work is a pupil's own project. The marks here are worked out fr
 **Left open.** One note, so an earlier note is gone once the teacher writes on a new version. The teacher
 reaches a pupil only through handed-in work. No notice outside the application (no e-mail). Texts in Dutch
 and English only.
+
+### Done: A15.13, circuit report (16 December)
+
+**Decided.** The circuit is tried **as it is built, without the program**. In the overview it is **one
+column**: the size and the number of problems, which opens to the list.
+
+**What it gave.**
+- The overview of an assignment has a "Circuit" column when someone handed in a breadboard: "No problems
+  found" or "2 problems" (closed; it opens to the problems in words, with the part and its place), and the
+  number of parts and wires. The counts line says how many circuits have a problem. A line under the table
+  says what the check covers.
+- It tells: a short circuit (also one that only comes when a button is held), an LED that breaks for lack
+  of a resistor, a pin wired straight to + or −, too high a voltage on a pin, a module without supply.
+  After a short nothing else is told of that circuit.
+- `circuit_report.ts` works it out with the solver the simulator uses: at rest, with every button held,
+  and with each wired pin high and low in turn. The server only sends the breadboard of the handed-in copy
+  with the overview; the report is made in the teacher's browser, so the server does not run the solver.
+
+**Left open.** Without the program the report cannot say that a pin is used the wrong way round (an output
+on a button), nor that the circuit does what the assignment asks. Two pins switched against each other are
+not tried. Only handed-in work is checked. Texts in Dutch and English only.
 
 ## What we are deliberately **not** doing
 
