@@ -195,6 +195,169 @@ describe('assignments', () => {
     });
 });
 
+describe('assignments: the pupil starts, works and hands in (A15.10)', () => {
+    const XML = '<xml xmlns="https://developers.google.com/blockly/xml"><block type="setup_loop_structure" id="a"></block></xml>';
+    /** A saved project of a user; gives its uuid. */
+    async function projectOf(user, name, extra: object = {}) {
+        const res = await as(user).post('/savedstates/save', { ...program(name), blocklyXml: XML, ...extra });
+        return new URL(res.body.redirectUrl).searchParams.get('uuid');
+    }
+    async function assignment(group, extra: object = {}) {
+        const res = await as(tess).put(`/assignment/add/${group.uuid}`, { name: 'Traffic light', description: 'Make it blink', studentTeams: [], ...extra });
+        expect(res.status).toBe(200);
+        return res.body.uuid;
+    }
+
+    it('keeps a deadline and a starter project of the teacher, and refuses a starter of someone else', async () => {
+        const group = await classOfTess();
+        const starter = await projectOf(tess, 'Start here');
+        const deadline = '2031-05-01T10:00:00.000Z';
+        const uuid = await assignment(group, { starter, deadline });
+        const [seen] = (await as(tess).get(`/assignment/all/${group.uuid}`)).body;
+        expect(seen.starter).toEqual({ uuid: starter, name: 'Start here' });
+        expect(seen.deadline).toBe(deadline);
+        expect([seen.handedIn, seen.pupils]).toEqual([0, 2]);
+
+        const toms = await projectOf(tom, 'Not yours');
+        const refused = await as(tess).put(`/assignment/add/${group.uuid}`, { uuid, name: 'Changed', starter: toms, studentTeams: [] });
+        expect(refused.status).toBe(400);
+        expect((await as(tess).get(`/assignment/all/${group.uuid}`)).body[0].name).toBe('Traffic light');
+        expect((await as(tess).put(`/assignment/add/${group.uuid}`, { uuid, name: 'x', deadline: 'tomorrow', studentTeams: [] })).status).toBe(400);
+
+        // null takes both away; leaving them out keeps them
+        await as(tess).put(`/assignment/add/${group.uuid}`, { uuid, name: 'Traffic light', studentTeams: [] });
+        expect((await as(tess).get(`/assignment/all/${group.uuid}`)).body[0].deadline).toBe(deadline);
+        await as(tess).put(`/assignment/add/${group.uuid}`, { uuid, name: 'Traffic light', studentTeams: [], starter: null, deadline: null });
+        const cleared = (await as(tess).get(`/assignment/all/${group.uuid}`)).body[0];
+        expect([cleared.starter ?? null, cleared.deadline ?? null]).toEqual([null, null]);
+    });
+
+    it('shows a pupil the assignments of their classes, and no one else', async () => {
+        const group = await classOfTess();
+        const uuid = await assignment(group);
+        const mine = await as(sam).get('/assignment/mine');
+        expect(mine.status).toBe(200);
+        expect(mine.body).toEqual([{ uuid, name: 'Traffic light', description: 'Make it blink', deadline: null,
+            handedInAt: null, late: false, classGroup: 'Class 1A', project: null }]);
+        expect((await as(otto).get('/assignment/mine')).body).toEqual([]);
+        expect((await as(otto).put(`/assignment/start/${uuid}`)).status).toBe(404);
+        expect((await as(otto).put(`/assignment/handin/${uuid}`)).status).toBe(404);
+        expect((await as(tess).get('/assignment/mine')).status).toBe(403);
+        expect((await request(app()).get('/assignment/mine')).status).toBe(401);
+    });
+
+    it('gives each pupil one project of their own from the starter, with what the teacher fixed', async () => {
+        const group = await classOfTess();
+        const starter = await projectOf(tess, 'Start here');
+        await as(tess).put('/savedstates/share', { uuid: starter, shared: false, starter: { parts: ['blocks'], unlockable: false } });
+        const uuid = await assignment(group, { starter });
+
+        const first = await as(sam).put(`/assignment/start/${uuid}`);
+        expect(first.status).toBe(200);
+        expect(first.body.started).toBe(true);
+        const again = await as(sam).put(`/assignment/start/${uuid}`);
+        expect(again.body).toEqual({ project: first.body.project, started: false });
+        const saras = await as(sara).put(`/assignment/start/${uuid}`);
+        expect(saras.body.project).not.toBe(first.body.project);
+        expect(first.body.project).not.toBe(starter);
+
+        const stored = await ctx.SavedState.findOne({ uuid: first.body.project }).lean();
+        expect(stored.name).toBe('Traffic light');
+        expect(String(stored.user)).toBe(String(sam._id));
+        expect(stored.blocklyXml).toContain('deletable="false"');
+        expect(stored.fixed).toEqual({ parts: ['blocks'], unlockable: false });
+        expect((await as(sam).get('/assignment/mine')).body[0].project).toBe(first.body.project);
+
+        // the pupil opens it in the IDE with the assignment; the teacher cannot open the pupil's project
+        const page = await as(sam).get(`/savedstates/open?uuid=${first.body.project}`);
+        expect(page.status).toBe(200);
+        expect(page.text).toContain('Make it blink');
+        expect((await as(tess).get(`/savedstates/open?uuid=${first.body.project}`)).status).toBe(403);
+    });
+
+    it('starts with an empty project when there is no starter, or when the starter is gone', async () => {
+        const group = await classOfTess();
+        const starter = await projectOf(tess, 'Start here');
+        const uuid = await assignment(group, { starter });
+        await as(tess).delete(`/savedstates/delete/${starter}`);
+        await ctx.SavedState.deleteOne({ uuid: starter });
+        const started = await as(sam).put(`/assignment/start/${uuid}`);
+        expect(started.status).toBe(200);
+        expect((await ctx.SavedState.findOne({ uuid: started.body.project }).lean()).blocklyXml).toContain('setup_loop_structure');
+    });
+
+    it('hands in a copy that later changes do not touch, and replaces it when handed in again', async () => {
+        const group = await classOfTess();
+        const uuid = await assignment(group);
+        expect((await as(sam).put(`/assignment/handin/${uuid}`)).status).toBe(400); // not started
+        const { project } = (await as(sam).put(`/assignment/start/${uuid}`)).body;
+        const save = (text) => as(sam).post('/savedstates/save', { ...program('x'), uuid: project, blocklyXml: XML.replace('id="a"', `id="${text}"`) });
+        expect((await save('first')).status).toBe(200);
+
+        const handed = await as(sam).put(`/assignment/handin/${uuid}`);
+        expect(handed.status).toBe(200);
+        expect(handed.body.late).toBe(false);
+        const { HandIn } = await import('../../../../backend/models/hand_in.model');
+        expect((await HandIn.find({}).lean()).map((h) => h.content.blocklyXml.includes('id="first"'))).toEqual([true]);
+
+        await save('second');
+        expect((await HandIn.findOne({}).lean()).content.blocklyXml).toContain('id="first"');
+        const mine = (await as(sam).get('/assignment/mine')).body[0];
+        expect(mine.handedInAt).toBe(handed.body.handedInAt);
+        expect((await as(tess).get(`/assignment/all/${group.uuid}`)).body[0].handedIn).toBe(1);
+
+        await as(sam).put(`/assignment/handin/${uuid}`);
+        const all = await HandIn.find({}).lean();
+        expect(all.length).toBe(1);
+        expect(all[0].content.blocklyXml).toContain('id="second"');
+        expect(String(all[0].student)).toBe(String(sam._id));
+    });
+
+    it('marks work handed in after the deadline as late, and still takes it', async () => {
+        const group = await classOfTess();
+        const uuid = await assignment(group, { deadline: '2020-01-01T00:00:00.000Z' });
+        await as(sam).put(`/assignment/start/${uuid}`);
+        const handed = await as(sam).put(`/assignment/handin/${uuid}`);
+        expect([handed.status, handed.body.late]).toEqual([200, true]);
+        expect((await as(sam).get('/assignment/mine')).body[0].late).toBe(true);
+    });
+
+    it('removes what was handed in with the assignment and with the account; the pupil keeps the project', async () => {
+        const group = await classOfTess();
+        const uuid = await assignment(group);
+        const other = await assignment(group);
+        const { HandIn } = await import('../../../../backend/models/hand_in.model');
+        for (const pupil of [sam, sara]) {
+            for (const a of [uuid, other]) {
+                await as(pupil).put(`/assignment/start/${a}`);
+                await as(pupil).put(`/assignment/handin/${a}`);
+            }
+        }
+        expect(await HandIn.countDocuments({})).toBe(4);
+        expect((await as(tess).delete(`/assignment/${uuid}`)).status).toBe(200);
+        expect(await HandIn.countDocuments({})).toBe(2);
+        expect(await ctx.SavedState.countDocuments({ user: sam._id })).toBe(2);
+        // the project of the deleted assignment opens as an ordinary project
+        const orphan = (await ctx.SavedState.find({ user: sam._id }).lean()).find((p) => true);
+        expect((await as(sam).get(`/savedstates/open?uuid=${orphan.uuid}`)).status).toBe(200);
+
+        expect((await as(sam).delete('/user/account', { confirm: 'DELETE' })).status).toBe(200);
+        const left = await HandIn.find({}).lean();
+        expect(left.map((h) => String(h.student))).toEqual([String(sara._id)]);
+    });
+
+    it('no longer shows the assignment in the IDE to a pupil who left the class', async () => {
+        const group = await classOfTess();
+        const uuid = await assignment(group);
+        const { project } = (await as(sam).put(`/assignment/start/${uuid}`)).body;
+        await as(sam).delete(`/classgroup/leave/${group.uuid}`);
+        const page = await as(sam).get(`/savedstates/open?uuid=${project}`);
+        expect(page.status).toBe(200);
+        expect(page.text).not.toContain('Make it blink');
+        expect((await as(sam).put(`/assignment/handin/${uuid}`)).status).toBe(404);
+    });
+});
+
 describe('portfolio items', () => {
     let alice, bob, alicePortfolio, bobPortfolio, bobItem;
 

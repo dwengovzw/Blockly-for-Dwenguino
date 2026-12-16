@@ -434,6 +434,7 @@ let DwenguinoBlockly = {
       ...(hidden.breadboard.length > 0 ? [DwengoUI.t("fixedFewerParts")] : []),
     ] : [];
     bar.unlockable = !!DwenguinoBlockly.fixed && DwenguinoBlockly.fixed.unlockable;
+    bar.assignment = DwenguinoBlockly.projectAssignment();
     document.title = `${bar.displayName} – dwengo IDE`;
   },
   /** Tells the user that the save they asked for worked: the status in the header lights up. */
@@ -461,6 +462,7 @@ let DwenguinoBlockly = {
       "picture": () => DwenguinoBlockly.savePicture(),
       "share": () => DwenguinoBlockly.shareProject(),
       "unlock": () => DwenguinoBlockly.unlockProject(),
+      "handin": () => DwenguinoBlockly.showAssignment(),
       "presentation": () => DwenguinoBlockly.presentation.toggle(),
       "open-file": () => $("#db_menu_item_upload").trigger("click"),
     };
@@ -552,6 +554,48 @@ let DwenguinoBlockly = {
         DwenguinoBlockly.shareUrl = (await response.json()).shareUrl || "";
         DwenguinoBlockly.starter = validFixedParts(starter);
         return inLanguage(DwenguinoBlockly.shareUrl);
+      },
+    });
+  },
+  /**
+   * The assignment this project was started for (A15.10), as the server gave it with the project;
+   * null for every other project. Only the pupil's own project in the account has one.
+   */
+  projectAssignment: function () {
+    if (DwenguinoBlockly.assignment === undefined) {
+      DwenguinoBlockly.assignment = (globalSettings.editorState && globalSettings.editorState.assignment) || null;
+    }
+    return DwenguinoBlockly.saver && DwenguinoBlockly.saver.target === "account" ? DwenguinoBlockly.assignment : null;
+  },
+  /**
+   * "Assignment: hand in…" (A15.10): the teacher's instructions and the hand-in button. What is
+   * handed in is the project as the account has it, so it is saved first; a save that fails hands
+   * in nothing.
+   */
+  showAssignment: function () {
+    const assignment = DwenguinoBlockly.projectAssignment();
+    if (!assignment) {
+      return;
+    }
+    DwengoUI.showAssignment({
+      assignment,
+      handIn: async () => {
+        const saved = await DwenguinoBlockly.saver.save();
+        if (!["saved", "unchanged"].includes(saved)) {
+          throw new Error(`hand in: the save gave ${saved}`);
+        }
+        const response = await fetch(`${globalSettings.hostname}/assignment/handin/${encodeURIComponent(assignment.uuid)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+        });
+        if (!response.ok) {
+          throw new Error(`hand in: ${response.status}`);
+        }
+        const result = await response.json();
+        DwenguinoBlockly.assignment = { ...assignment, handedInAt: result.handedInAt, late: result.late === true };
+        DwenguinoBlockly.renderProjectBar();
+        return result;
       },
     });
   },

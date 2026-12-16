@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 to A15.7 and A15.9 ✅ done; A15.8 on hold; A15.10 to A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.7, A15.9 and A15.10 ✅ done; A15.8 on hold; A15.11 to A15.16 open, in the proposed order | ✓ | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -603,178 +603,43 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.7 | ✅ **Lesson toolbox:** the copies of a share link offer fewer blocks and breadboard parts. Done, see below. | M |
 | A15.8 | ⏸ **On hold** (the user's word, 16 December). **Embed code** for a teacher's own site or learning platform. Small in code, but it widens the frame rule of the security settings: a decision of its own first. | S |
 | A15.9 | ✅ **Join a class by link or QR code** instead of typing the code. Done, see below. | S |
-| A15.10 | **A real assignment:** instructions, a starter project (A15.6), a deadline, a hand-in button. | M–L |
+| A15.10 | ✅ **A real assignment:** instructions, a starter project (A15.6), a deadline, a hand-in button. Done, see below. | M–L |
 | A15.11 | **Overview per assignment:** every pupil or team with its state and last change, and the work opened read-only. Fills "Insights". | M |
 | A15.12 | **Feedback:** comments on a project, shown to the pupil, with the attention marks that exist. | M |
 | A15.13 | **Circuit report:** what the solver knows (a short, a broken LED, a part without supply) per pupil in the overview. After A15.11. | S |
 | A15.14 | **Download all handed-in work** of an assignment at once: project files and pictures. | M |
 | A15.15 | **Version history** of a project, to see the process and not only the result. Starts with a privacy question (what is kept, how long, who sees it). | M |
-| A15.16 | **Automatic checks:** the teacher states expected behaviour ("D13 blinks once a second") and the simulator tests it. | L |
+| A15.16 | **Automatic checks:** the teacher states expected behaviour ("D13 blinks once a second") and the . 
+### Done: A15.10, a real assignment (16 December)
 
-A15.10 to A15.13 come before `CLASSROOM_FEATURES` is turned on in production: without handing in, an overview and
-feedback the classroom features give a teacher little.
+**Decided.** **Each pupil** gets a project and hands it in alone; teams and their portfolios stay next to
+it. Handing in stores **a fixed copy, and handing in again replaces it**. **Late is possible and marked**;
+a deadline is optional. The pupil hands in **from the project menu, with a note in the header**, and both
+only exist for a project of an assignment.
 
-### Done: A15.1, save as picture (16 December)
+**What it gave.**
+- *Teacher.* The assignment dialog has instructions (the old description, to 5000 characters), a starter
+  project chosen from the teacher's own saved projects, and a deadline. The list shows the deadline and
+  "handed in 3 / 20".
+- *Pupil, dashboard.* "Class groups" starts with "Your assignments" when a class has one: state, deadline,
+  the instructions behind a closed line, and Start or Open. Start makes the pupil's project once: a copy of
+  the starter as it is then, with what the teacher fixed in it under "Share…" (A15.6, A15.7), or an empty
+  project.
+- *Pupil, IDE.* The header's second line says "Hand in by …", "Handed in", "Deadline passed"; the menu has
+  "Assignment: hand in…", a dialog with the instructions and the button. The project is saved first; a save
+  that fails hands in nothing.
+- *Server.* `deadline` and `starter` on the assignment, `assignment` on a saved project, a `HandIn` per
+  pupil and assignment with the copy. Routes for pupils: `GET /assignment/mine`, `PUT /assignment/start/:uuid`,
+  `PUT /assignment/handin/:uuid`. What was handed in goes with the assignment and with the pupil's account,
+  and is in the pupil's data export.
 
-**Decided.** One entry in the project menu that opens one dialog (preview, what is in the picture, PNG, SVG,
-copy). The picture shows **what is on screen, cleaned**: a lit LED is lit, the marks of editing are not in it.
-**Every scenario** can be in the picture, not only the breadboard.
+**Fixed on the way.** The Assignments tab of a class stayed empty when the page was opened or reloaded on
+it. Editing an assignment no longer removes its star.
 
-**What it gave.** "Save as picture…" in the project menu; nothing else on the screen changed. The dialog offers
-the blocks, what the simulator shows, or both on one white sheet (next to or under each other, whichever sheet
-is less stretched), and remembers the choice. The code is in `DwenguinoIDE/js/src/project/picture/` and
-`dashboards/js/src/components/ide/picture_dialog.ts`.
-
-- **Blocks and breadboard are drawings** (vector): a copy of what the page draws, with the look of the style
-  sheets written on each element, so the file needs nothing of the page. All blocks are in it, whatever the
-  zoom. A text keeps the width it has on the page (`textLength`): the page's font (Roboto, from Google) cannot
-  travel with the file.
-- **The other scenarios are an image of their pane** (`html-to-image`, a new dependency), without controls and
-  menus and with the empty space cut away. The SVG file then holds that image. A scenario with a drawing of
-  its own gives it with `getPicture()` of the contract (`scenario.ts`); what must stay out of a pane's image
-  is marked `data-picture="no"`.
-- The welcome page names the breadboard instead of the hidden conveyor.
-
-**Left open.** The code view has no picture of its own (A15.3 prints code). The sonar's slider of the board is
-left out of the picture as a control, so the distance it is set to is not shown. Copying was checked up to the
-browser's answer; the test browser does not let the clipboard be read back. New texts are in Dutch and English.
-
-### Done: A15.2, the parts list (16 December)
-
-**Decided.** The list comes with the picture: **a tick box in the picture dialog**, "With the parts list", only
-shown when the breadboard is in the picture and off until the user ticks it (the tick is then remembered).
-**Parts by kind and value, wires counted:** equal parts are one line with a number, wires are one line whatever
-their colour, the board with its shield is the first line.
-
-**What it gave.** Ticked, the list stands on the sheet with the circuit (under or next to it), so PNG, SVG and
-copy carry it. What is chosen on a part makes its kind (a resistor's value, an LED's colour); what is set while
-it works (a potentiometer's turn, the light on a sensor) does not. The counting is
-`scenario/breadboard/parts_list.ts`, tested; a scenario offers a list with `getPartsList()` of the contract, so
-the robot builder of A12.10 can give one too.
-
-**Left open.** Nothing: as text the list is on the printed page (A15.3).
-
-### Done: A15.3, the printed page (16 December)
-
-**Decided.** **A Print button in the picture dialog**, no entry of its own; the menu entry is now "Save as
-picture or print…". Always on the page: the project's name, a line for **name and class**, and **the board,
-the scenario and the date**. By choice, each a tick box that is off at first: **the code** and **room for
-notes**.
-
-**What it gave.** Print opens the browser's own print window (which also saves a PDF) with one page layout:
-the picture that the dialog shows, the parts list as text when its box is ticked, the code, seven lines for
-notes. For a blocks project the code is what the blocks make, without its rows of empty lines; for a code
-project it is the files as written, and "With the code" is then ticked from the start. A code project with the
-simulator closed prints its code alone. The page is `dashboards/js/src/components/ide/handout.ts`: an element
-that only shows in print, where the rest of the page is hidden.
-
-**Left open.** Printing was checked as a PDF from Chrome; not on paper, and not in Firefox or Safari. With the
-simulator closed the scenario is not named on the page.
-
-### Done: A15.4, presentation mode (16 December)
-
-**Decided.** **Everything larger**, not the blocks and code alone. The switch in the **"More actions" menu**.
-The mode stays **until the tab is closed**: a reload keeps it, a new tab starts without it.
-
-**Differs from the decision.** The "More actions" menu exists only on screens too narrow for the header's
-buttons; on a desktop its items are buttons in the header. So the switch is the last entry of the **project
-menu**, which is on every screen: "Presentation mode", with a tick.
-
-**What it gave.** Blocks, toolbox, code, header and the simulator's bar 1.4 times larger
-(`DwenguinoIDE/js/src/presentation/presentation_mode.ts`; the class `dwengo-presenting` on the page). The code
-view's own text size, which the user sets with A− and A+, is kept apart and comes back. While the mode is on,
-a note in the header says so and leaves it. The header now chooses what fits by its own width counted in the
-size of its text (a container query in `css/ide.css`), not by the screen's width, so it also fits with larger
-text.
-
-**Left open.** On a tablet the menus grow 1.2 times and on a phone not at all (only blocks and code): there is
-no room. The breadboard's tray keeps its size; the circuit is as large as its pane. Drawings of the scenarios
-are as large as their pane, as before. Checked in Chrome at 1920, 1400, 1280, 1024, 768 and 390 px wide; not
-on a real projector.
-
-### Done: A15.5, the share link (16 December)
-
-**Decided.** A link is made **only with an account**, from a project saved in it. **Anyone with the link**
-opens it, without a login. The link shows **the project as it is now**. It lives **until the owner stops it**
-(or deletes the project or the account).
-
-**What it gave.** "Share…" in the project menu of an own project in an account; a draft and a visitor do not
-have it. Its dialog makes the link, copies it and stops it. The link is
-`/savedstates/shared/<code>` with the language of who shares it; the code is 18 random bytes, kept with the
-project (`shareId`, not read unless asked for) and given to the owner alone. Who opens the link gets the IDE
-with the blocks or code, board, scenario, its settings and what was built in it, as a project of their own: a
-draft in the browser, which a logged-in user saves in their account. The page holds nothing that leads back
-to the original or its owner. Stopping makes the link a 404 page with a text; sharing again gives a new link.
-Opening is limited per network (`RATE_LIMIT_SHARE_PER_MINUTE`, 300), is not cached and sends no referrer.
-
-**Left open.** The owner sees that a project is shared only in its own dialog: the list of projects has no
-mark. Nobody counts how often a link is opened. The page of a dead link is in English and Dutch. A pupil who
-opens the link again after the teacher changed the project starts from the new version; the earlier work stays
-in the list of projects in the browser.
-
-### Done: A15.6, the starter project (16 December)
-
-**Decided.** The teacher can fix, each by itself: **the breadboard circuit, the blocks, the board, the text
-code, the scenario** ("and so on": the list is made to grow). Fixed blocks can be **added to**, not moved,
-changed or removed. The choice is in the **Share dialog, under options that are closed**. Whether a pupil may
-take the fixing away is **the teacher's choice**.
-
-**What it gave.** The Share dialog has "Fix parts of the copy": five tick boxes and "They may make everything
-editable again themselves", all off. The choice is kept with the project (`starter`) and the link follows it
-at once; the teacher's own project stays free. The copy carries it as `fixed` (`shared/types/fixed_parts.ts`)
-in every save, draft and project file, and a link of a copy passes it on. In the copy: fixed blocks say so in
-the project's XML, so Blockly keeps to it and added blocks are free; the breadboard has no tray and takes no
-change, but a button is still pressed and a knob turned; the code view is read-only without file actions; the
-board's list and the other scenarios are not offered. The project menu says what is fixed and, when allowed,
-has "Make everything editable…".
-
-**Left open.** It is a help in a lesson, not a lock: who edits a project file or the saved data gets around
-it. Not fixable yet: the switch between blocks and code, the settings of a scenario (the riding robot's
-world), the social robot's design. With the blocks fixed a pupil can still switch to the code view and write
-there, unless the code is fixed too. A new part to fix is a name in `FIXED_PARTS`, its place in `applyFixed`
-and a tick box in the dialog.
-
-### Done: A15.7, the lesson toolbox (16 December)
-
-**Decided.** The teacher chooses by **category, which opens to single blocks**. The choice is in the **Share
-dialog, for the copies**; the teacher's own project keeps everything. A pupil gets everything back with **the
-tick box of A15.6**, which is now one permission for fixed parts and toolbox together.
-
-**What it gave.** The Share dialog has a second closed section, "Choose what the copy offers": the categories
-of the project's toolbox, each with its blocks as they read, and the breadboard's parts when the breadboard is
-shown. Unticking only takes away; what is in the project already stays and works. The choice travels with the
-fixed parts (`hidden` in `shared/types/fixed_parts.ts`) and is kept **per block type**, so it holds in the
-toolbox of every scenario and when A14 moves blocks to other categories; a whole category is kept by its id
-(needed for functions and variables, which are filled as they are opened). Blockly gets the page's toolbox
-without what is hidden (`project/lesson_toolbox.ts`); the breadboard's tray leaves the parts out
-(`setHidden` of a scenario).
-
-**Left open.** The list shows the toolbox of the scenario the project is at: blocks that only another
-scenario's toolbox has are not listed. A block that is added to the IDE later is offered in old copies too.
-After A14 a category id that no longer exists hides nothing: the single blocks still do.
-
-### Done: A15.9, join a class by link or QR code (16 December)
-
-**Decided.** The link **asks first** ("Join this class?", with the class's name); joining stays a request the
-teacher approves. The teacher gets **one button on the class page** ("Let pupils join") that opens a large
-view for the board: the QR code, the link with Copy, and the code in large letters.
-
-**What it gave.** The link is `/dashboard/join/<code>?lang=<teacher's language>`. Its page
-(`components/classes/join_class.ts`) is the one dashboard page that shows without a login: it then asks for
-the login and the link survives it. Logged in, a pupil sees the class's name and a Join button, then "wait
-for your teacher", and "you are in this class" once approved. A teacher's account is told the link is for
-pupils; a wrong code gets a page that says so. The name comes from a new route for pupils only,
-`GET /classgroup/invite/:sharingCode`, which gives the name and where the pupil stands, nothing else. The QR
-code is made in the browser with `qrcode-generator` (MIT, no dependencies of its own); the link goes to no
-other service.
-
-**Fixed on the way.** The return path after a login was built with the query twice (`?lang=nl??lang=nl`);
-the login menu now sends the path and the query apart.
-
-**Left open.** Texts in Dutch and English only. A test login (development) returns to the start page, not to
-the link; a real login returns to it, which was read in the code and not tried against a real provider here.
-The class code does not expire: who has the link can ask to join until the class is deleted, and the
-teacher's approval is the guard. Classroom features are still off in production.
+**Left open.** The teacher sees how many handed in, not yet the work: that is A15.11. A pupil who leaves
+the class keeps the project; what was handed in stays until the assignment or the account is deleted.
+The starter is read when a pupil starts, so pupils who start after the teacher changed it get the new one.
+Texts in Dutch and English only. The date field is the browser's own.
 
 ## What we are deliberately **not** doing
 

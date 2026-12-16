@@ -3447,6 +3447,108 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="s1663950f398aeaed">
   <source>You approve each pupil afterwards, under 'Awaiting students'.</source>
 </trans-unit>
+<trans-unit id="sa164eb819d97768e">
+  <source>Hand in by <x id="0" equiv-text="${when}"/></source>
+</trans-unit>
+<trans-unit id="s93e30c42e7a0b82f">
+  <source>Handed in on <x id="0" equiv-text="${handed}"/></source>
+</trans-unit>
+<trans-unit id="s81ac5e81f3b4f51f">
+  <source>Handed in late, on <x id="0" equiv-text="${handed}"/></source>
+</trans-unit>
+<trans-unit id="s1ed4f932328fe80d">
+  <source>Not handed in. The deadline was <x id="0" equiv-text="${moment(assignment.deadline)}"/>; you can still hand in.</source>
+</trans-unit>
+<trans-unit id="s2d54ebbe3ce32107">
+  <source>Not handed in yet</source>
+</trans-unit>
+<trans-unit id="s34bc4cc9fb5b7aa4">
+  <source>Instructions</source>
+</trans-unit>
+<trans-unit id="s479f9f4e24bb9a55">
+  <source>Deadline</source>
+</trans-unit>
+<trans-unit id="sdb6e6e40fc1b1420">
+  <source>Handed in</source>
+</trans-unit>
+<trans-unit id="se7cb5cd7c8631fe3">
+  <source>The chosen project</source>
+</trans-unit>
+<trans-unit id="s81de255ca56e9821">
+  <source>Instructions for the pupils</source>
+</trans-unit>
+<trans-unit id="s4397d7d71606ab66">
+  <source>Pupils read this in their list of assignments and in the editor.</source>
+</trans-unit>
+<trans-unit id="s74815ec61b76cdd1">
+  <source>Starter project</source>
+</trans-unit>
+<trans-unit id="sc96ba7e8b2d184da">
+  <source>None: an empty project</source>
+</trans-unit>
+<trans-unit id="sacd434c7882c60e4">
+  <source>Every pupil gets a copy of this project of yours, as it is when they start. What you fixed in it under 'Share…' is fixed in the copies.</source>
+</trans-unit>
+<trans-unit id="s1ad1435ae5f53d43">
+  <source>Hand in by (optional)</source>
+</trans-unit>
+<trans-unit id="sb53c0754938e66a8">
+  <source>Later work is still taken and marked late.</source>
+</trans-unit>
+<trans-unit id="sac298cbb87e82868">
+  <source>Teams (for the shared portfolios)</source>
+</trans-unit>
+<trans-unit id="s75792293fcb007c8">
+  <source>Your assignments</source>
+</trans-unit>
+<trans-unit id="s08721c14237472d2">
+  <source>Started, not handed in yet</source>
+</trans-unit>
+<trans-unit id="s8f5f41272268128f">
+  <source>Not started</source>
+</trans-unit>
+<trans-unit id="s7debb2425da6bf5d">
+  <source>What to do</source>
+</trans-unit>
+<trans-unit id="sae1c7f13b7c0c47f">
+  <source>Start</source>
+</trans-unit>
+<trans-unit id="s25295473b4e802f8">
+  <source>Your teacher has the project as it was then. What you changed since is not handed in: hand in again to replace it.</source>
+</trans-unit>
+<trans-unit id="s02372118f68a7040">
+  <source>Handing in gives your teacher a copy of the project as it is now. You can go on working and hand in again.</source>
+</trans-unit>
+<trans-unit id="sd1ff13889b52dc27">
+  <source>Hand in again</source>
+</trans-unit>
+<trans-unit id="s56cb210924c09d1f">
+  <source>Hand in</source>
+</trans-unit>
+<trans-unit id="s2c0cb16e6af8f988">
+  <source>Handing in did not work: the project could not be saved or sent. Check your connection and try again.</source>
+</trans-unit>
+<trans-unit id="s14aa322a1c2f06dc">
+  <source>Handed in late</source>
+</trans-unit>
+<trans-unit id="s0b3c14e15281ae83">
+  <source>Deadline passed</source>
+</trans-unit>
+<trans-unit id="scc07fc8633328ad0">
+  <source>Assignment</source>
+</trans-unit>
+<trans-unit id="s8ea7cb95294a56c0">
+  <source>Assignment: hand in…</source>
+</trans-unit>
+<trans-unit id="se41d0208fee20b9e">
+  <source>Assignment:</source>
+</trans-unit>
+<trans-unit id="sfe1ad9e42d16a117">
+  <source>Could not open the assignment</source>
+</trans-unit>
+<trans-unit id="sb6d5aef4f4c19016">
+  <source>Handed in. Your teacher has it now.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

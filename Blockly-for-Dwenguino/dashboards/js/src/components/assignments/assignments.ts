@@ -25,6 +25,9 @@ import { UserInfo } from "../../state/features/user_slice";
 import { AssignmentGroupInfo, saveAssignmentGroup, deleteAssignmentGroup, getAllAssignmentGroups, favortieAssignmentGroup } from "../../state/features/assignment_group_slice"
 import { StudentTeamInfo } from "../../state/features/student_team_slice";
 import { setNotificationMessage, NotificationMessageType } from "../../state/features/notification_slice";
+import { getAllSavedStates } from "../../state/features/saved_state_slice";
+import { deadlineFromField, deadlineToField } from "../../../../../../shared/types/assignment";
+import { moment } from "./assignment_text";
 
 @localized()
 @customElement("dwengo-assignment-list")
@@ -48,6 +51,13 @@ class AssignmentList extends connect(store)(LitElement){
     assignmentGroupsProp: AssignmentGroupInfo[] = []
     @state()
     assignmentGroups: AssignmentGroupInfo[] = []
+
+    /** The teacher's own saved projects, to choose a starter project from (A15.10). */
+    @state() ownProjects: { uuid?: string, name: string }[] = []
+
+    stateChanged(state: any): void {
+        this.ownProjects = state.savedStates?.states ?? []
+    }
 
     @state() draggedItem?: UserInfo
     @state() studentTeams: StudentTeamInfo[] = []
@@ -82,7 +92,9 @@ class AssignmentList extends connect(store)(LitElement){
                 description: "",
                 starred: false,
                 studentTeams: [],
-                inClassGroupUUID: this.classGroup?.uuid
+                inClassGroupUUID: this.classGroup?.uuid,
+                deadline: null,
+                starter: null
             }
         }
        
@@ -115,10 +127,18 @@ class AssignmentList extends connect(store)(LitElement){
             }
             // Create student teams array with the first item containing the remaining students
             this.studentTeams = [remainingStudents, ...assignmentGroup.studentTeams]
-            this.editedAssignmentGroupInfo.name = assignmentGroup.name
-            this.editedAssignmentGroupInfo.description = assignmentGroup.description
-            this.editedAssignmentGroupInfo.uuid = assignmentGroup.uuid
+            this.editedAssignmentGroupInfo = {
+                ...this.editedAssignmentGroupInfo,
+                name: assignmentGroup.name,
+                description: assignmentGroup.description,
+                uuid: assignmentGroup.uuid,
+                starred: assignmentGroup.starred, // an edit keeps the star
+                deadline: assignmentGroup.deadline ?? null,
+                starter: assignmentGroup.starter ?? null,
+                starterName: assignmentGroup.starterName,
+            }
         }
+        store.dispatch(getAllSavedStates())
         this.showEditDialog = true;
     }
 
@@ -157,8 +177,14 @@ class AssignmentList extends connect(store)(LitElement){
         return html`
             <vaadin-grid .items="${this.assignmentGroups}">
             
-                <vaadin-grid-column path="name"></vaadin-grid-column>
-                <vaadin-grid-column flex-grow="10" path="description"></vaadin-grid-column>
+                <vaadin-grid-column path="name" header="${msg("Name")}"></vaadin-grid-column>
+                <vaadin-grid-column flex-grow="6" path="description" header="${msg("Instructions")}"></vaadin-grid-column>
+                <vaadin-grid-column auto-width flex-grow="0" header="${msg("Deadline")}"
+                    ${columnBodyRenderer((assignmentGroup: AssignmentGroupInfo) => html`${moment(assignmentGroup.deadline) || "–"}`, [])}>
+                </vaadin-grid-column>
+                <vaadin-grid-column auto-width flex-grow="0" header="${msg("Handed in")}"
+                    ${columnBodyRenderer((assignmentGroup: AssignmentGroupInfo) => html`<span class="handed_in">${assignmentGroup.handedIn ?? 0} / ${assignmentGroup.pupils ?? 0}</span>`, [])}>
+                </vaadin-grid-column>
                 <vaadin-grid-column 
                     path="starred"
                     ${columnBodyRenderer(
@@ -338,15 +364,75 @@ class AssignmentList extends connect(store)(LitElement){
                 flex-direction: row;
                 justify-content: center;
             }
+            .assignment_fields {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 1rem 2rem;
+                margin: 0.5rem 0 1rem;
+            }
+            .assignment_fields label {
+                display: flex;
+                flex: 1 1 16rem;
+                flex-direction: column;
+                gap: 0.25rem;
+                font-size: 0.875rem;
+            }
+            .assignment_fields label > span {
+                font-weight: 500;
+            }
+            .assignment_fields select,
+            .assignment_fields input {
+                min-height: 2.25rem;
+                padding: 0 0.5rem;
+                border: 1px solid #8a8a8a;
+                border-radius: 4px;
+                background: #fff;
+                font: inherit;
+            }
+            .assignment_fields small {
+                color: #56614b;
+            }
+            .teams_heading {
+                margin: 0.5rem 0 0;
+                font-size: 1rem;
+            }
         </style>
         `
       }
+
+    /** The teacher's projects to start from; the one that is chosen is in the list also when it is not loaded yet. */
+    private starterOptions(): { uuid?: string, name: string }[] {
+        const chosen = this.editedAssignmentGroupInfo.starter
+        const projects = this.ownProjects.filter((project) => project.uuid)
+        return chosen && !projects.some((project) => project.uuid === chosen)
+            ? [{ uuid: chosen, name: this.editedAssignmentGroupInfo.starterName || msg("The chosen project") }, ...projects]
+            : projects
+    }
 
     renderDialogContent() {
         return html`
         ${this.renderDialogStyle()}
         <div><vaadin-text-field .value=${this.editedAssignmentGroupInfo.name} .required=${true} @change=${(e) => this.editedAssignmentGroupInfo.name = e.target.value } outlined label="${msg("Name")}" type="text"></vaadin-text-field></div>
-        <div><vaadin-text-area .value=${this.editedAssignmentGroupInfo.description} @change=${(e) => this.editedAssignmentGroupInfo.description = e.target.value } outlined label="${msg("Description")}"></vaadin-text-area></div>
+        <div><vaadin-text-area id="assignment_instructions" style="width: 100%; max-height: 14rem;" .value=${this.editedAssignmentGroupInfo.description ?? ""} @change=${(e) => this.editedAssignmentGroupInfo.description = e.target.value } outlined
+            label="${msg("Instructions for the pupils")}" helper-text="${msg("Pupils read this in their list of assignments and in the editor.")}" maxlength="5000"></vaadin-text-area></div>
+        <div class="assignment_fields">
+            <label>
+                <span>${msg("Starter project")}</span>
+                <select id="assignment_starter" @change=${(e) => this.editedAssignmentGroupInfo.starter = e.target.value || null}>
+                    <option value="" ?selected=${!this.editedAssignmentGroupInfo.starter}>${msg("None: an empty project")}</option>
+                    ${this.starterOptions().map((project) => html`
+                        <option value=${project.uuid ?? ""} ?selected=${project.uuid === this.editedAssignmentGroupInfo.starter}>${project.name}</option>`)}
+                </select>
+                <small>${msg("Every pupil gets a copy of this project of yours, as it is when they start. What you fixed in it under 'Share…' is fixed in the copies.")}</small>
+            </label>
+            <label>
+                <span>${msg("Hand in by (optional)")}</span>
+                <input id="assignment_deadline" type="datetime-local" .value=${deadlineToField(this.editedAssignmentGroupInfo.deadline)}
+                    @change=${(e) => this.editedAssignmentGroupInfo.deadline = deadlineFromField(e.target.value)}>
+                <small>${msg("Later work is still taken and marked late.")}</small>
+            </label>
+        </div>
+        <h3 class="teams_heading">${msg("Teams (for the shared portfolios)")}</h3>
         <div class="manual_group_creation_view">
             <div class="students_list_container list_container">
                 ${this.studentTeams.length > 0 ? this.renderEditDialogDraggableGrid(this.studentTeams[0], 0) : ""}
@@ -398,7 +484,7 @@ class AssignmentList extends connect(store)(LitElement){
                 this.showEditDialog = event.detail.value;
                 
             }}"
-            ${dialogRenderer(this.renderDialogContent, [this.classGroup?.students, this.studentTeams])}
+            ${dialogRenderer(this.renderDialogContent, [this.classGroup?.students, this.studentTeams, this.editedAssignmentGroupInfo, this.ownProjects])}
             ${dialogFooterRenderer(this.renderDialogFooter, [])}
         ></vaadin-dialog>
         `

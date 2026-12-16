@@ -15,7 +15,9 @@ import { Portfolio } from "../models/portfolio.model.js"
 import { PortfolioItem } from "../models/portfolio_items/portfolio_item.model.js"
 import { canAccessPortfolio } from "../queries/portfolio_access.js"
 import { settings } from "../config/settings.js"
-import { fixBlocks, joinFixedParts, validFixedParts } from "../../shared/types/fixed_parts.js"
+import { validFixedParts } from "../../shared/types/fixed_parts.js"
+import { starterCopyOfProject } from "../utils/project_copy.js"
+import { assignmentOfProject } from "./assignment_work.controller.js"
 
 /**
  * The owner may open a saved program, and so may everyone who can open a portfolio with an item
@@ -163,13 +165,17 @@ class SavedStateController {
         }
         const ownProgram = String(savedState.user) === String(req.user._id)
         // The owner is not needed in the page: leave it out. The share link is for the owner alone.
-        const { user: _owner, shareId, starter, ...editorState } = savedState.toObject()
+        const { user: _owner, shareId, starter, assignment: _assignment, ...editorState } = savedState.toObject()
+        // A project made for an assignment (A15.10): its owner sees the assignment and can hand in.
+        const assignment = ownProgram ? await assignmentOfProject(savedState) : null
         renderIdePage({
             startblock_xml: "", // No start code in editor, this is set using the savedState
             res: res, 
             savedProgramUUID: uuid,
             ownProgram: ownProgram,
-            editorState: ownProgram ? {...editorState, shareUrl: shareId ? shareUrl(shareId) : "", starter: validFixedParts(starter)} : editorState,
+            editorState: ownProgram
+                ? {...editorState, shareUrl: shareId ? shareUrl(shareId) : "", starter: validFixedParts(starter), ...(assignment ? {assignment} : {})}
+                : editorState,
             includeEmptyProgram: false,
             loggedIn: true,
             userKey: res.locals.userKey,
@@ -220,23 +226,11 @@ class SavedStateController {
         // The link is a secret in the address: keep it out of caches and of other sites' logs.
         res.set("Cache-Control", "no-store")
         res.set("Referrer-Policy", "no-referrer")
-        // What the owner fixed for the copies (A15.6), with what was fixed in the program itself.
-        const fixed = joinFixedParts(validFixedParts(savedState.fixed), validFixedParts(savedState.starter))
         renderIdePage({
             startblock_xml: "",
             res: res,
-            editorState: {
-                name: savedState.name,
-                blocklyXml: fixed?.parts.includes("blocks") ? fixBlocks(savedState.blocklyXml) : savedState.blocklyXml,
-                cppCode: savedState.cppCode.map((file) => ({filename: file.filename, cppCode: file.cppCode})),
-                socialRobotXml: savedState.socialRobotXml,
-                view: savedState.view,
-                scenario: savedState.scenario,
-                board: savedState.board,
-                scenarioSettings: savedState.scenarioSettings ?? {},
-                scenarioDocuments: savedState.scenarioDocuments ?? {},
-                ...(fixed ? {fixed} : {}),
-            },
+            // With what the owner fixed for the copies (A15.6).
+            editorState: starterCopyOfProject(savedState),
             includeEmptyProgram: false,
             loggedIn: res.locals.loggedIn === true,
             userKey: res.locals.userKey,

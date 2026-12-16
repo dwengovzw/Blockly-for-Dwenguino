@@ -25,7 +25,7 @@ import "./components/ide/index"
 // Polyfill URLPattern
 import {URLPattern} from "urlpattern-polyfill";
 import { getAllClassGroups } from "./state/features/class_group_slice";
-import { getAllStudentClassGroups } from "./state/features/student_class_group_slice";
+import { getAllStudentClassGroups, getMyAssignments } from "./state/features/student_class_group_slice";
 import { localized } from "@lit/localize";
 import {setLocaleFromUrl} from './localization/localization';
 // @ts-ignore: Property 'UrlPattern' does not exist 
@@ -86,11 +86,13 @@ class Dashboard extends connect(store)(LitElement) {
             enter: async () => {
                 this.selectedId = "studentclassgroups"; 
                 store.dispatch(getAllStudentClassGroups()); 
+                store.dispatch(getMyAssignments());
                 return true
             }, 
             render: () => html`
                 <dwengo-student-classes-page 
                     .groups=${this.globalState.studentClassGroup.groups} 
+                    .assignments=${this.globalState.studentClassGroup.assignments}
                     .pending=${this.globalState.studentClassGroup.pending}>
                 </dwengo-student-classes-page>`
         },

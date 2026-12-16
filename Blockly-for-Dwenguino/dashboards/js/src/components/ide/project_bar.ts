@@ -8,11 +8,13 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
 import { localized, msg, str } from "@lit/localize";
+import { deadlineText, stateText } from "../assignments/assignment_text";
+import { handInState, type AssignmentForPupil } from "../../../../../../shared/types/assignment";
 
 /** Where the project stands (SaveStatus in DwenguinoIDE/js/src/project/project_saver.ts). */
 export type ProjectStatus = "saved" | "saving" | "failed" | "conflict" | "draft" | "notYours";
 
-export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "share" | "unlock" | "presentation";
+export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "share" | "unlock" | "handin" | "presentation";
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -39,6 +41,8 @@ export class ProjectBar extends LitElement {
     @property({ attribute: false }) fixedParts: string[] = [];
     /** Whether the user may take away what is fixed: the menu then has an entry for it. */
     @property({ type: Boolean }) unlockable = false;
+    /** The assignment this project was started for (A15.10); null for every other project. */
+    @property({ attribute: false }) assignment: AssignmentForPupil | null = null;
 
     @state() private menuOpen = false;
     @state() private flashing = false;
@@ -102,6 +106,21 @@ export class ProjectBar extends LitElement {
         }
     }
 
+    /** The note in the header of a project of an assignment: short, the menu and the dialog say more. */
+    private assignmentNote(): string {
+        const assignment = this.assignment!;
+        switch (handInState(assignment)) {
+            case "handedIn":
+                return msg("Handed in");
+            case "handedInLate":
+                return msg("Handed in late");
+            case "overdue":
+                return msg("Deadline passed");
+            default:
+                return deadlineText(assignment) || msg("Assignment");
+        }
+    }
+
     /** The menu's entries for this project; null is a line between groups. */
     private actions(): ({ action: ProjectAction; icon: string; label: string; checked?: boolean } | null)[] {
         const own = this.status !== "notYours";
@@ -114,6 +133,8 @@ export class ProjectBar extends LitElement {
             this.loggedIn && this.status === "draft" ? { action: "save" as const, icon: "cloud_upload", label: msg("Save in your account…") } : undefined,
             this.loggedIn && (inAccount || !own) ? { action: "save-copy" as const, icon: "file_copy", label: msg("Save a copy…") } : undefined,
             own ? { action: "rename" as const, icon: "edit", label: msg("Rename…") } : undefined,
+            // Only a project of an assignment has this entry (A15.10).
+            this.assignment && own && inAccount ? { action: "handin" as const, icon: "assignment_turned_in", label: msg("Assignment: hand in…") } : undefined,
             null,
             { action: "download" as const, icon: "download", label: msg("Download project") },
             { action: "open-file" as const, icon: "upload_file", label: msg("Open a file…") },
@@ -211,6 +232,9 @@ export class ProjectBar extends LitElement {
                     ${this.fixedParts.length > 0
                         ? html`<p class="fixed" id="project-fixed"><span class="icon" aria-hidden="true">lock</span><span>${msg(str`Fixed in this project: ${this.fixedParts.join(", ")}.`)}</span></p>`
                         : nothing}
+                    ${this.assignment
+                        ? html`<p class="fixed" id="project-assignment"><span class="icon" aria-hidden="true">assignment</span><span>${msg("Assignment:")} ${this.assignment.name}. ${stateText(this.assignment)}</span></p>`
+                        : nothing}
                     ${this.actions().map((entry) =>
                         entry === null
                             ? html`<hr />`
@@ -223,8 +247,15 @@ export class ProjectBar extends LitElement {
                     ${this.loggedIn ? nothing : html`<p class="hint">${msg("Log in to save projects in your account and open them again.")}</p>`}
                 </div>
             </span>
+            <span class="second-line">
             <span id="status" class="status ${this.status} ${this.flashing ? "flash" : ""}" role="status" title=${status.tooltip}>
                 <span class="icon" aria-hidden="true">${status.icon}</span><span class="status-text">${status.text}</span>
+            </span>
+            ${this.assignment
+                ? html`<span id="assignment-note" class="assignment-note ${handInState(this.assignment)}" title=${`${msg("Assignment:")} ${this.assignment.name}`}>
+                      <span class="icon" aria-hidden="true">${this.assignment.handedInAt ? "task_alt" : "assignment"}</span><span class="status-text">${this.assignmentNote()}</span>
+                  </span>`
+                : nothing}
             </span>
         `;
     }
@@ -366,8 +397,38 @@ export class ProjectBar extends LitElement {
             white-space: nowrap;
             transition: background-color 0.3s, color 0.3s;
         }
-        .status .icon {
+        .status .icon,
+        .assignment-note .icon {
             font-size: 16px;
+        }
+        /* Where the project is kept and, for a project of an assignment, where the pupil stands. */
+        .second-line {
+            display: flex;
+            align-items: center;
+            min-width: 0;
+            max-width: 100%;
+        }
+        .assignment-note {
+            display: inline-flex;
+            flex: none;
+            align-items: center;
+            gap: var(--dwengo-space-xs, 4px);
+            padding: 1px var(--dwengo-space-s, 8px);
+            border-inline-start: 1px solid var(--dwengo-border, #d7ddd1);
+            color: var(--dwengo-text-secondary, #56614b);
+            font-size: var(--dwengo-font-size-xs, 0.75rem);
+            white-space: nowrap;
+        }
+        .assignment-note.handedIn {
+            color: var(--dwengo-primary, #4e7d24);
+        }
+        .assignment-note.overdue,
+        .assignment-note.handedInLate {
+            color: var(--dwengo-warning-text, #6b4e00);
+        }
+        .status {
+            flex: 0 1 auto;
+            min-width: 0;
         }
         .status-text {
             overflow: hidden;
@@ -421,7 +482,7 @@ export class ProjectBar extends LitElement {
             }
             .name-text,
             .arrow,
-            .status {
+            .second-line {
                 display: none;
             }
             .menu {

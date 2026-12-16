@@ -127,8 +127,11 @@ const studentRef = z.union([uuid, z.object({ uuid })]);
 export const assignmentBody = z.object({
     uuid: uuid.optional(),
     name,
-    description: optionalText(2000),
+    description: optionalText(5000),
     starred: z.boolean().optional(),
+    // A15.10: until when, and the teacher's project the pupils start from. null takes it away.
+    deadline: z.string().datetime({ offset: true }).nullable().optional(),
+    starter: uuid.nullable().optional(),
     studentTeams: z.array(z.object({
         uuid: uuid.optional(),
         students: z.array(studentRef).max(100).default([]),
