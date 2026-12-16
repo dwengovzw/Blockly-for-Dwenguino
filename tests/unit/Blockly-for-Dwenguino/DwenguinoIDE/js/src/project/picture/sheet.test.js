@@ -1,6 +1,6 @@
 // A picture of the project (A15.1): the sheet the pictures are laid out on, and the file's name.
 import { describe, expect, it } from "@jest/globals";
-import { GAP, MARGIN, MAX_PNG_SIDE, escapeXml, pictureFileName, pngScale, sheet, sideBySide } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/project/picture/sheet.ts";
+import { GAP, MARGIN, MAX_PNG_SIDE, escapeXml, join, listPicture, pictureFileName, pngScale, sheet, sideBySide } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/project/picture/sheet.ts";
 import { contentBox } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/project/picture/pane_box.ts";
 
 const picture = (width, height, body = "<rect/>") => ({ width, height, body });
@@ -22,7 +22,7 @@ describe("the sheet", () => {
         const made = sheet([blocks, scene]);
         expect(made.width).toBe(300 + GAP + 600 + 2 * MARGIN);
         expect(made.height).toBe(900 + 2 * MARGIN);
-        expect(made.svg).toContain(`<svg x="${MARGIN + 300 + GAP}" y="${MARGIN}" width="600" height="480"`);
+        expect(made.svg).toContain(`<svg x="${300 + GAP}" y="0" width="600" height="480"`);
     });
 
     it("puts the simulator under a wide program", () => {
@@ -32,13 +32,30 @@ describe("the sheet", () => {
         const made = sheet([blocks, scene]);
         expect(made.width).toBe(1200 + 2 * MARGIN);
         expect(made.height).toBe(150 + GAP + 480 + 2 * MARGIN);
-        expect(made.svg).toContain(`<svg x="${MARGIN}" y="${MARGIN + 150 + GAP}" width="600" height="480"`);
+        expect(made.svg).toContain(`<svg x="0" y="${150 + GAP}" width="600" height="480"`);
     });
 
     it("shows a drawing at the size it asks for", () => {
         const made = sheet([{ width: 31, height: 24, body: "<g/>", shown: { width: 620, height: 480 } }]);
         expect(made.width).toBe(620 + 2 * MARGIN);
         expect(made.svg).toContain('width="620" height="480" viewBox="0 0 31 24"');
+    });
+
+    it("keeps the last pictures together: the blocks next to the circuit with its list", () => {
+        const blocks = picture(300, 900, "<a/>");
+        const scene = picture(620, 480, "<b/>");
+        const list = picture(260, 150, "<c/>");
+        const made = sheet([blocks, scene, list]);
+        // The list goes under the circuit (620 x 654), and that pair next to the long program.
+        expect(made.width).toBe(300 + GAP + 620 + 2 * MARGIN);
+        expect(made.height).toBe(900 + 2 * MARGIN);
+        expect(made.svg.indexOf("<a/>")).toBeLessThan(made.svg.indexOf("<b/>"));
+        expect(made.svg).toContain(`<svg x="0" y="${480 + GAP}" width="260" height="150" viewBox="0 0 260 150"><c/></svg>`);
+    });
+
+    it("joins two pictures into one that holds both", () => {
+        const both = join(picture(100, 400), picture(200, 100));
+        expect(both).toMatchObject({ width: 100 + GAP + 200, height: 400 });
     });
 
     it("gives a sheet for no pictures too", () => {
@@ -99,5 +116,27 @@ describe("the part of a pane that shows something", () => {
     });
     it("is nothing for an empty pane", () => {
         expect(contentBox(image(4, 4, () => grey), 4, 4, [240, 240, 240])).toBeNull();
+    });
+});
+
+describe("a counted list as a picture", () => {
+    const list = { title: "Parts", lines: [{ count: 1, name: "Dwenguino with the expansion shield" }, { count: 2, name: "Resistor 220 \u03a9" }, { count: 12, name: "Wire" }] };
+
+    it("has the title and a line for each, with its number", () => {
+        const made = listPicture(list);
+        expect(made.body).toContain(">Parts</text>");
+        expect(made.body).toContain(">2 \u00d7</text>");
+        expect(made.body).toContain(">Resistor 220 \u03a9</text>");
+        expect((made.body.match(/<text /g) || []).length).toBe(1 + 2 * 3);
+    });
+    it("grows with its lines and its longest line", () => {
+        const short = listPicture({ title: "Parts", lines: [{ count: 1, name: "LED" }] });
+        const made = listPicture(list);
+        expect(made.height).toBeGreaterThan(short.height);
+        expect(made.width).toBeGreaterThan(short.width);
+        expect(made.width).toBeGreaterThan(35 * 8);
+    });
+    it("escapes a name", () => {
+        expect(listPicture({ title: "<b>", lines: [{ count: 1, name: "a & b" }] }).body).toContain("&lt;b&gt;");
     });
 });

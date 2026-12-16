@@ -8,13 +8,14 @@ import type { Scenario } from "../../scenario/scenario.ts";
 import { blocksPicture, type BlocksSelection, type BlocksWorkspace } from "./blocks_picture.ts";
 import { panePicture } from "./pane_picture.ts";
 import { toPng } from "./raster.ts";
-import { pictureFileName, sheet, type Picture, type Sheet } from "./sheet.ts";
+import { listPicture, pictureFileName, sheet, type Picture, type Sheet } from "./sheet.ts";
 
 declare const DwengoUI: {
     savePicture(options: {
         blocks: boolean;
         scene: string | null;
-        make(what: "blocks" | "scene" | "both"): Promise<Sheet | null>;
+        partsList: boolean;
+        make(what: "blocks" | "scene" | "both", withPartsList: boolean): Promise<Sheet | null>;
         toPng(sheet: Sheet): Promise<Blob>;
         fileName(extension: "png" | "svg"): string;
     }): unknown;
@@ -48,10 +49,14 @@ export function savePicture(sources: PictureSources): void {
     DwengoUI.savePicture({
         blocks: sources.workspace !== null,
         scene: scene ? sources.scenarioLabel : null,
-        make: async (what) => {
+        partsList: scene && typeof sources.scenario?.getPartsList === "function",
+        make: async (what, withPartsList) => {
+            const sceneShown = what !== "blocks" ? await scenePicture(sources) : null;
+            const list = sceneShown && withPartsList ? sources.scenario?.getPartsList?.() ?? null : null;
             const pictures = [
                 what !== "scene" && sources.workspace ? await blocksPicture(sources.workspace, sources.selection) : null,
-                what !== "blocks" ? await scenePicture(sources) : null,
+                sceneShown,
+                list ? listPicture(list) : null,
             ].filter((picture): picture is Picture => picture !== null);
             return pictures.length > 0 ? sheet(pictures) : null;
         },

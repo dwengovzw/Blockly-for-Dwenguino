@@ -24,18 +24,22 @@ export interface SavePictureOptions {
     blocks: boolean;
     /** The name of the scenario the simulator shows; null when the simulator is closed. */
     scene: string | null;
+    /** Whether what the simulator shows has a parts list (the breadboard). */
+    partsList?: boolean;
     /** The picture with this content, as things are now; null when there is nothing to show. */
-    make(what: PictureContent): Promise<PictureSheet | null>;
+    make(what: PictureContent, withPartsList: boolean): Promise<PictureSheet | null>;
     toPng(sheet: PictureSheet): Promise<Blob>;
     fileName(extension: "png" | "svg"): string;
 }
 
 /** Where the last choice of content is kept. */
 const CHOICE_KEY = "dwengo.picture.content";
+/** Where the tick of "With the parts list" is kept: "yes" when it was set last. */
+const LIST_KEY = "dwengo.picture.partsList";
 
-function storedChoice(): string | null {
+function storedChoice(key = CHOICE_KEY): string | null {
     try {
-        return localStorage.getItem(CHOICE_KEY);
+        return localStorage.getItem(key);
     } catch {
         return null;
     }
@@ -59,6 +63,7 @@ export class PicturePanel extends LitElement {
     /** "making", a picture, or null for nothing to show; "failed" when it could not be made. */
     @state() private sheet: PictureSheet | "making" | "failed" | null = "making";
     @state() private status = "";
+    @state() private withList = false;
 
     /** The PNG of the sheet that is shown, made once. */
     private png: Promise<Blob> | null = null;
@@ -75,8 +80,24 @@ export class PicturePanel extends LitElement {
             const choices = this.choices();
             const stored = storedChoice() as PictureContent | null;
             this.content = stored && choices.includes(stored) ? stored : choices.includes("both") ? "both" : choices[0] ?? "blocks";
+            this.withList = storedChoice(LIST_KEY) === "yes";
             void this.make();
         }
+    }
+
+    /** True when the list can be in the picture: the scenario has one and is in the picture. */
+    private listOffered(): boolean {
+        return !!this.options?.partsList && this.content !== "blocks";
+    }
+
+    private setWithList(value: boolean): void {
+        this.withList = value;
+        try {
+            localStorage.setItem(LIST_KEY, value ? "yes" : "no");
+        } catch {
+            // Without storage the choice is for this time only.
+        }
+        void this.make();
     }
 
     private async make(): Promise<void> {
@@ -91,7 +112,7 @@ export class PicturePanel extends LitElement {
         this.status = "";
         let made: PictureSheet | "failed" | null;
         try {
-            made = await options.make(this.content);
+            made = await options.make(this.content, this.listOffered() && this.withList);
         } catch (error) {
             console.error(error);
             made = "failed";
@@ -187,6 +208,9 @@ export class PicturePanel extends LitElement {
                       `)}
                   </fieldset>`
                 : nothing}
+            ${this.listOffered()
+                ? html`<label class="extra"><input type="checkbox" id="picture_parts" .checked=${this.withList} @change=${(event: Event) => this.setWithList((event.target as HTMLInputElement).checked)} /><span>${msg("With the parts list")}</span></label>`
+                : nothing}
             <div class="preview">${this.renderPreview()}</div>
             <div class="actions">
                 <vaadin-button id="picture_png" theme="primary" ?disabled=${!ready} @click=${() => this.save("png")}>${msg("Download PNG")}</vaadin-button>
@@ -229,6 +253,9 @@ export class PicturePanel extends LitElement {
             height: 18px;
             margin: 0;
             accent-color: var(--dwengo-primary, #4e7d24);
+        }
+        .extra {
+            margin: -4px 0 10px;
         }
         .preview {
             display: flex;

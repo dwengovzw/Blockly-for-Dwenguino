@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 ✅ done; A15.2 to A15.16 open, in the proposed order | A15.1 | |
+| A15 For teachers | A15.1 and A15.2 ✅ done; A15.3 to A15.16 open, in the proposed order | ✓ | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -595,7 +595,7 @@ what needs no backend and no account, then sharing, then the classroom features 
 | Step | What | Size |
 |------|------|------|
 | A15.1 | ✅ **Save as picture.** Done, see below. | S |
-| A15.2 | **Parts list** of a breadboard circuit: what goes in the kit box. Shown with the picture and the handout, not in the editor. | S |
+| A15.2 | ✅ **Parts list** of a breadboard circuit. Done, see below. | S |
 | A15.3 | **Printable handout** of a project: picture, parts list, code. After A15.1 and A15.2. | S |
 | A15.4 | **Presentation mode:** large blocks and code for the projector. One switch, off by default. | S |
 | A15.5 | **Share link** to a project: read-only; opening it gives a copy of one's own, with board, scenario and circuit. Backend; asks who may open a link and how long it lives. | M |
@@ -638,6 +638,21 @@ is less stretched), and remembers the choice. The code is in `DwenguinoIDE/js/sr
 **Left open.** The code view has no picture of its own (A15.3 prints code). The sonar's slider of the board is
 left out of the picture as a control, so the distance it is set to is not shown. Copying was checked up to the
 browser's answer; the test browser does not let the clipboard be read back. New texts are in Dutch and English.
+
+### Done: A15.2, the parts list (16 December)
+
+**Decided.** The list comes with the picture: **a tick box in the picture dialog**, "With the parts list", only
+shown when the breadboard is in the picture and off until the user ticks it (the tick is then remembered).
+**Parts by kind and value, wires counted:** equal parts are one line with a number, wires are one line whatever
+their colour, the board with its shield is the first line.
+
+**What it gave.** Ticked, the list stands on the sheet with the circuit (under or next to it), so PNG, SVG and
+copy carry it. What is chosen on a part makes its kind (a resistor's value, an LED's colour); what is set while
+it works (a potentiometer's turn, the light on a sensor) does not. The counting is
+`scenario/breadboard/parts_list.ts`, tested; a scenario offers a list with `getPartsList()` of the contract, so
+the robot builder of A12.10 can give one too.
+
+**Left open.** The list is in the picture only; as text it comes with the handout (A15.3).
 
 ## What we are deliberately **not** doing
 

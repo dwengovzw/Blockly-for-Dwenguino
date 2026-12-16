@@ -22,7 +22,9 @@ import { SOCKETS } from "./expansion_board.ts";
 import { LiveSolver } from "./live.ts";
 import type { LiveView } from "./live_view.ts";
 import type { PartInputs } from "./parts/part.ts";
-import type { Picture } from "../../project/picture/sheet.ts";
+import type { CountedList, Picture } from "../../project/picture/sheet.ts";
+import { partsList } from "./parts_list.ts";
+import { BOARDS } from "../../../../../../shared/types/boards";
 import { inlineImages, standaloneCopy, svgText } from "../../project/picture/svg_copy.ts";
 
 /** What this file uses of <dwengo-breadboard-editor>. */
@@ -266,6 +268,16 @@ class BreadboardScenario implements Scenario {
         await inlineImages(copied.copy);
         const { width, height } = copied.size;
         return { width, height, body: svgText(copied.copy), shown: { width: width * PICTURE_PITCH, height: height * PICTURE_PITCH } };
+    }
+
+    /** The kit for this circuit (A15.2): the board with its shield, the parts counted, the wires. */
+    getPartsList(): CountedList | null {
+        const text = (id: string): string => DwengoUI.t(id);
+        const board = this.board ? BOARDS[this.board.boardKey].label : "";
+        return {
+            title: text("breadboard.list_title"),
+            lines: [{ count: 1, name: text("breadboard.list_board").replace("%1", board) }, ...partsList(this.circuit, text)],
+        };
     }
 
     destroy(): void {
