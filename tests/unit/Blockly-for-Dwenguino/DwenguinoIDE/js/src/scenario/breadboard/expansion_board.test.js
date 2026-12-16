@@ -26,8 +26,8 @@ describe("the sockets", () => {
         expect(nets.filter((net) => net === "VCC")).toHaveLength(3);
         expect(nets.filter((net) => net === "RESET")).toHaveLength(1);
         // As printed on the shield: A7 next to 15, 16 next to 0.
-        expect([socket("xl3").label, socket("xr3").label]).toEqual(["A7", "15"]);
-        expect([socket("xl18").label, socket("xr18").label]).toEqual(["16", "0"]);
+        expect([socket("xl3").label, socket("xr3").label]).toEqual(["A7", "D15"]);
+        expect([socket("xl18").label, socket("xr18").label]).toEqual(["D16", "D0"]);
         expect([socket("xl19").label, socket("xr19").label]).toEqual(["-", "RST"]);
     });
 

@@ -1,7 +1,8 @@
 // What the user's actions do to a circuit (A12.7): tools, two taps, selecting, moving, undo.
 import { describe, expect, test } from "@jest/globals";
 import {
-    cancel, changeProperty, chooseTool, chooseWireColor, clear, needsTwoSockets, redo, removeSelected, selectItem, startEditing, tapSocket, turn, undo,
+    bendSelected, cancel, changeProperty, chooseTool, chooseWireColor, chooseWireRoute, clear, needsTwoSockets, pieces, redo, removeSelected, selectItem,
+    shiftSelected, startEditing, takePiece, tapSocket, turn, undo,
 } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/breadboard/editing.ts";
 
 /** Runs actions one after the other; returns the last editing and every message key. */
@@ -75,12 +76,13 @@ describe("selecting and moving", () => {
         let messages;
         ({ editing, messages } = run(editing, tap("c9")));
         expect(editing.selected).toBeNull();
-        ({ editing, messages } = run(editing, tap("a5")));
-        expect(messages).toEqual(["selected"]);
-        expect(editing.selected).toBe("w1");
+        // An end is selected and taken up at once; the same socket again puts it back, still selected.
+        ({ editing, messages } = run(editing, tap("a5"), tap("a5")));
+        expect(messages).toEqual(["takenUp", "cancelled"]);
+        expect([editing.selected, editing.moving]).toEqual(["w1", null]);
     });
 
-    test("a socket of the selected item takes that end up, and the next socket puts it down", () => {
+    test("a socket of an item takes that end up, and the next socket puts it down", () => {
         let { editing, messages } = run(withWire(), tap("a5"), tap("c9"));
         expect(messages).toEqual(["takenUp", "moved"]);
         expect(editing.circuit.wires[0]).toMatchObject({ from: "xr5", to: "c9" });
@@ -151,5 +153,41 @@ describe("undo", () => {
         expect(editing.circuit.parts[0].props.ohm).toBe(10000);
         ({ editing } = run(editing, undo));
         expect(editing.circuit.parts[0].props.ohm).toBe(220);
+    });
+});
+
+describe("straight wires and whole moves", () => {
+    const straight = () => run(startEditing(), tool("wire"), (e) => chooseWireRoute(e, "straight"), tap("a1"), tap("c5"), tool("select")).editing;
+
+    test("the way a wire lies is that of the next wires, and of the selected wire", () => {
+        let editing = straight();
+        expect(editing.circuit.wires[0].route).toBe("straight");
+        expect(pieces(editing)).toBe(2);
+        editing = chooseWireRoute(editing, "hanging");
+        expect(editing.circuit.wires[0].route).toBeUndefined();
+        expect(pieces(editing)).toBe(0);
+        expect(undo(editing).editing.circuit.wires[0].route).toBe("straight");
+    });
+
+    test("a piece that is taken up goes where the user says; it can be undone", () => {
+        let { editing, messages } = run(straight(), (e) => takePiece(e, 0), (e) => bendSelected(e, 2));
+        expect(messages).toEqual(["bendWhere", "bent"]);
+        expect(editing.bending).toBeNull();
+        expect(editing.circuit.wires[0].via).toEqual([[7, 2], [9, 2]]);
+        // The arrow keys keep the piece up, wherever it is in the line now.
+        ({ editing } = run(editing, (e) => takePiece(e, 1), (e) => bendSelected(e, 1.5, e.bending, true)));
+        expect(editing.bending).toBe(1);
+        expect(editing.circuit.wires[0].via).toEqual([[7, 1.5], [9, 1.5]]);
+        expect(run(editing, undo, undo).editing.circuit.wires[0].via).toBeUndefined();
+        // A hanging wire and a part have no pieces.
+        expect(takePiece(chooseWireRoute(editing, "hanging"), 0).editing.bending).toBeNull();
+    });
+
+    test("the selected item is shifted as a whole, when its ends find free holes", () => {
+        let { editing, messages } = run(straight(), (e) => shiftSelected(e, 1, 2));
+        expect(messages).toEqual(["moved"]);
+        expect(editing.circuit.wires[0]).toMatchObject({ from: "b3", to: "d7" });
+        ({ messages } = run(editing, (e) => shiftSelected(e, -3, 0)));
+        expect(messages).toEqual(["noFit"]);
     });
 });

@@ -8,7 +8,7 @@
  *  - the extension connector: two columns of 20 sockets with every free pin of the board, and
  *    its supply (+) and ground (-).
  *  - the two rows of sockets in the place of an Arduino Uno's: the pin an Arduino shield
- *    expects there is the pin of the same name of the board (13 is D13, SDA is D15, SCL is D14).
+ *    expects there is the pin of the same name of the board (SDA is D15, SCL is D14).
  *
  * Lengths are in pitches: the distance between two holes (2.54 mm). x goes right, y goes down.
  * This file knows nothing of the page: the editor draws from it and the solver (A12.8) makes
@@ -60,20 +60,19 @@ for (let row = 1; row <= ROWS; row++) {
     });
 }
 
-const pinNet = (label: string): string => (/^\d+$/.test(label) ? "D" + label : label);
-
 // The extension connector, from the top: [label of the left socket, label of the right socket].
+// A digital pin is printed as the blocks name it: "D13" (the real shield prints "13").
 const EXTENSION: [string, string][] = [
     ["-", "+"], ["-", "+"],
-    ["A7", "15"], ["A6", "14"], ["A5", "13"], ["A4", "12"], ["A3", "11"], ["A2", "10"], ["A1", "9"], ["A0", "8"],
-    ["23", "7"], ["22", "6"], ["21", "5"], ["20", "4"], ["19", "3"], ["18", "2"], ["17", "1"], ["16", "0"],
+    ["A7", "D15"], ["A6", "D14"], ["A5", "D13"], ["A4", "D12"], ["A3", "D11"], ["A2", "D10"], ["A1", "D9"], ["A0", "D8"],
+    ["D23", "D7"], ["D22", "D6"], ["D21", "D5"], ["D20", "D4"], ["D19", "D3"], ["D18", "D2"], ["D17", "D1"], ["D16", "D0"],
     ["-", "RST"], ["-", "+"],
 ];
 const EXTENSION_NETS: Record<string, string> = { "-": "GND", "+": "VCC", RST: "RESET" };
 EXTENSION.forEach(([left, right], index) => {
     const y = LAYOUT.extension.y + index;
-    sockets.push({ id: "xl" + (index + 1), x: LAYOUT.extension.x, y, group: "extension", label: left, net: EXTENSION_NETS[left] ?? pinNet(left) });
-    sockets.push({ id: "xr" + (index + 1), x: LAYOUT.extension.x + 1, y, group: "extension", label: right, net: EXTENSION_NETS[right] ?? pinNet(right) });
+    sockets.push({ id: "xl" + (index + 1), x: LAYOUT.extension.x, y, group: "extension", label: left, net: EXTENSION_NETS[left] ?? left });
+    sockets.push({ id: "xr" + (index + 1), x: LAYOUT.extension.x + 1, y, group: "extension", label: right, net: EXTENSION_NETS[right] ?? right });
 });
 
 // The Arduino sockets on the left: power, a gap of one pitch, analog in. [id, label, net]
@@ -86,10 +85,10 @@ const ARDUINO_LEFT: ([string, string, string | null] | null)[] = [
 // On the right: SCL to 8, a gap, 7 to 0.
 const ARDUINO_RIGHT: ([string, string, string | null] | null)[] = [
     ["ascl", "SCL", "D14"], ["asda", "SDA", "D15"], ["aaref", "AREF", "AREF"], ["agnd", "GND", "GND"],
-    ["ad13", "13", "D13"], ["ad12", "12", "D12"], ["ad11", "11", "D11"], ["ad10", "10", "D10"], ["ad9", "9", "D9"], ["ad8", "8", "D8"],
+    ["ad13", "D13", "D13"], ["ad12", "D12", "D12"], ["ad11", "D11", "D11"], ["ad10", "D10", "D10"], ["ad9", "D9", "D9"], ["ad8", "D8", "D8"],
     null,
-    ["ad7", "7", "D7"], ["ad6", "6", "D6"], ["ad5", "5", "D5"], ["ad4", "4", "D4"], ["ad3", "3", "D3"], ["ad2", "2", "D2"],
-    ["ad1", "1", "D1"], ["ad0", "0", "D0"],
+    ["ad7", "D7", "D7"], ["ad6", "D6", "D6"], ["ad5", "D5", "D5"], ["ad4", "D4", "D4"], ["ad3", "D3", "D3"], ["ad2", "D2", "D2"],
+    ["ad1", "D1", "D1"], ["ad0", "D0", "D0"],
 ];
 const addHeader = (rows: typeof ARDUINO_LEFT, place: { x: number; y: number }): void => {
     rows.forEach((row, index) => {

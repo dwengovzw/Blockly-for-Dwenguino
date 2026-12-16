@@ -44,7 +44,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A9 Code view (Monaco) | ✅ done | ✓ | A9.1 only |
 | A10 Backend | ✅ done; two points wait for others (A10.7, A10.8) | ✓ | |
 | A11 Projects and saving | ✅ done | ✓ | |
-| A12 Simulator | A12.1 to A12.9b ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
+| A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
@@ -306,13 +306,16 @@ further down.
   sonar, buzzer, light sensor, RGB LED, sound sensor, touch sensor, motion sensor. The LED matrix, the
   continuous servo and the LCD come with A12.10. **A module without supply is named as a problem.** **No new
   blocks:** a sensor is read with the pin blocks; A14 decides on the social robot's sensor blocks.
+- **A12.9c (16 December). How the breadboard is worked with.** The digital pins are printed with a D (D13),
+  as the blocks name them. The parts are **a tray with groups** (tiles with picture and name). A wire **hangs
+  or lies straight**; a straight wire gets its corners by **dragging a piece of it** after it is drawn.
 - **A12.10 (15 December): waits until you say.** Already answered for when it starts: a design is saved as a
   versioned document, and the old XML is converted when a project is opened and stays in the project
   untouched; the work goes in two steps (A12.10a: the LED matrix, the continuous servo and the LCD as parts on
   the breadboard, with the display blocks and groups in the bar; A12.10b: the new robot builder, old designs
   converted, the old code removed). Still open: how a robot part is connected.
 
-### Done: A12.1 to A12.9b
+### Done: A12.1 to A12.9c
 
 **A12.1. The bugs that needed no design choice.** A robot design is no longer emptied by a reload; a program
 error ends the run with a message; the board's buttons and the sonar work while stepping and paused; the sonar
@@ -434,6 +437,20 @@ description can now say more than its electrical model, and nothing else names a
 - The light sensor has 1 MΩ in the dark and 1 kΩ in full light, set with a slider; each colour of the RGB LED
   is an LED of its own with the same 20 mA.
 - A module lies beside its pins and covers the holes next to them; its prints are readable only when zoomed in.
+
+**A12.9c. How the breadboard is worked with.** No change to what a circuit does.
+- The tray (`PART_GROUPS` in `parts/index.ts`) stands left of the shield in a wide pane and above it in a high
+  one, wherever the shield stays largest (`fitTray`); the fold button makes it one row, and in a pane as small
+  as a phone's it starts folded and folds again after a choice. In the usual pane the room is at the sides,
+  not above, as the question of 16 December wrongly said: hence the place at the left.
+- What the next choice does is drawn before it is made (`renderGhost`): a part that is placed or moved is
+  shown half see-through where it would land, grey where it cannot. A click on an end takes it up at once.
+  With a mouse an end, a whole item (`moveItem`) or a piece of a straight wire is dragged.
+- A wire can have `route: "straight"` and corners `via` (half pitches, at most 16) in the same document
+  version 1; a hanging wire is saved as before. `wirePath` is its line, `bendWire` shifts a piece. By keyboard:
+  the Bend button takes a piece up, the arrow keys shift it.
+- Not done: dragging with a finger (taps only, so that the shield still scrolls), and shifting a whole item
+  by keyboard (an end is moved with Enter).
 
 ### Findings that are still open
 
