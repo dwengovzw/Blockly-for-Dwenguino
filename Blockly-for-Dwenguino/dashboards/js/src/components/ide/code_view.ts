@@ -115,8 +115,17 @@ export class CodeView extends LitElement {
         }
     });
 
-    get fontSize(): number {
+    /** How much larger the text is shown than the size the user chose: above 1 in presentation mode (A15.4). */
+    @property({ type: Number }) magnify = 1;
+
+    /** The text size the user chose, or the usual one. */
+    private get ownFontSize(): number {
         return this.chosenFontSize || (this.narrow ? FONT_SIZE.compact : FONT_SIZE.normal);
+    }
+
+    /** The text size that is shown. */
+    get fontSize(): number {
+        return Math.round(this.ownFontSize * this.magnify);
     }
 
     get compact(): boolean {
@@ -158,7 +167,7 @@ export class CodeView extends LitElement {
     }
 
     protected updated(changed: Map<string, unknown>): void {
-        if (changed.has("narrow") || changed.has("chosenFontSize")) {
+        if (changed.has("narrow") || changed.has("chosenFontSize") || changed.has("magnify")) {
             const detail: EditorSettings = { fontSize: this.fontSize, compact: this.compact };
             this.emit("editor-settings-changed", detail);
         }
@@ -255,7 +264,7 @@ export class CodeView extends LitElement {
     }
 
     private changeFontSize(step: number): void {
-        const size = Math.min(FONT_SIZE.max, Math.max(FONT_SIZE.min, this.fontSize + step));
+        const size = Math.min(FONT_SIZE.max, Math.max(FONT_SIZE.min, this.ownFontSize + step));
         this.chosenFontSize = size;
         window.localStorage?.setItem(FONT_SIZE_KEY, String(size));
         this.showStatus(msg(str`Text size ${size}`));

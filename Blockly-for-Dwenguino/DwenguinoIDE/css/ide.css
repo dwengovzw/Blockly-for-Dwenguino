@@ -46,6 +46,8 @@ img, svg {
     padding: 0 var(--dwengo-space-s) 0 var(--dwengo-space-l);
     background: var(--dwengo-surface);
     border-bottom: 3px solid var(--dwengo-green);
+    /* The header's own width, in the size of its text, decides what fits in it (see below). */
+    container: ide-header / inline-size;
 }
 .ide-header .db_logo {
     display: flex;
@@ -196,8 +198,12 @@ dwengo-project-bar {
 }
 
 /* On narrow screens the less used actions go into a panel under the "more" button. */
-/* Under this width the header has no room for all the actions next to the project's name. */
-@media (max-width: 1250px) {
+/*
+ * Under this width the header has no room for all the actions next to the project's name. Counted
+ * in the size of the text (1250px of screen at the usual size), so that it also holds when the
+ * text is larger (presentation mode, A15.4).
+ */
+@container ide-header (max-width: 76.5em) {
     .ide-more-button {
         display: inline-flex;
     }

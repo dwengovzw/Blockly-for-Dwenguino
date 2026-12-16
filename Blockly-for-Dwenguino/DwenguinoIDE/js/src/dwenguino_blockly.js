@@ -14,6 +14,7 @@ import { toProjectFile, parseProjectFile, projectFileName, nameFromFile, isXmlWi
 import { ScenarioNames } from './simulation/dwenguino_simulation.js'
 import { findScenario } from './simulation/scenario_registry.ts'
 import { savePicture } from './project/picture/index.ts'
+import { PresentationMode } from './presentation/presentation_mode.ts'
 import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
 
 window.$ = window.jQuery = jQuery;
@@ -137,6 +138,7 @@ let DwenguinoBlockly = {
     DwenguinoBlockly.initBoardSelector();
 
     this.workspace = workspace;
+    DwenguinoBlockly.initPresentationMode();
 
     // Create DwenguinoEventLogger instance
     // This instance should be passed to all classes which want to log events.
@@ -419,6 +421,7 @@ let DwenguinoBlockly = {
     bar.detail = saver.failure ? DwengoUI.t(saver.failure) : "";
     bar.loggedIn = saver.loggedIn;
     bar.view = DwenguinoBlockly.currentProgrammingContext;
+    bar.presenting = !!DwenguinoBlockly.presentation?.on;
     document.title = `${bar.displayName} – dwengo IDE`;
   },
   /** Tells the user that the save they asked for worked: the status in the header lights up. */
@@ -444,11 +447,62 @@ let DwenguinoBlockly = {
       "download": () => DwenguinoBlockly.downloadProject(),
       "export": () => DwenguinoBlockly.downloadFileHandler(),
       "picture": () => DwenguinoBlockly.savePicture(),
+      "presentation": () => DwenguinoBlockly.presentation.toggle(),
       "open-file": () => $("#db_menu_item_upload").trigger("click"),
     };
     if (actions[action]) {
       actions[action]();
     }
+  },
+  /**
+   * Presentation mode (A15.4): everything larger, for a projector. Its switch is in the project
+   * menu; while it is on, a note in the header says so and leaves it.
+   */
+  initPresentationMode: function () {
+    const leave = document.createElement("button");
+    leave.id = "db_presentation_leave";
+    leave.className = "ide-presenting";
+    leave.hidden = true;
+    leave.title = DwengoUI.t("presentationLeave");
+    leave.innerHTML = '<span></span><span class="material-symbols-outlined" aria-hidden="true">cancel_presentation</span>';
+    leave.firstChild.textContent = DwengoUI.t("presentationOn");
+    leave.setAttribute("aria-label", `${DwengoUI.t("presentationOn")}: ${DwengoUI.t("presentationLeave")}`);
+    document.getElementById("db_project_bar")?.after(leave);
+    let sessionStore = null;
+    try {
+      sessionStore = window.sessionStorage;
+    } catch (e) {
+      // No storage: the mode is for this page only.
+    }
+    DwenguinoBlockly.presentation = new PresentationMode({
+      root: document.documentElement,
+      storage: sessionStore,
+      scaleBlocks: (factor) => {
+        const workspace = DwenguinoBlockly.workspace;
+        if (workspace) {
+          // The blocks at the top left stay there: that is where a program starts.
+          const x = workspace.scrollX * factor;
+          const y = workspace.scrollY * factor;
+          workspace.setScale(workspace.scale * factor);
+          Blockly.svgResize(workspace);
+          workspace.scroll(x, y);
+        }
+      },
+      magnifyCode: (factor) => {
+        const view = document.getElementById("db_code_pane");
+        if (view) {
+          view.magnify = factor;
+        }
+      },
+      changed: (on) => {
+        leave.hidden = !on;
+        DwenguinoBlockly.renderProjectBar();
+        // The panes changed size with their texts: let Blockly and the simulator fit again.
+        window.dispatchEvent(new Event("resize"));
+      },
+    });
+    leave.addEventListener("click", () => DwenguinoBlockly.presentation.set(false));
+    DwenguinoBlockly.presentation.restore();
   },
   /** "Save as picture" (A15.1): the blocks, what the simulator shows, or both. */
   savePicture: function () {

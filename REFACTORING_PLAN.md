@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 to A15.3 ✅ done; A15.4 to A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.4 ✅ done; A15.5 to A15.16 open, in the proposed order | ✓ | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -597,7 +597,7 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.1 | ✅ **Save as picture.** Done, see below. | S |
 | A15.2 | ✅ **Parts list** of a breadboard circuit. Done, see below. | S |
 | A15.3 | ✅ **Printable handout** of a project. Done, see below. | S |
-| A15.4 | **Presentation mode:** large blocks and code for the projector. One switch, off by default. | S |
+| A15.4 | ✅ **Presentation mode:** everything larger for the projector. Done, see below. | S |
 | A15.5 | **Share link** to a project: read-only; opening it gives a copy of one's own, with board, scenario and circuit. Backend; asks who may open a link and how long it lives. | M |
 | A15.6 | **Starter project:** a share link meant as a template, optionally with fixed parts (the circuit locked, or the blocks). After A15.5. | M |
 | A15.7 | **Lesson toolbox:** the teacher chooses which block categories and breadboard parts a project offers. It only takes away, so the pupil's screen gets simpler. Fits with A14. | M |
@@ -670,6 +670,27 @@ that only shows in print, where the rest of the page is hidden.
 
 **Left open.** Printing was checked as a PDF from Chrome; not on paper, and not in Firefox or Safari. With the
 simulator closed the scenario is not named on the page.
+
+### Done: A15.4, presentation mode (16 December)
+
+**Decided.** **Everything larger**, not the blocks and code alone. The switch in the **"More actions" menu**.
+The mode stays **until the tab is closed**: a reload keeps it, a new tab starts without it.
+
+**Differs from the decision.** The "More actions" menu exists only on screens too narrow for the header's
+buttons; on a desktop its items are buttons in the header. So the switch is the last entry of the **project
+menu**, which is on every screen: "Presentation mode", with a tick.
+
+**What it gave.** Blocks, toolbox, code, header and the simulator's bar 1.4 times larger
+(`DwenguinoIDE/js/src/presentation/presentation_mode.ts`; the class `dwengo-presenting` on the page). The code
+view's own text size, which the user sets with A− and A+, is kept apart and comes back. While the mode is on,
+a note in the header says so and leaves it. The header now chooses what fits by its own width counted in the
+size of its text (a container query in `css/ide.css`), not by the screen's width, so it also fits with larger
+text.
+
+**Left open.** On a tablet the menus grow 1.2 times and on a phone not at all (only blocks and code): there is
+no room. The breadboard's tray keeps its size; the circuit is as large as its pane. Drawings of the scenarios
+are as large as their pane, as before. Checked in Chrome at 1920, 1400, 1280, 1024, 768 and 390 px wide; not
+on a real projector.
 
 ## What we are deliberately **not** doing
 

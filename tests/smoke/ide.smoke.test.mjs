@@ -286,8 +286,8 @@ test("the header shows the project, and a visitor's project is kept in the brows
     assert.equal(await page.title(), `${untitled.name} – dwengo IDE`);
     // The project menu of a visitor: no saving in an account.
     await page.evaluate(() => document.getElementById("db_project_bar").shadowRoot.querySelector("#project-button").click());
-    const actions = await page.evaluate(() => [...document.getElementById("db_project_bar").shadowRoot.querySelectorAll("[role=menuitem]")].map((item) => item.dataset.action));
-    assert.deepEqual(actions, ["new", "open", "rename", "download", "open-file", "export", "picture"]);
+    const actions = await page.evaluate(() => [...document.getElementById("db_project_bar").shadowRoot.querySelectorAll("[role^=menuitem]")].map((item) => item.dataset.action));
+    assert.deepEqual(actions, ["new", "open", "rename", "download", "open-file", "export", "picture", "presentation"]);
     await page.evaluate(() => document.getElementById("db_project_bar").shadowRoot.querySelector('[data-action="rename"]').click());
     const field = await page.waitForSelector("#project-name", { visible: true });
     await field.evaluate((el) => { el.value = "Blink"; el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); });
@@ -523,5 +523,38 @@ test("\"Save as picture\" shows the blocks and the breadboard on one sheet (A15.
     await page.$eval("vaadin-dialog#picture-dialog", (dialog) => { dialog.opened = false; });
     await page.waitForFunction(() => !document.querySelector("vaadin-dialog#picture-dialog"));
     await page.evaluate(() => { localStorage.removeItem("dwengo.picture.content"); localStorage.removeItem("dwengo.picture.partsList"); localStorage.removeItem("dwengo.picture.printCode"); });
+    assert.deepEqual(problems, []);
+});
+
+test("presentation mode makes everything larger and stays after a reload (A15.4)", async () => {
+    const sizes = () => page.evaluate(() => ({
+        blocks: Blockly.getMainWorkspace().scale, text: parseFloat(getComputedStyle(document.documentElement).fontSize),
+        code: document.getElementById("db_code_pane").fontSize, note: !document.getElementById("db_presentation_leave").hidden,
+        ticked: document.getElementById("db_project_bar").shadowRoot.querySelector("[data-action=presentation]")?.getAttribute("aria-checked") ?? null,
+        wide: document.documentElement.scrollWidth > window.innerWidth,
+    }));
+    const choose = () => page.evaluate(() => {
+        const root = document.getElementById("db_project_bar").shadowRoot;
+        root.querySelector("#project-button").click();
+        return new Promise((done) => requestAnimationFrame(() => { root.querySelector("[role=menuitemcheckbox][data-action=presentation]").click(); done(); }));
+    });
+    const before = await sizes();
+    assert.equal(before.note, false);
+    await choose();
+    await page.waitForFunction(() => document.documentElement.classList.contains("dwengo-presenting"));
+    const on = await sizes();
+    assert.ok(Math.abs(on.blocks / before.blocks - 1.4) < 0.01, `blocks ${before.blocks} -> ${on.blocks}`);
+    assert.ok(on.text > before.text && on.code > before.code, JSON.stringify([before, on]));
+    assert.deepEqual([on.note, on.wide], [true, false]);
+    // The same tab keeps the mode.
+    await page.reload({ waitUntil: "networkidle0" });
+    await page.waitForFunction(() => document.documentElement.classList.contains("dwengo-presenting") && !document.getElementById("db_presentation_leave").hidden);
+    assert.ok(Math.abs((await sizes()).blocks / before.blocks - 1.4) < 0.01);
+    // The note in the header leaves it.
+    await page.click("#db_presentation_leave");
+    await page.waitForFunction(() => !document.documentElement.classList.contains("dwengo-presenting"));
+    const off = await sizes();
+    assert.deepEqual([off.blocks, off.text, off.code, off.note], [before.blocks, before.text, before.code, false]);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("dwengo.presenting")), null);
     assert.deepEqual(problems, []);
 });

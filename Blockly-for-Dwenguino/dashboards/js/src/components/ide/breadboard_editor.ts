@@ -1242,7 +1242,8 @@ export class BreadboardEditor extends LitElement {
         }
         .heading {
             color: var(--dwengo-text-secondary, #56614b);
-            font-size: 0.6875rem;
+            /* In px, as the tiles: the tray is laid out in px (TRAY) and keeps its size when the page's text grows. */
+            font-size: 11px;
             font-weight: 600;
             line-height: 16px;
             letter-spacing: 0.05em;
@@ -1291,7 +1292,7 @@ export class BreadboardEditor extends LitElement {
             max-width: 100%;
             max-height: 2.2em;
             overflow: hidden;
-            font-size: 0.6875rem;
+            font-size: 11px;
             line-height: 1.1;
             letter-spacing: -0.01em;
             text-align: center;
