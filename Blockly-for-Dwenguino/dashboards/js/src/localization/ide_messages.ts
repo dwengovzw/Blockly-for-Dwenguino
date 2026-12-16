@@ -126,6 +126,8 @@ export const IDE_MESSAGES: Record<string, () => string> = {
     "simulator.scenario_gripper": () => msg("Gripper", { id: "simulator.scenario_gripper" }),
     "simulator.scenario_plotter": () => msg("Drawing robot", { id: "simulator.scenario_plotter" }),
     "simulator.scenario_breadboard": () => msg("Breadboard", { id: "simulator.scenario_breadboard" }),
+    "presentationOn": () => msg("Presentation mode", { id: "presentationOn" }),
+    "presentationLeave": () => msg("Leave presentation mode", { id: "presentationLeave" }),
     "breadboard.list_title": () => msg("Parts", { id: "breadboard.list_title" }),
     "breadboard.list_board": () => msg("%1 with the expansion shield", { id: "breadboard.list_board" }),
     "breadboard.list_wire": () => msg("Wire", { id: "breadboard.list_wire" }),

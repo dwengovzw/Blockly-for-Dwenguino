@@ -4142,6 +4142,22 @@ Je probeert buiten het papier te tekenen</source>
   <source>Save as picture or print…</source>
   <target>Opslaan als afbeelding of afdrukken…</target>
 </trans-unit>
+<trans-unit id="s40b2282e64c5eca4">
+  <source>Presentation mode</source>
+  <target>Presentatiemodus</target>
+</trans-unit>
+<trans-unit id="s34179b574a02392d">
+  <source>Everything larger, for showing on a projector</source>
+  <target>Alles groter, om te tonen met een projector</target>
+</trans-unit>
+<trans-unit id="presentationOn">
+  <source>Presentation mode</source>
+  <target>Presentatiemodus</target>
+</trans-unit>
+<trans-unit id="presentationLeave">
+  <source>Leave presentation mode</source>
+  <target>Presentatiemodus verlaten</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -171,3 +171,86 @@ vaadin-dialog.dwengo-dialog::part(footer) {
     padding: var(--dwengo-space-m) var(--dwengo-space-xl);
     background: var(--dwengo-surface-alt);
 }
+
+/*
+ * Presentation mode (REFACTORING_PLAN.md A15.4): everything larger, for a projector. Sizes in
+ * rem follow the root; the blocks and the code editor are made larger by the IDE
+ * (js/src/presentation/presentation_mode.ts).
+ */
+/*
+ * A phone has no room for larger menus: there only the blocks and the code grow. A tablet has
+ * room for a little.
+ */
+@media (min-width: 600px) {
+    html.dwengo-presenting {
+        font-size: 120%;
+    }
+}
+@media (min-width: 900px) {
+    html.dwengo-presenting {
+        font-size: 140%;
+    }
+}
+@media (min-width: 600px) {
+    html.dwengo-presenting .blocklyToolboxCategory {
+        height: 3.2rem;
+        line-height: 3.2rem;
+    }
+    html.dwengo-presenting .blocklyToolboxCategoryLabel {
+        font-size: 1rem;
+    }
+}
+/* The note in the header while the mode is on: also the way out of it. */
+.ide-presenting {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex: none;
+    min-height: 2rem;
+    margin: 0 var(--dwengo-space-s);
+    padding: 0 0.6rem;
+    border: 1px solid var(--dwengo-primary);
+    border-radius: 999px;
+    background: var(--dwengo-green-light);
+    color: var(--dwengo-text);
+    font: inherit;
+    font-size: var(--dwengo-font-size-s);
+    white-space: nowrap;
+    cursor: pointer;
+}
+.ide-presenting[hidden] {
+    display: none;
+}
+/* A phone's header is full: there the way out is the menu's entry, which shows its tick. */
+@media (max-width: 599.98px) {
+    .ide-presenting {
+        display: none;
+    }
+}
+.ide-presenting:hover {
+    background: var(--dwengo-green-lighter);
+}
+.ide-presenting:focus-visible {
+    outline: none;
+    box-shadow: var(--dwengo-focus-ring);
+}
+.ide-presenting .material-symbols-outlined {
+    font-size: 1.1em;
+}
+/* Where the header is short of room, the note is its icon alone (its name stays for a screen reader). */
+@container ide-header (max-width: 52em) {
+    .ide-presenting {
+        justify-content: center;
+        min-width: 2rem;
+        padding: 0;
+    }
+    .ide-presenting > span:first-child {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}

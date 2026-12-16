@@ -12,7 +12,7 @@ import { localized, msg } from "@lit/localize";
 /** Where the project stands (SaveStatus in DwenguinoIDE/js/src/project/project_saver.ts). */
 export type ProjectStatus = "saved" | "saving" | "failed" | "conflict" | "draft" | "notYours";
 
-export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture";
+export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "presentation";
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -33,6 +33,8 @@ export class ProjectBar extends LitElement {
     @property({ type: Boolean, attribute: "logged-in" }) loggedIn = false;
     /** The view that is shown, "blocks" or "text": what "Export" gives. */
     @property() view = "blocks";
+    /** Whether presentation mode is on (A15.4): the tick of its menu entry. */
+    @property({ type: Boolean }) presenting = false;
 
     @state() private menuOpen = false;
     @state() private flashing = false;
@@ -97,7 +99,7 @@ export class ProjectBar extends LitElement {
     }
 
     /** The menu's entries for this project; null is a line between groups. */
-    private actions(): ({ action: ProjectAction; icon: string; label: string } | null)[] {
+    private actions(): ({ action: ProjectAction; icon: string; label: string; checked?: boolean } | null)[] {
         const own = this.status !== "notYours";
         const inAccount = this.status === "saved" || this.status === "saving" || this.status === "failed" || this.status === "conflict";
         return [
@@ -115,6 +117,9 @@ export class ProjectBar extends LitElement {
                 ? { action: "export" as const, icon: "code", label: msg("Export this code file") }
                 : { action: "export" as const, icon: "extension", label: msg("Export the blocks (blocks.xml)") },
             { action: "picture" as const, icon: "image", label: msg("Save as picture or print…") },
+            null,
+            // Not of the project, but of showing it: here because this menu is on every screen.
+            { action: "presentation" as const, icon: this.presenting ? "check_box" : "check_box_outline_blank", label: msg("Presentation mode"), checked: this.presenting },
         ].filter((entry) => entry !== undefined);
     }
 
@@ -135,7 +140,7 @@ export class ProjectBar extends LitElement {
     }
 
     private menuItems(): HTMLElement[] {
-        return Array.from(this.menu?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? []);
+        return Array.from(this.menu?.querySelectorAll<HTMLElement>("[role^=menuitem]") ?? []);
     }
 
     private onButtonKey(event: KeyboardEvent): void {
@@ -147,7 +152,7 @@ export class ProjectBar extends LitElement {
 
     private onMenuKey(event: KeyboardEvent): void {
         const items = this.menuItems();
-        const index = items.indexOf(this.renderRoot.querySelector<HTMLElement>("[role=menuitem]:focus") ?? items[0]);
+        const index = items.indexOf(this.renderRoot.querySelector<HTMLElement>("[role^=menuitem]:focus") ?? items[0]);
         const moves: Record<string, number> = {
             ArrowDown: (index + 1) % items.length,
             ArrowUp: (index - 1 + items.length) % items.length,
@@ -199,7 +204,9 @@ export class ProjectBar extends LitElement {
                     ${this.actions().map((entry) =>
                         entry === null
                             ? html`<hr />`
-                            : html`<button role="menuitem" tabindex="-1" data-action=${entry.action} @click=${() => this.choose(entry.action)}>
+                            : html`<button role=${entry.checked === undefined ? "menuitem" : "menuitemcheckbox"} aria-checked=${entry.checked === undefined ? nothing : String(entry.checked)}
+                                  title=${entry.action === "presentation" ? msg("Everything larger, for showing on a projector") : nothing}
+                                  tabindex="-1" data-action=${entry.action} @click=${() => this.choose(entry.action)}>
                                   <span class="icon" aria-hidden="true">${entry.icon}</span>${entry.label}
                               </button>`
                     )}
@@ -297,7 +304,7 @@ export class ProjectBar extends LitElement {
             border-radius: var(--dwengo-radius-m, 8px);
             box-shadow: var(--dwengo-shadow-m, 0 4px 12px rgb(0 0 0 / 0.16));
         }
-        .menu [role="menuitem"] {
+        .menu [role^="menuitem"] {
             display: flex;
             align-items: center;
             gap: var(--dwengo-space-m, 12px);
@@ -312,15 +319,15 @@ export class ProjectBar extends LitElement {
             white-space: nowrap;
             cursor: pointer;
         }
-        .menu [role="menuitem"] .icon {
+        .menu [role^="menuitem"] .icon {
             color: var(--dwengo-text-secondary, #56614b);
         }
-        .menu [role="menuitem"]:hover,
-        .menu [role="menuitem"]:focus {
+        .menu [role^="menuitem"]:hover,
+        .menu [role^="menuitem"]:focus {
             background: var(--dwengo-green-light, #eef6e6);
             outline: none;
         }
-        .menu [role="menuitem"]:focus-visible {
+        .menu [role^="menuitem"]:focus-visible {
             box-shadow: inset 0 0 0 2px var(--dwengo-primary, #4e7d24);
         }
         .menu hr {

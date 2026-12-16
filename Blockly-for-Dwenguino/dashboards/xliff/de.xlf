@@ -3549,6 +3549,18 @@ Du versuchst außerhalb des Papieres zu zeichnen</target>
 <trans-unit id="s794029d6319d2836">
   <source>Save as picture or print…</source>
 </trans-unit>
+<trans-unit id="s40b2282e64c5eca4">
+  <source>Presentation mode</source>
+</trans-unit>
+<trans-unit id="s34179b574a02392d">
+  <source>Everything larger, for showing on a projector</source>
+</trans-unit>
+<trans-unit id="presentationOn">
+  <source>Presentation mode</source>
+</trans-unit>
+<trans-unit id="presentationLeave">
+  <source>Leave presentation mode</source>
+</trans-unit>
 </body>
 </file>
 </xliff>
