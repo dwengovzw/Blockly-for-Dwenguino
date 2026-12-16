@@ -16,6 +16,7 @@ import { findScenario } from './simulation/scenario_registry.ts'
 import { savePicture } from './project/picture/index.ts'
 import { PresentationMode } from './presentation/presentation_mode.ts'
 import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
+import { validFixedParts } from '../../../../shared/types/fixed_parts.ts'
 
 window.$ = window.jQuery = jQuery;
 
@@ -60,6 +61,8 @@ let DwenguinoBlockly = {
   startedNew: false,
   /** The page opened this window's draft: the blocks of a link do not replace it. */
   openedDraft: false,
+  /** What is fixed in the project (a copy of a starter project, A15.6): {parts, unlockable}, or null. */
+  fixed: null,
   /** The dialog about a save from another window is shown. */
   conflictDialogOpen: false,
   /** The project's social robot design. The scenario itself only holds it while it is the active one. */
@@ -422,6 +425,9 @@ let DwenguinoBlockly = {
     bar.loggedIn = saver.loggedIn;
     bar.view = DwenguinoBlockly.currentProgrammingContext;
     bar.presenting = !!DwenguinoBlockly.presentation?.on;
+    const fixedNames = { blocks: "fixedBlocks", code: "fixedCode", circuit: "fixedCircuit", board: "fixedBoard", scenario: "fixedScenarioPart" };
+    bar.fixedParts = DwenguinoBlockly.fixed ? DwenguinoBlockly.fixed.parts.map((part) => DwengoUI.t(fixedNames[part])) : [];
+    bar.unlockable = !!DwenguinoBlockly.fixed && DwenguinoBlockly.fixed.unlockable;
     document.title = `${bar.displayName} – dwengo IDE`;
   },
   /** Tells the user that the save they asked for worked: the status in the header lights up. */
@@ -448,6 +454,7 @@ let DwenguinoBlockly = {
       "export": () => DwenguinoBlockly.downloadFileHandler(),
       "picture": () => DwenguinoBlockly.savePicture(),
       "share": () => DwenguinoBlockly.shareProject(),
+      "unlock": () => DwenguinoBlockly.unlockProject(),
       "presentation": () => DwenguinoBlockly.presentation.toggle(),
       "open-file": () => $("#db_menu_item_upload").trigger("click"),
     };
@@ -519,19 +526,23 @@ let DwenguinoBlockly = {
     const inLanguage = (url) => url ? `${url}?lang=${encodeURIComponent(DwengoUI.getLanguage())}` : "";
     if (DwenguinoBlockly.shareUrl === undefined) {
       DwenguinoBlockly.shareUrl = (globalSettings.editorState && globalSettings.editorState.shareUrl) || "";
+      DwenguinoBlockly.starter = validFixedParts(globalSettings.editorState && globalSettings.editorState.starter);
     }
     DwengoUI.shareProject({
       url: inLanguage(DwenguinoBlockly.shareUrl),
-      change: async (shared) => {
+      // What is fixed in the copies (A15.6): the owner's choice, kept with the project.
+      starter: DwenguinoBlockly.starter,
+      change: async (shared, starter) => {
         const response = await fetch(`${globalSettings.hostname}/savedstates/share`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ uuid: globalSettings.savedProgramUUID, shared }),
+          body: JSON.stringify({ uuid: globalSettings.savedProgramUUID, shared, starter }),
         });
         if (!response.ok) {
           throw new Error(`share: ${response.status}`);
         }
         DwenguinoBlockly.shareUrl = (await response.json()).shareUrl || "";
+        DwenguinoBlockly.starter = validFixedParts(starter);
         return inLanguage(DwenguinoBlockly.shareUrl);
       },
     });
@@ -983,6 +994,8 @@ let DwenguinoBlockly = {
       scenarioSettings: simulation.getScenarioSettings(),
       // What the user built in each scenario, also in those that are not shown.
       scenarioDocuments: simulation.getScenarioDocuments(),
+      // What is fixed stays fixed in every save, draft and file of the project.
+      fixed: DwenguinoBlockly.fixed,
       cppCode: DwenguinoBlockly.textualEditor.getEditorPane().getCurrentTabData()
         .map((tabInfo) => ({ filename: tabInfo.title, cppCode: tabInfo.code })),
     };
@@ -1041,6 +1054,54 @@ let DwenguinoBlockly = {
     // The social robot gets the project's design when it is shown: see syncSocialRobot. A name
     // that is no scenario (any more) gives the plain board.
     DwenguinoBlockly.simulationEnvironment.setCurrentScenario(state.scenario || ScenarioNames.DEFAULT);
+    DwenguinoBlockly.fixed = validFixedParts(state.fixed);
+    DwenguinoBlockly.applyFixed();
+  },
+  /**
+   * Shows what is fixed in the project as fixed (A15.6). The blocks need nothing here: the fixed
+   * ones say so themselves in the project's XML, and Blockly keeps to that.
+   */
+  applyFixed: function () {
+    const has = (part) => !!DwenguinoBlockly.fixed && DwenguinoBlockly.fixed.parts.includes(part);
+    DwenguinoBlockly.simulationEnvironment.setFixed({ circuit: has("circuit"), scenario: has("scenario") });
+    DwenguinoBlockly.textualEditor.getEditorPane().setFixed(has("code"));
+    const boardSelect = document.getElementById("db_menu_item_board_selection");
+    if (boardSelect) {
+      boardSelect.readonly = has("board");
+    }
+    DwenguinoBlockly.renderProjectBar();
+  },
+  /** "Make everything editable": takes away what a starter project fixed, when its maker allowed that. */
+  unlockProject: async function () {
+    if (!DwenguinoBlockly.fixed || !DwenguinoBlockly.fixed.unlockable) {
+      return;
+    }
+    const answer = await DwengoUI.showDialog({
+      id: "unlock-dialog",
+      title: DwengoUI.t("unlockTitle"),
+      width: "28rem",
+      body: DwengoUI.t("unlockText"),
+      buttons: [
+        { label: DwengoUI.t("unlockCancel"), value: "cancel", theme: "tertiary" },
+        { label: DwengoUI.t("unlockConfirm"), value: "unlock", theme: "primary" },
+      ],
+    }).closed;
+    if (answer !== "unlock") {
+      return;
+    }
+    DwenguinoBlockly.fixed = null;
+    Blockly.Events.disable();
+    try {
+      DwenguinoBlockly.workspace.getAllBlocks(false).forEach((block) => {
+        block.setDeletable(true);
+        block.setMovable(true);
+        block.setEditable(true);
+      });
+    } finally {
+      Blockly.Events.enable();
+    }
+    DwenguinoBlockly.applyFixed();
+    DwenguinoBlockly.markUnsaved();
   },
 
 

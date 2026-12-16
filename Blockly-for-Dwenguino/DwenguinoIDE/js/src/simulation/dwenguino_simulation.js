@@ -100,6 +100,15 @@ class DwenguinoSimulation {
         this.scenarios.applyDocuments(all);
     }
 
+    /**
+     * What a starter project fixes in the simulator (A15.6): what is built in the scenarios
+     * (`circuit`), and the choice of the scenario (`scenario`).
+     */
+    setFixed({ circuit, scenario }){
+        this.scenarios.setFixed(circuit);
+        this.simControlsController.setScenarioFixed(scenario);
+    }
+
     /** The listener is called when the project changes in the simulator: another scenario, a setting, a design. */
     addStateHasChangedListener(listener){
         this.simControlsController.addStateHasChangedListener(listener);

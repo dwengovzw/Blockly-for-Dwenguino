@@ -522,6 +522,77 @@ describe('a share link to a program (A15.5)', () => {
     });
 });
 
+describe('a starter project: fixed parts in the copies of a share link (A15.6)', () => {
+    let alice, bob, aliceCookie, bobCookie, uuid;
+    const share = (body: object) => request(app()).put('/savedstates/share').set('Cookie', aliceCookie).send({ uuid, ...body });
+    const path = (url: string) => new URL(url).pathname;
+    const state = (page: { text: string }) => JSON.parse(page.text.match(/editorState: (\{.*\})\s*$/m)![1]);
+    const blocks = '<xml xmlns="https://developers.google.com/blockly/xml"><block type="setup_loop_structure" id="a" x="10" y="10"><statement name="SETUP"><block type="dwenguino_lcd" id="b"><value name="text"><shadow type="text" id="c"><field name="TEXT">a &gt; b</field></shadow></value></block></statement></block></xml>';
+
+    beforeEach(async () => {
+        alice = await createUser('alice', ['user', 'teacher']);
+        bob = await createUser('bob', ['user', 'student']);
+        aliceCookie = loginCookie(alice);
+        bobCookie = loginCookie(bob);
+        const save = await request(app()).post('/savedstates/save').set('Cookie', aliceCookie).send({ ...program('Starter'), blocklyXml: blocks });
+        uuid = new URL(save.body.redirectUrl).searchParams.get('uuid');
+    });
+
+    it('gives a plain copy when nothing is fixed', async () => {
+        const { shareUrl } = (await share({ shared: true })).body;
+        const opened = state(await request(app()).get(path(shareUrl)));
+        expect(opened.fixed).toBeUndefined();
+        expect(opened.blocklyXml).toBe(blocks);
+    });
+
+    it('fixes in the copy what the owner chose, and the blocks in the XML itself', async () => {
+        const { shareUrl } = (await share({ shared: true, starter: { parts: ['circuit', 'blocks'], unlockable: true } })).body;
+        const opened = state(await request(app()).get(path(shareUrl)));
+        expect(opened.fixed).toEqual({ parts: ['blocks', 'circuit'], unlockable: true });
+        expect(opened.blocklyXml.match(/deletable="false" movable="false" editable="false"/g)).toHaveLength(3);
+        expect(opened.blocklyXml).toContain('<field name="TEXT">a &gt; b</field>');
+        // The owner's own program stays free, and its page knows the choice.
+        const own = state(await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie));
+        expect(own.blocklyXml).toBe(blocks);
+        expect(own.fixed).toBeUndefined();
+        expect(own.starter).toEqual({ parts: ['blocks', 'circuit'], unlockable: true });
+    });
+
+    it('changes the choice while the link stays, and keeps it when sharing stops', async () => {
+        const { shareUrl } = (await share({ shared: true, starter: { parts: ['board'] } })).body;
+        expect((await share({ shared: true, starter: { parts: ['scenario', 'code'], unlockable: false } })).body.shareUrl).toBe(shareUrl);
+        expect(state(await request(app()).get(path(shareUrl))).fixed).toEqual({ parts: ['code', 'scenario'], unlockable: false });
+        expect((await share({ shared: true })).body.shareUrl).toBe(shareUrl); // no choice sent: as it was
+        expect(state(await request(app()).get(path(shareUrl))).fixed.parts).toEqual(['code', 'scenario']);
+        await share({ shared: false });
+        expect(state(await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie)).starter.parts).toEqual(['code', 'scenario']);
+        await share({ shared: true, starter: null });
+        expect((await ctx.SavedState.findOne({ uuid })).starter).toBeNull();
+    });
+
+    it('refuses a choice that is none', async () => {
+        for (const starter of [{ parts: ['everything'] }, { parts: 'blocks' }, { parts: [], more: 1 }, 'blocks', { parts: ['blocks'], unlockable: 'yes' }]) {
+            expect((await share({ shared: true, starter })).status).toBe(400);
+        }
+    });
+
+    it('keeps what is fixed in the copy a pupil saves, lets it be taken away, and passes it on in a link of the copy', async () => {
+        const fixed = { parts: ['circuit'], unlockable: false };
+        const saved = await request(app()).post('/savedstates/save').set('Cookie', bobCookie).send({ ...program('My copy'), fixed });
+        const copy = new URL(saved.body.redirectUrl).searchParams.get('uuid');
+        expect(state(await request(app()).get('/savedstates/open').query({ uuid: copy }).set('Cookie', bobCookie)).fixed).toEqual(fixed);
+        // A save without the field keeps it.
+        await request(app()).post('/savedstates/save').set('Cookie', bobCookie).send({ ...program('x'), uuid: copy });
+        expect((await ctx.SavedState.findOne({ uuid: copy })).fixed).toEqual(fixed);
+        // A link of the copy: what was fixed stays fixed, with what its owner adds.
+        const link = await request(app()).put('/savedstates/share').set('Cookie', bobCookie).send({ uuid: copy, shared: true, starter: { parts: ['board'], unlockable: true } });
+        expect(state(await request(app()).get(path(link.body.shareUrl))).fixed).toEqual({ parts: ['circuit', 'board'], unlockable: false });
+        await request(app()).post('/savedstates/save').set('Cookie', bobCookie).send({ ...program('x'), uuid: copy, fixed: null });
+        expect((await ctx.SavedState.findOne({ uuid: copy })).fixed).toBeNull();
+        expect((await request(app()).post('/savedstates/save').set('Cookie', bobCookie).send({ ...program('x'), uuid: copy, fixed: { parts: ['x'] } })).status).toBe(400);
+    });
+});
+
 describe('routes switched off in production', () => {
     // CLASSROOM_FEATURES defaults to off outside development (config/settings.ts).
     it.each(['/classgroup/all', '/assignment/all/x', '/portfolio/mine'])('%s does not exist', async (path) => {

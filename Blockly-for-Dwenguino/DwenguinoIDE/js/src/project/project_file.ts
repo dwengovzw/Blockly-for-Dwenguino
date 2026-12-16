@@ -8,6 +8,7 @@
 import type { ProjectContent } from "./project_saver";
 import type { ScenarioSettings, ScenarioSettingValue } from "../../../../../shared/types/saved_state.types";
 import { validScenarioDocuments } from "../../../../../shared/types/scenario_document.ts";
+import { validFixedParts } from "../../../../../shared/types/fixed_parts.ts";
 import { ENVIRONMENT_VIEW, SCENARIO } from "../../../../../shared/types/saved_state.types";
 import { DEFAULT_BOARD, isBoardKey } from "../../../../../shared/types/boards";
 import { safeFileName } from "../../../../../shared/constants/file_names";
@@ -111,6 +112,8 @@ export function parseProjectFile(text: string): ProjectFile | null {
             scenarioSettings: scenarioSettings(file.scenarioSettings),
             // What can be saved; a scenario checks what its own document means when it opens it.
             scenarioDocuments: validScenarioDocuments(file.scenarioDocuments),
+            // A file of a starter project's copy stays fixed (A15.6).
+            fixed: validFixedParts(file.fixed),
             cppCode,
         },
     };

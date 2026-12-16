@@ -5,6 +5,7 @@
 // The limits are generous: they only stop requests no screen would send. The whole body is
 // limited by BODY_LIMIT_KB (config/settings.ts).
 
+import { isFixedParts, type FixedParts } from "../../shared/types/fixed_parts.js";
 import { z } from "zod";
 import { ENVIRONMENT_VIEW } from "../../shared/types/saved_state.types.js";
 import { isScenarioDocuments, type ScenarioDocuments } from "../../shared/types/scenario_document.js";
@@ -39,6 +40,9 @@ const scenarioSettings = z.record(settingName, z.record(settingName, z.union([pl
 /* What the user built in each scenario: plain JSON within the limits of scenario_document.ts. */
 const scenarioDocuments = z.custom<ScenarioDocuments>(isScenarioDocuments, "Not the documents of scenarios");
 
+/** What is fixed in a project or in the copies of its share link (A15.6); null: nothing. */
+const fixedParts = z.custom<FixedParts | null>(isFixedParts, "Not the fixed parts of a project");
+
 export const saveProgramBody = z.object({
     uuid: z.string().max(100).optional(),     // empty or missing: a new program
     name: z.string().max(200).optional(),
@@ -50,6 +54,8 @@ export const saveProgramBody = z.object({
     board: z.string().max(50).optional(),     // unknown boards become the default board
     scenarioSettings: scenarioSettings.optional(), // left out by an IDE page of before A11.5: kept as it is
     scenarioDocuments: scenarioDocuments.optional(), // left out by an IDE page of before A12.4: kept as it is
+    // What is fixed in this project (A15.6): null when nothing is (any more); left out: as it was.
+    fixed: fixedParts.optional(),
     lang: z.string().max(10).optional(),
     // An update only (A11.4). baseRevision: the revision the IDE's content is based on; left out
     // to save whatever the account has now. revision: the name the IDE gives this save.
@@ -65,6 +71,8 @@ export const renameProgramBody = z.object({
 export const shareProgramBody = z.object({
     uuid,
     shared: z.boolean(),
+    // What is fixed in the copies (A15.6); left out: as it was.
+    starter: fixedParts.optional(),
 });
 
 /* ---------- users ---------- */

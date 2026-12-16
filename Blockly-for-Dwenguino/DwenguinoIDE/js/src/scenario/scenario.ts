@@ -65,6 +65,11 @@ export interface Scenario {
      * parts has this method; the picture dialog then offers the list.
      */
     getPartsList?(): CountedList | null;
+    /**
+     * What the user built in the scenario is fixed, or free again (a starter project, A15.6): it
+     * is shown and it works, but it does not change. Only a scenario with a document needs this.
+     */
+    setFixed?(fixed: boolean): void;
     /** The listener is called when settings or the document change. */
     addStateHasChangedListener(listener: () => void): void;
 }

@@ -110,6 +110,12 @@ export class BreadboardEditor extends LitElement {
      * what is wrong. null when no program runs: then the circuit is a drawing.
      */
     @property({ attribute: false }) live: LiveView | null = null;
+    /**
+     * The circuit is fixed (a starter project, A15.6): it is shown and it works, and what a hand
+     * does to a real circuit still goes (press a button, turn a knob), but nothing is placed,
+     * moved, changed or removed.
+     */
+    @property({ type: Boolean }) fixed = false;
     /** The push button that a pointer holds down. */
     private holding: string | null = null;
     /** The push button the pointer went down on: the click that follows selects it. */
@@ -386,9 +392,15 @@ export class BreadboardEditor extends LitElement {
     // ------------------------------------------------------------------------------------------
 
     /** Takes over the result of an action; tells the scenario when the circuit changed. */
-    private apply(result: Outcome | Editing): void {
+    private apply(result: Outcome | Editing, kind: "edit" | "value" = "edit"): void {
         const before = this.editing.circuit;
         const outcome: Outcome = "editing" in result ? result : { editing: result, message: { key: "none" } };
+        const next = outcome.editing;
+        // A fixed circuit: only a value changes (a knob), and nothing is taken up to move, bend or place.
+        if (this.fixed && ((next.circuit !== before && kind !== "value") || next.moving !== null || next.pending !== null || next.bending !== null || next.tool !== "select")) {
+            this.status = msg("This circuit is fixed: you cannot change it.");
+            return;
+        }
         this.editing = outcome.editing;
         this.status = this.messageText(outcome.message, outcome.editing);
         if (outcome.editing.circuit !== before) {
@@ -479,7 +491,7 @@ export class BreadboardEditor extends LitElement {
         const primary = event.button === 0;
         // A handle of the selected straight wire: its piece is dragged, or with a finger tapped.
         const handle = event.composedPath().find((target) => target instanceof Element && target.hasAttribute("data-piece")) as Element | undefined;
-        if (handle && primary && tool === "select") {
+        if (handle && primary && tool === "select" && !this.fixed) {
             this.pressed = null;
             this.drag = { kind: "piece", piece: Number(handle.getAttribute("data-piece")), to: null };
             return;
@@ -501,7 +513,7 @@ export class BreadboardEditor extends LitElement {
         // A part or a wire itself, not one of its ends: the mouse drags it as a whole.
         const item = this.itemAt(event);
         const point = this.pointAt(event);
-        if (mouse && point && item && tool === "select" && moving === null && bending === null && this.holding === null
+        if (mouse && point && item && !this.fixed && tool === "select" && moving === null && bending === null && this.holding === null
             && !(at && socketsOf(this.editing.circuit, item).includes(at.id)) && (selected === item || !at || !occupied(this.editing.circuit).has(at.id))) {
             this.pressed = null;
             this.drag = { kind: "body", item, x: point.x, y: point.y, dx: 0, dy: 0, moved: false };
@@ -1017,7 +1029,7 @@ export class BreadboardEditor extends LitElement {
                     <label class="field">${label}
                         <input type="range" data-property=${property.name} min=${property.min} max=${property.max} step=${property.step} .value=${String(part.props[property.name])}
                             aria-valuetext=${this.optionText(property, part.props[property.name])}
-                            @change=${(event: Event) => this.apply(changeProperty(this.editing, property.name, Number((event.target as HTMLInputElement).value)))} />
+                            @change=${(event: Event) => this.apply(changeProperty(this.editing, property.name, Number((event.target as HTMLInputElement).value)), "value")} />
                         <span class="value">${this.optionText(property, part.props[property.name])}</span>
                     </label>
                 `;
@@ -1105,7 +1117,7 @@ export class BreadboardEditor extends LitElement {
         const fold = this.folded ? msg("Show the parts with their names") : msg("Show the parts in one row");
         const wireIcon = html`<svg class="picture" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7 Q 12 24 20 7" fill="none" stroke="#d62a20" stroke-width="3" stroke-linecap="round"/><circle cx="4" cy="7" r="2.4" fill="#555"/><circle cx="20" cy="7" r="2.4" fill="#555"/></svg>`;
         return html`
-            <div class="editor ${this.side && !this.folded ? "side" : ""}" @keydown=${this.onKey}>
+            <div class="editor ${this.side && !this.folded && !this.fixed ? "side" : ""} ${this.fixed ? "fixed" : ""}" @keydown=${this.onKey}>
                 <div class="bar ${this.folded ? "folded" : ""}" role="toolbar" aria-label=${msg("Breadboard tools")} @keydown=${this.onBarKey}>
                     <div class="groups">
                         <div class="group" role="group" aria-label=${toolsName}>
@@ -1394,6 +1406,19 @@ export class BreadboardEditor extends LitElement {
             font: inherit;
             color: inherit;
             cursor: pointer;
+        }
+        /* A fixed circuit (A15.6) has no tools: what would change it is not shown. */
+        .fixed .bar,
+        .fixed #bb_remove,
+        .fixed #bb_turn,
+        .fixed #bb_bend,
+        .fixed #bb_clear,
+        .fixed #bb_undo,
+        .fixed #bb_redo,
+        .fixed .selection .colors,
+        .fixed .selection .routes,
+        .fixed .selection .field:has(select) {
+            display: none;
         }
         button:disabled {
             cursor: default;

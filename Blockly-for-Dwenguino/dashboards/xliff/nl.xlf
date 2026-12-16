@@ -4214,6 +4214,106 @@ Je probeert buiten het papier te tekenen</source>
   <source>Share this project</source>
   <target>Dit project delen</target>
 </trans-unit>
+<trans-unit id="sb55f5de2b0f525d5">
+  <source>This circuit is fixed: you cannot change it.</source>
+  <target>Deze schakeling ligt vast: je kunt ze niet aanpassen.</target>
+</trans-unit>
+<trans-unit id="s730df30f638de430">
+  <source>This code is fixed</source>
+  <target>Deze code ligt vast</target>
+</trans-unit>
+<trans-unit id="s927b66f2acc490c6">
+  <source>Make everything editable…</source>
+  <target>Alles bewerkbaar maken…</target>
+</trans-unit>
+<trans-unit id="s07ed9206b67f7c33">
+  <source>Fixed in this project: <x id="0" equiv-text="${this.fixedParts.join(&quot;, &quot;)}"/>.</source>
+  <target>Vast in dit project: <x id="0" equiv-text="${this.fixedParts.join(&quot;, &quot;)}"/>.</target>
+</trans-unit>
+<trans-unit id="sebb590e42c06f3c7">
+  <source>The blocks: they stay as they are, and blocks can be added</source>
+  <target>De blokken: ze blijven zoals ze zijn, en er kunnen blokken bij</target>
+</trans-unit>
+<trans-unit id="s1879aea42101469f">
+  <source>The code: it is read, not changed</source>
+  <target>De code: ze wordt gelezen, niet aangepast</target>
+</trans-unit>
+<trans-unit id="s3d47db3b461f6716">
+  <source>The breadboard circuit: it works, and stays as it is</source>
+  <target>De schakeling op het breadboard: ze werkt, en blijft zoals ze is</target>
+</trans-unit>
+<trans-unit id="se82aab6baa78e39c">
+  <source>The board</source>
+  <target>Het bord</target>
+</trans-unit>
+<trans-unit id="s660b6a37a3a3d9f2">
+  <source>The scenario of the simulator</source>
+  <target>Het scenario van de simulator</target>
+</trans-unit>
+<trans-unit id="s9d51ff873d934b2c">
+  <source>Fixed in the copy: <x id="0" equiv-text="${chosen.length}"/></source>
+  <target>Vast in de kopie: <x id="0" equiv-text="${chosen.length}"/></target>
+</trans-unit>
+<trans-unit id="sad893932cd36dfb1">
+  <source>Fix parts of the copy</source>
+  <target>Onderdelen van de kopie vastzetten</target>
+</trans-unit>
+<trans-unit id="s7d92df85c8659380">
+  <source>What others cannot change in their copy: for a starter project. Your own project stays as it is.</source>
+  <target>Wat anderen in hun kopie niet kunnen aanpassen: voor een startproject. Jouw eigen project blijft zoals het is.</target>
+</trans-unit>
+<trans-unit id="s22900005d18d587d">
+  <source>They may make everything editable again themselves</source>
+  <target>Ze mogen zelf alles weer bewerkbaar maken</target>
+</trans-unit>
+<trans-unit id="s125dffc43332aea1">
+  <source>Kept: the link now gives a copy like this.</source>
+  <target>Bewaard: de link geeft nu zo'n kopie.</target>
+</trans-unit>
+<trans-unit id="s68dc6a5067e91184">
+  <source>Kept for when you make a link.</source>
+  <target>Bewaard voor wanneer je een link maakt.</target>
+</trans-unit>
+<trans-unit id="fixedScenario">
+  <source>The scenario of this project is fixed.</source>
+  <target>Het scenario van dit project ligt vast.</target>
+</trans-unit>
+<trans-unit id="fixedBlocks">
+  <source>the blocks that were there</source>
+  <target>de blokken die er al stonden</target>
+</trans-unit>
+<trans-unit id="fixedCode">
+  <source>the code</source>
+  <target>de code</target>
+</trans-unit>
+<trans-unit id="fixedCircuit">
+  <source>the breadboard circuit</source>
+  <target>de schakeling op het breadboard</target>
+</trans-unit>
+<trans-unit id="fixedBoard">
+  <source>the board</source>
+  <target>het bord</target>
+</trans-unit>
+<trans-unit id="fixedScenarioPart">
+  <source>the scenario</source>
+  <target>het scenario</target>
+</trans-unit>
+<trans-unit id="unlockTitle">
+  <source>Make everything editable?</source>
+  <target>Alles bewerkbaar maken?</target>
+</trans-unit>
+<trans-unit id="unlockText">
+  <source>This project was made with fixed parts. After this, everything in it can be changed, and that cannot be undone.</source>
+  <target>Dit project is gemaakt met vaste onderdelen. Hierna kan alles erin worden aangepast, en dat kan niet ongedaan worden gemaakt.</target>
+</trans-unit>
+<trans-unit id="unlockConfirm">
+  <source>Make editable</source>
+  <target>Bewerkbaar maken</target>
+</trans-unit>
+<trans-unit id="unlockCancel">
+  <source>Cancel</source>
+  <target>Annuleren</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -29,6 +29,7 @@ export class ScenarioStore {
     private readonly manifests: ScenarioManifest[];
     private readonly loading = new Map<string, Promise<LoadedScenario>>();
     private readonly loaded = new Map<string, LoadedScenario>();
+    private fixed = false;
     private settings: ScenarioSettings = {};
     private documents: ScenarioDocuments = {};
     private readonly listeners: (() => void)[] = [];
@@ -80,6 +81,7 @@ export class ScenarioStore {
         this.loaded.set(manifest.name, entry);
         this.giveSettings(entry);
         this.giveDocument(entry);
+        scenario.setFixed?.(this.fixed);
         // After it has the project's values: taking those over is not a change of the project.
         scenario.addStateHasChangedListener(() => this.listeners.forEach((listener) => listener()));
         return entry;
@@ -161,6 +163,12 @@ export class ScenarioStore {
             }
         }
         return all;
+    }
+
+    /** What is built in the scenarios is fixed, or free again (A15.6): for the loaded ones and those that follow. */
+    setFixed(fixed: boolean): void {
+        this.fixed = fixed;
+        this.loaded.forEach((entry) => entry.scenario.setFixed?.(fixed));
     }
 
     /** Takes over the documents of a project that is opened; the loaded scenarios get theirs. */

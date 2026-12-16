@@ -2,6 +2,7 @@
 
 import type { BoardKey } from "./boards.js";
 import type { ScenarioDocuments } from "./scenario_document.js";
+import type { FixedParts } from "./fixed_parts.js";
 
 /* ---------- enums / constants ---------- */
 
@@ -75,6 +76,10 @@ export const SAVEDPROGRAM_TYPES = {
     scenarioDocuments?: ScenarioDocuments;
     /** The code of the share link (A15.5), while the project is shared. Only its owner gets it. */
     shareId?: string;
+    /** What is fixed in the copies of the share link (A15.6): the owner's choice. See fixed_parts.ts. */
+    starter?: FixedParts | null;
+    /** What is fixed in this project itself: it is a copy of a starter project. */
+    fixed?: FixedParts | null;
     /**
      * Names the last save (A11.4): every save gives the program a new one. The IDE sends the one
      * its content is based on, so the server can tell a save that would undo someone else's.
