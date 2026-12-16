@@ -9,13 +9,15 @@ import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { localized, msg } from "@lit/localize";
 import { showDialog } from "../util/dialog";
-import { deadlineText, stateText } from "../assignments/assignment_text";
+import { deadlineText, moment, stateText } from "../assignments/assignment_text";
 import { handInState, type AssignmentForPupil } from "../../../../../../shared/types/assignment";
 
 export interface ShowAssignmentOptions {
     assignment: AssignmentForPupil;
     /** Saves the project and hands it in: when, and whether that was late. Rejects when it failed. */
     handIn(): Promise<{ handedInAt: string; late: boolean }>;
+    /** The pupil saw the teacher's note (A15.12): called once, when the dialog shows an unread one. */
+    read?(): void;
 }
 
 declare global {
@@ -38,7 +40,9 @@ export class AssignmentPanel extends LitElement {
         this.note = "";
         try {
             const result = await this.handIn();
-            this.assignment = { ...this.assignment, handedInAt: result.handedInAt, late: result.late };
+            // The teacher's note was on the version before this one.
+            const feedback = this.assignment.feedback ? { ...this.assignment.feedback, current: false } : null;
+            this.assignment = { ...this.assignment, handedInAt: result.handedInAt, late: result.late, feedback };
             this.note = "done";
         } catch {
             this.note = "failed";
@@ -50,15 +54,26 @@ export class AssignmentPanel extends LitElement {
     render() {
         const assignment = this.assignment;
         const state = handInState(assignment);
-        const handed = state === "handedIn" || state === "handedInLate";
+        const handed = !!assignment.handedInAt;
+        const feedback = assignment.feedback ?? null;
         const deadline = deadlineText(assignment);
         return html`
+            ${feedback
+                ? html`<section id="assignment_feedback" class="feedback ${feedback.improve && feedback.current ? "improve" : ""}">
+                      <h3>${msg("Feedback from your teacher")} <span class="when">${moment(feedback.givenAt)}</span></h3>
+                      ${feedback.text ? html`<p class="text">${feedback.text}</p>` : nothing}
+                      ${feedback.improve && feedback.current
+                          ? html`<p class="ask"><span class="icon" aria-hidden="true">replay</span>${msg("Your teacher asks you to improve the project and hand in again.")}</p>`
+                          : nothing}
+                      ${feedback.current ? nothing : html`<p class="explain">${msg("You handed in again after this feedback.")}</p>`}
+                  </section>`
+                : nothing}
             ${assignment.description
                 ? html`<h3>${msg("What to do")}</h3><p id="assignment_text" class="text">${assignment.description}</p>`
                 : nothing}
             ${deadline ? html`<p id="assignment_deadline" class="line"><span class="icon" aria-hidden="true">event</span>${deadline}</p>` : nothing}
             <p id="assignment_state" class="line ${state}">
-                <span class="icon" aria-hidden="true">${handed ? "task_alt" : "pending_actions"}</span>${handed || state === "overdue" ? stateText(assignment) : msg("Not handed in yet")}
+                <span class="icon" aria-hidden="true">${handed ? "task_alt" : "pending_actions"}</span>${handed || state === "overdue" ? stateText({ ...assignment, feedback: null }) : msg("Not handed in yet")}
             </p>
             <p class="explain">
                 ${handed
@@ -100,6 +115,29 @@ export class AssignmentPanel extends LitElement {
             gap: 0.5rem;
             align-items: flex-start;
         }
+        .feedback {
+            margin: 0 0 1rem;
+            padding: 0.75rem 1rem 0.25rem;
+            border: 1px solid var(--dwengo-border, #d7ddd1);
+            border-inline-start: 4px solid var(--dwengo-primary, #4e7d24);
+            border-radius: 4px;
+            background: var(--dwengo-green-light, #eef6e6);
+        }
+        .feedback.improve {
+            border-inline-start-color: #b38600;
+            background: #fff8e1;
+        }
+        .feedback .when {
+            margin-inline-start: 0.5rem;
+            color: var(--dwengo-text-secondary, #56614b);
+            font-size: 0.875rem;
+            font-weight: 400;
+        }
+        .ask {
+            display: flex;
+            gap: 0.5rem;
+            font-weight: 700;
+        }
         .line.overdue,
         .line.handedInLate {
             font-weight: 700;
@@ -132,4 +170,7 @@ export function showAssignment(options: ShowAssignmentOptions): void {
         buttons: [{ label: msg("Close"), value: "close", theme: "tertiary" }],
         body: html`<dwengo-assignment-panel .assignment=${options.assignment} .handIn=${options.handIn}></dwengo-assignment-panel>`,
     });
+    if (options.assignment.feedback && !options.assignment.feedback.read) {
+        options.read?.();
+    }
 }

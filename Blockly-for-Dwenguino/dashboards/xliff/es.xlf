@@ -3749,6 +3749,102 @@ Intentas dibujar fuera de la página</target>
 <trans-unit id="s112d0f3167f5eb4e">
   <source>Error getting the overview of the assignment</source>
 </trans-unit>
+<trans-unit id="s70dae66e779e75a1">
+  <source>To improve: your teacher asks you to hand in again</source>
+</trans-unit>
+<trans-unit id="s06e80315ac9995b9">
+  <source>None yet</source>
+</trans-unit>
+<trans-unit id="s1983c47181b40e76">
+  <source>Handed in again since</source>
+</trans-unit>
+<trans-unit id="s4ce6531fbfddd605">
+  <source>read</source>
+</trans-unit>
+<trans-unit id="s75efd64e1841ef08">
+  <source>not read yet</source>
+</trans-unit>
+<trans-unit id="s0a108cbceb233bf0">
+  <source>Asked to improve</source>
+</trans-unit>
+<trans-unit id="s2b79c265db7e2f76">
+  <source>Given</source>
+</trans-unit>
+<trans-unit id="s657e625a88e3981b">
+  <source><x id="0" equiv-text="${waiting}"/> waiting for your feedback.</source>
+</trans-unit>
+<trans-unit id="sbb588bb505779122">
+  <source>Feedback</source>
+</trans-unit>
+<trans-unit id="sc1cad80dcd525366">
+  <source>You write feedback there, in the project menu.</source>
+</trans-unit>
+<trans-unit id="s1d7c7ea908fc4cbf">
+  <source>Feedback from your teacher</source>
+</trans-unit>
+<trans-unit id="s2138d5192571b731">
+  <source>new</source>
+</trans-unit>
+<trans-unit id="s6926d5efa11529fd">
+  <source>Your teacher asks you to improve the project and hand in again.</source>
+</trans-unit>
+<trans-unit id="s1b7ecee4d4bfd1a4">
+  <source>You handed in again after this feedback.</source>
+</trans-unit>
+<trans-unit id="s1885e2ded72e101c">
+  <source>No feedback given yet.</source>
+</trans-unit>
+<trans-unit id="s8e5cf921d428c3ed">
+  <source>You wrote this on <x id="0" equiv-text="${moment(feedback.givenAt)}"/>. The pupil handed in again since: this is the new version.</source>
+</trans-unit>
+<trans-unit id="sc10aa4925656b4c3">
+  <source>Given on <x id="0" equiv-text="${moment(feedback.givenAt)}"/>. The pupil has read it.</source>
+</trans-unit>
+<trans-unit id="sabbc2d773d2b4b3a">
+  <source>Given on <x id="0" equiv-text="${moment(feedback.givenAt)}"/>. The pupil has not read it yet.</source>
+</trans-unit>
+<trans-unit id="sa74c8fb5b94b94a2">
+  <source>Your note for the pupil</source>
+</trans-unit>
+<trans-unit id="sf585d3e9580e1169">
+  <source>Ask the pupil to improve the project and hand in again</source>
+</trans-unit>
+<trans-unit id="sd51615f343ffe166">
+  <source>The pupil sees the note with the assignment, in the list of assignments and in the editor. An empty note without the request takes the feedback away.</source>
+</trans-unit>
+<trans-unit id="s6eea40b6148c254e">
+  <source>Save the changes</source>
+</trans-unit>
+<trans-unit id="s435965374707319b">
+  <source>Give feedback</source>
+</trans-unit>
+<trans-unit id="s0ebeac025563af18">
+  <source>Saved. The pupil can read it now.</source>
+</trans-unit>
+<trans-unit id="s115eb93f2beb8496">
+  <source>The feedback is taken away.</source>
+</trans-unit>
+<trans-unit id="sab56d9a3da3e5786">
+  <source>Saving did not work. The pupil may have handed in again: reload the page and look at the new version.</source>
+</trans-unit>
+<trans-unit id="sda225b6c14fd4b5b">
+  <source>Feedback for <x id="0" equiv-text="${options.student}"/></source>
+</trans-unit>
+<trans-unit id="s18baacb2b0cf2749">
+  <source>To improve: see the feedback</source>
+</trans-unit>
+<trans-unit id="s89cdd58dea7ae30e">
+  <source>Handed in – new feedback</source>
+</trans-unit>
+<trans-unit id="scf2668984a61c9cc">
+  <source>Feedback…</source>
+</trans-unit>
+<trans-unit id="s9fbcc0f8581d039b">
+  <source>feedback given</source>
+</trans-unit>
+<trans-unit id="scbecad953da99cec">
+  <source>handed in again since your feedback</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

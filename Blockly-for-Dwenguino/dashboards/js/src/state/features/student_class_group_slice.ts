@@ -41,6 +41,12 @@ export const studentClassGroupSlice = createSlice({
         setAssignments: (state, action) => {
             state.assignments = action.payload
         },
+        feedbackRead: (state, action) => {
+            const assignment = state.assignments.find((a) => a.uuid === action.payload)
+            if (assignment?.feedback) {
+                assignment.feedback.read = true
+            }
+        },
         removeGroup: (state, action) => {
             state.groups = state.groups.filter((info: StudentClassGroupInfo) => {return info.uuid != action.payload.uuid})
         },
@@ -75,6 +81,20 @@ const openAssignment = (uuid: string, locale: string) => {
     }, {}, msg("Could not open the assignment"))
 }
 
+/** The pupil opened the teacher's note on an assignment (A15.12). */
+const readFeedback = (uuid: string) => {
+    return async (dispatch: any) => {
+        dispatch(feedbackRead(uuid))
+        try {
+            await fetch(`${globalSettings.hostname}/assignment/feedback/${encodeURIComponent(uuid)}/read`, {
+                method: "PUT", headers: { "Content-Type": "application/json" }, body: "{}",
+            })
+        } catch {
+            // The teacher still sees it as unread: it is told the next time the pupil opens it.
+        }
+    }
+}
+
 const leaveClassGroup = (uuid) => {
     return createRequestMiddleware(`${globalSettings.hostname}/classgroup/leave/${uuid}`, "DELETE", (dispatch: any, getState: any, json: any) => {
         dispatch(setNotificationMessage(msg("Left classgroup ") + uuid, NotificationMessageType.MESSAGE, 2500))
@@ -90,8 +110,8 @@ const joinClassGroup = (sharingCode) => {
     }, null, msg("Error joining classgroup"))
 }
 
-const { setGroups, setPending, setAssignments, removeGroup, removePending } = studentClassGroupSlice.actions
+const { setGroups, setPending, setAssignments, feedbackRead, removeGroup, removePending } = studentClassGroupSlice.actions
 
 const studentClassGroupReducer = studentClassGroupSlice.reducer
 
-export { studentClassGroupReducer, leaveClassGroup, getAllStudentClassGroups, joinClassGroup, getMyAssignments, openAssignment, StudentClassGroupInfo, StudentAssignmentInfo }
+export { studentClassGroupReducer, leaveClassGroup, getAllStudentClassGroups, joinClassGroup, getMyAssignments, openAssignment, readFeedback, StudentClassGroupInfo, StudentAssignmentInfo }

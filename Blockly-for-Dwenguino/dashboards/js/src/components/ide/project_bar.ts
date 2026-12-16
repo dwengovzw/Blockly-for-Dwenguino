@@ -14,7 +14,7 @@ import { handInState, type AssignmentForPupil, type HandInShown } from "../../..
 /** Where the project stands (SaveStatus in DwenguinoIDE/js/src/project/project_saver.ts). */
 export type ProjectStatus = "saved" | "saving" | "failed" | "conflict" | "draft" | "notYours";
 
-export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "share" | "unlock" | "handin" | "presentation";
+export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "share" | "unlock" | "handin" | "feedback" | "presentation";
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -118,9 +118,12 @@ export class ProjectBar extends LitElement {
     /** The note in the header of a project of an assignment: short, the menu and the dialog say more. */
     private assignmentNote(): string {
         const assignment = this.assignment!;
+        const unread = !!assignment.feedback && !assignment.feedback.read;
         switch (handInState(assignment)) {
+            case "toImprove":
+                return msg("To improve: see the feedback");
             case "handedIn":
-                return msg("Handed in");
+                return unread ? msg("Handed in – new feedback") : msg("Handed in");
             case "handedInLate":
                 return msg("Handed in late");
             case "overdue":
@@ -144,6 +147,8 @@ export class ProjectBar extends LitElement {
             own ? { action: "rename" as const, icon: "edit", label: msg("Rename…") } : undefined,
             // Only a project of an assignment has this entry (A15.10).
             this.assignment && own && inAccount ? { action: "handin" as const, icon: "assignment_turned_in", label: msg("Assignment: hand in…") } : undefined,
+            // Only handed-in work a teacher has open has this one (A15.12).
+            this.handIn ? { action: "feedback" as const, icon: "rate_review", label: msg("Feedback…") } : undefined,
             null,
             { action: "download" as const, icon: "download", label: msg("Download project") },
             { action: "open-file" as const, icon: "upload_file", label: msg("Open a file…") },
@@ -269,7 +274,8 @@ export class ProjectBar extends LitElement {
                 ? html`<span id="handin-note" class="assignment-note ${this.handIn.late ? "handedInLate" : "handedIn"}">
                       <span class="icon" aria-hidden="true">task_alt</span><span class="status-text">${this.handIn.late
                           ? msg(str`Handed in late, on ${moment(this.handIn.handedInAt)}`)
-                          : msg(str`Handed in on ${moment(this.handIn.handedInAt)}`)}</span>
+                          : msg(str`Handed in on ${moment(this.handIn.handedInAt)}`)}${this.handIn.feedback
+                          ? html` – ${this.handIn.feedback.current ? msg("feedback given") : msg("handed in again since your feedback")}` : nothing}</span>
                   </span>`
                 : nothing}
             ${this.assignment
@@ -444,6 +450,7 @@ export class ProjectBar extends LitElement {
             color: var(--dwengo-primary, #4e7d24);
         }
         .assignment-note.overdue,
+        .assignment-note.toImprove,
         .assignment-note.handedInLate {
             color: var(--dwengo-warning-text, #6b4e00);
         }

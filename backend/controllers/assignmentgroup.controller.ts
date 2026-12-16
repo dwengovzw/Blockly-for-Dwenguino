@@ -6,13 +6,13 @@ import { Portfolio } from "../models/portfolio.model.js"
 import { StudentTeam } from "../models/student_team.model.js"
 import { User } from "../models/user.model.js"
 import { SavedState } from "../models/saved_state.model.js"
-import { HandIn } from "../models/hand_in.model.js"
+import { HandIn, feedbackShown } from "../models/hand_in.model.js"
 import { renderIdePage } from "../utils/ide_page.js"
 import { languageOrDefault } from "../../shared/constants/languages.js"
 import type { AssignmentOverview, HandInShown, PupilInOverview } from "../../shared/types/assignment.js"
-import { badRequest, notFound } from "../middleware/errors.js"
+import { badRequest, notFound, HttpError } from "../middleware/errors.js"
 import type { Body } from "../validation/validate.js"
-import type { assignmentBody, favoriteBody } from "../validation/schemas.js"
+import type { assignmentBody, favoriteBody, feedbackBody } from "../validation/schemas.js"
 
 // The fields of a student that a teacher sees in an assignment.
 const STUDENT_FIELDS = "firstname lastname uuid acceptedTerms"
@@ -34,6 +34,25 @@ async function ownedAssignment(req: Request, uuid: unknown) {
         throw notFound("Assignment not found")
     }
     return assignment
+}
+
+/** What a pupil handed in, with its assignment, if the logged-in user owns the class; 404 otherwise. */
+async function ownedHandIn(req: Request, uuid: unknown) {
+    const handIn = await HandIn.findOne({uuid: String(uuid)}).lean()
+    const assignment = handIn ? await AssignmentGroup.findById(handIn.assignment).lean() : null
+    if (!handIn || !assignment || !await ClassGroup.exists({_id: assignment.inClassGroup, ownedBy: req.user._id})) {
+        throw notFound("Handed-in work not found")
+    }
+    return { handIn, assignment }
+}
+
+/** A note for the overview: its text stays with the work. */
+function withoutText<T extends {text: string}>(feedback: T | null): Omit<T, "text"> | null {
+    if (!feedback) {
+        return null
+    }
+    const { text: _text, ...rest } = feedback
+    return rest
 }
 
 interface TeamInput {
@@ -147,7 +166,7 @@ class AssignmentGroupController {
         const assignment = await ownedAssignment(req, req.params.uuid)
         const classGroup = await ClassGroup.findById(assignment.inClassGroup, {students: 1}).lean()
         const inClass = new Set((classGroup?.students ?? []).map(String))
-        const handIns = await HandIn.find({assignment: assignment._id}, {uuid: 1, student: 1, handedInAt: 1, late: 1}).lean()
+        const handIns = await HandIn.find({assignment: assignment._id}, {uuid: 1, student: 1, handedInAt: 1, late: 1, feedback: 1}).lean()
         const projects = await SavedState.find({assignment: assignment._id}, {user: 1, savedAt: 1}).lean()
         // The pupils of the class, and who handed in and left it since.
         const ids = [...new Set([...inClass, ...handIns.map((handIn) => String(handIn.student))])]
@@ -165,6 +184,7 @@ class AssignmentGroupController {
                 handIn: handIn?.uuid ?? null,
                 changedSince: !!handIn && !!project && new Date(project.savedAt).getTime() > new Date(handIn.handedInAt).getTime(),
                 left: !inClass.has(String(user._id)),
+                feedback: withoutText(feedbackShown(handIn)),
             }
         }).sort((a, b) => a.lastname.localeCompare(b.lastname) || a.firstname.localeCompare(b.firstname))
         const overview: AssignmentOverview = {uuid: assignment.uuid, name: assignment.name, deadline: assignment.deadline ?? null, pupils}
@@ -177,13 +197,11 @@ class AssignmentGroupController {
      * pupil's project.
      */
     static async openHandIn(req: Request, res: Response) {
-        const handIn = await HandIn.findOne({uuid: String(req.params.uuid)}).lean()
-        const assignment = handIn ? await AssignmentGroup.findById(handIn.assignment).lean() : null
-        if (!handIn || !assignment || !await ClassGroup.exists({_id: assignment.inClassGroup, ownedBy: req.user._id})) {
-            throw notFound("Handed-in work not found")
-        }
+        const { handIn, assignment } = await ownedHandIn(req, req.params.uuid)
         const student = await User.findById(handIn.student, {firstname: 1, lastname: 1}).lean()
         const shown: HandInShown = {
+            uuid: handIn.uuid,
+            feedback: feedbackShown(handIn),
             student: [student?.firstname, student?.lastname].filter(Boolean).join(" "),
             assignment: assignment.name,
             handedInAt: handIn.handedInAt,
@@ -202,6 +220,28 @@ class AssignmentGroupController {
             userKey: res.locals.userKey,
             lang: languageOrDefault(req.query.lang),
         })
+    }
+
+    /**
+     * Writes or changes the teacher's note on what a pupil handed in (A15.12). The pupil has not
+     * read a changed note. Without text and without the request to improve, the note is taken away.
+     */
+    static async giveFeedback(req: Request, res: Response) {
+        const { handIn } = await ownedHandIn(req, req.params.uuid)
+        const body: Body<typeof feedbackBody> = req.body
+        const text = body.text.trim()
+        if (!text && !body.improve) {
+            await HandIn.updateOne({_id: handIn._id}, {$unset: {feedback: 1}})
+            return res.status(200).json({feedback: null})
+        }
+        const feedback = {text, improve: body.improve, givenAt: new Date(), onHandInAt: handIn.handedInAt, readAt: null as Date | null}
+        // Only on the copy the teacher looked at: a pupil who handed in again in between gets no
+        // note on work the teacher has not seen.
+        const result = await HandIn.updateOne({_id: handIn._id, handedInAt: handIn.handedInAt}, {$set: {feedback}})
+        if (result.matchedCount === 0) {
+            throw new HttpError(409, "The pupil handed in again in the meantime")
+        }
+        res.status(200).json({feedback: feedbackShown({handedInAt: handIn.handedInAt, feedback})})
     }
 
     static async delete(req: Request, res: Response){

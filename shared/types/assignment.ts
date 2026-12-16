@@ -2,6 +2,24 @@
  * An assignment as a pupil sees it (REFACTORING_PLAN.md A15.10), shared by the backend, the
  * dashboard and the IDE. Dates travel as ISO strings.
  */
+/**
+ * The teacher's note on what a pupil handed in (A15.12), as the pupil and the teacher see it.
+ * The dates are for telling what is new: the pupil has not read it, or handed in again since.
+ */
+export interface FeedbackShown {
+    text: string;
+    /** The teacher asks to improve the project and hand in again. */
+    improve: boolean;
+    givenAt: string | Date;
+    /** The pupil opened it. */
+    read: boolean;
+    /** It is about what is handed in now; false: the pupil handed in again since. */
+    current: boolean;
+}
+
+/** The limits of a feedback note. */
+export const FEEDBACK_MAX_LENGTH = 5000;
+
 export interface AssignmentForPupil {
     uuid: string;
     name: string;
@@ -13,6 +31,8 @@ export interface AssignmentForPupil {
     handedInAt: string | Date | null;
     /** Whether that was after the deadline. */
     late: boolean;
+    /** The teacher's note on what was handed in; none yet: null or missing. */
+    feedback?: FeedbackShown | null;
 }
 
 /** A pupil in the teacher's overview of an assignment (A15.11). */
@@ -30,6 +50,8 @@ export interface PupilInOverview {
     changedSince: boolean;
     /** The pupil handed in and is no longer in the class. */
     left: boolean;
+    /** The teacher's note, without its text: that is with the work. */
+    feedback: Omit<FeedbackShown, "text"> | null;
 }
 
 export interface AssignmentOverview {
@@ -51,6 +73,9 @@ export function pupilState(pupil: Pick<PupilInOverview, "savedAt" | "handedInAt"
 
 /** What the IDE shows of a handed-in copy that a teacher opens. */
 export interface HandInShown {
+    /** The uuid of the handed-in copy. */
+    uuid: string;
+    feedback: FeedbackShown | null;
     student: string;
     assignment: string;
     handedInAt: string | Date;
@@ -58,10 +83,14 @@ export interface HandInShown {
 }
 
 /** Where a pupil stands with an assignment. */
-export type HandInState = "open" | "overdue" | "handedIn" | "handedInLate";
+export type HandInState = "open" | "overdue" | "handedIn" | "handedInLate" | "toImprove";
 
-export function handInState(assignment: Pick<AssignmentForPupil, "deadline" | "handedInAt" | "late">, now: Date = new Date()): HandInState {
+export function handInState(assignment: Pick<AssignmentForPupil, "deadline" | "handedInAt" | "late" | "feedback">, now: Date = new Date()): HandInState {
     if (assignment.handedInAt) {
+        // Until the pupil hands in again, the teacher's request stands.
+        if (assignment.feedback?.improve && assignment.feedback.current) {
+            return "toImprove";
+        }
         return assignment.late ? "handedInLate" : "handedIn";
     }
     const deadline = assignment.deadline ? new Date(assignment.deadline).getTime() : NaN;

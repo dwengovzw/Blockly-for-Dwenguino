@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 to A15.7 and A15.9 to A15.11 ✅ done; A15.8 on hold; A15.12 to A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.7 and A15.9 to A15.12 ✅ done; A15.8 on hold; A15.13 to A15.16 open, in the proposed order | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
@@ -606,7 +606,7 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.9 | ✅ **Join a class by link or QR code** instead of typing the code. Done, see below. | S |
 | A15.10 | ✅ **A real assignment:** instructions, a starter project (A15.6), a deadline, a hand-in button. Done, see below. | M–L |
 | A15.11 | ✅ **Overview per assignment:** every pupil with state and last change, and the handed-in work opened read-only. Fills "Insights". Done, see below. | M |
-| A15.12 | **Feedback:** comments on a project, shown to the pupil, with the attention marks that exist. | M |
+| A15.12 | ✅ **Feedback:** the teacher's note on handed-in work, shown to the pupil, with marks for what is new. Done, see below. | M |
 | A15.13 | **Circuit report:** what the solver knows (a short, a broken LED, a part without supply) per pupil in the overview. After A15.11. | S |
 | A15.14 | **Download all handed-in work** of an assignment at once: project files and pictures. | M |
 | A15.15 | **Version history** of a project, to see the process and not only the result. Starts with a privacy question (what is kept, how long, who sees it). | M |
@@ -776,7 +776,32 @@ teacher changes is kept, "Save a copy" puts it in the teacher's own account. Rou
 class only: `GET /assignment/overview/:uuid`, `GET /assignment/handedin/:uuid` (not kept by the browser).
 
 **Left open.** The overview is as fresh as the last Refresh. No sorting or filter: a class fits on a
-screen. No marks or comments: that is A15.12. "Save a copy" of handed-in work was not tried here.
+screen. "Save a copy" of handed-in work was not tried here.
+
+### Done: A15.12, feedback (16 December)
+
+**Decided.** **One note from the teacher per pupil** and assignment, no conversation. With it an optional
+**"please improve and hand in again"**; no marks or scores. The teacher writes it **in the editor, next to
+the work**.
+
+**What it gave.**
+- *Teacher.* Handed-in work has "Feedback…" in the project menu: a text, the tick box, and where the note
+  stands (not read, read, the pupil handed in again since). The overview has a Feedback column and counts
+  who waits: handed in without a note on that version.
+- *Pupil.* The note is in the list of assignments (a closed line, marked "new") and at the top of the
+  assignment dialog in the editor. Asked to improve, the assignment reads "To improve" and comes first,
+  until the pupil hands in again. Opening the note tells the teacher it was read.
+- *Server.* The note is part of the `HandIn` (`feedback`: text, improve, when, on which version, read).
+  `PUT /assignment/handedin/:uuid/feedback` for the teacher of the class, `PUT /assignment/feedback/:uuid/read`
+  for the pupil. A note is only taken on the version the teacher had open. It goes with the hand-in: deleted
+  and exported with it.
+
+The attention marks of the portfolio items were not used: they belong to items of a team's portfolio, and
+since A15.10 the work is a pupil's own project. The marks here are worked out from the dates.
+
+**Left open.** One note, so an earlier note is gone once the teacher writes on a new version. The teacher
+reaches a pupil only through handed-in work. No notice outside the application (no e-mail). Texts in Dutch
+and English only.
 
 ## What we are deliberately **not** doing
 

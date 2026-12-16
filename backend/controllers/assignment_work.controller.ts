@@ -2,7 +2,7 @@ import type { Request, Response } from "express"
 import { Types } from "mongoose"
 import { AssignmentGroup } from "../models/assignment_group.model.js"
 import { ClassGroup } from "../models/class_group.model.js"
-import { HandIn } from "../models/hand_in.model.js"
+import { HandIn, feedbackShown, type IHandIn } from "../models/hand_in.model.js"
 import { ISavedStateDoc, SavedState } from "../models/saved_state.model.js"
 import { notFound, badRequest } from "../middleware/errors.js"
 import { contentOfProject, starterCopyOfProject } from "../utils/project_copy.js"
@@ -26,7 +26,7 @@ async function assignmentOfPupil(req: Request, uuid: unknown) {
 }
 
 function forPupil(assignment: {uuid?: string, name: string, description?: string, deadline?: Date | null},
-                  handIn: {handedInAt: Date, late: boolean} | null | undefined): AssignmentForPupil {
+                  handIn: Pick<IHandIn, "handedInAt" | "late" | "feedback"> | null | undefined): AssignmentForPupil {
     return {
         uuid: assignment.uuid ?? "",
         name: assignment.name,
@@ -34,6 +34,7 @@ function forPupil(assignment: {uuid?: string, name: string, description?: string
         deadline: assignment.deadline ?? null,
         handedInAt: handIn?.handedInAt ?? null,
         late: handIn?.late === true,
+        feedback: feedbackShown(handIn),
     }
 }
 
@@ -50,7 +51,7 @@ export async function assignmentOfProject(savedState: ISavedStateDoc): Promise<A
     if (!assignment || !await ClassGroup.exists({_id: assignment.inClassGroup, students: owner})) {
         return null
     }
-    const handIn = await HandIn.findOne({assignment: assignment._id, student: owner}, {handedInAt: 1, late: 1}).lean()
+    const handIn = await HandIn.findOne({assignment: assignment._id, student: owner}, {handedInAt: 1, late: 1, feedback: 1}).lean()
     return forPupil(assignment, handIn)
 }
 
@@ -61,7 +62,7 @@ class AssignmentWorkController {
         const classGroups = await ClassGroup.find({students: req.user._id}, {name: 1}).lean()
         const assignments = await AssignmentGroup.find({inClassGroup: {$in: classGroups.map((cg) => cg._id)}}).lean()
         const ids = assignments.map((a) => a._id)
-        const handIns = await HandIn.find({assignment: {$in: ids}, student: req.user._id}, {assignment: 1, handedInAt: 1, late: 1}).lean()
+        const handIns = await HandIn.find({assignment: {$in: ids}, student: req.user._id}, {assignment: 1, handedInAt: 1, late: 1, feedback: 1}).lean()
         const projects = await SavedState.find({assignment: {$in: ids}, user: req.user._id}, {assignment: 1, uuid: 1}).lean()
         const of = <T extends {assignment?: unknown}>(list: T[], id: Types.ObjectId) => list.find((item) => String(item.assignment) === String(id))
         res.status(200).json(assignments.map((assignment) => ({
@@ -114,6 +115,15 @@ class AssignmentWorkController {
             {project: project._id, handedInAt, late, content: {...contentOfProject(project), savedAt: project.savedAt}},
             {upsert: true, setDefaultsOnInsert: true})
         res.status(200).json({handedInAt, late})
+    }
+
+    /** The pupil opened the teacher's note (A15.12): the teacher sees that it was read. */
+    static async readFeedback(req: Request, res: Response) {
+        const assignment = await assignmentOfPupil(req, req.params.uuid)
+        await HandIn.updateOne(
+            {assignment: assignment._id, student: req.user._id, feedback: {$exists: true, $ne: null}, "feedback.readAt": null},
+            {$set: {"feedback.readAt": new Date()}})
+        res.status(200).json({message: "Read"})
     }
 }
 
