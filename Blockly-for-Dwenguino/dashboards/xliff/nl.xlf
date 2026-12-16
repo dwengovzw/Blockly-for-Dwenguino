@@ -3606,14 +3606,6 @@ Je probeert buiten het papier te tekenen</source>
   <source>Removed.</source>
   <target>Verwijderd.</target>
 </trans-unit>
-<trans-unit id="sdde66c81d4336d23">
-  <source><x id="0" equiv-text="${name}"/> is selected. Choose one of its ends to move it.</source>
-  <target><x id="0" equiv-text="${name}"/> is geselecteerd. Kies een van de uiteinden om het te verplaatsen.</target>
-</trans-unit>
-<trans-unit id="se7760c3b764d2fdb">
-  <source>Choose the hole to move this end to.</source>
-  <target>Kies het gaatje waar dit uiteinde naartoe moet.</target>
-</trans-unit>
 <trans-unit id="s0e7053e52a4f643a">
   <source><x id="0" equiv-text="${name}"/> is moved.</source>
   <target><x id="0" equiv-text="${name}"/> is verplaatst.</target>
@@ -3949,6 +3941,78 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="breadboard.hold_motion">
   <source>Move in front of it</source>
   <target>Ervoor bewegen</target>
+</trans-unit>
+<trans-unit id="s7c4f275fd33cb8f8">
+  <source><x id="0" equiv-text="${name}"/> is selected. Choose one of its ends to move that end.</source>
+  <target><x id="0" equiv-text="${name}"/> is geselecteerd. Kies een van de uiteinden om dat uiteinde te verplaatsen.</target>
+</trans-unit>
+<trans-unit id="sa4b3e52c9550d659">
+  <source><x id="0" equiv-text="${name}"/>: choose the hole to move this end to.</source>
+  <target><x id="0" equiv-text="${name}"/>: kies het gaatje waar dit uiteinde naartoe gaat.</target>
+</trans-unit>
+<trans-unit id="s8b4f556c1e509fa0">
+  <source>Choose where this piece of the wire goes: a place on the shield, or the arrow keys and then Enter.</source>
+  <target>Kies waar dit stuk van de draad naartoe gaat: een plaats op het shield, of de pijltjestoetsen en dan Enter.</target>
+</trans-unit>
+<trans-unit id="s9891afff7fa58054">
+  <source>The wire is bent.</source>
+  <target>De draad is gebogen.</target>
+</trans-unit>
+<trans-unit id="s94006629eb4b0aa4">
+  <source>The wire cannot be bent there.</source>
+  <target>De draad kan daar niet gebogen worden.</target>
+</trans-unit>
+<trans-unit id="sba3483839c703a52">
+  <source>How the wire lies</source>
+  <target>Hoe de draad ligt</target>
+</trans-unit>
+<trans-unit id="sbf519920c2017d67">
+  <source>Hanging</source>
+  <target>Hangend</target>
+</trans-unit>
+<trans-unit id="s3e7128a7a1d72507">
+  <source>Straight</source>
+  <target>Recht</target>
+</trans-unit>
+<trans-unit id="sdca53c1ff63fdff0">
+  <source>Shift a piece of the wire sideways, to give the wire corners</source>
+  <target>Schuif een stuk van de draad opzij, om de draad hoeken te geven</target>
+</trans-unit>
+<trans-unit id="sa0a141a796a5b36a">
+  <source>Bend</source>
+  <target>Buigen</target>
+</trans-unit>
+<trans-unit id="sb9fc28cf95b3a4fe">
+  <source>Piece <x id="0" equiv-text="${bending + 1}"/> of <x id="1" equiv-text="${count}"/></source>
+  <target>Stuk <x id="0" equiv-text="${bending + 1}"/> van <x id="1" equiv-text="${count}"/></target>
+</trans-unit>
+<trans-unit id="s15b6305e863792ea">
+  <source>Basics</source>
+  <target>Basis</target>
+</trans-unit>
+<trans-unit id="s059354977dc67b91">
+  <source>Light and sound</source>
+  <target>Licht en geluid</target>
+</trans-unit>
+<trans-unit id="sa20c185606f42958">
+  <source>Sensors</source>
+  <target>Sensoren</target>
+</trans-unit>
+<trans-unit id="s71218539d83e0ab8">
+  <source>Movement</source>
+  <target>Beweging</target>
+</trans-unit>
+<trans-unit id="s25ffb74fc6634fcf">
+  <source>Show the parts with their names</source>
+  <target>Toon de onderdelen met hun naam</target>
+</trans-unit>
+<trans-unit id="s1d14ca83ee752254">
+  <source>Show the parts in one row</source>
+  <target>Toon de onderdelen in één rij</target>
+</trans-unit>
+<trans-unit id="sc26501e3ade7da3c">
+  <source>Tools</source>
+  <target>Gereedschap</target>
 </trans-unit>
 </body>
 </file>

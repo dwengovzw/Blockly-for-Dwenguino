@@ -398,6 +398,20 @@ test("the breadboard editor places a wire with two clicks, by mouse and by keybo
     for (const key of ["ArrowRight", "Enter", "ArrowDown", "ArrowDown", "Enter"]) await page.keyboard.press(key);
     assert.deepEqual(await wires(), ["a5-a9", "b9-b11"]);
 
+    // With the mouse an end is dragged: the wire is shown on its way and lands where it is let go.
+    await page.click(`${EDITOR} >>> button[data-tool=select]`);
+    const [from, over, to] = [await at(8, 13.5), await at(8, 14.5), await at(8, 15.5)];
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(over.x, over.y, { steps: 3 });
+    await page.mouse.move(to.x, to.y, { steps: 3 });
+    await page.waitForSelector(`${EDITOR} >>> #shield .wire.ghost`);
+    await page.mouse.up();
+    assert.deepEqual(await wires(), ["a5-a9", "b9-b13"]);
+    // Laid straight, the selected wire has a handle to bend it by.
+    await page.click(`${EDITOR} >>> button[data-route=straight]`);
+    await page.waitForSelector(`${EDITOR} >>> #shield .handle`);
+
     // The accessibility rules, for the editor with a wire selected.
     if (!(await page.evaluate(() => typeof window.axe !== "undefined"))) {
         await page.evaluate(readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8"));

@@ -1,6 +1,6 @@
 /**
  * The parts of the breadboard (REFACTORING_PLAN.md A12.7), in the order of the palette. A new
- * part is a file in this folder and a line here.
+ * part is a file in this folder and a place in a group here.
  */
 import type { PartDescription } from "./part";
 import resistor from "./resistor";
@@ -16,9 +16,15 @@ import soundSensor from "./sound_sensor";
 import touchSensor from "./touch_sensor";
 import pirSensor from "./pir_sensor";
 
-export const PARTS: readonly PartDescription[] = [
-    resistor, led, button, potentiometer, lightSensor, rgbLed, buzzer, servo, sonar, soundSensor, touchSensor, pirSensor,
+/** The groups of the palette, in its order; the editor has the name of each group for the user. */
+export const PART_GROUPS: readonly { name: "basics" | "light" | "sensors" | "movement"; parts: readonly PartDescription[] }[] = [
+    { name: "basics", parts: [resistor, button, potentiometer] },
+    { name: "light", parts: [led, rgbLed, buzzer] },
+    { name: "sensors", parts: [lightSensor, soundSensor, touchSensor, pirSensor, sonar] },
+    { name: "movement", parts: [servo] },
 ];
+
+export const PARTS: readonly PartDescription[] = PART_GROUPS.flatMap((group) => group.parts);
 
 /** The description of a part type; null for a name that is no part. */
 export function partDescription(type: unknown): PartDescription | null {

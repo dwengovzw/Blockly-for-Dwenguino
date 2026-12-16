@@ -5,7 +5,10 @@
  * The shield, the circuit, the parts and what every action does are in
  * DwenguinoIDE/js/src/scenario/breadboard/ (expansion_board.ts, circuit.ts, parts/, editing.ts),
  * without the page and with tests. This element draws an Editing and passes the user's actions
- * on: a tool from the bar, then a socket (pointer, finger, or the arrow keys and Enter).
+ * on: a tool from the tray, then a socket (pointer, finger, or the arrow keys and Enter). What
+ * the next choice would do is shown before it is made: a part that is being placed or moved is
+ * drawn half see-through where it would land. With a mouse an end, a whole part or a piece of a
+ * straight wire can also be dragged.
  *
  * The scenario sets `circuit`; the element fires "circuit-change" with {circuit} after every
  * change by the user.
@@ -19,13 +22,15 @@ import {
     LAYOUT, LEFT_COLUMNS, RIGHT_COLUMNS, ROWS, SHIELD, SOCKETS, nearestSocket, neighbour, socket, type Direction, type Socket,
 } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/expansion_board";
 import {
-    EMPTY_CIRCUIT, WIRE_COLORS, findItem, footprintSockets, occupied, socketsOf, type Circuit, type PlacedPart, type Wire, type WireColor,
+    EMPTY_CIRCUIT, WIRE_COLORS, addPart, bendWire, findItem, footprintSockets, itemShifted, occupied, putProblem, socketsOf, terminalMoved, wirePath,
+    type Circuit, type PlacedPart, type Point, type Wire, type WireColor, type WireRoute,
 } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/circuit";
 import {
-    cancel, changeProperty, chooseTool, chooseWireColor, clear, needsTwoSockets, redo, removeSelected, selectItem, startEditing, tapSocket, turn, undo,
+    bendSelected, cancel, changeProperty, chooseTool, chooseWireColor, chooseWireRoute, clear, needsTwoSockets, pieces, redo, removeSelected, selectItem,
+    shiftSelected, startEditing, takePiece, tapSocket, turn, undo,
     type Editing, type Message, type Outcome,
 } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/editing";
-import { PARTS, partDescription } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/parts/index";
+import { PART_GROUPS, partDescription } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/parts/index";
 import { defaultProperties, type PartDescription, type PartInputs, type PartProperty, type PropertyValue } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/parts/part";
 import type { LiveProblem, LiveView } from "../../../../../DwenguinoIDE/js/src/scenario/breadboard/live_view";
 
@@ -43,6 +48,19 @@ const WIRE_PAINT: Record<WireColor, string> = {
 const ZOOMS = [1, 1.5, 2, 3];
 /** How near a click has to be to a socket, in pitches: a finger is less exact than a mouse. */
 const REACH = { mouse: 0.75, touch: 1.2 };
+/** Where the choice to fold the tray is kept, in this browser. */
+const TRAY_KEY = "dwengo.breadboard.tray";
+/** Sizes of the tray in px, as the styles below make them: for choosing where it goes. */
+const TRAY = { sideWidth: 250, tile: 78, row: 68, heading: 20, folded: 50, rest: 110 };
+const half = (value: number): number => Math.round(value * 2) / 2;
+
+/** What the mouse drags: a part or wire as a whole, or a piece of a straight wire. */
+type Drag =
+    | { kind: "body"; item: string; x: number; y: number; dx: number; dy: number; moved: boolean }
+    | { kind: "piece"; piece: number; to: number | null };
+
+type Ghost = { leaving: string | null; picture: TemplateResult | typeof nothing };
+
 const ARROWS: Record<string, Direction> = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down" };
 
 const BREADBOARD = {
@@ -66,8 +84,25 @@ export class BreadboardEditor extends LitElement {
     @state() private status = "";
     /** True while the list of parts and wires is open. */
     @state() private listOpen = false;
+    /** The tray shows one row of pictures instead of every part with its name. */
+    @state() private folded = false;
+    /** The open tray stands left of the shield instead of above it: where it leaves the shield the most room. */
+    @state() private side = false;
+    /** The user chose to fold the tray or not; without a choice the size of the pane decides. */
+    private foldChosen = false;
+    /** The open tray leaves the shield little room (a phone): there it is opened to choose a part and folds again. */
+    private cramped = false;
+    /** The user opened the tray in this cramped pane just now. */
+    private opened = false;
+    private sizes: ResizeObserver | null = null;
+    /** What the mouse drags, from button down to button up. */
+    @state() private drag: Drag | null = null;
+    /** The last choice was made with the keyboard: what the next one would do is shown at the arrow keys' place. */
+    @state() private keyboard = false;
     /** The socket where the mouse button went down: a drag from there to another socket is two taps. */
     private pressed: string | null = null;
+    /** The click that follows a drag does nothing more. */
+    private skipClick = false;
     /**
      * The circuit at work, while a program runs: how bright the LEDs are, the values to read and
      * what is wrong. null when no program runs: then the circuit is a drawing.
@@ -79,17 +114,64 @@ export class BreadboardEditor extends LitElement {
     private held: string | null = null;
     /** The problems that were told already, so that a new one is said once. */
     private toldProblems = new Set<string>();
-    private readonly onPointerUp = (): void => this.release();
+    private readonly onPointerUp = (event: Event): void => this.release(event.type === "pointerup");
 
     connectedCallback(): void {
         super.connectedCallback();
         window.addEventListener("pointerup", this.onPointerUp);
         window.addEventListener("pointercancel", this.onPointerUp);
+        try {
+            const kept = localStorage.getItem(TRAY_KEY);
+            this.foldChosen = kept !== null;
+            this.folded = kept === "folded";
+        } catch {
+            // No storage: the size of the pane decides.
+        }
+        this.sizes = new ResizeObserver(() => this.fitTray());
+        this.sizes.observe(this);
+    }
+
+    /**
+     * Puts the open tray where the shield stays largest: left of it in a wide pane, above it in
+     * a high one. Until the user chooses, the tray is folded where it would leave the shield
+     * much smaller than one row does (a phone).
+     */
+    private fitTray(): void {
+        const width = this.clientWidth, height = this.clientHeight;
+        if (width === 0 || height === 0) {
+            return;
+        }
+        // How many rows the groups take above the shield: they stand next to each other as far as they fit.
+        const line = width - 16;
+        let rows = 0, used = 0;
+        for (const tiles of [2, ...PART_GROUPS.map((group) => group.parts.length)]) {
+            const need = tiles * TRAY.tile;
+            if (used > 0 && used + 16 + need > line) {
+                rows++;
+                used = 0;
+            }
+            // A group that is wider than the pane goes over rows of its own.
+            rows += Math.max(0, Math.ceil(need / line) - 1);
+            used += (used > 0 ? 16 : 0) + Math.min(need, line);
+        }
+        rows += used > 0 ? 1 : 0;
+        const room = height - TRAY.rest;
+        const scale = (w: number, h: number): number => Math.min(w / SHIELD.width, h / SHIELD.height);
+        const beside = scale(width - TRAY.sideWidth, room);
+        const above = scale(width, room - rows * (TRAY.row + TRAY.heading) - 12);
+        // Beside the shield only where the pane is wide enough for both.
+        this.side = width >= 600 && beside >= above;
+        this.cramped = (this.side ? beside : above) < 0.7 * scale(width, room - TRAY.folded);
+        if (!this.foldChosen && !this.opened) {
+            this.folded = this.cramped;
+        }
     }
 
     disconnectedCallback(): void {
         window.removeEventListener("pointerup", this.onPointerUp);
         window.removeEventListener("pointercancel", this.onPointerUp);
+        this.sizes?.disconnect();
+        this.sizes = null;
         super.disconnectedCallback();
     }
 
@@ -117,7 +199,7 @@ export class BreadboardEditor extends LitElement {
 
     set circuit(circuit: Circuit) {
         if (circuit !== this.editing.circuit) {
-            this.editing = { ...startEditing(circuit ?? EMPTY_CIRCUIT), tool: this.editing.tool, wireColor: this.editing.wireColor };
+            this.editing = { ...startEditing(circuit ?? EMPTY_CIRCUIT), tool: this.editing.tool, wireColor: this.editing.wireColor, wireRoute: this.editing.wireRoute };
             this.status = "";
         }
     }
@@ -181,7 +263,7 @@ export class BreadboardEditor extends LitElement {
         return `${this.number(Math.abs(volt) < 0.005 ? 0 : volt, 2)} V`;
     }
 
-    /** The name of a pin as it is printed on the shield: "13", "A0". */
+    /** The name of a pin as it is printed on the shield: "D13", "A0". */
     private pinName(net: string): string {
         return SOCKETS.find((each) => each.net === net)?.label ?? net;
     }
@@ -241,7 +323,7 @@ export class BreadboardEditor extends LitElement {
         }
     }
 
-    /** A socket as short as it is printed: "c5", "13", "+". */
+    /** A socket as short as it is printed: "c5", "D13", "+". */
     private socketShort(id: string): string {
         const found = socket(id);
         return !found ? id : found.group === "breadboard" ? found.id : found.label === "-" ? "−" : found.label || "·";
@@ -259,9 +341,15 @@ export class BreadboardEditor extends LitElement {
             case "removed":
                 return msg("Removed.");
             case "selected":
-                return msg(str`${name} is selected. Choose one of its ends to move it.`);
+                return msg(str`${name} is selected. Choose one of its ends to move that end.`);
             case "takenUp":
-                return msg("Choose the hole to move this end to.");
+                return msg(str`${name}: choose the hole to move this end to.`);
+            case "bendWhere":
+                return msg("Choose where this piece of the wire goes: a place on the shield, or the arrow keys and then Enter.");
+            case "bent":
+                return msg("The wire is bent.");
+            case "noBend":
+                return msg("The wire cannot be bent there.");
             case "moved":
                 return msg(str`${name} is moved.`);
             case "turned":
@@ -306,15 +394,29 @@ export class BreadboardEditor extends LitElement {
         }
     }
 
-    /** The socket at a place of the page, within reach; null when there is none. */
-    private socketAtPoint(event: MouseEvent, reach: number): Socket | null {
+    /** A place of the page as a place on the shield, in pitches. */
+    private pointAt(event: MouseEvent): DOMPoint | null {
         const shield = this.renderRoot.querySelector<SVGSVGElement>("#shield");
         const matrix = shield?.getScreenCTM();
-        if (!shield || !matrix) {
-            return null;
-        }
-        const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-        return nearestSocket(point.x, point.y, reach);
+        return shield && matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()) : null;
+    }
+
+    /** The socket at a place of the page, within reach; null when there is none. */
+    private socketAtPoint(event: MouseEvent, reach: number): Socket | null {
+        const point = this.pointAt(event);
+        return point ? nearestSocket(point.x, point.y, reach) : null;
+    }
+
+    /** The line of the selected wire when it is a straight one. */
+    private selectedPath(): Point[] | null {
+        const item = findItem(this.editing.circuit, this.editing.selected);
+        return item && "wire" in item ? wirePath(item.wire) : null;
+    }
+
+    /** True when this piece of the selected wire lies flat: it is shifted up and down. */
+    private isHorizontal(piece: number): boolean {
+        const path = this.selectedPath();
+        return !!path && !!path[piece + 1] && Math.abs(path[piece][1] - path[piece + 1][1]) < 0.01;
     }
 
     private itemAt(event: Event): string | null {
@@ -334,10 +436,29 @@ export class BreadboardEditor extends LitElement {
         this.dispatchEvent(new CustomEvent<{ part: string; inputs: PartInputs }>("part-input", { detail: { part, inputs }, bubbles: true, composed: true }));
     }
 
-    private release(): void {
+    /** The pointer went up (`done`) or was taken away: lets a button go and ends a drag. */
+    private release(done = true): void {
         if (this.holding !== null) {
             this.setInputs(this.holding, {});
             this.holding = null;
+        }
+        const drag = this.drag;
+        if (!drag) {
+            return;
+        }
+        this.drag = null;
+        if (!done) {
+            return;
+        }
+        if (drag.kind === "piece") {
+            // Dragged: the piece goes there. Only tapped: it is taken up, and the next tap says where it goes.
+            this.skipClick = true;
+            this.apply(drag.to !== null ? bendSelected(this.editing, drag.to, drag.piece) : takePiece(this.editing, this.editing.bending === drag.piece ? null : drag.piece));
+        } else if (drag.moved) {
+            this.skipClick = true;
+            if (drag.dx !== 0 || drag.dy !== 0) {
+                this.apply(shiftSelected(selectItem(this.editing, drag.item).editing, drag.dx, drag.dy));
+            }
         }
     }
 
@@ -348,10 +469,22 @@ export class BreadboardEditor extends LitElement {
     }
 
     private onPointerDown(event: PointerEvent): void {
+        this.held = null;
+        this.skipClick = false;
+        this.drag = null;
+        this.keyboard = false;
+        const { tool, moving, bending, selected } = this.editing;
+        const primary = event.button === 0;
+        // A handle of the selected straight wire: its piece is dragged, or with a finger tapped.
+        const handle = event.composedPath().find((target) => target instanceof Element && target.hasAttribute("data-piece")) as Element | undefined;
+        if (handle && primary && tool === "select") {
+            this.pressed = null;
+            this.drag = { kind: "piece", piece: Number(handle.getAttribute("data-piece")), to: null };
+            return;
+        }
         // A push button is held down as long as the pointer is, while the circuit works; also a
         // button that lies under a wire.
-        this.held = null;
-        if (this.live && this.editing.tool === "select" && this.editing.moving === null) {
+        if (this.live && tool === "select" && moving === null && bending === null) {
             const under = (this.renderRoot as ShadowRoot).elementsFromPoint(event.clientX, event.clientY)
                 .map((element) => element.closest("[data-item]")?.getAttribute("data-item") ?? null)
                 .find((id) => this.isButton(id));
@@ -360,28 +493,78 @@ export class BreadboardEditor extends LitElement {
                 this.setInputs(under, { pressed: true });
             }
         }
-        this.pressed = event.pointerType === "mouse" && event.button === 0 ? this.socketAtPoint(event, REACH.mouse)?.id ?? null : null;
+        const mouse = event.pointerType !== "touch" && primary;
+        const at = mouse ? this.socketAtPoint(event, REACH.mouse) : null;
+        this.pressed = at?.id ?? null;
+        // A part or a wire itself, not one of its ends: the mouse drags it as a whole.
+        const item = this.itemAt(event);
+        const point = this.pointAt(event);
+        if (mouse && point && item && tool === "select" && moving === null && bending === null && this.holding === null
+            && !(at && socketsOf(this.editing.circuit, item).includes(at.id)) && (selected === item || !at || !occupied(this.editing.circuit).has(at.id))) {
+            this.pressed = null;
+            this.drag = { kind: "body", item, x: point.x, y: point.y, dx: 0, dy: 0, moved: false };
+        }
     }
 
     private onPointerMove(event: PointerEvent): void {
-        if (event.pointerType !== "mouse") {
+        if (event.pointerType === "touch") {
+            return;
+        }
+        this.keyboard = false;
+        const point = this.pointAt(event);
+        const drag = this.drag;
+        if (drag && point && (event.buttons & 1) === 1) {
+            if (drag.kind === "piece") {
+                const to = half(this.isHorizontal(drag.piece) ? point.y : point.x);
+                if (to !== drag.to) {
+                    this.drag = { ...drag, to };
+                }
+            } else {
+                // The item goes along in steps of half a pitch, as far as its ends still find holes.
+                const dx = half(point.x - drag.x), dy = half(point.y - drag.y);
+                if ((dx !== drag.dx || dy !== drag.dy) && (dx === 0 && dy === 0 ? drag.moved : itemShifted(this.editing.circuit, drag.item, dx, dy) !== null)) {
+                    this.drag = { ...drag, dx, dy, moved: true };
+                }
+            }
             return;
         }
         const hover = this.socketAtPoint(event, REACH.mouse)?.id ?? null;
         if (hover !== this.hover) {
             this.hover = hover;
         }
+        // A drag from one socket to another: leaving the first one is the first tap, so that what
+        // is dragged goes along with the mouse; letting go is the second tap.
+        const { tool, pending, moving, bending } = this.editing;
+        if ((event.buttons & 1) === 1 && this.pressed && hover && hover !== this.pressed && pending === null && moving === null && bending === null
+            && (needsTwoSockets(tool) || tool === "select")) {
+            const first = tapSocket(this.editing, this.pressed);
+            if (first.editing.pending !== null || first.editing.moving !== null) {
+                this.apply(first);
+            }
+            this.pressed = null;
+        }
     }
 
     private onClick(event: MouseEvent): void {
+        if (this.skipClick) {
+            this.skipClick = false;
+            return;
+        }
         const touch = (event as PointerEvent).pointerType === "touch";
         const at = this.socketAtPoint(event, touch ? REACH.touch : REACH.mouse);
-        const pressed = this.pressed;
         this.pressed = null;
         const item = this.held ?? this.itemAt(event);
         this.held = null;
-        const { tool, moving, pending } = this.editing;
+        const { tool, moving, bending } = this.editing;
 
+        // A piece of a wire was taken up: this is where it goes.
+        if (bending !== null) {
+            const point = this.pointAt(event);
+            if (point) {
+                this.apply(bendSelected(this.editing, this.isHorizontal(bending) ? point.y : point.x));
+            }
+            return;
+        }
         if (tool === "select" && moving === null) {
             // A part or a wire itself, unless it is one of its own ends that was chosen.
             if (item && !(at && socketsOf(this.editing.circuit, item).includes(at.id))) {
@@ -396,19 +579,29 @@ export class BreadboardEditor extends LitElement {
             return;
         }
         this.cursor = at.id;
-        // A drag with the mouse from one socket to another: the first tap, then the second.
-        if (pressed && pressed !== at.id && pending === null && moving === null && (needsTwoSockets(tool) || tool === "select")) {
-            const first = tapSocket(tool === "select" ? selectItem(this.editing, occupied(this.editing.circuit).get(pressed) ?? null).editing : this.editing, pressed);
-            if (first.editing.pending !== null || first.editing.moving !== null) {
-                this.editing = first.editing;
-            }
-        }
         this.apply(tapSocket(this.editing, at.id));
     }
 
     private onShieldKey(event: KeyboardEvent): void {
         const direction = ARROWS[event.key];
+        const bending = this.editing.bending;
+        // A piece of a wire that was taken up: the arrow keys shift it by half a pitch, Enter is done.
+        if (bending !== null && (direction || event.key === "Enter" || event.key === " ")) {
+            event.preventDefault();
+            const path = this.selectedPath();
+            if (!direction || !path) {
+                this.apply(takePiece(this.editing, null));
+                return;
+            }
+            const flat = this.isHorizontal(bending);
+            const step = flat ? { up: -0.5, down: 0.5, left: 0, right: 0 }[direction] : { left: -0.5, right: 0.5, up: 0, down: 0 }[direction];
+            if (step !== 0) {
+                this.apply(bendSelected(this.editing, path[bending][flat ? 1 : 0] + step, bending, true));
+            }
+            return;
+        }
         if (direction) {
+            this.keyboard = true;
             event.preventDefault();
             const from = this.cursor ?? this.editing.pending ?? "a1";
             const next = this.cursor === null ? socket(from) : neighbour(from, direction);
@@ -421,6 +614,7 @@ export class BreadboardEditor extends LitElement {
             return;
         }
         if (event.key === "Enter" || event.key === " ") {
+            this.keyboard = true;
             event.preventDefault();
             if (this.cursor === null) {
                 this.cursor = "a1";
@@ -450,13 +644,13 @@ export class BreadboardEditor extends LitElement {
     }
 
     /**
-     * The bar is one stop for the Tab key, as a toolbar is: the arrow keys go from button to
+     * The tray is one stop for the Tab key, as a toolbar is: the arrow keys go from button to
      * button, Enter chooses.
      */
     private onBarKey(event: KeyboardEvent): void {
         const buttons = Array.from(this.renderRoot.querySelectorAll<HTMLButtonElement>(".bar button"));
         const at = buttons.findIndex((button) => button.matches(":focus"));
-        const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: buttons.length - 1 }[event.key];
+        const to = { ArrowRight: at + 1, ArrowDown: at + 1, ArrowLeft: at - 1, ArrowUp: at - 1, Home: 0, End: buttons.length - 1 }[event.key];
         if (to === undefined || at === -1) {
             return;
         }
@@ -482,6 +676,21 @@ export class BreadboardEditor extends LitElement {
         const item = findItem(this.editing.circuit, this.editing.selected);
         const type = item && "part" in item ? item.part.type : this.editing.selected === null ? this.editing.tool : null;
         return partDescription(type)?.placement.kind === "footprint";
+    }
+
+    private setFolded(folded: boolean): void {
+        this.folded = folded;
+        this.opened = !folded && this.cramped;
+        if (this.cramped) {
+            // Here the tray is only opened to choose from: nothing to keep.
+            return;
+        }
+        this.foldChosen = true;
+        try {
+            localStorage.setItem(TRAY_KEY, folded ? "folded" : "open");
+        } catch {
+            // Without storage the choice lasts as long as the page.
+        }
     }
 
     private setZoom(step: number): void {
@@ -542,24 +751,49 @@ export class BreadboardEditor extends LitElement {
         `;
     }
 
-    private renderWire(wire: Wire, selected: boolean): TemplateResult {
-        const a = socket(wire.from) as Socket;
-        const b = socket(wire.to) as Socket;
-        // A wire hangs a little: the longer, the more.
+    /**
+     * A wire. `look` is how it is drawn: "selected", "leaving" (it is being moved away from
+     * here), "ghost" or "ghost bad" (where it would land; not to be clicked).
+     */
+    private renderWire(wire: Wire, look = ""): TemplateResult | typeof nothing {
+        const a = socket(wire.from);
+        const b = socket(wire.to);
+        if (!a || !b) {
+            return nothing;
+        }
+        const line = wirePath(wire);
+        // A hanging wire sags a little: the longer, the more. A straight one lies in pieces.
         const sag = Math.min(1.6, 0.25 + Math.hypot(b.x - a.x, b.y - a.y) * 0.08);
-        const path = `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${(a.y + b.y) / 2 + sag} ${b.x} ${b.y}`;
+        const path = line
+            ? "M " + line.map(([x, y]) => `${x} ${y}`).join(" L ")
+            : `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${(a.y + b.y) / 2 + sag} ${b.x} ${b.y}`;
+        const ghost = look.startsWith("ghost");
+        // The handles of a selected straight wire: one in the middle of every piece that is long enough to hold one.
+        const handles = line && look === "selected" && this.editing.tool === "select" && this.editing.moving === null
+            ? line.slice(0, -1).map(([x, y], piece) => {
+                  const [nx, ny] = line[piece + 1];
+                  if (Math.hypot(nx - x, ny - y) < 0.99) {
+                      return nothing;
+                  }
+                  const flat = Math.abs(y - ny) < 0.01;
+                  return svg`<rect class="handle ${flat ? "flat" : "upright"} ${this.editing.bending === piece ? "taken" : ""}" data-piece=${piece}
+                      x=${(x + nx) / 2 - (flat ? 0.4 : 0.26)} y=${(y + ny) / 2 - (flat ? 0.26 : 0.4)} width=${flat ? 0.8 : 0.52} height=${flat ? 0.52 : 0.8} rx="0.16"></rect>`;
+              })
+            : nothing;
         return svg`
-            <g class="item wire ${selected ? "selected" : ""}" data-item=${wire.id}>
+            <g class="${ghost ? "" : "item"} wire ${look}" data-item=${ghost ? nothing : wire.id}>
                 <path class="halo" d=${path}></path>
                 <path class="edge" d=${path}></path>
                 <path class="core" d=${path} stroke=${WIRE_PAINT[wire.color]}></path>
                 <circle class="end" cx=${a.x} cy=${a.y} r="0.24" fill=${WIRE_PAINT[wire.color]}></circle>
                 <circle class="end" cx=${b.x} cy=${b.y} r="0.24" fill=${WIRE_PAINT[wire.color]}></circle>
+                ${handles}
             </g>
         `;
     }
 
-    private renderPart(part: PlacedPart, selected: boolean): TemplateResult | typeof nothing {
+    /** A part; `look` as for a wire. */
+    private renderPart(part: PlacedPart, look = ""): TemplateResult | typeof nothing {
         const description = partDescription(part.type);
         const a = socket(part.at[0]);
         const b = socket(part.at[1]);
@@ -568,46 +802,106 @@ export class BreadboardEditor extends LitElement {
         }
         const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
         const length = Math.hypot(b.x - a.x, b.y - a.y);
-        const view = this.live?.parts[part.id];
+        const ghost = look.startsWith("ghost");
+        const view = ghost ? undefined : this.live?.parts[part.id];
         return svg`
-            <g class="item part ${selected ? "selected" : ""}" data-item=${part.id} transform="translate(${a.x} ${a.y}) rotate(${angle})">
+            <g class="${ghost ? "" : "item"} part ${look}" data-item=${ghost ? nothing : part.id} transform="translate(${a.x} ${a.y}) rotate(${angle})">
                 ${unsafeSVG(description.picture(part.props, length, view ? { light: view.light, lights: view.lights, signal: view.signal, broken: view.broken, inputs: this.live?.inputs[part.id] ?? {} } : undefined))}
             </g>
         `;
     }
 
+    /**
+     * What the next choice would do, drawn half see-through: the part that is being placed, or
+     * the item that is being moved, where it would land. `leaving` is the item that is drawn
+     * faint where it still is.
+     */
+    private renderGhost(): Ghost {
+        const { circuit, selected, moving, pending, tool, wireColor, wireRoute } = this.editing;
+        const none: Ghost = { leaving: null, picture: nothing };
+        const rings = (ids: string[], bad: boolean): TemplateResult[] =>
+            ids.map((id) => socket(id)).filter((s): s is Socket => s !== null).map((s) => svg`<circle class="ring ghost ${bad ? "bad" : ""}" cx=${s.x} cy=${s.y} r="0.42"></circle>`);
+        const draw = (item: { part: PlacedPart } | { wire: Wire }, bad: boolean): TemplateResult => {
+            const look = bad ? "ghost bad" : "ghost";
+            return "wire" in item
+                ? svg`${this.renderWire(item.wire, look)}${rings([item.wire.from, item.wire.to], bad)}`
+                : svg`${this.renderPart(item.part, look)}${rings(item.part.at, bad)}`;
+        };
+        const moved = (id: string, at: string[] | null, shift: [number, number] = [0, 0]): Ghost => {
+            const item = findItem(circuit, id);
+            if (!item || !at || at.join() === socketsOf(circuit, id).join()) {
+                return none;
+            }
+            const bad = putProblem(circuit, id, at) !== null;
+            const there = "wire" in item
+                ? { wire: { ...item.wire, from: at[0], to: at[1], via: item.wire.via?.map(([x, y]): Point => [x + shift[0], y + shift[1]]) } }
+                : { part: { ...item.part, at } };
+            return { leaving: id, picture: draw(there, bad) };
+        };
+
+        // What the mouse drags.
+        const drag = this.drag;
+        if (drag?.kind === "body") {
+            return drag.moved ? moved(drag.item, itemShifted(circuit, drag.item, drag.dx, drag.dy), [drag.dx, drag.dy]) : none;
+        }
+        if (drag?.kind === "piece") {
+            const bent = drag.to !== null && selected !== null ? bendWire(circuit, selected, drag.piece, drag.to) : null;
+            const wire = bent?.ok ? bent.circuit.wires.find((each) => each.id === selected) : null;
+            return wire ? { leaving: selected, picture: this.renderWire(wire, "ghost") } : none;
+        }
+        // The place the next choice is about: under the mouse, or where the arrow keys are.
+        const place = socket(this.hover) ?? (this.keyboard ? socket(this.cursor) : null);
+        if (!place) {
+            return none;
+        }
+        if (tool === "select") {
+            return selected !== null && moving !== null ? moved(selected, terminalMoved(circuit, selected, moving, place.id)) : none;
+        }
+        const taken = occupied(circuit);
+        if (tool === "wire") {
+            if (pending === null || pending === place.id) {
+                return none;
+            }
+            const wire: Wire = wireRoute === "straight" ? { id: "ghost", from: pending, to: place.id, color: wireColor, route: "straight" } : { id: "ghost", from: pending, to: place.id, color: wireColor };
+            return { leaving: null, picture: draw({ wire }, taken.has(place.id)) };
+        }
+        const description = partDescription(tool);
+        if (!description) {
+            return none;
+        }
+        const part = (at: string[]): PlacedPart => ({ id: "ghost", type: description.type, at, props: defaultProperties(description) });
+        if (description.placement.kind === "footprint") {
+            // The first turn that fits, as a tap would take; when none fits, the turn that is chosen.
+            const turns = description.placement.rotations;
+            const tries = turns.map((_, step) => footprintSockets(description, place, turns[(this.editing.turn + step) % turns.length])).filter((at): at is string[] => at !== null);
+            const free = tries.find((at) => !at.some((id) => taken.has(id)));
+            const at = free ?? tries[0];
+            return at ? { leaving: null, picture: draw({ part: part(at) }, !free) } : { leaving: null, picture: svg`${rings([place.id], true)}` };
+        }
+        if (pending !== null) {
+            return pending === place.id ? none : { leaving: null, picture: draw({ part: part([pending, place.id]) }, !addPart(circuit, description.type, [pending, place.id]).ok) };
+        }
+        // Before the first leg is in: the part at a usual length, to show its size. The second hole is still to choose.
+        const span = Math.min(description.placement.max, Math.max(Math.ceil(description.placement.min), 3));
+        const others = [[0, span], [0, -span], [span, 0], [-span, 0]]
+            .map(([x, y]) => nearestSocket(place.x + x, place.y + y, 0.1))
+            .filter((s): s is Socket => s !== null);
+        const other = others.find((s) => !taken.has(s.id)) ?? others[0];
+        return other ? { leaving: null, picture: draw({ part: part([place.id, other.id]) }, taken.has(place.id)) } : none;
+    }
+
     /** The rings on sockets: the ends of the selected item, the first socket, the mouse, the arrow keys. */
     private renderMarks(): TemplateResult {
-        const { circuit, selected, moving, pending, tool } = this.editing;
-        const ring = (id: string | null, kind: string, extra: TemplateResult | typeof nothing = nothing): TemplateResult | typeof nothing => {
+        const { circuit, selected, moving, pending } = this.editing;
+        const ring = (id: string | null, kind: string): TemplateResult | typeof nothing => {
             const s = socket(id);
-            return s ? svg`<circle id=${kind === "cursor" ? "cursor" : nothing} class="ring ${kind}" cx=${s.x} cy=${s.y} r="0.42"></circle>${extra}` : nothing;
+            return s ? svg`<circle id=${kind === "cursor" ? "cursor" : nothing} class="ring ${kind}" cx=${s.x} cy=${s.y} r="0.42"></circle>` : nothing;
         };
         const ends = socketsOf(circuit, selected);
-        const taken = occupied(circuit);
-        // What the next tap would do, for the mouse: the legs of a stiff part, or the second end.
-        let preview: TemplateResult | typeof nothing = nothing;
         const hover = socket(this.hover);
-        const description = partDescription(tool);
-        if (hover && description?.placement.kind === "footprint" && selected === null) {
-            const turns = description.placement.rotations;
-            for (let step = 0; step < turns.length && preview === nothing; step++) {
-                const sockets = footprintSockets(description, hover, turns[(this.editing.turn + step) % turns.length]);
-                if (sockets) {
-                    const fits = !sockets.some((id) => taken.has(id));
-                    preview = svg`${sockets.map((id) => ring(id, fits ? "ghost" : "ghost bad"))}`;
-                }
-            }
-        } else if (hover && (pending !== null || moving !== null)) {
-            const from = socket(pending ?? ends[moving === 0 ? 1 : 0] ?? null);
-            if (from && (pending !== null || ends.length === 2)) {
-                preview = svg`<line class="preview" x1=${from.x} y1=${from.y} x2=${hover.x} y2=${hover.y}></line>`;
-            }
-        }
         return svg`
             ${ends.map((id, index) => ring(id, index === moving ? "end up" : "end"))}
             ${ring(pending, "pending")}
-            ${preview}
             ${hover && !(hover.id === pending) ? ring(hover.id, "hover") : nothing}
             ${ring(this.cursor, "cursor")}
         `;
@@ -615,8 +909,14 @@ export class BreadboardEditor extends LitElement {
 
     private renderTool(tool: string, label: string, icon: TemplateResult): TemplateResult {
         return html`
-            <button class="tool" data-tool=${tool} aria-pressed=${this.editing.tool === tool ? "true" : "false"} title=${label} tabindex=${this.editing.tool === tool ? 0 : -1}
-                @click=${() => this.apply(chooseTool(this.editing, tool))}>
+            <button class="tool tile" data-tool=${tool} aria-pressed=${this.editing.tool === tool ? "true" : "false"} title=${label} tabindex=${this.editing.tool === tool ? 0 : -1}
+                @click=${() => {
+                    this.apply(chooseTool(this.editing, tool));
+                    if (this.cramped) {
+                        this.folded = true;
+                        this.opened = false;
+                    }
+                }}>
                 ${icon}<span class="word">${label}</span>
             </button>
         `;
@@ -648,9 +948,33 @@ export class BreadboardEditor extends LitElement {
         // What a meter would show, while the circuit works.
         const measured = (texts: string[]): TemplateResult | typeof nothing =>
             texts.length > 0 ? html`<span class="measured" id="bb_measured">${texts.join(" · ")}</span>` : nothing;
+        const routes = (current: WireRoute): TemplateResult => html`
+            <span class="routes" role="radiogroup" aria-label=${msg("How the wire lies")}>
+                ${(["hanging", "straight"] as const).map(
+                    (route) => html`
+                        <button class="action route" role="radio" aria-checked=${route === current ? "true" : "false"} data-route=${route} @click=${() => this.apply(chooseWireRoute(this.editing, route))}>
+                            <svg class="glyph" viewBox="0 0 20 20" aria-hidden="true"><path d=${route === "hanging" ? "M3 6 Q 10 20 17 6" : "M3 5 H 13 V 15 H 17"} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            ${route === "hanging" ? msg("Hanging") : msg("Straight")}
+                        </button>
+                    `
+                )}
+            </span>
+        `;
         if (item && "wire" in item) {
             const volt = this.socketVolt(item.wire.from);
-            return html`<span class="name">${msg("Wire")}</span>${measured(volt ? [volt] : [])}${colors(item.wire.color)}${remove}`;
+            const count = pieces(this.editing);
+            const bending = this.editing.bending;
+            // For the keyboard, and to tell that a straight wire can be bent: takes up its pieces one after the other.
+            const bend = count > 0
+                ? html`<button class="action" id="bb_bend" aria-pressed=${bending !== null ? "true" : "false"} title=${msg("Shift a piece of the wire sideways, to give the wire corners")}
+                      @click=${() => {
+                          this.apply(takePiece(this.editing, bending === null ? 0 : bending + 1 < count ? bending + 1 : null));
+                          this.renderRoot.querySelector<SVGSVGElement>("#shield")?.focus();
+                      }}>
+                      <span class="icon" aria-hidden="true">polyline</span>${bending === null ? msg("Bend") : msg(str`Piece ${bending + 1} of ${count}`)}
+                  </button>`
+                : nothing;
+            return html`<span class="name">${msg("Wire")}</span>${measured(volt ? [volt] : [])}${colors(item.wire.color)}${routes(item.wire.route ?? "hanging")}${bend}${remove}`;
         }
         if (item && "part" in item) {
             const description = partDescription(item.part.type);
@@ -709,7 +1033,7 @@ export class BreadboardEditor extends LitElement {
             `;
         }
         if (tool === "wire") {
-            return html`<span class="name">${msg("Wire")}</span>${colors(wireColor)}`;
+            return html`<span class="name">${msg("Wire")}</span>${colors(wireColor)}${routes(this.editing.wireRoute)}`;
         }
         if (this.canTurn()) {
             return html`<button class="action" id="bb_turn" @click=${() => this.apply(turn(this.editing))}><span class="icon" aria-hidden="true">rotate_90_degrees_cw</span>${msg("Turn")}</button>`;
@@ -757,20 +1081,42 @@ export class BreadboardEditor extends LitElement {
     render() {
         const { circuit, selected, past, future } = this.editing;
         const selection = this.renderSelection();
+        const ghost = this.renderGhost();
+        const look = (id: string): string => (id === ghost.leaving ? "leaving" : id === selected ? "selected" : "");
+        const toolsName = msg("Tools");
+        const groupName = { basics: msg("Basics"), light: msg("Light and sound"), sensors: msg("Sensors"), movement: msg("Movement") };
+        const fold = this.folded ? msg("Show the parts with their names") : msg("Show the parts in one row");
         const wireIcon = html`<svg class="picture" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7 Q 12 24 20 7" fill="none" stroke="#d62a20" stroke-width="3" stroke-linecap="round"/><circle cx="4" cy="7" r="2.4" fill="#555"/><circle cx="20" cy="7" r="2.4" fill="#555"/></svg>`;
         return html`
-            <div class="editor" @keydown=${this.onKey}>
-                <div class="bar" role="toolbar" aria-label=${msg("Breadboard tools")} @keydown=${this.onBarKey}>
-                    ${this.renderTool("select", msg("Select"), html`<span class="icon" aria-hidden="true">arrow_selector_tool</span>`)}
-                    ${this.renderTool("wire", msg("Wire"), wireIcon)}
-                    ${PARTS.map((description) => this.renderTool(description.type, t(description.label), this.renderPartIcon(description)))}
+            <div class="editor ${this.side && !this.folded ? "side" : ""}" @keydown=${this.onKey}>
+                <div class="bar ${this.folded ? "folded" : ""}" role="toolbar" aria-label=${msg("Breadboard tools")} @keydown=${this.onBarKey}>
+                    <div class="groups">
+                        <div class="group" role="group" aria-label=${toolsName}>
+                            <span class="heading" aria-hidden="true">${toolsName}</span>
+                            <div class="tiles">
+                                ${this.renderTool("select", msg("Select"), html`<span class="icon" aria-hidden="true">arrow_selector_tool</span>`)}
+                                ${this.renderTool("wire", msg("Wire"), wireIcon)}
+                            </div>
+                        </div>
+                        ${PART_GROUPS.map(
+                            (group) => html`
+                                <div class="group" role="group" aria-label=${groupName[group.name]}>
+                                    <span class="heading" aria-hidden="true">${groupName[group.name]}</span>
+                                    <div class="tiles">${group.parts.map((description) => this.renderTool(description.type, t(description.label), this.renderPartIcon(description)))}</div>
+                                </div>
+                            `
+                        )}
+                    </div>
+                    <button class="tool plain fold" id="bb_fold" tabindex="-1" aria-expanded=${this.folded ? "false" : "true"} title=${fold} aria-label=${fold} @click=${() => this.setFolded(!this.folded)}>
+                        <span class="icon" aria-hidden="true">${this.folded ? "expand_more" : "expand_less"}</span>
+                    </button>
                 </div>
                 <!-- Two rows that are always there and always as high: nothing moves when a text or a
                      selection comes or goes, so a hole stays where the finger is. -->
                 <div id="bb_status" class="status" role="status">${this.status}</div>
                 <div class="selection">${selection}</div>
                 <div class="scroller" style="--zoom: ${this.zoom}">
-                    <svg id="shield" class="tool-${this.editing.tool !== "select" ? "place" : "select"}"
+                    <svg id="shield" class="tool-${this.editing.tool !== "select" ? "place" : "select"} ${this.drag ? "dragging" : ""}"
                         viewBox="0 0 ${SHIELD.width} ${SHIELD.height}" tabindex="0" role="application"
                         aria-label=${msg("The expansion shield with the breadboard. Arrow keys move over the holes, Enter chooses a hole.")}
                         aria-describedby="bb_status"
@@ -778,8 +1124,9 @@ export class BreadboardEditor extends LitElement {
                         @click=${this.onClick} @keydown=${this.onShieldKey}>
                         <g aria-hidden="true">
                             ${this.renderShield()}
-                            ${circuit.parts.map((part) => this.renderPart(part, part.id === selected))}
-                            ${circuit.wires.map((wire) => this.renderWire(wire, wire.id === selected))}
+                            ${circuit.parts.map((part) => this.renderPart(part, look(part.id)))}
+                            ${circuit.wires.map((wire) => this.renderWire(wire, look(wire.id)))}
+                            ${ghost.picture}
                             ${this.renderMarks()}
                         </g>
                     </svg>
@@ -853,8 +1200,171 @@ export class BreadboardEditor extends LitElement {
             padding: 4px var(--dwengo-space-s, 8px);
             background: var(--dwengo-surface, #fff);
         }
+        /* The tray: the two tools and the parts as tiles, under the name of their group. It
+           stands above the shield or, in a wide pane, left of it (fitTray). Folded, it is one row
+           of pictures that scrolls. */
         .bar {
+            position: relative;
+            display: block;
+            box-sizing: border-box;
+            max-height: 55%;
+            overflow-y: auto;
+            padding: 6px var(--dwengo-space-s, 8px) 8px;
+            border-bottom: 1px solid var(--dwengo-border, #d7ddd1);
+        }
+        .groups {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 16px;
+        }
+        .group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+        .heading {
+            color: var(--dwengo-text-secondary, #56614b);
+            font-size: 0.6875rem;
+            font-weight: 600;
+            line-height: 16px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .tiles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .tool.tile {
+            flex-direction: column;
+            justify-content: center;
+            gap: 3px;
+            width: 74px;
+            height: 64px;
+            min-width: 0;
+            padding: 4px 1px;
+            border-color: var(--dwengo-border, #d7ddd1);
+            border-radius: 10px;
+            background: var(--dwengo-surface-alt, #f4f6f1);
+            white-space: normal;
+            transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+        }
+        .tool.tile:hover {
+            border-color: var(--dwengo-primary, #4e7d24);
+            background: var(--dwengo-surface, #fff);
+            box-shadow: 0 1px 4px rgb(0 0 0 / 0.14);
+        }
+        .tool.tile[aria-pressed="true"] {
+            border-color: var(--dwengo-primary, #4e7d24);
+            background: var(--dwengo-success-bg, #e3f1d6);
+        }
+        .tile .picture,
+        .tile .icon {
+            flex: none;
+            width: 30px;
+            height: 30px;
+        }
+        .tile .icon {
+            font-size: 26px;
+            line-height: 30px;
+            text-align: center;
+        }
+        .tile .word {
+            max-width: 100%;
+            max-height: 2.2em;
+            overflow: hidden;
+            font-size: 0.6875rem;
+            line-height: 1.1;
+            letter-spacing: -0.01em;
+            text-align: center;
+            overflow-wrap: anywhere;
+            hyphens: auto;
+        }
+        .tool.fold {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            width: 28px;
+            min-width: 0;
+            height: 24px;
+            border-color: transparent;
+        }
+        /* Left of the shield: the tray is a column of its own, the rest stands next to it. */
+        .editor.side {
+            display: grid;
+            grid-template-columns: ${TRAY.sideWidth}px minmax(0, 1fr);
+            grid-template-rows: auto auto minmax(0, 1fr) auto;
+        }
+        .side > * {
+            grid-column: 2;
+        }
+        .side > .bar {
+            grid-column: 1;
+            grid-row: 1 / -1;
+            max-height: none;
+            border-bottom: 0;
+            border-right: 1px solid var(--dwengo-border, #d7ddd1);
+        }
+        .side .groups {
+            flex-direction: column;
+            flex-wrap: nowrap;
+            gap: 8px;
+        }
+        .side > .list {
+            left: ${TRAY.sideWidth}px;
+        }
+        .bar.folded {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px var(--dwengo-space-s, 8px);
+        }
+        .folded .groups {
+            flex: 1 1 0;
+            min-width: 0;
+            flex-wrap: nowrap;
+            gap: 4px 10px;
             overflow-x: auto;
+            padding: 3px;
+            margin: -3px;
+        }
+        .folded .group {
+            flex: none;
+        }
+        .folded .tool.fold {
+            position: static;
+            flex: none;
+            width: 36px;
+            height: 36px;
+            border-color: var(--dwengo-border-strong, #b6beae);
+        }
+        .folded .heading {
+            display: none;
+        }
+        .folded .tiles {
+            flex-wrap: nowrap;
+        }
+        .folded .tool.tile {
+            flex: none;
+            width: 40px;
+            height: 36px;
+            border-radius: var(--dwengo-radius-m, 8px);
+        }
+        .folded .tile .picture,
+        .folded .tile .icon {
+            width: 24px;
+            height: 24px;
+            font-size: 22px;
+            line-height: 24px;
+        }
+        .folded .tile .word {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
         .foot {
             border-top: 1px solid var(--dwengo-border, #d7ddd1);
@@ -911,20 +1421,27 @@ export class BreadboardEditor extends LitElement {
             outline: none;
             box-shadow: var(--dwengo-focus-ring, 0 0 0 3px rgb(135 197 68 / 0.6));
         }
-        /* In a narrow pane a tool is its picture; its name is its title and its name for a screen reader. */
-        @container (max-width: 700px) {
-            .tool .word {
-                position: absolute;
-                width: 1px;
-                height: 1px;
-                overflow: hidden;
-                clip-path: inset(50%);
-                white-space: nowrap;
-            }
-            .tool {
-                justify-content: center;
-                padding: 0 6px;
-            }
+        .glyph {
+            flex: none;
+            width: 18px;
+            height: 18px;
+        }
+        .routes {
+            display: inline-flex;
+        }
+        .route:first-child {
+            border-radius: var(--dwengo-radius-m, 8px) 0 0 var(--dwengo-radius-m, 8px);
+        }
+        .route:last-child {
+            margin-left: -1px;
+            border-radius: 0 var(--dwengo-radius-m, 8px) var(--dwengo-radius-m, 8px) 0;
+        }
+        .route[aria-checked="true"],
+        .action[aria-pressed="true"] {
+            position: relative;
+            border-color: var(--dwengo-primary, #4e7d24);
+            background: var(--dwengo-success-bg, #e3f1d6);
+            font-weight: 600;
         }
         .status {
             flex: none;
@@ -1129,6 +1646,41 @@ export class BreadboardEditor extends LitElement {
         .wire path {
             fill: none;
             stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        /* Where something would land, and what is on its way there. */
+        .ghost {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .ghost.bad {
+            opacity: 0.4;
+            filter: grayscale(1);
+        }
+        .leaving {
+            opacity: 0.3;
+        }
+        .handle {
+            fill: #fff;
+            stroke: #111;
+            stroke-width: 0.07;
+        }
+        .handle.flat {
+            cursor: ns-resize;
+        }
+        .handle.upright {
+            cursor: ew-resize;
+        }
+        .handle.taken {
+            fill: #ffb300;
+        }
+        #shield.tool-select .part.selected,
+        #shield.tool-select .wire.selected .core {
+            cursor: move;
+        }
+        #shield.dragging,
+        #shield.dragging .item {
+            cursor: grabbing;
         }
         .wire .edge {
             stroke: rgb(0 0 0 / 0.55);
@@ -1194,14 +1746,6 @@ export class BreadboardEditor extends LitElement {
             stroke: #111;
             stroke-width: 0.2;
         }
-        .preview {
-            stroke: #fff;
-            stroke-width: 0.14;
-            stroke-dasharray: 0.3 0.2;
-            stroke-linecap: round;
-            pointer-events: none;
-        }
-
         .list {
             position: absolute;
             left: 0;
@@ -1247,6 +1791,18 @@ export class BreadboardEditor extends LitElement {
             }
             .tool {
                 flex: none;
+            }
+            .tool.tile {
+                height: 64px;
+            }
+            .tool.fold {
+                min-width: 0;
+                height: 24px;
+            }
+            .folded .tool.fold,
+            .folded .tool.tile {
+                width: var(--dwengo-touch-target, 44px);
+                height: var(--dwengo-touch-target, 44px);
             }
             .selection {
                 height: 52px;
