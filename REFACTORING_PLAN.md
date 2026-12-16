@@ -29,7 +29,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 - **When a step is finished:** update the table under "Where we stand", move what is open to "Open points", and
   replace the step's task text by its short record.
 
-## Where we stand (15 December 2026)
+## Where we stand (16 December 2026)
 
 | Part | State | In `develop` | In `unified` |
 |------|-------|:---:|:---:|
@@ -47,6 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
+| A15 For teachers | not started; proposed order in the part | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -559,6 +560,60 @@ category, so their names do.
 
 **Asked at the start.** The names and the order of the categories, also in Dutch. Whether "processing" is one
 category with sub-categories or stays the present five. Whether every scenario gets the same structure.
+
+## A15. For teachers: teaching materials, the classroom and assessment *(L in all; not started; asked for on 16 December)*
+
+**Why.** Teachers should want to use the environment, and find it easy to put parts of it in their own teaching
+materials and to assess their pupils with it. An audit on 16 December showed what a teacher has today:
+
+- **Out:** a project as a `.dwengo` file, the blocks as `blocks.xml`. No picture of the blocks or the breadboard.
+- **In:** another site opens the IDE with blocks (`?xml=`) or with text code (a form post); neither carries the
+  board, the scenario or a circuit. There is no link to a saved project. The IDE may only be framed on dwengo.org
+  and the configured origins.
+- **Classes:** a class with a code and approval of students. An assignment is a name, a description and teams,
+  each with a portfolio (text, a program, a robot design). No starter project, deadline or handing in. The
+  question items are in the data model without a screen; "Insights" is empty; the attention marks are a
+  highlight only. All of it is off in production (`CLASSROOM_FEATURES`), and only the ACM login gives the
+  teacher role.
+- The welcome page still names the conveyor, which is hidden.
+
+**The rule for every step: the environment does not get bloated.** What a pupil or a first-time teacher sees
+stays what it is today; more is revealed step by step, to those who look for it.
+
+- The base features (blocks, simulate, save, upload) keep their place and stay one action away. No step adds a
+  permanent control to the IDE's header, the simulator's bar or the breadboard's tray.
+- A new feature lives where its user already looks: exports and sharing in the project menu, class features in
+  the dashboard, and only for the teacher role. A pupil never sees a teacher's control.
+- Nothing asks for an account, a class or a setting before the base features work.
+- An option of a feature (a locked circuit, a chosen toolbox, a deadline) is closed by default and has a
+  default that fits most lessons: the short path is one action, the long one is there for who opens it.
+- Each step is checked against this rule before it is merged: what the pupil's screen and the teacher's first
+  screen show in addition, which should be nothing or one menu entry.
+
+**Steps.** Each is a branch of its own and starts with its design questions. The order is the proposed one: first
+what needs no backend and no account, then sharing, then the classroom features before they go live.
+
+| Step | What | Size |
+|------|------|------|
+| A15.1 | **Save as picture.** The blocks, the breadboard, or both on one sheet, as SVG and PNG and to the clipboard. In the project menu. | S |
+| A15.2 | **Parts list** of a breadboard circuit: what goes in the kit box. Shown with the picture and the handout, not in the editor. | S |
+| A15.3 | **Printable handout** of a project: picture, parts list, code. After A15.1 and A15.2. | S |
+| A15.4 | **Presentation mode:** large blocks and code for the projector. One switch, off by default. | S |
+| A15.5 | **Share link** to a project: read-only; opening it gives a copy of one's own, with board, scenario and circuit. Backend; asks who may open a link and how long it lives. | M |
+| A15.6 | **Starter project:** a share link meant as a template, optionally with fixed parts (the circuit locked, or the blocks). After A15.5. | M |
+| A15.7 | **Lesson toolbox:** the teacher chooses which block categories and breadboard parts a project offers. It only takes away, so the pupil's screen gets simpler. Fits with A14. | M |
+| A15.8 | **Embed code** for a teacher's own site or learning platform. Small in code, but it widens the frame rule of the security settings: a decision of its own first. | S |
+| A15.9 | **Join a class by link or QR code** instead of typing the code. | S |
+| A15.10 | **A real assignment:** instructions, a starter project (A15.6), a deadline, a hand-in button. | M–L |
+| A15.11 | **Overview per assignment:** every pupil or team with its state and last change, and the work opened read-only. Fills "Insights". | M |
+| A15.12 | **Feedback:** comments on a project, shown to the pupil, with the attention marks that exist. | M |
+| A15.13 | **Circuit report:** what the solver knows (a short, a broken LED, a part without supply) per pupil in the overview. After A15.11. | S |
+| A15.14 | **Download all handed-in work** of an assignment at once: project files and pictures. | M |
+| A15.15 | **Version history** of a project, to see the process and not only the result. Starts with a privacy question (what is kept, how long, who sees it). | M |
+| A15.16 | **Automatic checks:** the teacher states expected behaviour ("D13 blinks once a second") and the simulator tests it. | L |
+
+A15.10 to A15.13 come before `CLASSROOM_FEATURES` is turned on in production: without handing in, an overview and
+feedback the classroom features give a teacher little. The welcome page's text is corrected with A15.1.
 
 ## What we are deliberately **not** doing
 
