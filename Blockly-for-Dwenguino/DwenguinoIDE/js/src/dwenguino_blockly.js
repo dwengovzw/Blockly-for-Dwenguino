@@ -435,6 +435,8 @@ let DwenguinoBlockly = {
     ] : [];
     bar.unlockable = !!DwenguinoBlockly.fixed && DwenguinoBlockly.fixed.unlockable;
     bar.assignment = DwenguinoBlockly.projectAssignment();
+    // What a pupil handed in, opened by the teacher (A15.11): the header says whose and when.
+    bar.handIn = (saver.target === "none" && globalSettings.editorState && globalSettings.editorState.handIn) || null;
     document.title = `${bar.displayName} – dwengo IDE`;
   },
   /** Tells the user that the save they asked for worked: the status in the header lights up. */

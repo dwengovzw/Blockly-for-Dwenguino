@@ -15,6 +15,48 @@ export interface AssignmentForPupil {
     late: boolean;
 }
 
+/** A pupil in the teacher's overview of an assignment (A15.11). */
+export interface PupilInOverview {
+    uuid: string;
+    firstname: string;
+    lastname: string;
+    /** When the pupil's project was last saved; null: not started. */
+    savedAt: string | Date | null;
+    handedInAt: string | Date | null;
+    late: boolean;
+    /** The uuid of what was handed in, to open it; null: nothing yet. */
+    handIn: string | null;
+    /** The pupil saved the project after handing in: the teacher has an older version. */
+    changedSince: boolean;
+    /** The pupil handed in and is no longer in the class. */
+    left: boolean;
+}
+
+export interface AssignmentOverview {
+    uuid: string;
+    name: string;
+    deadline: string | Date | null;
+    pupils: PupilInOverview[];
+}
+
+/** The state of a pupil in the overview. */
+export type PupilState = "notStarted" | "started" | "handedIn" | "handedInLate";
+
+export function pupilState(pupil: Pick<PupilInOverview, "savedAt" | "handedInAt" | "late">): PupilState {
+    if (pupil.handedInAt) {
+        return pupil.late ? "handedInLate" : "handedIn";
+    }
+    return pupil.savedAt ? "started" : "notStarted";
+}
+
+/** What the IDE shows of a handed-in copy that a teacher opens. */
+export interface HandInShown {
+    student: string;
+    assignment: string;
+    handedInAt: string | Date;
+    late: boolean;
+}
+
 /** Where a pupil stands with an assignment. */
 export type HandInState = "open" | "overdue" | "handedIn" | "handedInLate";
 

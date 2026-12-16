@@ -2,6 +2,7 @@
  * @author Tom Neutens <tomneutens@gmail.com>
  */
 
+import "../assignments/overview"
 import { LitElement, css, html, CSSResultGroup } from "lit";
 import {customElement, property, state} from 'lit/decorators.js';
 import { store } from "../../state/store"
@@ -39,7 +40,7 @@ class ClassNav extends connect(store)(LitElement) {
             },
             render: () => this.renderAssignments()
         },
-        {path: 'insights*', name: "insights", render: () => html`${msg("No insights yet")}`}
+        {path: 'insights*', name: "insights", render: () => this.renderInsights()}
     ])
 
     private assignmentsOf = ""
@@ -81,6 +82,15 @@ class ClassNav extends connect(store)(LitElement) {
         return html`
             ${this.renderTabs(0, this.classGroup?.uuid)}
             <dwengo-class-page .classGroup=${this.classGroup}></dwengo-class-page>`
+    }
+    /** The overview per assignment (A15.11). */
+    renderInsights(){
+        if (!this.classGroup?.uuid){
+            return ""
+        }
+        return html`
+            ${this.renderTabs(2, this.classGroup?.uuid)}
+            <dwengo-assignment-overview .assignments=${this.assignmentGroups}></dwengo-assignment-overview>`
     }
     renderAssignments(){
         if (!this.classGroup?.uuid){

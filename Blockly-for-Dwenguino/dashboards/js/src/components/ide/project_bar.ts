@@ -8,8 +8,8 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state, query } from "lit/decorators.js";
 import { localized, msg, str } from "@lit/localize";
-import { deadlineText, stateText } from "../assignments/assignment_text";
-import { handInState, type AssignmentForPupil } from "../../../../../../shared/types/assignment";
+import { deadlineText, moment, stateText } from "../assignments/assignment_text";
+import { handInState, type AssignmentForPupil, type HandInShown } from "../../../../../../shared/types/assignment";
 
 /** Where the project stands (SaveStatus in DwenguinoIDE/js/src/project/project_saver.ts). */
 export type ProjectStatus = "saved" | "saving" | "failed" | "conflict" | "draft" | "notYours";
@@ -43,6 +43,8 @@ export class ProjectBar extends LitElement {
     @property({ type: Boolean }) unlockable = false;
     /** The assignment this project was started for (A15.10); null for every other project. */
     @property({ attribute: false }) assignment: AssignmentForPupil | null = null;
+    /** Set when this is what a pupil handed in, opened by the teacher (A15.11). */
+    @property({ attribute: false }) handIn: HandInShown | null = null;
 
     @state() private menuOpen = false;
     @state() private flashing = false;
@@ -90,6 +92,13 @@ export class ProjectBar extends LitElement {
                     tooltip: msg("This project was saved from another window or device. Nothing is saved from this window until you choose which version to keep: choose “Save” in the project menu."),
                 };
             case "notYours":
+                if (this.handIn) {
+                    return {
+                        icon: "visibility",
+                        text: msg("Handed-in work"),
+                        tooltip: msg("This is the copy the pupil handed in. Your changes are not saved and the pupil does not see them. Choose “Save a copy” in the project menu to keep them in your own account."),
+                    };
+                }
                 return {
                     icon: "visibility",
                     text: msg("Someone else's project"),
@@ -232,6 +241,11 @@ export class ProjectBar extends LitElement {
                     ${this.fixedParts.length > 0
                         ? html`<p class="fixed" id="project-fixed"><span class="icon" aria-hidden="true">lock</span><span>${msg(str`Fixed in this project: ${this.fixedParts.join(", ")}.`)}</span></p>`
                         : nothing}
+                    ${this.handIn
+                        ? html`<p class="fixed" id="project-handin"><span class="icon" aria-hidden="true">task_alt</span><span>${msg(str`Work of ${this.handIn.student} for “${this.handIn.assignment}”.`)} ${this.handIn.late
+                              ? msg(str`Handed in late, on ${moment(this.handIn.handedInAt)}`)
+                              : msg(str`Handed in on ${moment(this.handIn.handedInAt)}`)}</span></p>`
+                        : nothing}
                     ${this.assignment
                         ? html`<p class="fixed" id="project-assignment"><span class="icon" aria-hidden="true">assignment</span><span>${msg("Assignment:")} ${this.assignment.name}. ${stateText(this.assignment)}</span></p>`
                         : nothing}
@@ -251,6 +265,13 @@ export class ProjectBar extends LitElement {
             <span id="status" class="status ${this.status} ${this.flashing ? "flash" : ""}" role="status" title=${status.tooltip}>
                 <span class="icon" aria-hidden="true">${status.icon}</span><span class="status-text">${status.text}</span>
             </span>
+            ${this.handIn
+                ? html`<span id="handin-note" class="assignment-note ${this.handIn.late ? "handedInLate" : "handedIn"}">
+                      <span class="icon" aria-hidden="true">task_alt</span><span class="status-text">${this.handIn.late
+                          ? msg(str`Handed in late, on ${moment(this.handIn.handedInAt)}`)
+                          : msg(str`Handed in on ${moment(this.handIn.handedInAt)}`)}</span>
+                  </span>`
+                : nothing}
             ${this.assignment
                 ? html`<span id="assignment-note" class="assignment-note ${handInState(this.assignment)}" title=${`${msg("Assignment:")} ${this.assignment.name}`}>
                       <span class="icon" aria-hidden="true">${this.assignment.handedInAt ? "task_alt" : "assignment"}</span><span class="status-text">${this.assignmentNote()}</span>
