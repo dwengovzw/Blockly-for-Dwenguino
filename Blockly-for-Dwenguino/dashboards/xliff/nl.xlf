@@ -2238,10 +2238,6 @@ Je probeert buiten het papier te tekenen</source>
   <source>Duplicate</source>
   <target>Dupliceren</target>
 </trans-unit>
-<trans-unit id="sf8e5484560ac0c21">
-  <source>No insights yet</source>
-  <target>Nog geen inzichten</target>
-</trans-unit>
 <trans-unit id="s2d88f525a859c676">
   <source>Welcome to Dwengo. Create an account or log in to make your own portfolio.</source>
   <target>Welkom bij Dwengo. Maak een account of log in om een eigen portfolio te maken.</target>
@@ -4565,6 +4561,86 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="sb6d5aef4f4c19016">
   <source>Handed in. Your teacher has it now.</source>
   <target>Ingediend. Je leerkracht heeft het nu.</target>
+</trans-unit>
+<trans-unit id="s4336840bd2705c28">
+  <source>Who handed in: the overview of this assignment</source>
+  <target>Wie indiende: het overzicht van deze opdracht</target>
+</trans-unit>
+<trans-unit id="s3fd6bd99e3f6a5be">
+  <source>Started</source>
+  <target>Gestart</target>
+</trans-unit>
+<trans-unit id="sd13663c64dce369b">
+  <source>left the class</source>
+  <target>heeft de klas verlaten</target>
+</trans-unit>
+<trans-unit id="s1d595e7019da8b0c">
+  <source>changed since; not handed in again</source>
+  <target>sindsdien gewijzigd; niet opnieuw ingediend</target>
+</trans-unit>
+<trans-unit id="s4d7d9cfad20de774">
+  <source>the work of <x id="0" equiv-text="${name}"/></source>
+  <target>het werk van <x id="0" equiv-text="${name}"/></target>
+</trans-unit>
+<trans-unit id="s8829f8b4dc1469ce">
+  <source>This class has no assignments yet. Make one under 'Assignments'.</source>
+  <target>Deze klas heeft nog geen opdrachten. Maak er een onder 'Opdrachten'.</target>
+</trans-unit>
+<trans-unit id="s7b7163270e57e8b4">
+  <source>Refresh</source>
+  <target>Vernieuwen</target>
+</trans-unit>
+<trans-unit id="s6c0a4b05f2b7f1c3">
+  <source><x id="0" equiv-text="${count(&quot;handedIn&quot;, &quot;handedInLate&quot;)}"/> of <x id="1" equiv-text="${pupils.length}"/> handed in</source>
+  <target><x id="0" equiv-text="${count(&quot;handedIn&quot;, &quot;handedInLate&quot;)}"/> van <x id="1" equiv-text="${pupils.length}"/> ingediend</target>
+</trans-unit>
+<trans-unit id="s1b6c20055d6e340f">
+  <source><x id="0" equiv-text="${count(&quot;handedInLate&quot;)}"/> late</source>
+  <target><x id="0" equiv-text="${count(&quot;handedInLate&quot;)}"/> te laat</target>
+</trans-unit>
+<trans-unit id="s20b51958836e7130">
+  <source><x id="0" equiv-text="${count(&quot;started&quot;)}"/> started, <x id="1" equiv-text="${count(&quot;notStarted&quot;)}"/> not started.</source>
+  <target><x id="0" equiv-text="${count(&quot;started&quot;)}"/> gestart, <x id="1" equiv-text="${count(&quot;notStarted&quot;)}"/> niet gestart.</target>
+</trans-unit>
+<trans-unit id="s0e5d4c6d73daf74f">
+  <source>Deadline: <x id="0" equiv-text="${moment(overview.deadline)}"/>.</source>
+  <target>Deadline: <x id="0" equiv-text="${moment(overview.deadline)}"/>.</target>
+</trans-unit>
+<trans-unit id="s8727127362146a7f">
+  <source>Pupil</source>
+  <target>Leerling</target>
+</trans-unit>
+<trans-unit id="sae239213b7c70376">
+  <source>State</source>
+  <target>Status</target>
+</trans-unit>
+<trans-unit id="s2173e70e5edfda76">
+  <source>Last saved</source>
+  <target>Laatst opgeslagen</target>
+</trans-unit>
+<trans-unit id="s9ae6ef0237d899a0">
+  <source>Work</source>
+  <target>Werk</target>
+</trans-unit>
+<trans-unit id="sd2635def88791ebc">
+  <source>You open what a pupil handed in, in a new tab. Work that is not handed in stays with the pupil.</source>
+  <target>Je opent wat een leerling indiende in een nieuw tabblad. Werk dat niet is ingediend, blijft bij de leerling.</target>
+</trans-unit>
+<trans-unit id="sbc7984456760cd9c">
+  <source>Handed-in work</source>
+  <target>Ingediend werk</target>
+</trans-unit>
+<trans-unit id="s05cbc659ffe98a74">
+  <source>This is the copy the pupil handed in. Your changes are not saved and the pupil does not see them. Choose “Save a copy” in the project menu to keep them in your own account.</source>
+  <target>Dit is de kopie die de leerling indiende. Je wijzigingen worden niet opgeslagen en de leerling ziet ze niet. Kies “Een kopie opslaan” in het projectmenu om ze in je eigen account te bewaren.</target>
+</trans-unit>
+<trans-unit id="sa63dd20b219c0795">
+  <source>Work of <x id="0" equiv-text="${this.handIn.student}"/> for “<x id="1" equiv-text="${this.handIn.assignment}"/>”.</source>
+  <target>Werk van <x id="0" equiv-text="${this.handIn.student}"/> voor “<x id="1" equiv-text="${this.handIn.assignment}"/>”.</target>
+</trans-unit>
+<trans-unit id="s112d0f3167f5eb4e">
+  <source>Error getting the overview of the assignment</source>
+  <target>Fout bij het ophalen van het overzicht van de opdracht</target>
 </trans-unit>
 </body>
 </file>

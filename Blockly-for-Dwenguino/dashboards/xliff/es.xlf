@@ -1943,9 +1943,6 @@ Intentas dibujar fuera de la página</target>
 <trans-unit id="sf9589e777b4320ee">
   <source>Your account could not be deleted. Try again later.</source>
 </trans-unit>
-<trans-unit id="sf8e5484560ac0c21">
-  <source>No insights yet</source>
-</trans-unit>
 <trans-unit id="s2d88f525a859c676">
   <source>Welcome to Dwengo. Create an account or log in to make your own portfolio.</source>
 </trans-unit>
@@ -3691,6 +3688,66 @@ Intentas dibujar fuera de la página</target>
 </trans-unit>
 <trans-unit id="sb6d5aef4f4c19016">
   <source>Handed in. Your teacher has it now.</source>
+</trans-unit>
+<trans-unit id="s4336840bd2705c28">
+  <source>Who handed in: the overview of this assignment</source>
+</trans-unit>
+<trans-unit id="s3fd6bd99e3f6a5be">
+  <source>Started</source>
+</trans-unit>
+<trans-unit id="sd13663c64dce369b">
+  <source>left the class</source>
+</trans-unit>
+<trans-unit id="s1d595e7019da8b0c">
+  <source>changed since; not handed in again</source>
+</trans-unit>
+<trans-unit id="s4d7d9cfad20de774">
+  <source>the work of <x id="0" equiv-text="${name}"/></source>
+</trans-unit>
+<trans-unit id="s8829f8b4dc1469ce">
+  <source>This class has no assignments yet. Make one under 'Assignments'.</source>
+</trans-unit>
+<trans-unit id="s7b7163270e57e8b4">
+  <source>Refresh</source>
+</trans-unit>
+<trans-unit id="s6c0a4b05f2b7f1c3">
+  <source><x id="0" equiv-text="${count(&quot;handedIn&quot;, &quot;handedInLate&quot;)}"/> of <x id="1" equiv-text="${pupils.length}"/> handed in</source>
+</trans-unit>
+<trans-unit id="s1b6c20055d6e340f">
+  <source><x id="0" equiv-text="${count(&quot;handedInLate&quot;)}"/> late</source>
+</trans-unit>
+<trans-unit id="s20b51958836e7130">
+  <source><x id="0" equiv-text="${count(&quot;started&quot;)}"/> started, <x id="1" equiv-text="${count(&quot;notStarted&quot;)}"/> not started.</source>
+</trans-unit>
+<trans-unit id="s0e5d4c6d73daf74f">
+  <source>Deadline: <x id="0" equiv-text="${moment(overview.deadline)}"/>.</source>
+</trans-unit>
+<trans-unit id="s8727127362146a7f">
+  <source>Pupil</source>
+</trans-unit>
+<trans-unit id="sae239213b7c70376">
+  <source>State</source>
+</trans-unit>
+<trans-unit id="s2173e70e5edfda76">
+  <source>Last saved</source>
+</trans-unit>
+<trans-unit id="s9ae6ef0237d899a0">
+  <source>Work</source>
+</trans-unit>
+<trans-unit id="sd2635def88791ebc">
+  <source>You open what a pupil handed in, in a new tab. Work that is not handed in stays with the pupil.</source>
+</trans-unit>
+<trans-unit id="sbc7984456760cd9c">
+  <source>Handed-in work</source>
+</trans-unit>
+<trans-unit id="s05cbc659ffe98a74">
+  <source>This is the copy the pupil handed in. Your changes are not saved and the pupil does not see them. Choose “Save a copy” in the project menu to keep them in your own account.</source>
+</trans-unit>
+<trans-unit id="sa63dd20b219c0795">
+  <source>Work of <x id="0" equiv-text="${this.handIn.student}"/> for “<x id="1" equiv-text="${this.handIn.assignment}"/>”.</source>
+</trans-unit>
+<trans-unit id="s112d0f3167f5eb4e">
+  <source>Error getting the overview of the assignment</source>
 </trans-unit>
 </body>
 </file>

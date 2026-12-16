@@ -7,6 +7,9 @@ import { StudentTeam } from "../models/student_team.model.js"
 import { User } from "../models/user.model.js"
 import { SavedState } from "../models/saved_state.model.js"
 import { HandIn } from "../models/hand_in.model.js"
+import { renderIdePage } from "../utils/ide_page.js"
+import { languageOrDefault } from "../../shared/constants/languages.js"
+import type { AssignmentOverview, HandInShown, PupilInOverview } from "../../shared/types/assignment.js"
 import { badRequest, notFound } from "../middleware/errors.js"
 import type { Body } from "../validation/validate.js"
 import type { assignmentBody, favoriteBody } from "../validation/schemas.js"
@@ -133,6 +136,72 @@ class AssignmentGroupController {
         }
         const savedAssignment = await assignment.save()
         res.status(200).json({message: "Assignment successfuly created", uuid: savedAssignment.uuid})
+    }
+
+    /**
+     * The overview of an assignment for its teacher (A15.11): every pupil of the class with where
+     * they stand. Of a pupil's project only the time of the last save; the work itself is what was
+     * handed in.
+     */
+    static async overview(req: Request, res: Response) {
+        const assignment = await ownedAssignment(req, req.params.uuid)
+        const classGroup = await ClassGroup.findById(assignment.inClassGroup, {students: 1}).lean()
+        const inClass = new Set((classGroup?.students ?? []).map(String))
+        const handIns = await HandIn.find({assignment: assignment._id}, {uuid: 1, student: 1, handedInAt: 1, late: 1}).lean()
+        const projects = await SavedState.find({assignment: assignment._id}, {user: 1, savedAt: 1}).lean()
+        // The pupils of the class, and who handed in and left it since.
+        const ids = [...new Set([...inClass, ...handIns.map((handIn) => String(handIn.student))])]
+        const users = await User.find({_id: {$in: ids}}, {firstname: 1, lastname: 1, uuid: 1}).lean()
+        const pupils: PupilInOverview[] = users.map((user) => {
+            const handIn = handIns.find((h) => String(h.student) === String(user._id))
+            const project = projects.find((p) => String(p.user) === String(user._id))
+            return {
+                uuid: user.uuid,
+                firstname: user.firstname ?? "",
+                lastname: user.lastname ?? "",
+                savedAt: project?.savedAt ?? null,
+                handedInAt: handIn?.handedInAt ?? null,
+                late: handIn?.late === true,
+                handIn: handIn?.uuid ?? null,
+                changedSince: !!handIn && !!project && new Date(project.savedAt).getTime() > new Date(handIn.handedInAt).getTime(),
+                left: !inClass.has(String(user._id)),
+            }
+        }).sort((a, b) => a.lastname.localeCompare(b.lastname) || a.firstname.localeCompare(b.firstname))
+        const overview: AssignmentOverview = {uuid: assignment.uuid, name: assignment.name, deadline: assignment.deadline ?? null, pupils}
+        res.status(200).json(overview)
+    }
+
+    /**
+     * Opens what a pupil handed in, for the teacher of the assignment (A15.11): the IDE with the
+     * copy, as a project of someone else. Nothing the teacher does there changes the copy or the
+     * pupil's project.
+     */
+    static async openHandIn(req: Request, res: Response) {
+        const handIn = await HandIn.findOne({uuid: String(req.params.uuid)}).lean()
+        const assignment = handIn ? await AssignmentGroup.findById(handIn.assignment).lean() : null
+        if (!handIn || !assignment || !await ClassGroup.exists({_id: assignment.inClassGroup, ownedBy: req.user._id})) {
+            throw notFound("Handed-in work not found")
+        }
+        const student = await User.findById(handIn.student, {firstname: 1, lastname: 1}).lean()
+        const shown: HandInShown = {
+            student: [student?.firstname, student?.lastname].filter(Boolean).join(" "),
+            assignment: assignment.name,
+            handedInAt: handIn.handedInAt,
+            late: handIn.late,
+        }
+        res.set("Cache-Control", "no-store") // a pupil's work: not kept by the browser
+        renderIdePage({
+            startblock_xml: "",
+            res,
+            // Not a saved program of its own: the id only tells the IDE that this is someone else's.
+            savedProgramUUID: `handin-${handIn.uuid}`,
+            ownProgram: false,
+            editorState: {...handIn.content, name: `${assignment.name} – ${shown.student}`, handIn: shown},
+            includeEmptyProgram: false,
+            loggedIn: true,
+            userKey: res.locals.userKey,
+            lang: languageOrDefault(req.query.lang),
+        })
     }
 
     static async delete(req: Request, res: Response){

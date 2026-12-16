@@ -13,6 +13,9 @@ let assignmentGroupRouter = express.Router()
 assignmentGroupRouter.get("/all/:classGroupUUID", teacher, A.all)
 assignmentGroupRouter.put("/add/:classGroupUUID", [...teacher, validateBody(assignmentBody)], A.createForClassGroup)
 assignmentGroupRouter.delete("/:uuid", teacher, A.delete)
+// The teacher's overview and the handed-in work (A15.11).
+assignmentGroupRouter.get("/overview/:uuid", teacher, A.overview)
+assignmentGroupRouter.get("/handedin/:uuid", teacher, A.openHandIn)
 assignmentGroupRouter.put("/favorite/:uuid", [...teacher, validateBody(favoriteBody)], A.favorite)
 
 // The pupil's side (A15.10).

@@ -6,6 +6,7 @@ import { LoadableState } from "../../util"
 import { MinimalUserInfo } from "./user_slice"
 import { ClassGroupInfo } from "./class_group_slice"
 import { StudentTeamInfo } from "./student_team_slice"
+import type { AssignmentOverview } from "../../../../../../shared/types/assignment"
 
 // TODO: move this to separate slice and update with correct types
 
@@ -27,11 +28,14 @@ interface AssignmentGroupInfo {
 }
 
 interface AssignmentGroups {
-    groups: AssignmentGroupInfo[]
+    groups: AssignmentGroupInfo[],
+    /** The overview of one assignment (A15.11); null until it is asked for. */
+    overview: AssignmentOverview | null
 }
 
-const initialAssignmentGroups = {
-    groups: []
+const initialAssignmentGroups: AssignmentGroups = {
+    groups: [],
+    overview: null
 }
 
 export const assignmentGroupSlice = createSlice({
@@ -50,6 +54,9 @@ export const assignmentGroupSlice = createSlice({
         },
         setGroups: (state, action) => {
             state.groups = action.payload
+        },
+        setOverview: (state, action) => {
+            state.overview = action.payload
         },
     }
 })
@@ -91,6 +98,12 @@ const getAllAssignmentGroups = (classGroupUUID: string) => {
     }, {}, msg("Error getting assignments"))
 }
 
+const getAssignmentOverview = (assignmentUUID: string) => {
+    return createRequestMiddleware(`${globalSettings.hostname}/assignment/overview/${encodeURIComponent(assignmentUUID)}`, "GET", (dispatch, getState, json) => {
+        dispatch(setOverview(json))
+    }, {}, msg("Error getting the overview of the assignment"))
+}
+
 const saveAssignmentGroup = (assignmentGroupInfo: AssignmentGroupInfo) => {
     return createRequestMiddleware(`${globalSettings.hostname}/assignment/add/${assignmentGroupInfo.inClassGroupUUID}`, "PUT", (dispatch, getState, json) => {
         dispatch(getAllAssignmentGroups(assignmentGroupInfo.inClassGroupUUID))
@@ -120,8 +133,8 @@ const favortieAssignmentGroup = (classGroupUUID: string, assignmentUUID: string,
     )
 }
 
-const { addGroup, setGroups } = assignmentGroupSlice.actions
+const { addGroup, setGroups, setOverview } = assignmentGroupSlice.actions
 
 const assignmentGroupReducer = assignmentGroupSlice.reducer
 
-export { AssignmentGroupInfo, assignmentGroupReducer, saveAssignmentGroup, getAllAssignmentGroups, deleteAssignmentGroup, favortieAssignmentGroup }
+export { AssignmentGroupInfo, assignmentGroupReducer, getAssignmentOverview, setOverview, saveAssignmentGroup, getAllAssignmentGroups, deleteAssignmentGroup, favortieAssignmentGroup }

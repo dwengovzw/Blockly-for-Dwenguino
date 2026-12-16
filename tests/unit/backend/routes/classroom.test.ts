@@ -346,6 +346,46 @@ describe('assignments: the pupil starts, works and hands in (A15.10)', () => {
         expect(left.map((h) => String(h.student))).toEqual([String(sara._id)]);
     });
 
+    it("gives the teacher an overview of every pupil, and the handed-in copy to open; no one else", async () => {
+        const group = await classOfTess();
+        const uuid = await assignment(group);
+        const { project } = (await as(sam).put(`/assignment/start/${uuid}`)).body;
+        await as(sam).post('/savedstates/save', { ...program('x'), uuid: project, blocklyXml: XML.replace('id="a"', 'id="handed"') });
+        await as(sam).put(`/assignment/handin/${uuid}`);
+
+        const overview = await as(tess).get(`/assignment/overview/${uuid}`);
+        expect(overview.status).toBe(200);
+        expect(overview.body.name).toBe('Traffic light');
+        const [ofSam, ofSara] = ['sam', 'sara'].map((n) => overview.body.pupils.find((p) => p.firstname === n));
+        expect(ofSara).toEqual({ uuid: sara.uuid, firstname: 'sara', lastname: 'Test', savedAt: null, handedInAt: null, late: false, handIn: null, changedSince: false, left: false });
+        expect(ofSam.handIn).toEqual(expect.any(String));
+        expect([!!ofSam.savedAt, !!ofSam.handedInAt, ofSam.changedSince, ofSam.left]).toEqual([true, true, false, false]);
+        expect(JSON.stringify(overview.body)).not.toContain(project); // no way to the pupil's own project
+
+        // a later save: the teacher is told the copy is older, and still gets the copy
+        await new Promise((r) => setTimeout(r, 15));
+        await as(sam).post('/savedstates/save', { ...program('x'), uuid: project, blocklyXml: XML.replace('id="a"', 'id="later"') });
+        expect((await as(tess).get(`/assignment/overview/${uuid}`)).body.pupils.find((p) => p.firstname === 'sam').changedSince).toBe(true);
+        const page = await as(tess).get(`/assignment/handedin/${ofSam.handIn}`);
+        expect(page.status).toBe(200);
+        expect(page.headers['cache-control']).toBe('no-store');
+        expect(page.text).toContain('handed');
+        expect(page.text).not.toContain('id=\\"later');
+        expect(page.text).toContain('sam Test');
+
+        for (const other of [tom, sam, sara]) {
+            expect((await as(other).get(`/assignment/overview/${uuid}`)).status).toBe(other === tom ? 404 : 403);
+            expect((await as(other).get(`/assignment/handedin/${ofSam.handIn}`)).status).toBe(other === tom ? 404 : 403);
+        }
+        expect((await request(app()).get(`/assignment/handedin/${ofSam.handIn}`)).status).toBe(401);
+        expect((await as(tess).get('/assignment/handedin/nothing')).status).toBe(404);
+
+        // a pupil who handed in and left stays in the overview, marked
+        await as(sam).delete(`/classgroup/leave/${group.uuid}`);
+        const after = (await as(tess).get(`/assignment/overview/${uuid}`)).body.pupils.find((p) => p.firstname === 'sam');
+        expect([after.left, !!after.handIn, after.savedAt]).toEqual([true, true, expect.any(String)]);
+    });
+
     it('no longer shows the assignment in the IDE to a pupil who left the class', async () => {
         const group = await classOfTess();
         const uuid = await assignment(group);

@@ -47,7 +47,8 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 to A15.7, A15.9 and A15.10 ✅ done; A15.8 on hold; A15.11 to A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.7 and A15.9 to A15.11 ✅ done; A15.8 on hold; A15.12 to A15.16 open, in the proposed order | ✓ | |
+| A16 Tutorials | explored and decided on 16 December; not started | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -604,7 +605,7 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.8 | ⏸ **On hold** (the user's word, 16 December). **Embed code** for a teacher's own site or learning platform. Small in code, but it widens the frame rule of the security settings: a decision of its own first. | S |
 | A15.9 | ✅ **Join a class by link or QR code** instead of typing the code. Done, see below. | S |
 | A15.10 | ✅ **A real assignment:** instructions, a starter project (A15.6), a deadline, a hand-in button. Done, see below. | M–L |
-| A15.11 | **Overview per assignment:** every pupil or team with its state and last change, and the work opened read-only. Fills "Insights". | M |
+| A15.11 | ✅ **Overview per assignment:** every pupil with state and last change, and the handed-in work opened read-only. Fills "Insights". Done, see below. | M |
 | A15.12 | **Feedback:** comments on a project, shown to the pupil, with the attention marks that exist. | M |
 | A15.13 | **Circuit report:** what the solver knows (a short, a broken LED, a part without supply) per pupil in the overview. After A15.11. | S |
 | A15.14 | **Download all handed-in work** of an assignment at once: project files and pictures. | M |
@@ -636,10 +637,146 @@ only exist for a project of an assignment.
 **Fixed on the way.** The Assignments tab of a class stayed empty when the page was opened or reloaded on
 it. Editing an assignment no longer removes its star.
 
-**Left open.** The teacher sees how many handed in, not yet the work: that is A15.11. A pupil who leaves
+**Left open.** A pupil who leaves
 the class keeps the project; what was handed in stays until the assignment or the account is deleted.
 The starter is read when a pupil starts, so pupils who start after the teacher changed it get the new one.
 Texts in Dutch and English only. The date field is the browser's own.
+
+## A16. Tutorials *(L in all; not started; asked for on 16 December)*
+
+**Why.** The IDE had step-by-step tutorials: a box with Next and Previous that pointed at the button or block to
+use. They were removed in A3 (`f7b64bbf`) because nothing started them any more. They cannot come back as they
+were:
+
+- A tutorial was a JavaScript file in the repository, with its texts in the old `MSG` files: only a developer
+  could make one.
+- A step named a DOM id and a position in pixels (`xOffset: "-375"`). The header, the simulator's bar and the
+  dialogs are now Lit parts with their own shadow DOM, where an id from outside finds nothing, and the layout
+  changes with the screen.
+- Its texts were HTML, and it could not tell whether the pupil did the step.
+- It used hopscotch, which is no longer maintained.
+
+The 25 old tutorials are in git history (`git show f7b64bbf^:Blockly-for-Dwenguino/DwenguinoIDE/tutorials/`),
+their texts in the language files of before A8.6.
+
+### Decided (16 December)
+
+- **A tutorial is a part of a project:** an optional `tutorial` in the saved state and in the `.dwengo` file. A
+  tutorial file is a project file. Saving, drafts, the share link (A15.5), fixed parts (A15.6), the lesson
+  toolbox (A15.7) and assignments (A15.10) then carry it without a route or model of their own. A tour of the
+  environment itself is a nearly empty project.
+- **Next and Previous, plus "do it" steps.** A step may have a condition from a fixed list; when it holds, the
+  tutorial moves on. Next always works, so nobody is stuck.
+- **Teachers make one by pointing and clicking in the IDE.** We and an agent write the file; the format is
+  documented and a script checks it.
+- **A step holds** text with light formatting, texts in several languages, images, and multiple-choice
+  questions. The last two start with questions of their own (below).
+
+### The design
+
+**The document** (`shared/types/tutorial.ts`, with `validTutorial` as `fixed_parts.ts` has `validFixedParts`;
+limits on steps and lengths; the backend's schema uses the same check):
+
+```json
+"tutorial": {
+  "version": 1,
+  "title": { "en": "Blink an LED", "nl": "Laat een led knipperen" },
+  "steps": [
+    { "text": "Open the simulator.", "target": "header.simulator", "next": { "when": "clicked" } },
+    { "title": "The LED block", "text": "Drag **led on** into *loop*.",
+      "target": "toolbox.block:dwenguino_set_led", "next": { "when": "block-present", "type": "dwenguino_set_led" } },
+    { "text": "Press start and watch LED 13.", "target": "sim.start", "next": { "when": "sim-running" } }
+  ]
+}
+```
+
+- A text is one string or one per language; a missing language shows the project's first one.
+- Formatting is a small fixed set (bold, italic, code, lists, line breaks), parsed to DOM nodes. Never HTML.
+- No positions or sizes: the box places itself next to its target.
+
+**Targets are names, not selectors** (`DwenguinoIDE/js/src/tutorial/targets.ts`). Each part of the IDE registers
+what can be pointed at and how to get it on screen:
+
+| Name | What |
+|------|------|
+| `header.run`, `header.simulator`, `header.view`, `header.board`, … | the header's controls; one behind "More" opens that menu first |
+| `project.menu`, `project.menu:share` | the project menu and an entry (`data-action` in `project_bar.ts`) |
+| `sim.start`, `sim.stop`, `sim.speed`, `sim.scenario`, `sim.scenario:breadboard` | the simulator's bar; opens the simulator pane first |
+| `toolbox`, `toolbox.category:catDwenguino`, `toolbox.block:<type>` | a block in the toolbox opens its category first |
+| `workspace`, `workspace.block:<type>` | the first block of that type in the workspace |
+| `code.editor`, `code.output`, … | the code view |
+| `board.part:<name>`, `breadboard.part:<type>`, `breadboard.tray:<type>` | given by the scenario (a new optional `getTargets()` in `scenario/scenario.ts`) |
+
+A name gives an element or a rectangle (a block is SVG). A target that cannot be shown (a hidden block, another
+scenario) shows the step in the middle without a highlight; it never blocks. The list of names is one table in
+the code: the editor's picker, the check script and the documentation read it, and the smoke test checks that
+every name of the plain page resolves.
+
+**Conditions** (`tutorial/conditions.ts`, without the DOM, tested): `clicked` (the target), `block-present`
+(type, optionally a count), `sim-running`, `sim-stopped`, `scenario` (name), `view` (blocks or code),
+`breadboard-part` (type). They read what exists: Blockly's workspace events, `sim-action`, `scenario-choose`,
+`project-action`, the scenario's document. The same list is the start of the automatic checks of A15.16.
+
+**The player** (`dashboards/js/src/components/ide/tutorial_box.ts`, Lit): a box that is not modal (the pupil
+works while it is open) with title, text, "step 3 of 7", Previous, Next and Close, and a ring around the target
+that follows it on resize and scroll. Keyboard, a live region for the step's text, presentation mode and the
+axe scan as the other parts. No library: the box is small, and a library (driver.js, shepherd) would still need
+the targets, the conditions, our theme and the translations. The step a pupil is at is kept with the draft, not
+on the server.
+
+**Where it shows (the rule of A15).** A project without a tutorial shows nothing new. With one, the box opens
+and the project menu has "Tutorial" to open it again. The built-in tutorials are one entry, "Tutorials…", in
+the project menu. "Make a tutorial" is in the project menu too.
+
+**The editor** (A16.4): "Make a tutorial" shows the list of steps next to the IDE. "Add step" → click what it
+points at (the registered targets light up under the pointer) → type the text → choose how it continues, with
+the condition proposed from the target (a toolbox block proposes "this block is in the workspace"). Preview
+plays it. It is saved and shared as the project it is in.
+
+**For an agent** (A16.5): `documentation/tutorials.md` (the format, every target and condition, two examples),
+`npm run check-tutorial <file>` (the format, the target names, block types against the block files, languages
+that miss a text), and a short skill that names both. An agent then makes a `.dwengo` file from a lesson
+description and checks it itself.
+
+### Steps
+
+| Step | What | Size |
+|------|------|------|
+| A16.1 | **Format, targets and player:** the document and its check, in the saved state and the project file; the targets of the header, toolbox, workspace and simulator's bar; the box with Next and Previous; one built-in tour of the environment. | M |
+| A16.2 | **"Do it" steps:** the conditions; targets from scenarios (board, breadboard). | S–M |
+| A16.3 | **Built-in tutorials:** the "Tutorials…" list, files in `DwenguinoIDE/tutorials/`, texts per language; the old tutorials worth keeping, rewritten. | M |
+| A16.4 | **The editor** for teachers. | M |
+| A16.5 | **For agents:** the documentation, the check script, the skill. Can come right after A16.1. | S |
+| A16.6 | **Images** in a step. | S–M |
+| A16.7 | **Multiple-choice questions.** | M |
+
+**Asked at the start of a step.**
+- *A16.1:* the impact check of the schema change (A11): old pages that save a project without `tutorial` must
+  keep it, as with `scenarioDocuments`.
+- *A16.3:* which of the old tutorials return, and who translates them.
+- *A16.4:* whether everyone or only the teacher role sees "Make a tutorial".
+- *A16.6:* where an image is kept (in the file as data, with a size limit, or uploaded), and what a public share
+  link may show: today a shared project holds no free picture.
+- *A16.7:* whether answers are kept at all (the old system saved them and the terms text in `accept_terms.ts`
+  still says so), for how long, and who sees them; without keeping them a question is only feedback to the
+  pupil. Belongs with the overview of A15.11.
+
+### Done: A15.11, the overview per assignment (16 December)
+
+**Decided.** The teacher opens **only what was handed in**; of work in progress the overview shows that it
+was started and when it was last saved. The work opens **in the editor, read-only, in a new tab**. The
+overview is in the **"Insights" tab, one assignment at a time**.
+
+**What it gave.** The tab has a list to choose the assignment, a line of counts and a table: pupil, state
+(not started, started, handed in, handed in late), last saved, handed in, Open. It says when a pupil
+changed the project after handing in, and marks a pupil who handed in and left the class. The count in the
+list of assignments is a link to it, and the address names the assignment. Open shows the copy in the
+editor the way someone else's project opens: the header says "Handed-in work" and when, nothing the
+teacher changes is kept, "Save a copy" puts it in the teacher's own account. Routes for the teacher of the
+class only: `GET /assignment/overview/:uuid`, `GET /assignment/handedin/:uuid` (not kept by the browser).
+
+**Left open.** The overview is as fresh as the last Refresh. No sorting or filter: a class fits on a
+screen. No marks or comments: that is A15.12. "Save a copy" of handed-in work was not tried here.
 
 ## What we are deliberately **not** doing
 

@@ -183,7 +183,8 @@ class AssignmentList extends connect(store)(LitElement){
                     ${columnBodyRenderer((assignmentGroup: AssignmentGroupInfo) => html`${moment(assignmentGroup.deadline) || "–"}`, [])}>
                 </vaadin-grid-column>
                 <vaadin-grid-column auto-width flex-grow="0" header="${msg("Handed in")}"
-                    ${columnBodyRenderer((assignmentGroup: AssignmentGroupInfo) => html`<span class="handed_in">${assignmentGroup.handedIn ?? 0} / ${assignmentGroup.pupils ?? 0}</span>`, [])}>
+                    ${columnBodyRenderer((assignmentGroup: AssignmentGroupInfo) => html`<a class="handed_in" title="${msg("Who handed in: the overview of this assignment")}"
+                        href="${globalSettings.hostname}/dashboard/classes/class/${this.classGroup?.uuid}/insights?assignment=${assignmentGroup.uuid}">${assignmentGroup.handedIn ?? 0} / ${assignmentGroup.pupils ?? 0}</a>`, [])}>
                 </vaadin-grid-column>
                 <vaadin-grid-column 
                     path="starred"
