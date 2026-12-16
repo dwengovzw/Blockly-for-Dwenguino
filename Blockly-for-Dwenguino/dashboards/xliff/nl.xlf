@@ -4038,10 +4038,6 @@ Je probeert buiten het papier te tekenen</source>
   <source>Making the picture…</source>
   <target>De afbeelding wordt gemaakt…</target>
 </trans-unit>
-<trans-unit id="s49fbb9dbad5e468d">
-  <source>There is nothing to make a picture of. Open the simulator, or go to the blocks.</source>
-  <target>Er is niets om een afbeelding van te maken. Open de simulator, of ga naar de blokken.</target>
-</trans-unit>
 <trans-unit id="s6dc680138d73bc5c">
   <source>There are no blocks yet.</source>
   <target>Er zijn nog geen blokken.</target>
@@ -4082,14 +4078,6 @@ Je probeert buiten het papier te tekenen</source>
   <source>Copy</source>
   <target>Kopieer</target>
 </trans-unit>
-<trans-unit id="seb30fcbbc2a67e2a">
-  <source>Save as picture</source>
-  <target>Opslaan als afbeelding</target>
-</trans-unit>
-<trans-unit id="s4a9b7f0bc0b1ce64">
-  <source>Save as picture…</source>
-  <target>Opslaan als afbeelding…</target>
-</trans-unit>
 <trans-unit id="sfff4910446417078">
   <source>Breadboard: Build a circuit with LEDs, buttons and sensors, and program it.</source>
   <target>Breadboard: bouw een schakeling met leds, knoppen en sensoren, en programmeer ze.</target>
@@ -4109,6 +4097,50 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="breadboard.list_wire">
   <source>Wire</source>
   <target>Draad</target>
+</trans-unit>
+<trans-unit id="s6c10576661997054">
+  <source>Name:</source>
+  <target>Naam:</target>
+</trans-unit>
+<trans-unit id="sf9a164940e6c0cbf">
+  <source>Class:</source>
+  <target>Klas:</target>
+</trans-unit>
+<trans-unit id="s005053d82b712e0a">
+  <source>Notes</source>
+  <target>Notities</target>
+</trans-unit>
+<trans-unit id="s22a9dd3c4153fd30">
+  <source>The page could not be printed.</source>
+  <target>De pagina kon niet afgedrukt worden.</target>
+</trans-unit>
+<trans-unit id="s4cf3c597262c383f">
+  <source>There is nothing to make a picture of. Open the simulator for a picture of it. The code can be printed.</source>
+  <target>Er is niets om een afbeelding van te maken. Open de simulator voor een afbeelding ervan. De code kan afgedrukt worden.</target>
+</trans-unit>
+<trans-unit id="seec6798afe90ffc8">
+  <source>Print</source>
+  <target>Afdrukken</target>
+</trans-unit>
+<trans-unit id="sc92d3da25d56121c">
+  <source>On the printed page</source>
+  <target>Op de afgedrukte pagina</target>
+</trans-unit>
+<trans-unit id="s5a02d15f2265fa47">
+  <source>With the code</source>
+  <target>Met de code</target>
+</trans-unit>
+<trans-unit id="s53c5833184eac65e">
+  <source>With room for notes</source>
+  <target>Met ruimte voor notities</target>
+</trans-unit>
+<trans-unit id="s36896aa5dccd9fd4">
+  <source>Save as picture or print</source>
+  <target>Opslaan als afbeelding of afdrukken</target>
+</trans-unit>
+<trans-unit id="s794029d6319d2836">
+  <source>Save as picture or print…</source>
+  <target>Opslaan als afbeelding of afdrukken…</target>
 </trans-unit>
 </body>
 </file>

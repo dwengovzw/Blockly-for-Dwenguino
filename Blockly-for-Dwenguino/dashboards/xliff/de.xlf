@@ -3471,9 +3471,6 @@ Du versuchst außerhalb des Papieres zu zeichnen</target>
 <trans-unit id="s2e29d8bbe12507d1">
   <source>Making the picture…</source>
 </trans-unit>
-<trans-unit id="s49fbb9dbad5e468d">
-  <source>There is nothing to make a picture of. Open the simulator, or go to the blocks.</source>
-</trans-unit>
 <trans-unit id="s6dc680138d73bc5c">
   <source>There are no blocks yet.</source>
 </trans-unit>
@@ -3504,12 +3501,6 @@ Du versuchst außerhalb des Papieres zu zeichnen</target>
 <trans-unit id="s3687049d1af562c4">
   <source>Copy</source>
 </trans-unit>
-<trans-unit id="seb30fcbbc2a67e2a">
-  <source>Save as picture</source>
-</trans-unit>
-<trans-unit id="s4a9b7f0bc0b1ce64">
-  <source>Save as picture…</source>
-</trans-unit>
 <trans-unit id="sfff4910446417078">
   <source>Breadboard: Build a circuit with LEDs, buttons and sensors, and program it.</source>
 </trans-unit>
@@ -3524,6 +3515,39 @@ Du versuchst außerhalb des Papieres zu zeichnen</target>
 </trans-unit>
 <trans-unit id="breadboard.list_wire">
   <source>Wire</source>
+</trans-unit>
+<trans-unit id="s6c10576661997054">
+  <source>Name:</source>
+</trans-unit>
+<trans-unit id="sf9a164940e6c0cbf">
+  <source>Class:</source>
+</trans-unit>
+<trans-unit id="s005053d82b712e0a">
+  <source>Notes</source>
+</trans-unit>
+<trans-unit id="s22a9dd3c4153fd30">
+  <source>The page could not be printed.</source>
+</trans-unit>
+<trans-unit id="s4cf3c597262c383f">
+  <source>There is nothing to make a picture of. Open the simulator for a picture of it. The code can be printed.</source>
+</trans-unit>
+<trans-unit id="seec6798afe90ffc8">
+  <source>Print</source>
+</trans-unit>
+<trans-unit id="sc92d3da25d56121c">
+  <source>On the printed page</source>
+</trans-unit>
+<trans-unit id="s5a02d15f2265fa47">
+  <source>With the code</source>
+</trans-unit>
+<trans-unit id="s53c5833184eac65e">
+  <source>With room for notes</source>
+</trans-unit>
+<trans-unit id="s36896aa5dccd9fd4">
+  <source>Save as picture or print</source>
+</trans-unit>
+<trans-unit id="s794029d6319d2836">
+  <source>Save as picture or print…</source>
 </trans-unit>
 </body>
 </file>

@@ -466,6 +466,10 @@ let DwenguinoBlockly = {
       scenarioLabel: manifest ? DwengoUI.t(manifest.label) : "",
       redraw: () => runner.redraw(),
       projectName: DwenguinoBlockly.saver.name,
+      boardLabel: BOARDS[DwenguinoBlockly.currentBoard]?.label ?? "",
+      code: () => DwenguinoBlockly.currentProgrammingContext === "text"
+        ? DwenguinoBlockly.textualEditor.getEditorPane().getCurrentTabData().map((tab) => ({ name: tab.title, text: tab.code }))
+        : [{ name: "", text: Blockly.Arduino.workspaceToCode(DwenguinoBlockly.workspace), generated: true }],
     });
   },
   /**
