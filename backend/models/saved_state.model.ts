@@ -1,4 +1,4 @@
-import { Schema, model, Document, PopulatedDoc } from "mongoose";
+import { Schema, model, Document, PopulatedDoc, Types } from "mongoose";
 import { randomUUID } from "crypto";
 
 import {
@@ -21,6 +21,7 @@ export interface ISavedStateDoc
   extends Omit<ISavedState, "user">,
     Document {
   user: PopulatedDoc<IUser>;
+  assignment?: Types.ObjectId;
 }
 
 /* ---------- Subdocument schema ---------- */
@@ -130,12 +131,18 @@ const SavedStateSchema = new Schema<ISavedStateDoc>({
   },
   fixed: {
     type: Schema.Types.Mixed
+  },
+  // The assignment this project was started for (A15.10); none for every other project.
+  assignment: {
+    type: Schema.Types.ObjectId,
+    ref: "AssignmentGroup"
   }
 });
 
 
 SavedStateSchema.index({ uuid: 1 });
 SavedStateSchema.index({ user: 1 });
+SavedStateSchema.index({ assignment: 1 }, { sparse: true });
 // Only shared projects have a code, and a code is of one project.
 SavedStateSchema.index({ shareId: 1 }, { unique: true, partialFilterExpression: { shareId: { $type: "string" } } });
 const SavedState = model<ISavedStateDoc>('SavedState', SavedStateSchema)

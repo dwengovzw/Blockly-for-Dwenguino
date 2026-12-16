@@ -2,9 +2,11 @@ import express from 'express';
 import { requireUser, roleCheck } from "../middleware/middleware.js"
 import { AssignmentGroupController as A } from "../controllers/assignmentgroup.controller.js"
 import { validateBody } from "../validation/validate.js"
-import { assignmentBody, favoriteBody } from "../validation/schemas.js"
+import { assignmentBody, favoriteBody, noBody } from "../validation/schemas.js"
+import { AssignmentWorkController as W } from "../controllers/assignment_work.controller.js"
 
 const teacher = [requireUser, roleCheck("teacher")]
+const student = [requireUser, roleCheck("student")]
 
 let assignmentGroupRouter = express.Router()
 
@@ -12,5 +14,10 @@ assignmentGroupRouter.get("/all/:classGroupUUID", teacher, A.all)
 assignmentGroupRouter.put("/add/:classGroupUUID", [...teacher, validateBody(assignmentBody)], A.createForClassGroup)
 assignmentGroupRouter.delete("/:uuid", teacher, A.delete)
 assignmentGroupRouter.put("/favorite/:uuid", [...teacher, validateBody(favoriteBody)], A.favorite)
+
+// The pupil's side (A15.10).
+assignmentGroupRouter.get("/mine", student, W.mine)
+assignmentGroupRouter.put("/start/:uuid", [...student, validateBody(noBody)], W.start)
+assignmentGroupRouter.put("/handin/:uuid", [...student, validateBody(noBody)], W.handIn)
 
 export default assignmentGroupRouter

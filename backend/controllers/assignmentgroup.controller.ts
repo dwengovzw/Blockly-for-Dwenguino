@@ -5,6 +5,8 @@ import { ClassGroup } from "../models/class_group.model.js"
 import { Portfolio } from "../models/portfolio.model.js"
 import { StudentTeam } from "../models/student_team.model.js"
 import { User } from "../models/user.model.js"
+import { SavedState } from "../models/saved_state.model.js"
+import { HandIn } from "../models/hand_in.model.js"
 import { badRequest, notFound } from "../middleware/errors.js"
 import type { Body } from "../validation/validate.js"
 import type { assignmentBody, favoriteBody } from "../validation/schemas.js"
@@ -81,7 +83,16 @@ class AssignmentGroupController {
         const classGroup = await ownedClassGroup(req, req.params.classGroupUUID)
         const assignments = await AssignmentGroup.find({inClassGroup: classGroup._id}, {__v: 0})
             .populate({path: "studentTeams", populate: {path: "students", model: "User", select: STUDENT_FIELDS}})
-        res.status(200).json(assignments)
+            .populate({path: "starter", select: "uuid name -_id"})
+        // How many pupils handed in (A15.10); the work itself is for the overview (A15.11).
+        const counts = await HandIn.aggregate<{_id: Types.ObjectId, n: number}>([
+            {$match: {assignment: {$in: assignments.map((a) => a._id)}}},
+            {$group: {_id: "$assignment", n: {$sum: 1}}}])
+        res.status(200).json(assignments.map((assignment) => ({
+            ...assignment.toObject(),
+            handedIn: counts.find((c) => String(c._id) === String(assignment._id))?.n ?? 0,
+            pupils: classGroup.students.length,
+        })))
     }
 
     /** Creates an assignment in a class group the teacher owns, or changes one of its assignments. */
@@ -98,12 +109,28 @@ class AssignmentGroupController {
         } else {
             assignment = new AssignmentGroup({inClassGroup: classGroup._id})
         }
+        // Checked before anything changes.
+        let starterId: Types.ObjectId | null | undefined
+        if (body.starter !== undefined) {
+            // Only a project of the teacher's own: its content goes to every pupil.
+            const starter = body.starter ? await SavedState.findOne({uuid: body.starter, user: req.user._id}, {_id: 1}).lean() : null
+            if (body.starter && !starter) {
+                throw badRequest("The starter project must be a saved project of your own")
+            }
+            starterId = starter?._id ?? null
+        }
         assignment.studentTeams = await updateStudentTeams(
             assignment.studentTeams as Types.ObjectId[], body.studentTeams, classGroup.students as Types.ObjectId[],
             req.user._id, body.name)
         assignment.name = body.name
         assignment.description = body.description ?? ""
         assignment.starred = body.starred === true
+        if (starterId !== undefined) {
+            assignment.starter = starterId
+        }
+        if (body.deadline !== undefined) {
+            assignment.deadline = body.deadline ? new Date(body.deadline) : null
+        }
         const savedAssignment = await assignment.save()
         res.status(200).json({message: "Assignment successfuly created", uuid: savedAssignment.uuid})
     }

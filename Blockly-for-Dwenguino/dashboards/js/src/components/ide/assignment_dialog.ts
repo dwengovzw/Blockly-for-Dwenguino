@@ -1,0 +1,135 @@
+/**
+ * "Assignment: hand in…" (REFACTORING_PLAN.md A15.10): what the teacher asks, until when, and the
+ * button that hands in. Handing in stores a copy for the teacher; the pupil can go on and hand in
+ * again. The IDE opens the dialog with window.DwengoUI.showAssignment, saves and asks the server;
+ * this file only shows and hands over.
+ */
+import "@vaadin/button";
+import { LitElement, css, html, nothing } from "lit";
+import { customElement, property, state } from "lit/decorators.js";
+import { localized, msg } from "@lit/localize";
+import { showDialog } from "../util/dialog";
+import { deadlineText, stateText } from "../assignments/assignment_text";
+import { handInState, type AssignmentForPupil } from "../../../../../../shared/types/assignment";
+
+export interface ShowAssignmentOptions {
+    assignment: AssignmentForPupil;
+    /** Saves the project and hands it in: when, and whether that was late. Rejects when it failed. */
+    handIn(): Promise<{ handedInAt: string; late: boolean }>;
+}
+
+declare global {
+    interface HTMLElementTagNameMap {
+        "dwengo-assignment-panel": AssignmentPanel;
+    }
+}
+
+@localized()
+@customElement("dwengo-assignment-panel")
+export class AssignmentPanel extends LitElement {
+    @property({ attribute: false }) assignment: AssignmentForPupil = { uuid: "", name: "", description: "", deadline: null, handedInAt: null, late: false };
+    @property({ attribute: false }) handIn: ShowAssignmentOptions["handIn"] = async () => ({ handedInAt: "", late: false });
+
+    @state() private busy = false;
+    @state() private note: "" | "done" | "failed" = "";
+
+    private async send(): Promise<void> {
+        this.busy = true;
+        this.note = "";
+        try {
+            const result = await this.handIn();
+            this.assignment = { ...this.assignment, handedInAt: result.handedInAt, late: result.late };
+            this.note = "done";
+        } catch {
+            this.note = "failed";
+        } finally {
+            this.busy = false;
+        }
+    }
+
+    render() {
+        const assignment = this.assignment;
+        const state = handInState(assignment);
+        const handed = state === "handedIn" || state === "handedInLate";
+        const deadline = deadlineText(assignment);
+        return html`
+            ${assignment.description
+                ? html`<h3>${msg("What to do")}</h3><p id="assignment_text" class="text">${assignment.description}</p>`
+                : nothing}
+            ${deadline ? html`<p id="assignment_deadline" class="line"><span class="icon" aria-hidden="true">event</span>${deadline}</p>` : nothing}
+            <p id="assignment_state" class="line ${state}">
+                <span class="icon" aria-hidden="true">${handed ? "task_alt" : "pending_actions"}</span>${handed || state === "overdue" ? stateText(assignment) : msg("Not handed in yet")}
+            </p>
+            <p class="explain">
+                ${handed
+                    ? msg("Your teacher has the project as it was then. What you changed since is not handed in: hand in again to replace it.")
+                    : msg("Handing in gives your teacher a copy of the project as it is now. You can go on working and hand in again.")}
+            </p>
+            <vaadin-button id="assignment_hand_in" theme="primary" ?disabled=${this.busy} @click=${this.send}>
+                ${handed ? msg("Hand in again") : msg("Hand in")}
+            </vaadin-button>
+            <p id="assignment_status" class="status ${this.note}" role="status">
+                ${this.note === "done" ? msg("Handed in. Your teacher has it now.")
+                    : this.note === "failed" ? msg("Handing in did not work: the project could not be saved or sent. Check your connection and try again.")
+                    : nothing}
+            </p>
+        `;
+    }
+
+    static styles = css`
+        :host {
+            display: block;
+            color: var(--dwengo-text, #1e2b11);
+            font-family: var(--dwengo-font, sans-serif);
+        }
+        h3 {
+            margin: 0 0 0.25rem;
+            font-size: 1rem;
+        }
+        p {
+            margin: 0 0 0.75rem;
+        }
+        .text {
+            max-height: 40vh;
+            overflow: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .line {
+            display: flex;
+            gap: 0.5rem;
+            align-items: flex-start;
+        }
+        .line.overdue,
+        .line.handedInLate {
+            font-weight: 700;
+        }
+        .explain,
+        .status {
+            color: var(--dwengo-text-secondary, #56614b);
+        }
+        .status {
+            min-height: 1.5em;
+            margin: 0.75rem 0 0;
+        }
+        .status.failed {
+            color: var(--dwengo-error, #a3261a);
+        }
+        .icon {
+            flex: none;
+            font-family: "Material Symbols Outlined";
+            font-size: 1.25rem;
+            line-height: 1;
+        }
+    `;
+}
+
+export function showAssignment(options: ShowAssignmentOptions): void {
+    showDialog({
+        id: "assignment-dialog",
+        title: options.assignment.name,
+        width: "34rem",
+        buttons: [{ label: msg("Close"), value: "close", theme: "tertiary" }],
+        body: html`<dwengo-assignment-panel .assignment=${options.assignment} .handIn=${options.handIn}></dwengo-assignment-panel>`,
+    });
+}

@@ -31,16 +31,27 @@ class ClassNav extends connect(store)(LitElement) {
             path: 'assignments*', 
             name: "assignments", 
             enter: () => {
-                if (!this.classGroup?.uuid){
-                    return false
+                // On a page that opens here the class is not loaded yet: updated() asks then.
+                if (this.classGroup?.uuid){
+                    store.dispatch(getAllAssignmentGroups(this.classGroup.uuid))
                 }
-                store.dispatch(getAllAssignmentGroups(this.classGroup.uuid))
                 return true
             },
             render: () => this.renderAssignments()
         },
         {path: 'insights*', name: "insights", render: () => html`${msg("No insights yet")}`}
     ])
+
+    private assignmentsOf = ""
+
+    /** The assignments of the class, once it is known which class this is. */
+    protected updated(): void {
+        const uuid = this.classGroup?.uuid ?? ""
+        if (uuid && uuid !== this.assignmentsOf) {
+            this.assignmentsOf = uuid
+            store.dispatch(getAllAssignmentGroups(uuid))
+        }
+    }
 
     renderTabs(selectedIndex: number, uuid: string) {
         return html`

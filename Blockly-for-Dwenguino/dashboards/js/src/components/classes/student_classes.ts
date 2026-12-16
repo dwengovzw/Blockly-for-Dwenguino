@@ -9,7 +9,10 @@ import { localized, msg } from '@lit/localize';
 import { connect } from "pwa-helpers"
 import { getGoogleMateriaIconsLinkTag } from "../../util"
 import { Router, Routes } from "@lit-labs/router"
-import { leaveClassGroup, getAllStudentClassGroups, joinClassGroup, StudentClassGroupInfo } from "../../state/features/student_class_group_slice"
+import { leaveClassGroup, getAllStudentClassGroups, joinClassGroup, openAssignment, StudentClassGroupInfo, StudentAssignmentInfo } from "../../state/features/student_class_group_slice"
+import { deadlineText, stateText } from "../assignments/assignment_text"
+import { handInState } from "../../../../../../shared/types/assignment"
+import { getLocale } from "../../localization/localization"
 
 import "../menu"
 import "../util/deletable_list_item"
@@ -28,6 +31,8 @@ class StudentClasses extends connect(store)(LitElement) {
 
     @property({type: Object}) groups: StudentClassGroupInfo[] = []
     @property({type: Object}) pending: StudentClassGroupInfo[] = []
+    /** The assignments of the pupil's classes (A15.10). */
+    @property({type: Object}) assignments: StudentAssignmentInfo[] = []
     
     private enteredSharingCode: string = ""
 
@@ -105,12 +110,51 @@ class StudentClasses extends connect(store)(LitElement) {
             </vaadin-grid>`
     }
     
+    /** The pupil's assignments: only there when a class has one. Those still to hand in come first. */
+    renderAssignments(){
+        if (this.assignments.length === 0) {
+            return html``
+        }
+        const done = (a: StudentAssignmentInfo) => a.handedInAt ? 1 : 0
+        const time = (a: StudentAssignmentInfo) => a.deadline ? new Date(a.deadline).getTime() : Infinity
+        const sorted = [...this.assignments].sort((a, b) => done(a) - done(b) || time(a) - time(b) || a.name.localeCompare(b.name))
+        return html`
+            <div class="assignments" id="my_assignments">
+                <h1>${msg("Your assignments")}</h1>
+                <ul>
+                    ${sorted.map((assignment) => {
+                        const state = handInState(assignment)
+                        const deadline = deadlineText(assignment)
+                        return html`
+                        <li class="assignment ${state}" data-uuid=${assignment.uuid}>
+                            <div class="assignment_text">
+                                <h2>${assignment.name} <span class="class_name">${assignment.classGroup}</span></h2>
+                                ${deadline && state !== "overdue" ? html`<p class="deadline">${deadline}</p>` : ""}
+                                <p class="state ${state}">${assignment.handedInAt || state === "overdue" ? stateText(assignment) : assignment.project ? msg("Started, not handed in yet") : msg("Not started")}</p>
+                                ${assignment.description ? html`
+                                    <details>
+                                        <summary>${msg("What to do")}</summary>
+                                        <p class="instructions">${assignment.description}</p>
+                                    </details>` : ""}
+                            </div>
+                            <vaadin-button theme="primary" class="assignment_open"
+                                @click=${() => store.dispatch(openAssignment(assignment.uuid, getLocale()))}>
+                                ${assignment.project ? msg("Open") : msg("Start")}
+                                <span class="sr-only">: ${assignment.name}</span>
+                            </vaadin-button>
+                        </li>`
+                    })}
+                </ul>
+            </div>`
+    }
+
     protected render() {
         return html`
             ${getGoogleMateriaIconsLinkTag()}
             <div class="join_classgroup_button">
                 <vaadin-button theme="primary" @click=${() => {this.showJoinClassGroupDialog()}}>${msg("Join class")}</vaadin-button>
             </div>
+            ${this.renderAssignments()}
             <div class="classes_list your_classes_list">
                 <h1>${msg("Your classes")}</h1>
                 ${this.renderClassGroupList(this.groups)}
@@ -126,6 +170,60 @@ class StudentClasses extends connect(store)(LitElement) {
     static styles?: CSSResultGroup = css`
         .classes_list {
             max-width: 100%;
+        }
+        .assignments ul {
+            margin: 0 0 2rem;
+            padding: 0;
+            list-style: none;
+        }
+        .assignment {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--dwengo-border, #d7ddd1);
+            border-radius: 8px;
+        }
+        .assignment_text {
+            min-width: 0;
+        }
+        .assignment h2 {
+            margin: 0 0 0.25rem;
+            font-size: 1.125rem;
+            overflow-wrap: anywhere;
+        }
+        .assignment p {
+            margin: 0 0 0.25rem;
+        }
+        .class_name {
+            margin-inline-start: 0.5rem;
+            color: var(--dwengo-text-secondary, #56614b);
+            font-size: 0.875rem;
+            font-weight: 400;
+        }
+        .state.handedIn {
+            color: var(--dwengo-primary, #4e7d24);
+        }
+        .state.overdue,
+        .state.handedInLate {
+            font-weight: 700;
+        }
+        .instructions {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .assignment_open {
+            flex: none;
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
         .join_classgroup_button {
             box-sizing: border-box;

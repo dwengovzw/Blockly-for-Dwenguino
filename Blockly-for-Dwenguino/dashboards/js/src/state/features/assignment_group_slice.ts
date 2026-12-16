@@ -15,7 +15,15 @@ interface AssignmentGroupInfo {
     description?: string,
     starred?: boolean,
     studentTeams: StudentTeamInfo[],
-    inClassGroupUUID: string
+    inClassGroupUUID: string,
+    /** A15.10. Until when the pupils hand in, as an ISO string; null: no deadline. */
+    deadline?: string | null,
+    /** The uuid of the teacher's project the pupils start from; null: an empty project. */
+    starter?: string | null,
+    starterName?: string,
+    /** How many pupils handed in, of how many in the class: from the server, not sent back. */
+    handedIn?: number,
+    pupils?: number
 }
 
 interface AssignmentGroups {
@@ -49,8 +57,13 @@ export const assignmentGroupSlice = createSlice({
 const getAllAssignmentGroups = (classGroupUUID: string) => {
     return createRequestMiddleware(`${globalSettings.hostname}/assignment/all/${classGroupUUID}`, "GET", (dispatch, getState, json) => {
         let groups: AssignmentGroupInfo[] = json.map(
-            (assignmentGroup: AssignmentGroupInfo) => {
+            (assignmentGroup: any) => {
                 return {
+                    deadline: assignmentGroup.deadline ?? null,
+                    starter: assignmentGroup.starter?.uuid ?? null,
+                    starterName: assignmentGroup.starter?.name ?? "",
+                    handedIn: assignmentGroup.handedIn ?? 0,
+                    pupils: assignmentGroup.pupils ?? 0,
                     uuid: assignmentGroup.uuid,
                     name: assignmentGroup.name,
                     description: assignmentGroup.description,
@@ -81,7 +94,15 @@ const getAllAssignmentGroups = (classGroupUUID: string) => {
 const saveAssignmentGroup = (assignmentGroupInfo: AssignmentGroupInfo) => {
     return createRequestMiddleware(`${globalSettings.hostname}/assignment/add/${assignmentGroupInfo.inClassGroupUUID}`, "PUT", (dispatch, getState, json) => {
         dispatch(getAllAssignmentGroups(assignmentGroupInfo.inClassGroupUUID))
-    }, assignmentGroupInfo, msg("Error adding assignment"))
+    }, {
+        uuid: assignmentGroupInfo.uuid,
+        name: assignmentGroupInfo.name,
+        description: assignmentGroupInfo.description,
+        starred: assignmentGroupInfo.starred,
+        studentTeams: assignmentGroupInfo.studentTeams,
+        deadline: assignmentGroupInfo.deadline ?? null,
+        starter: assignmentGroupInfo.starter ?? null,
+    }, msg("Error adding assignment"))
 }
 
 const deleteAssignmentGroup = (classGroupUUID: string, assignmentUUID: string) => {
