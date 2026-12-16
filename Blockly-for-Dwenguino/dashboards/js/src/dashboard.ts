@@ -15,6 +15,7 @@ import "./components/user/profile"
 import "./components/classes/classes"
 import "./components/classes/class"
 import "./components/classes/student_classes"
+import "./components/classes/join_class"
 import "./components/savedstates/list"
 import "./components/portfolios/list"
 import "./components/portfolios/container"
@@ -94,6 +95,19 @@ class Dashboard extends connect(store)(LitElement) {
                 </dwengo-student-classes-page>`
         },
         {
+            // A join link (A15.9): the one page of the dashboard that also shows without a login.
+            path: `${this.urlPrefix}/dashboard/join/:code`,
+            enter: async () => {
+                this.selectedId = "studentclassgroups";
+                return true
+            },
+            render: ({code}) => html`
+                <dwengo-join-class-page
+                    code=${code ?? ""}
+                    .loggedIn=${this.globalState.user.loggedIn}>
+                </dwengo-join-class-page>`
+        },
+        {
             path: `${this.urlPrefix}/dashboard/savedstates`, 
             enter: async () => {
                 this.selectedId = "savedstates"; 
@@ -117,6 +131,11 @@ class Dashboard extends connect(store)(LitElement) {
         },
     ]);
 
+    /** Whether the page is a join link, which asks for the login itself. */
+    private onJoinLink(): boolean {
+        return window.location.pathname.startsWith(`${this.urlPrefix}/dashboard/join/`)
+    }
+
     createRenderRoot() {
         return this; // turn off shadow dom to access external styles
       }
@@ -134,7 +153,7 @@ class Dashboard extends connect(store)(LitElement) {
                         .userInfo=${this.globalState.user}
                         .loading=${this.globalState.notification.loading}
                         .selectedId="${this.selectedId}">
-                        ${this.globalState.user.loggedIn ? html`${this.router.outlet()}` : html`<dwengo-intro-page></dwengo-intro-page>`}
+                        ${this.globalState.user.loggedIn || this.onJoinLink() ? html`${this.router.outlet()}` : html`<dwengo-intro-page></dwengo-intro-page>`}
                     </dwengo-menu>`
                     
     }

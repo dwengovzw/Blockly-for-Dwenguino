@@ -106,6 +106,20 @@ class ClassGroupController {
         res.status(200).json({message: "Left classgroup"})
     }
 
+    /**
+     * What a student sees before joining with a link (REFACTORING_PLAN.md A15.9): the name of the
+     * class group with this code, and whether the student is in it already. Nothing else of the group.
+     */
+    static async invite(req: Request, res: Response) {
+        const classGroup = await ClassGroup.findOne({sharingCode: String(req.params.sharingCode)})
+        if (!classGroup) {
+            throw notFound("No class group with this code")
+        }
+        const among = (ids: unknown[]) => ids.some((id) => sameId(id, req.user._id))
+        const state = among(classGroup.students) ? "member" : among(classGroup.awaitingStudents) ? "pending" : "new"
+        res.status(200).json({name: classGroup.name, state})
+    }
+
     /** A student asks to join a class group with its sharing code. */
     static async join(req: Request, res: Response) {
         const classGroup = await ClassGroup.findOne({sharingCode: String(req.params.sharingCode)})

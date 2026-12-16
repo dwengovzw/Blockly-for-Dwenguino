@@ -20,6 +20,7 @@ import '@vaadin/grid/vaadin-grid-sort-column.js';
 import { confirmDialog } from "../util/dialog"
 import { UserInfo } from "../../state/features/user_slice";
 import "../user/public_profile"
+import { showJoinDialog } from "./join_link"
 import { fetchPublicProfile } from "../../state/features/public_profile_slice";
 
 
@@ -240,7 +241,14 @@ class Class extends connect(store)(LitElement) {
                     <h1>${this.classGroup?.name}</h1>
                     <p>${this.classGroup?.description}</p>
                     <h2>${msg("Sharing code")}</h2>
-                    <p>${this.classGroup?.sharingCode}</p>
+                    <p>${this.classGroup?.sharingCode}
+                        <vaadin-button id="join_show" style="margin-left: 1rem"
+                            ?disabled=${!this.classGroup?.sharingCode}
+                            @click=${() => this.classGroup && showJoinDialog(this.classGroup)}>
+                            <span class="material-symbols-outlined" aria-hidden="true" slot="prefix">qr_code_2</span>
+                            ${msg("Let pupils join")}
+                        </vaadin-button>
+                    </p>
                     <h2>${msg("Owners")}</h2>
                     ${this.renderOwnersList()}
                     <h2>${msg("Students")}</h2>

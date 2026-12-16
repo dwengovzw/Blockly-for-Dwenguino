@@ -82,18 +82,36 @@ class LoginMenu extends connect(store)(LitElement) {
         const params:URLSearchParams = new URLSearchParams(window.location.search);
         let reqInfo:string = params.get("originalRequestInfo")?.toString() as string;
         if (reqInfo){
-          this.originalRequestInfo = `&originalRequestInfo=${reqInfo}`
+          this.originalRequestInfo = `&originalRequestInfo=${encodeURIComponent(reqInfo)}`
         } else {
             let targetRegex = new RegExp(`${escapeRegExp(globalSettings.hostname)}(.*)$`)
             let targetMatches = window.location.href.match(targetRegex)
             let target = "/"
             if (targetMatches){
-                target = targetMatches[1]
+                // The path only: the query goes apart, and the server joins the two with "?".
+                target = targetMatches[1].split(/[?#]/)[0] || "/"
             }
-            this.originalRequestInfo = `&originalRequestInfo=${JSON.stringify({originalTarget: target, originalQuery: window.location.search})}`
+            const query = window.location.search.replace(/^\?/, "")
+            this.originalRequestInfo = `&originalRequestInfo=${encodeURIComponent(JSON.stringify({originalTarget: target, originalQuery: query}))}`
         }
         store.dispatch(fetchUserInfo())
         store.dispatch(fetchPlatforms())
+    }
+
+    // Another part of the page (the join page of a class) asks for the list of logins.
+    private openMenu = () => {
+        this.menuIsOpen = true
+        this.updateComplete.then(() => (this.renderRoot.querySelector("a.login_link, .dwengo-login-menu-dropdown a") as HTMLElement | null)?.focus())
+    }
+
+    connectedCallback(): void {
+        super.connectedCallback()
+        window.addEventListener("dwengo-open-login", this.openMenu)
+    }
+
+    disconnectedCallback(): void {
+        window.removeEventListener("dwengo-open-login", this.openMenu)
+        super.disconnectedCallback()
     }
 
     getLoginURI(platform: string, originalRequestInfo:string){
