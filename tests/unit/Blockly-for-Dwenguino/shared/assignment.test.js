@@ -21,6 +21,15 @@ describe('where a pupil stands with an assignment', () => {
         expect(handInState({ deadline: after, handedInAt: '2031-04-29T11:00:00Z', late: false }, now)).toBe('handedIn');
     });
 
+    it('is to improve while the teacher asks for it, until the pupil hands in again (A15.12)', () => {
+        const handed = { deadline: null, handedInAt: '2031-04-29T11:00:00Z', late: false };
+        const feedback = { text: 'x', improve: true, givenAt: '2031-04-30T08:00:00Z', read: false, current: true };
+        expect(handInState({ ...handed, feedback }, now)).toBe('toImprove');
+        expect(handInState({ ...handed, feedback: { ...feedback, current: false } }, now)).toBe('handedIn');
+        expect(handInState({ ...handed, feedback: { ...feedback, improve: false } }, now)).toBe('handedIn');
+        expect(handInState({ ...handed, late: true, feedback: { ...feedback, improve: false } }, now)).toBe('handedInLate');
+    });
+
     it('reads a deadline that is no date as none', () => {
         expect(handInState({ deadline: 'soon', handedInAt: null, late: false }, now)).toBe('open');
     });

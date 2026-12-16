@@ -6,7 +6,7 @@ import { msg, str } from "@lit/localize";
 import { getLocale } from "../../localization/localization";
 import { handInState, type AssignmentForPupil } from "../../../../../../shared/types/assignment";
 
-type Dated = Pick<AssignmentForPupil, "deadline" | "handedInAt" | "late">;
+type Dated = Pick<AssignmentForPupil, "deadline" | "handedInAt" | "late" | "feedback">;
 
 /** A moment as the reader's language writes it: "12 May 2031, 10:00". */
 export function moment(value: string | Date | null | undefined): string {
@@ -31,6 +31,8 @@ export function stateText(assignment: Dated, now: Date = new Date()): string {
             return msg(str`Handed in on ${handed}`);
         case "handedInLate":
             return msg(str`Handed in late, on ${handed}`);
+        case "toImprove":
+            return msg("To improve: your teacher asks you to hand in again");
         case "overdue":
             return msg(str`Not handed in. The deadline was ${moment(assignment.deadline)}; you can still hand in.`);
         default:

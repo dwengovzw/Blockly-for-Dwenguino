@@ -5,6 +5,7 @@
 // The limits are generous: they only stop requests no screen would send. The whole body is
 // limited by BODY_LIMIT_KB (config/settings.ts).
 
+import { FEEDBACK_MAX_LENGTH } from "../../shared/types/assignment.js";
 import { isFixedParts, type FixedParts } from "../../shared/types/fixed_parts.js";
 import { z } from "zod";
 import { ENVIRONMENT_VIEW } from "../../shared/types/saved_state.types.js";
@@ -136,6 +137,12 @@ export const assignmentBody = z.object({
         uuid: uuid.optional(),
         students: z.array(studentRef).max(100).default([]),
     })).max(200).default([]),
+});
+
+// The teacher's note on handed-in work (A15.12). No text and no request takes the note away.
+export const feedbackBody = z.object({
+    text: z.string().max(FEEDBACK_MAX_LENGTH).default(""),
+    improve: z.boolean().default(false),
 });
 
 export const favoriteBody = z.object({

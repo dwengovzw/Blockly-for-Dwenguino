@@ -9,7 +9,7 @@ import { localized, msg } from '@lit/localize';
 import { connect } from "pwa-helpers"
 import { getGoogleMateriaIconsLinkTag } from "../../util"
 import { Router, Routes } from "@lit-labs/router"
-import { leaveClassGroup, getAllStudentClassGroups, joinClassGroup, openAssignment, StudentClassGroupInfo, StudentAssignmentInfo } from "../../state/features/student_class_group_slice"
+import { leaveClassGroup, getAllStudentClassGroups, joinClassGroup, openAssignment, readFeedback, StudentClassGroupInfo, StudentAssignmentInfo } from "../../state/features/student_class_group_slice"
 import { deadlineText, stateText } from "../assignments/assignment_text"
 import { handInState } from "../../../../../../shared/types/assignment"
 import { getLocale } from "../../localization/localization"
@@ -110,12 +110,20 @@ class StudentClasses extends connect(store)(LitElement) {
             </vaadin-grid>`
     }
     
+    /** The pupil opened the teacher's note (A15.12): the teacher is told, once. */
+    private feedbackOpened(event: Event, assignment: StudentAssignmentInfo){
+        if ((event.target as HTMLDetailsElement).open && assignment.feedback && !assignment.feedback.read) {
+            store.dispatch(readFeedback(assignment.uuid))
+        }
+    }
+
     /** The pupil's assignments: only there when a class has one. Those still to hand in come first. */
     renderAssignments(){
         if (this.assignments.length === 0) {
             return html``
         }
-        const done = (a: StudentAssignmentInfo) => a.handedInAt ? 1 : 0
+        // What the teacher sent back comes first, then what is not handed in, then what is done.
+        const done = (a: StudentAssignmentInfo) => handInState(a) === "toImprove" ? -1 : a.handedInAt ? 1 : 0
         const time = (a: StudentAssignmentInfo) => a.deadline ? new Date(a.deadline).getTime() : Infinity
         const sorted = [...this.assignments].sort((a, b) => done(a) - done(b) || time(a) - time(b) || a.name.localeCompare(b.name))
         return html`
@@ -131,6 +139,13 @@ class StudentClasses extends connect(store)(LitElement) {
                                 <h2>${assignment.name} <span class="class_name">${assignment.classGroup}</span></h2>
                                 ${deadline && state !== "overdue" ? html`<p class="deadline">${deadline}</p>` : ""}
                                 <p class="state ${state}">${assignment.handedInAt || state === "overdue" ? stateText(assignment) : assignment.project ? msg("Started, not handed in yet") : msg("Not started")}</p>
+                                ${assignment.feedback ? html`
+                                    <details class="feedback" @toggle=${(e: Event) => this.feedbackOpened(e, assignment)}>
+                                        <summary>${msg("Feedback from your teacher")}${assignment.feedback.read ? "" : html` <span class="new">${msg("new")}</span>`}</summary>
+                                        ${assignment.feedback.text ? html`<p class="instructions">${assignment.feedback.text}</p>` : ""}
+                                        ${assignment.feedback.improve && assignment.feedback.current ? html`<p><strong>${msg("Your teacher asks you to improve the project and hand in again.")}</strong></p>` : ""}
+                                        ${assignment.feedback.current ? "" : html`<p>${msg("You handed in again after this feedback.")}</p>`}
+                                    </details>` : ""}
                                 ${assignment.description ? html`
                                     <details>
                                         <summary>${msg("What to do")}</summary>
@@ -206,6 +221,16 @@ class StudentClasses extends connect(store)(LitElement) {
         .state.handedIn {
             color: var(--dwengo-primary, #4e7d24);
         }
+        .new {
+            margin-inline-start: 0.25rem;
+            padding: 0 0.5rem;
+            border-radius: 999px;
+            background: #6b4e00;
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .state.toImprove,
         .state.overdue,
         .state.handedInLate {
             font-weight: 700;

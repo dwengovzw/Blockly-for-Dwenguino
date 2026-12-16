@@ -62,6 +62,22 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
         }
     }
 
+    /** Where the teacher's note stands (A15.12); what asks for the teacher is marked. */
+    private feedbackLabel(pupil: PupilInOverview) {
+        const feedback = pupil.feedback;
+        if (!pupil.handIn) {
+            return "–";
+        }
+        if (!feedback) {
+            return html`<span class="todo">${msg("None yet")}</span>`;
+        }
+        if (!feedback.current) {
+            return html`<span class="todo">${msg("Handed in again since")}</span>`;
+        }
+        const read = feedback.read ? msg("read") : msg("not read yet");
+        return feedback.improve ? html`${msg("Asked to improve")}<br><span class="aside">${read}</span>` : html`${msg("Given")}<br><span class="aside">${read}</span>`;
+    }
+
     private renderRow(pupil: PupilInOverview) {
         const state = pupilState(pupil);
         const name = `${pupil.firstname} ${pupil.lastname}`.trim();
@@ -72,6 +88,7 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                 <td>${moment(pupil.savedAt) || "–"}</td>
                 <td>${moment(pupil.handedInAt) || "–"}${pupil.changedSince
                     ? html`<br><span class="aside">${msg("changed since; not handed in again")}</span>` : nothing}</td>
+                <td class="feedback_cell">${this.feedbackLabel(pupil)}</td>
                 <td>${pupil.handIn
                     ? html`<a class="open" target="_blank" rel="noopener"
                           href="${globalSettings.hostname}/assignment/handedin/${encodeURIComponent(pupil.handIn)}?lang=${getLocale()}">${msg("Open")}<span class="sr-only"> ${msg(str`the work of ${name}`)}</span></a>`
@@ -85,6 +102,8 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
         }
         const overview = this.overview?.uuid === this.chosen ? this.overview : null;
         const pupils = overview?.pupils ?? [];
+        // Handed in, and no note on that version yet.
+        const waiting = pupils.filter((pupil) => pupil.handIn && !pupil.feedback?.current).length;
         const count = (...states: PupilState[]) => pupils.filter((pupil) => states.includes(pupilState(pupil))).length;
         return html`
             <div class="head">
@@ -101,6 +120,7 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                     ${msg(str`${count("handedIn", "handedInLate")} of ${pupils.length} handed in`)}${count("handedInLate") > 0 ? html`, ${msg(str`${count("handedInLate")} late`)}` : nothing}.
                     ${msg(str`${count("started")} started, ${count("notStarted")} not started.`)}
                     ${overview.deadline ? msg(str`Deadline: ${moment(overview.deadline)}.`) : nothing}
+                    ${waiting > 0 ? html`<strong id="overview_waiting">${msg(str`${waiting} waiting for your feedback.`)}</strong>` : nothing}
                 </p>
                 <div class="scroll">
                     <table id="overview_table">
@@ -110,13 +130,15 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                                 <th scope="col">${msg("State")}</th>
                                 <th scope="col">${msg("Last saved")}</th>
                                 <th scope="col">${msg("Handed in")}</th>
+                                <th scope="col">${msg("Feedback")}</th>
                                 <th scope="col">${msg("Work")}</th>
                             </tr>
                         </thead>
                         <tbody>${pupils.map((pupil) => this.renderRow(pupil))}</tbody>
                     </table>
                 </div>
-                <p class="aside">${msg("You open what a pupil handed in, in a new tab. Work that is not handed in stays with the pupil.")}</p>
+                <p class="aside">${msg("You open what a pupil handed in, in a new tab. Work that is not handed in stays with the pupil.")}
+                    ${msg("You write feedback there, in the project menu.")}</p>
             ` : html`<p>${msg("One moment…")}</p>`}
         `;
     }
@@ -184,6 +206,9 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
         .state.handedInLate {
             background: #fff3cd;
             color: #5c4300;
+        }
+        .todo {
+            font-weight: 700;
         }
         .aside {
             color: var(--dwengo-text-secondary, #56614b);

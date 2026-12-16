@@ -238,7 +238,7 @@ describe('assignments: the pupil starts, works and hands in (A15.10)', () => {
         const mine = await as(sam).get('/assignment/mine');
         expect(mine.status).toBe(200);
         expect(mine.body).toEqual([{ uuid, name: 'Traffic light', description: 'Make it blink', deadline: null,
-            handedInAt: null, late: false, classGroup: 'Class 1A', project: null }]);
+            handedInAt: null, late: false, feedback: null, classGroup: 'Class 1A', project: null }]);
         expect((await as(otto).get('/assignment/mine')).body).toEqual([]);
         expect((await as(otto).put(`/assignment/start/${uuid}`)).status).toBe(404);
         expect((await as(otto).put(`/assignment/handin/${uuid}`)).status).toBe(404);
@@ -357,7 +357,7 @@ describe('assignments: the pupil starts, works and hands in (A15.10)', () => {
         expect(overview.status).toBe(200);
         expect(overview.body.name).toBe('Traffic light');
         const [ofSam, ofSara] = ['sam', 'sara'].map((n) => overview.body.pupils.find((p) => p.firstname === n));
-        expect(ofSara).toEqual({ uuid: sara.uuid, firstname: 'sara', lastname: 'Test', savedAt: null, handedInAt: null, late: false, handIn: null, changedSince: false, left: false });
+        expect(ofSara).toEqual({ uuid: sara.uuid, firstname: 'sara', lastname: 'Test', savedAt: null, handedInAt: null, late: false, handIn: null, changedSince: false, left: false, feedback: null });
         expect(ofSam.handIn).toEqual(expect.any(String));
         expect([!!ofSam.savedAt, !!ofSam.handedInAt, ofSam.changedSince, ofSam.left]).toEqual([true, true, false, false]);
         expect(JSON.stringify(overview.body)).not.toContain(project); // no way to the pupil's own project
@@ -384,6 +384,68 @@ describe('assignments: the pupil starts, works and hands in (A15.10)', () => {
         await as(sam).delete(`/classgroup/leave/${group.uuid}`);
         const after = (await as(tess).get(`/assignment/overview/${uuid}`)).body.pupils.find((p) => p.firstname === 'sam');
         expect([after.left, !!after.handIn, after.savedAt]).toEqual([true, true, expect.any(String)]);
+    });
+
+    it("keeps the teacher's note with the handed-in work, and shows it to the pupil alone (A15.12)", async () => {
+        const group = await classOfTess();
+        const uuid = await assignment(group);
+        for (const pupil of [sam, sara]) {
+            await as(pupil).put(`/assignment/start/${uuid}`);
+            await as(pupil).put(`/assignment/handin/${uuid}`);
+        }
+        const handInOf = async (name) => (await as(tess).get(`/assignment/overview/${uuid}`)).body.pupils.find((p) => p.firstname === name);
+        const sams = (await handInOf('sam')).handIn;
+        expect((await handInOf('sam')).feedback).toBe(null);
+
+        const given = await as(tess).put(`/assignment/handedin/${sams}/feedback`, { text: '  Nice. Add a wait block.  ', improve: true });
+        expect(given.status).toBe(200);
+        expect(given.body.feedback).toEqual({ text: 'Nice. Add a wait block.', improve: true, givenAt: expect.any(String), read: false, current: true });
+        // the overview has the note without its text
+        expect((await handInOf('sam')).feedback).toEqual({ improve: true, givenAt: expect.any(String), read: false, current: true });
+        expect((await handInOf('sara')).feedback).toBe(null);
+        // the teacher finds it again with the work
+        expect((await as(tess).get(`/assignment/handedin/${sams}`)).text).toContain('Add a wait block');
+
+        // the pupil sees it, in the list and in the IDE; another pupil does not
+        const mine = (await as(sam).get('/assignment/mine')).body[0];
+        expect(mine.feedback.text).toBe('Nice. Add a wait block.');
+        expect((await as(sam).get(`/savedstates/open?uuid=${mine.project}`)).text).toContain('Add a wait block');
+        expect((await as(sara).get('/assignment/mine')).body[0].feedback).toBe(null);
+
+        // reading it is told to the teacher; a changed note is unread again
+        expect((await as(sam).put(`/assignment/feedback/${uuid}/read`)).status).toBe(200);
+        expect((await handInOf('sam')).feedback.read).toBe(true);
+        expect((await as(sara).put(`/assignment/feedback/${uuid}/read`)).status).toBe(200); // nothing to read: no error
+        await as(tess).put(`/assignment/handedin/${sams}/feedback`, { text: 'Changed', improve: false });
+        expect((await handInOf('sam')).feedback).toEqual({ improve: false, givenAt: expect.any(String), read: false, current: true });
+
+        // handing in again keeps the note as an older one
+        await new Promise((r) => setTimeout(r, 15));
+        await as(sam).put(`/assignment/handin/${uuid}`);
+        const after = await handInOf('sam');
+        expect(after.handIn).toBe(sams);
+        expect(after.feedback.current).toBe(false);
+        expect((await as(sam).get('/assignment/mine')).body[0].feedback).toMatchObject({ text: 'Changed', current: false });
+
+        // an empty note without the request takes it away
+        expect((await as(tess).put(`/assignment/handedin/${sams}/feedback`, { text: ' ', improve: false })).body).toEqual({ feedback: null });
+        expect((await handInOf('sam')).feedback).toBe(null);
+    });
+
+    it('takes feedback only from the teacher of the class, and within its limits', async () => {
+        const group = await classOfTess();
+        const uuid = await assignment(group);
+        await as(sam).put(`/assignment/start/${uuid}`);
+        await as(sam).put(`/assignment/handin/${uuid}`);
+        const sams = (await as(tess).get(`/assignment/overview/${uuid}`)).body.pupils.find((p) => p.firstname === 'sam').handIn;
+        expect((await as(tom).put(`/assignment/handedin/${sams}/feedback`, { text: 'x' })).status).toBe(404);
+        expect((await as(sam).put(`/assignment/handedin/${sams}/feedback`, { text: 'x' })).status).toBe(403);
+        expect((await as(sara).put(`/assignment/handedin/${sams}/feedback`, { text: 'x' })).status).toBe(403);
+        expect((await request(app()).put(`/assignment/handedin/${sams}/feedback`).send({ text: 'x' })).status).toBe(401);
+        expect((await as(tess).put(`/assignment/handedin/${sams}/feedback`, { text: 'x'.repeat(5001) })).status).toBe(400);
+        expect((await as(tess).put(`/assignment/handedin/${sams}/feedback`, { text: 5 })).status).toBe(400);
+        expect((await as(otto).put(`/assignment/feedback/${uuid}/read`)).status).toBe(404);
+        expect((await as(tess).get(`/assignment/overview/${uuid}`)).body.pupils.find((p) => p.firstname === 'sam').feedback).toBe(null);
     });
 
     it('no longer shows the assignment in the IDE to a pupil who left the class', async () => {

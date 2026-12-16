@@ -436,7 +436,7 @@ let DwenguinoBlockly = {
     bar.unlockable = !!DwenguinoBlockly.fixed && DwenguinoBlockly.fixed.unlockable;
     bar.assignment = DwenguinoBlockly.projectAssignment();
     // What a pupil handed in, opened by the teacher (A15.11): the header says whose and when.
-    bar.handIn = (saver.target === "none" && globalSettings.editorState && globalSettings.editorState.handIn) || null;
+    bar.handIn = DwenguinoBlockly.shownHandIn();
     document.title = `${bar.displayName} – dwengo IDE`;
   },
   /** Tells the user that the save they asked for worked: the status in the header lights up. */
@@ -465,6 +465,7 @@ let DwenguinoBlockly = {
       "share": () => DwenguinoBlockly.shareProject(),
       "unlock": () => DwenguinoBlockly.unlockProject(),
       "handin": () => DwenguinoBlockly.showAssignment(),
+      "feedback": () => DwenguinoBlockly.giveFeedback(),
       "presentation": () => DwenguinoBlockly.presentation.toggle(),
       "open-file": () => $("#db_menu_item_upload").trigger("click"),
     };
@@ -581,6 +582,16 @@ let DwenguinoBlockly = {
     }
     DwengoUI.showAssignment({
       assignment,
+      // The teacher's note (A15.12) is shown with the assignment: tell the server it was seen.
+      read: () => {
+        DwenguinoBlockly.assignment = { ...assignment, feedback: { ...assignment.feedback, read: true } };
+        DwenguinoBlockly.renderProjectBar();
+        fetch(`${globalSettings.hostname}/assignment/feedback/${encodeURIComponent(assignment.uuid)}/read`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+        }).catch(() => {}); // it stays unread for the teacher: the pupil opens it again another time
+      },
       handIn: async () => {
         const saved = await DwenguinoBlockly.saver.save();
         if (!["saved", "unchanged"].includes(saved)) {
@@ -595,9 +606,45 @@ let DwenguinoBlockly = {
           throw new Error(`hand in: ${response.status}`);
         }
         const result = await response.json();
-        DwenguinoBlockly.assignment = { ...assignment, handedInAt: result.handedInAt, late: result.late === true };
+        const current = DwenguinoBlockly.assignment || assignment;
+        DwenguinoBlockly.assignment = {
+          ...current, handedInAt: result.handedInAt, late: result.late === true,
+          feedback: current.feedback ? { ...current.feedback, current: false } : null,
+        };
         DwenguinoBlockly.renderProjectBar();
         return result;
+      },
+    });
+  },
+  /** What a pupil handed in, when that is what a teacher has open here (A15.11); else null. */
+  shownHandIn: function () {
+    if (DwenguinoBlockly.handIn === undefined) {
+      DwenguinoBlockly.handIn = (globalSettings.editorState && globalSettings.editorState.handIn) || null;
+    }
+    return DwenguinoBlockly.saver && DwenguinoBlockly.saver.target === "none" ? DwenguinoBlockly.handIn : null;
+  },
+  /** "Feedback…" (A15.12): the teacher's note on the handed-in work that is open. */
+  giveFeedback: function () {
+    const handIn = DwenguinoBlockly.shownHandIn();
+    if (!handIn) {
+      return;
+    }
+    DwengoUI.giveFeedback({
+      student: handIn.student,
+      feedback: handIn.feedback,
+      save: async (text, improve) => {
+        const response = await fetch(`${globalSettings.hostname}/assignment/handedin/${encodeURIComponent(handIn.uuid)}/feedback`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, improve }),
+        });
+        if (!response.ok) {
+          throw new Error(`feedback: ${response.status}`);
+        }
+        const feedback = (await response.json()).feedback || null;
+        DwenguinoBlockly.handIn = { ...handIn, feedback };
+        DwenguinoBlockly.renderProjectBar();
+        return feedback;
       },
     });
   },
