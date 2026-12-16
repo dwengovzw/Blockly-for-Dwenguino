@@ -12,7 +12,7 @@ import { localized, msg } from "@lit/localize";
 /** Where the project stands (SaveStatus in DwenguinoIDE/js/src/project/project_saver.ts). */
 export type ProjectStatus = "saved" | "saving" | "failed" | "conflict" | "draft" | "notYours";
 
-export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export";
+export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture";
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -114,6 +114,7 @@ export class ProjectBar extends LitElement {
             this.view === "text"
                 ? { action: "export" as const, icon: "code", label: msg("Export this code file") }
                 : { action: "export" as const, icon: "extension", label: msg("Export the blocks (blocks.xml)") },
+            { action: "picture" as const, icon: "image", label: msg("Save as picture…") },
         ].filter((entry) => entry !== undefined);
     }
 

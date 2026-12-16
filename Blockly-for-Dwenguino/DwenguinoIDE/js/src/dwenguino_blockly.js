@@ -12,6 +12,8 @@ import { DraftStore, sourceOf } from './project/draft_store.ts'
 import { openInAnotherWindow } from './project/project_lock.ts'
 import { toProjectFile, parseProjectFile, projectFileName, nameFromFile, isXmlWithRoot, PROJECT_FILE_EXTENSION } from './project/project_file.ts'
 import { ScenarioNames } from './simulation/dwenguino_simulation.js'
+import { findScenario } from './simulation/scenario_registry.ts'
+import { savePicture } from './project/picture/index.ts'
 import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
 
 window.$ = window.jQuery = jQuery;
@@ -441,11 +443,30 @@ let DwenguinoBlockly = {
       "rename": () => DwenguinoBlockly.renameProject(),
       "download": () => DwenguinoBlockly.downloadProject(),
       "export": () => DwenguinoBlockly.downloadFileHandler(),
+      "picture": () => DwenguinoBlockly.savePicture(),
       "open-file": () => $("#db_menu_item_upload").trigger("click"),
     };
     if (actions[action]) {
       actions[action]();
     }
+  },
+  /** "Save as picture" (A15.1): the blocks, what the simulator shows, or both. */
+  savePicture: function () {
+    const runner = DwenguinoBlockly.simulationEnvironment?.simControlsController?.simulationRunner;
+    // On a narrow screen the simulator is a tab: its pane is only shown while that tab is.
+    const layout = DwenguinoBlockly.getLayout();
+    const simulatorShown = layout.simulatorOpen && (!layout.narrow || layout.activePane === "simulator");
+    const scenario = simulatorShown && runner ? runner.currentScenario : null;
+    const manifest = scenario ? findScenario(scenario.name) : null;
+    savePicture({
+      workspace: DwenguinoBlockly.currentProgrammingContext === "text" ? null : DwenguinoBlockly.workspace,
+      selection: Blockly.common,
+      scenario,
+      pane: scenario && runner ? document.getElementById(runner.simulationViewContainerId) : null,
+      scenarioLabel: manifest ? DwengoUI.t(manifest.label) : "",
+      redraw: () => runner.redraw(),
+      projectName: DwenguinoBlockly.saver.name,
+    });
   },
   /**
    * The save the user asks for (the button, Ctrl+S, the project menu). A project in the account

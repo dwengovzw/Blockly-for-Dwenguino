@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | not started; proposed order in the part | | |
+| A15 For teachers | A15.1 ✅ done; A15.2 to A15.16 open, in the proposed order | A15.1 | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -575,7 +575,6 @@ materials and to assess their pupils with it. An audit on 16 December showed wha
   question items are in the data model without a screen; "Insights" is empty; the attention marks are a
   highlight only. All of it is off in production (`CLASSROOM_FEATURES`), and only the ACM login gives the
   teacher role.
-- The welcome page still names the conveyor, which is hidden.
 
 **The rule for every step: the environment does not get bloated.** What a pupil or a first-time teacher sees
 stays what it is today; more is revealed step by step, to those who look for it.
@@ -595,7 +594,7 @@ what needs no backend and no account, then sharing, then the classroom features 
 
 | Step | What | Size |
 |------|------|------|
-| A15.1 | **Save as picture.** The blocks, the breadboard, or both on one sheet, as SVG and PNG and to the clipboard. In the project menu. | S |
+| A15.1 | ✅ **Save as picture.** Done, see below. | S |
 | A15.2 | **Parts list** of a breadboard circuit: what goes in the kit box. Shown with the picture and the handout, not in the editor. | S |
 | A15.3 | **Printable handout** of a project: picture, parts list, code. After A15.1 and A15.2. | S |
 | A15.4 | **Presentation mode:** large blocks and code for the projector. One switch, off by default. | S |
@@ -613,7 +612,32 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.16 | **Automatic checks:** the teacher states expected behaviour ("D13 blinks once a second") and the simulator tests it. | L |
 
 A15.10 to A15.13 come before `CLASSROOM_FEATURES` is turned on in production: without handing in, an overview and
-feedback the classroom features give a teacher little. The welcome page's text is corrected with A15.1.
+feedback the classroom features give a teacher little.
+
+### Done: A15.1, save as picture (16 December)
+
+**Decided.** One entry in the project menu that opens one dialog (preview, what is in the picture, PNG, SVG,
+copy). The picture shows **what is on screen, cleaned**: a lit LED is lit, the marks of editing are not in it.
+**Every scenario** can be in the picture, not only the breadboard.
+
+**What it gave.** "Save as picture…" in the project menu; nothing else on the screen changed. The dialog offers
+the blocks, what the simulator shows, or both on one white sheet (next to or under each other, whichever sheet
+is less stretched), and remembers the choice. The code is in `DwenguinoIDE/js/src/project/picture/` and
+`dashboards/js/src/components/ide/picture_dialog.ts`.
+
+- **Blocks and breadboard are drawings** (vector): a copy of what the page draws, with the look of the style
+  sheets written on each element, so the file needs nothing of the page. All blocks are in it, whatever the
+  zoom. A text keeps the width it has on the page (`textLength`): the page's font (Roboto, from Google) cannot
+  travel with the file.
+- **The other scenarios are an image of their pane** (`html-to-image`, a new dependency), without controls and
+  menus and with the empty space cut away. The SVG file then holds that image. A scenario with a drawing of
+  its own gives it with `getPicture()` of the contract (`scenario.ts`); what must stay out of a pane's image
+  is marked `data-picture="no"`.
+- The welcome page names the breadboard instead of the hidden conveyor.
+
+**Left open.** The code view has no picture of its own (A15.3 prints code). The sonar's slider of the board is
+left out of the picture as a control, so the distance it is set to is not shown. Copying was checked up to the
+browser's answer; the test browser does not let the clipboard be read back. New texts are in Dutch and English.
 
 ## What we are deliberately **not** doing
 

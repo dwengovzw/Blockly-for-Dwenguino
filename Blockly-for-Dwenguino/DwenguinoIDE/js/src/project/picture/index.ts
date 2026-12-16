@@ -1,0 +1,61 @@
+/**
+ * "Save as picture" of the project menu (REFACTORING_PLAN.md A15.1): a picture of the blocks, of
+ * what the simulator shows, or of both on one sheet, as PNG or SVG or on the clipboard. The
+ * dialog is DwengoUI.savePicture (dashboards/js/src/components/ide/picture_dialog.ts); this file
+ * makes the pictures it shows.
+ */
+import type { Scenario } from "../../scenario/scenario.ts";
+import { blocksPicture, type BlocksSelection, type BlocksWorkspace } from "./blocks_picture.ts";
+import { panePicture } from "./pane_picture.ts";
+import { toPng } from "./raster.ts";
+import { pictureFileName, sheet, type Picture, type Sheet } from "./sheet.ts";
+
+declare const DwengoUI: {
+    savePicture(options: {
+        blocks: boolean;
+        scene: string | null;
+        make(what: "blocks" | "scene" | "both"): Promise<Sheet | null>;
+        toPng(sheet: Sheet): Promise<Blob>;
+        fileName(extension: "png" | "svg"): string;
+    }): unknown;
+};
+
+export interface PictureSources {
+    /** The blocks; null when the project is code (the text view). */
+    workspace: BlocksWorkspace | null;
+    selection?: BlocksSelection;
+    /** The scenario the simulator shows and its pane; null when the simulator is closed. */
+    scenario: Scenario | null;
+    pane: HTMLElement | null;
+    /** The scenario's name for the user. */
+    scenarioLabel: string;
+    /** Draws the scenario anew, right before a picture of its pane is taken. */
+    redraw?: () => void;
+    projectName: string;
+}
+
+/** What the simulator shows: the scenario's own drawing, or else its pane as the browser shows it. */
+async function scenePicture(sources: PictureSources): Promise<Picture | null> {
+    if (!sources.scenario || !sources.pane || sources.pane.getClientRects().length === 0) {
+        return null;
+    }
+    return sources.scenario.getPicture ? sources.scenario.getPicture() : panePicture(sources.pane, sources.redraw);
+}
+
+/** Opens the dialog, which offers what a picture can be made of at this moment. */
+export function savePicture(sources: PictureSources): void {
+    const scene = sources.scenario !== null && sources.pane !== null && sources.pane.getClientRects().length > 0;
+    DwengoUI.savePicture({
+        blocks: sources.workspace !== null,
+        scene: scene ? sources.scenarioLabel : null,
+        make: async (what) => {
+            const pictures = [
+                what !== "scene" && sources.workspace ? await blocksPicture(sources.workspace, sources.selection) : null,
+                what !== "blocks" ? await scenePicture(sources) : null,
+            ].filter((picture): picture is Picture => picture !== null);
+            return pictures.length > 0 ? sheet(pictures) : null;
+        },
+        toPng,
+        fileName: (extension) => pictureFileName(sources.projectName, extension),
+    });
+}
