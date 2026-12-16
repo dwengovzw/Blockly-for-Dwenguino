@@ -597,7 +597,6 @@
 'openFileFailedTitle': `The file could not be opened`,
 'openFileFailed': `This file holds no project and no blocks that the editor can read. A file with code can be opened in the code view.`,
 'compileAndDownload': `Compile and download the code to transfer it to the Dwenguino.`,
-'compileEmptyProgram': `Download an empty program.`,
 'compileButton': `Compile`,
 'moreActions': `More actions`,
 'boardSelection': `Board`,

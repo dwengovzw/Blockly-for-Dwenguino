@@ -247,7 +247,7 @@ class EditorPane{
 
     /**
      * A compile starts with this code: clear the markers of the last compile, and remember the tab, if
-     * the code is the selected tab's (the IDE also compiles other code, such as its empty program).
+     * the code is the selected tab's (the IDE can also compile other code).
      */
     startCompile(code:string){
         this.$_tabsInfo.forEach((tab) => {

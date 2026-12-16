@@ -32,7 +32,6 @@ export const IDE_MESSAGES: Record<string, () => string> = {
     "openFileFailed": () => msg("This file holds no project and no blocks that the editor can read. A file with code can be opened in the code view.", { id: "openFileFailed" }),
     "toggleSimulator": () => msg("Toggle simulator view.", { id: "toggleSimulator" }),
     "compileAndDownload": () => msg("Compile and download the code to transfer it to the Dwenguino.", { id: "compileAndDownload" }),
-    "compileEmptyProgram": () => msg("Download an empty program.", { id: "compileEmptyProgram" }),
     "compileButton": () => msg("Compile", { id: "compileButton" }),
     "moreActions": () => msg("More actions", { id: "moreActions" }),
     "boardSelection": () => msg("Board", { id: "boardSelection" }),

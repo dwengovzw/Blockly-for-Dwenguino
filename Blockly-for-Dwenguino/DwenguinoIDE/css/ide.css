@@ -200,10 +200,10 @@ dwengo-project-bar {
 /* On narrow screens the less used actions go into a panel under the "more" button. */
 /*
  * Under this width the header has no room for all the actions next to the project's name. Counted
- * in the size of the text (1250px of screen at the usual size), so that it also holds when the
+ * in the size of the text (1200px of screen at the usual size), so that it also holds when the
  * text is larger (presentation mode, A15.4).
  */
-@container ide-header (max-width: 76.5em) {
+@container ide-header (max-width: 73.5em) {
     .ide-more-button {
         display: inline-flex;
     }
