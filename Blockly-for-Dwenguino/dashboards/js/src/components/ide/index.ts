@@ -16,6 +16,7 @@ import "./breadboard_editor";
 import { showDialog } from "../util/dialog";
 import { askProjectName, chooseProject, resolveSaveConflict, warnOpenElsewhere } from "./project_dialogs";
 import { savePicture } from "./picture_dialog";
+import { shareProject } from "./share_dialog";
 import { ideLanguage, DwengoLanguage } from "../../localization/ide_page";
 
 /** window.DwengoUI: dialogs, and the page's language and texts (DwengoUI.t(id)). */
@@ -26,6 +27,7 @@ export interface DwengoUI extends DwengoLanguage {
     resolveSaveConflict: typeof resolveSaveConflict;
     warnOpenElsewhere: typeof warnOpenElsewhere;
     savePicture: typeof savePicture;
+    shareProject: typeof shareProject;
 }
 
 declare global {
@@ -34,4 +36,4 @@ declare global {
     }
 }
 
-window.DwengoUI = { showDialog, askProjectName, chooseProject, resolveSaveConflict, warnOpenElsewhere, savePicture, ...ideLanguage() };
+window.DwengoUI = { showDialog, askProjectName, chooseProject, resolveSaveConflict, warnOpenElsewhere, savePicture, shareProject, ...ideLanguage() };

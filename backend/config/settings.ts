@@ -66,6 +66,7 @@ export interface Settings {
 
     rateLimitCompilePerMinute: number;
     rateLimitLoggingPerMinute: number;
+    rateLimitSharePerMinute: number;
     shutdownTimeoutMs: number;
     /**
      * Largest request body in kB (JSON and forms). Saved programs carry the Blockly XML and every
@@ -203,6 +204,7 @@ export function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
 
         rateLimitCompilePerMinute: integer("RATE_LIMIT_COMPILE_PER_MINUTE", 120, 1),
         rateLimitLoggingPerMinute: integer("RATE_LIMIT_LOGGING_PER_MINUTE", 3000, 1),
+        rateLimitSharePerMinute: integer("RATE_LIMIT_SHARE_PER_MINUTE", 300, 1),
         shutdownTimeoutMs: integer("SHUTDOWN_TIMEOUT_MS", 30000, 0),
         bodyLimitKb: integer("BODY_LIMIT_KB", 2048, 100),
 

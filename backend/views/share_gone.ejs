@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="<%= lang %>">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title><%= title %> – dwengo IDE</title>
+    <link rel="stylesheet" href="<%- base_url -%>/dwenguinoblockly/DwenguinoIDE/css/dwengo-theme.css">
+    <style>
+        body { margin: 0; font-family: var(--dwengo-font, sans-serif); color: var(--dwengo-text, #1f2a14); background: var(--dwengo-surface-alt, #f4f6f1); }
+        main { max-width: 32rem; margin: 15vh auto 0; padding: 2rem; border-radius: 12px; background: var(--dwengo-surface, #fff); box-shadow: 0 1px 4px rgb(0 0 0 / 0.14); }
+        h1 { margin: 0 0 0.75rem; font-size: 1.4rem; }
+        p { margin: 0 0 1.25rem; line-height: 1.5; }
+        a { display: inline-block; padding: 0.6rem 1.2rem; border-radius: 999px; background: var(--dwengo-primary, #4e7d24); color: #fff; font-weight: 500; text-decoration: none; }
+        a:focus-visible { outline: 3px solid var(--dwengo-text, #1f2a14); outline-offset: 2px; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1><%= title %></h1>
+        <p><%= text %></p>
+        <a href="<%- base_url -%>/?lang=<%= lang %>"><%= action %></a>
+    </main>
+</body>
+</html>

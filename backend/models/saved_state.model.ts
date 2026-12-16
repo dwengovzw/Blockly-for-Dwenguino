@@ -116,12 +116,20 @@ const SavedStateSchema = new Schema<ISavedStateDoc>({
   revision: {
     type: String,
     default: ""
+  },
+  // The code of the project's share link (A15.5); none while it is not shared. Whoever has it can
+  // read the project, so it is only read where it is asked for (select: false).
+  shareId: {
+    type: String,
+    select: false
   }
 });
 
 
 SavedStateSchema.index({ uuid: 1 });
 SavedStateSchema.index({ user: 1 });
+// Only shared projects have a code, and a code is of one project.
+SavedStateSchema.index({ shareId: 1 }, { unique: true, partialFilterExpression: { shareId: { $type: "string" } } });
 const SavedState = model<ISavedStateDoc>('SavedState', SavedStateSchema)
 
 const SavedTextualProgram = model<ISavedTextualProgram>('SavedTextualProgram', SavedTextualProgramFieldsSchema)

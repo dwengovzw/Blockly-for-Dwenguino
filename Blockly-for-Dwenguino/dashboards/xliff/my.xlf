@@ -3240,6 +3240,51 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="presentationLeave">
   <source>Leave presentation mode</source>
 </trans-unit>
+<trans-unit id="sf0929782c249da7a">
+  <source>Share…</source>
+</trans-unit>
+<trans-unit id="sfda7db01942cfd85">
+  <source>The link is made.</source>
+</trans-unit>
+<trans-unit id="s33144cd40f15c082">
+  <source>The link is copied.</source>
+</trans-unit>
+<trans-unit id="s3b0ae2a32c88d9d5">
+  <source>Sharing is stopped: the link no longer works.</source>
+</trans-unit>
+<trans-unit id="s1a15734167c44f6e">
+  <source>That did not work. Check your connection and try again.</source>
+</trans-unit>
+<trans-unit id="sed356cfd790a243a">
+  <source>Copying did not work: the link is selected, copy it with Ctrl+C.</source>
+</trans-unit>
+<trans-unit id="sdfc8fcacc6058fe6">
+  <source>Anyone who has this link can open the project, without logging in. They work in a copy of their own: your project does not change.</source>
+</trans-unit>
+<trans-unit id="s38eb2c68fdad0ad8">
+  <source>Share link</source>
+</trans-unit>
+<trans-unit id="s19172ed3838854fc">
+  <source>Copy link</source>
+</trans-unit>
+<trans-unit id="s679db79e43d00a56">
+  <source>The link shows the project as it is at that moment, also after you change it.</source>
+</trans-unit>
+<trans-unit id="sba31db18366c5881">
+  <source>Stop sharing</source>
+</trans-unit>
+<trans-unit id="s979c7e7844fef5bc">
+  <source>The link then no longer works. Copies that were made stay.</source>
+</trans-unit>
+<trans-unit id="sd49c08d90daca031">
+  <source>Make a link to this project, for your slides or your learning platform. Anyone who has the link can open the project, without logging in. They work in a copy of their own: your project does not change.</source>
+</trans-unit>
+<trans-unit id="s3118820366690aac">
+  <source>Make a link</source>
+</trans-unit>
+<trans-unit id="sde10202b78e90bf9">
+  <source>Share this project</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

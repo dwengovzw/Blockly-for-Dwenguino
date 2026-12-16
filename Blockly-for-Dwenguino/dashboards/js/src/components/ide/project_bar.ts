@@ -12,7 +12,7 @@ import { localized, msg } from "@lit/localize";
 /** Where the project stands (SaveStatus in DwenguinoIDE/js/src/project/project_saver.ts). */
 export type ProjectStatus = "saved" | "saving" | "failed" | "conflict" | "draft" | "notYours";
 
-export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "presentation";
+export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "share" | "presentation";
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -117,6 +117,8 @@ export class ProjectBar extends LitElement {
                 ? { action: "export" as const, icon: "code", label: msg("Export this code file") }
                 : { action: "export" as const, icon: "extension", label: msg("Export the blocks (blocks.xml)") },
             { action: "picture" as const, icon: "image", label: msg("Save as picture or print…") },
+            // A link to the project (A15.5): of a project in one's own account only.
+            own && inAccount ? { action: "share" as const, icon: "link", label: msg("Share…") } : undefined,
             null,
             // Not of the project, but of showing it: here because this menu is on every screen.
             { action: "presentation" as const, icon: this.presenting ? "check_box" : "check_box_outline_blank", label: msg("Presentation mode"), checked: this.presenting },
