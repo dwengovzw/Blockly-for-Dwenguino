@@ -1,12 +1,12 @@
 import type { Request, Response } from "express"
-import { randomUUID } from "crypto"
+import { randomBytes, randomUUID } from "crypto"
 import { IUserDoc } from "../models/user.model.js"
 import { ISavedStateDoc, SavedState, SavedTextualProgram } from "../models/saved_state.model.js"
 import { emptySocialRobotDesign } from "../../shared/types/saved_state.types.js"
 import { renderIdePage } from "../utils/ide_page.js"
 import { forbidden, notFound } from "../middleware/errors.js"
 import type { Body } from "../validation/validate.js"
-import type { saveProgramBody } from "../validation/schemas.js"
+import type { saveProgramBody, shareProgramBody } from "../validation/schemas.js"
 import { languageOrDefault } from "../../shared/constants/languages.js"
 import { emptyProgramXml } from "../../shared/types/saved_state.types.js"
 import { DEFAULT_BOARD, isBoardKey } from "../../shared/types/boards.js"
@@ -38,6 +38,26 @@ async function canOpenSavedState(user: IUserDoc, savedState: ISavedStateDoc): Pr
     }
     return false
 }
+
+/** The address of a share link (A15.5). */
+const shareUrl = (shareId: string) => `${settings.serverUrl}/savedstates/shared/${shareId}`
+
+/** The page of a share link that does not work (any more). Other languages read the English one. */
+const SHARE_GONE: Record<string, {title: string, text: string, action: string}> = {
+    en: {
+        title: "This link no longer works",
+        text: "The project behind this link is no longer shared, or the link is not complete. Ask who gave it to you for a new one.",
+        action: "Start an empty project",
+    },
+    nl: {
+        title: "Deze link werkt niet meer",
+        text: "Het project achter deze link wordt niet meer gedeeld, of de link is niet volledig. Vraag een nieuwe link aan wie hem je gaf.",
+        action: "Een leeg project starten",
+    },
+}
+
+/** The form of a share link's code: 18 random bytes, as base64url. */
+const SHARE_ID = /^[A-Za-z0-9_-]{24}$/
 
 /** The fields of a program the IDE sends (checked by saveProgramBody), as stored. */
 function programFields(body: Body<typeof saveProgramBody>) {
@@ -131,23 +151,83 @@ class SavedStateController {
 
     static async open(req: Request, res: Response){
         const uuid = String(req.query.uuid)
-        const savedState = await SavedState.findOne({uuid: uuid})
+        const savedState = await SavedState.findOne({uuid: uuid}).select("+shareId")
         if (!savedState){
             throw notFound("Saved program not found")
         }
         if (!await canOpenSavedState(req.user, savedState)){
             throw forbidden("You do not have access to this program")
         }
-        // The owner is not needed in the page: leave it out.
-        const { user: _owner, ...editorState } = savedState.toObject()
+        const ownProgram = String(savedState.user) === String(req.user._id)
+        // The owner is not needed in the page: leave it out. The share link is for the owner alone.
+        const { user: _owner, shareId, ...editorState } = savedState.toObject()
         renderIdePage({
             startblock_xml: "", // No start code in editor, this is set using the savedState
             res: res, 
             savedProgramUUID: uuid,
-            ownProgram: String(savedState.user) === String(req.user._id),
-            editorState: editorState,
+            ownProgram: ownProgram,
+            editorState: ownProgram && shareId ? {...editorState, shareUrl: shareUrl(shareId)} : editorState,
             includeEmptyProgram: false,
             loggedIn: true,
+            userKey: res.locals.userKey,
+            lang: languageOrDefault(req.query.lang),
+        })
+    }
+
+    /**
+     * Switches the share link of an own program on or off (A15.5). On: {shareUrl}, the same one
+     * when it was on already. Off: the link stops working; switching on again gives a new one.
+     */
+    static async share(req: Request, res: Response){
+        const body: Body<typeof shareProgramBody> = req.body
+        const filter = {uuid: body.uuid, user: req.user._id}
+        if (!body.shared){
+            const prog = await SavedState.findOneAndUpdate(filter, {$unset: {shareId: 1}})
+            if (!prog){
+                throw notFound("Saved program not found")
+            }
+            return res.status(200).json({shareUrl: ""})
+        }
+        // Only a program without a code gets one: two requests at once end with the same link.
+        await SavedState.updateOne({...filter, shareId: {$exists: false}}, {shareId: randomBytes(18).toString("base64url")})
+        const prog = await SavedState.findOne(filter).select("+shareId")
+        if (!prog?.shareId){
+            throw notFound("Saved program not found")
+        }
+        return res.status(200).json({shareUrl: shareUrl(prog.shareId)})
+    }
+
+    /**
+     * Opens a share link (A15.5), with or without a login: the IDE with the program as it is now,
+     * as a project of the visitor's own (no uuid: nothing of it leads back to the original or its owner).
+     */
+    static async shared(req: Request, res: Response){
+        const shareId = String(req.params.shareId)
+        const savedState = SHARE_ID.test(shareId) ? await SavedState.findOne({shareId}).lean() : null
+        if (!savedState){
+            // A page, not the JSON of an API: who lands here clicked a link in a lesson.
+            const lang = languageOrDefault(req.query.lang)
+            return res.status(404).render("share_gone.ejs", {lang, base_url: settings.serverUrl, ...(SHARE_GONE[lang] ?? SHARE_GONE.en)})
+        }
+        // The link is a secret in the address: keep it out of caches and of other sites' logs.
+        res.set("Cache-Control", "no-store")
+        res.set("Referrer-Policy", "no-referrer")
+        renderIdePage({
+            startblock_xml: "",
+            res: res,
+            editorState: {
+                name: savedState.name,
+                blocklyXml: savedState.blocklyXml,
+                cppCode: savedState.cppCode.map((file) => ({filename: file.filename, cppCode: file.cppCode})),
+                socialRobotXml: savedState.socialRobotXml,
+                view: savedState.view,
+                scenario: savedState.scenario,
+                board: savedState.board,
+                scenarioSettings: savedState.scenarioSettings ?? {},
+                scenarioDocuments: savedState.scenarioDocuments ?? {},
+            },
+            includeEmptyProgram: false,
+            loggedIn: res.locals.loggedIn === true,
             userKey: res.locals.userKey,
             lang: languageOrDefault(req.query.lang),
         })

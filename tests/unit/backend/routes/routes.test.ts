@@ -426,6 +426,102 @@ describe('saved programs belong to their owner', () => {
 });
 
 
+describe('a share link to a program (A15.5)', () => {
+    let alice, bob, aliceCookie, bobCookie, uuid;
+    const share = (cookie: string[], shared: boolean, id = uuid) => request(app()).put('/savedstates/share').set('Cookie', cookie).send({ uuid: id, shared });
+    const path = (url: string) => new URL(url).pathname;
+    const state = (page: { text: string }) => JSON.parse(page.text.match(/editorState: (\{.*\})\s*$/m)![1]);
+    const expectError = (res, status: number) => {
+        expect(res.status).toBe(status);
+        expect(typeof res.body.message).toBe('string');
+    };
+
+    beforeEach(async () => {
+        alice = await createUser('alice', ['user', 'student']);
+        bob = await createUser('bob', ['user', 'student']);
+        aliceCookie = loginCookie(alice);
+        bobCookie = loginCookie(bob);
+        const documents = { breadboard: { version: 2, data: { parts: [{ id: 'r1', type: 'resistor', ohm: 220, at: [3, 4] }], wires: [] } } };
+        const save = await request(app()).post('/savedstates/save').set('Cookie', aliceCookie)
+            .send({ ...program('Alice program'), board: 'dwenguino', scenario: 'breadboard', scenarioDocuments: documents });
+        uuid = new URL(save.body.redirectUrl).searchParams.get('uuid');
+    });
+
+    it('is made by the owner only, and is the same link when asked twice', async () => {
+        expect((await request(app()).put('/savedstates/share').send({ uuid, shared: true })).status).toBe(401);
+        expectError(await share(bobCookie, true), 404);
+        expectError(await share(aliceCookie, true, 'nope'), 404);
+        expectError(await request(app()).put('/savedstates/share').set('Cookie', aliceCookie).send({ uuid }), 400);
+        const first = await share(aliceCookie, true);
+        expect(first.status).toBe(200);
+        expect(path(first.body.shareUrl)).toMatch(/^\/savedstates\/shared\/[A-Za-z0-9_-]{24}$/);
+        expect((await share(aliceCookie, true)).body.shareUrl).toBe(first.body.shareUrl);
+    });
+
+    it('opens for a visitor without a login as a project of their own, with board, scenario and circuit', async () => {
+        const { shareUrl } = (await share(aliceCookie, true)).body;
+        const page = await request(app()).get(path(shareUrl));
+        expect(page.status).toBe(200);
+        expect(page.headers['cache-control']).toBe('no-store');
+        expect(page.headers['referrer-policy']).toBe('no-referrer');
+        const opened = state(page);
+        expect(opened).toMatchObject({ name: 'Alice program', board: 'dwenguino', scenario: 'breadboard', scenarioDocuments: { breadboard: { version: 2 } } });
+        // Nothing leads back to the original or its owner.
+        expect(Object.keys(opened).sort()).toEqual(['blocklyXml', 'board', 'cppCode', 'name', 'scenario', 'scenarioDocuments', 'scenarioSettings', 'socialRobotXml', 'view']);
+        expect(page.text).toContain('savedProgramUUID: ""');
+        expect(page.text).not.toContain(uuid);
+        expect(page.text).not.toContain(String(alice._id));
+        // Another user gets the same, and saving it makes a program of their own.
+        const bobs = await request(app()).get(path(shareUrl)).set('Cookie', bobCookie);
+        expect(state(bobs).name).toBe('Alice program');
+        expect(bobs.text).not.toContain(uuid);
+    });
+
+    it('shows the program as it is now', async () => {
+        const { shareUrl } = (await share(aliceCookie, true)).body;
+        await request(app()).put('/savedstates/updateName').set('Cookie', aliceCookie).send({ uuid, name: 'Corrected' });
+        expect(state(await request(app()).get(path(shareUrl))).name).toBe('Corrected');
+        // A save keeps the link.
+        await request(app()).post('/savedstates/save').set('Cookie', aliceCookie).send({ ...program('x'), uuid });
+        expect((await request(app()).get(path(shareUrl))).status).toBe(200);
+    });
+
+    it('stops when the owner stops it or deletes the program; a new link is another one', async () => {
+        const { shareUrl } = (await share(aliceCookie, true)).body;
+        expectError(await share(bobCookie, false), 404);
+        expect((await request(app()).get(path(shareUrl))).status).toBe(200);
+        expect((await share(aliceCookie, false)).body).toEqual({ shareUrl: '' });
+        expect((await request(app()).get(path(shareUrl))).status).toBe(404);
+        const again = (await share(aliceCookie, true)).body.shareUrl;
+        expect(again).not.toBe(shareUrl);
+        await request(app()).delete(`/savedstates/delete/${uuid}`).set('Cookie', aliceCookie);
+        expect((await request(app()).get(path(again))).status).toBe(404);
+    });
+
+    it('answers 404 to a code that is none, also one that is a query', async () => {
+        await share(aliceCookie, true);
+        for (const code of ['x', 'a'.repeat(24), 'undefined', '%7B%22%24ne%22%3A%22%22%7D']) {
+            expect((await request(app()).get(`/savedstates/shared/${code}`)).status).toBe(404);
+        }
+        // A page for who clicked the link, in the language asked for.
+        const gone = await request(app()).get(`/savedstates/shared/${'a'.repeat(24)}`).query({ lang: 'en' });
+        expect(gone.headers['content-type']).toContain('text/html');
+        expect(gone.text).toContain('This link no longer works');
+        expect((await request(app()).get(`/savedstates/shared/${'a'.repeat(24)}`)).text).toContain('Deze link werkt niet meer');
+    });
+
+    it('gives the link to the owner alone: in the page of the program, not in lists or to who else may open it', async () => {
+        const { shareUrl } = (await share(aliceCookie, true)).body;
+        const code = path(shareUrl).split('/').pop();
+        const own = await request(app()).get('/savedstates/open').query({ uuid }).set('Cookie', aliceCookie);
+        expect(state(own).shareUrl).toBe(shareUrl);
+        expect(state(own).shareId).toBeUndefined();
+        const list = await request(app()).get('/savedstates/all').set('Cookie', aliceCookie);
+        expect(JSON.stringify(list.body)).not.toContain(code);
+        expect((await ctx.SavedState.findOne({ uuid })).shareId).toBeUndefined(); // not read unless asked for
+    });
+});
+
 describe('routes switched off in production', () => {
     // CLASSROOM_FEATURES defaults to off outside development (config/settings.ts).
     it.each(['/classgroup/all', '/assignment/all/x', '/portfolio/mine'])('%s does not exist', async (path) => {

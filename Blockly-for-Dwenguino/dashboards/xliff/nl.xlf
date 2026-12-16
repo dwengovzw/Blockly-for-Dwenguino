@@ -4154,6 +4154,66 @@ Je probeert buiten het papier te tekenen</source>
   <source>Leave presentation mode</source>
   <target>Presentatiemodus verlaten</target>
 </trans-unit>
+<trans-unit id="sf0929782c249da7a">
+  <source>Share…</source>
+  <target>Delen…</target>
+</trans-unit>
+<trans-unit id="sfda7db01942cfd85">
+  <source>The link is made.</source>
+  <target>De link is gemaakt.</target>
+</trans-unit>
+<trans-unit id="s33144cd40f15c082">
+  <source>The link is copied.</source>
+  <target>De link is gekopieerd.</target>
+</trans-unit>
+<trans-unit id="s3b0ae2a32c88d9d5">
+  <source>Sharing is stopped: the link no longer works.</source>
+  <target>Delen is gestopt: de link werkt niet meer.</target>
+</trans-unit>
+<trans-unit id="s1a15734167c44f6e">
+  <source>That did not work. Check your connection and try again.</source>
+  <target>Dat lukte niet. Controleer je verbinding en probeer opnieuw.</target>
+</trans-unit>
+<trans-unit id="sed356cfd790a243a">
+  <source>Copying did not work: the link is selected, copy it with Ctrl+C.</source>
+  <target>Kopiëren lukte niet: de link is geselecteerd, kopieer hem met Ctrl+C.</target>
+</trans-unit>
+<trans-unit id="sdfc8fcacc6058fe6">
+  <source>Anyone who has this link can open the project, without logging in. They work in a copy of their own: your project does not change.</source>
+  <target>Iedereen met deze link kan het project openen, zonder in te loggen. Ze werken in een eigen kopie: jouw project verandert niet.</target>
+</trans-unit>
+<trans-unit id="s38eb2c68fdad0ad8">
+  <source>Share link</source>
+  <target>Deellink</target>
+</trans-unit>
+<trans-unit id="s19172ed3838854fc">
+  <source>Copy link</source>
+  <target>Link kopiëren</target>
+</trans-unit>
+<trans-unit id="s679db79e43d00a56">
+  <source>The link shows the project as it is at that moment, also after you change it.</source>
+  <target>De link toont het project zoals het op dat moment is, ook nadat je het hebt aangepast.</target>
+</trans-unit>
+<trans-unit id="sba31db18366c5881">
+  <source>Stop sharing</source>
+  <target>Stoppen met delen</target>
+</trans-unit>
+<trans-unit id="s979c7e7844fef5bc">
+  <source>The link then no longer works. Copies that were made stay.</source>
+  <target>De link werkt dan niet meer. Kopieën die al gemaakt zijn, blijven bestaan.</target>
+</trans-unit>
+<trans-unit id="sd49c08d90daca031">
+  <source>Make a link to this project, for your slides or your learning platform. Anyone who has the link can open the project, without logging in. They work in a copy of their own: your project does not change.</source>
+  <target>Maak een link naar dit project, voor je presentatie of je leerplatform. Iedereen met de link kan het project openen, zonder in te loggen. Ze werken in een eigen kopie: jouw project verandert niet.</target>
+</trans-unit>
+<trans-unit id="s3118820366690aac">
+  <source>Make a link</source>
+  <target>Link maken</target>
+</trans-unit>
+<trans-unit id="sde10202b78e90bf9">
+  <source>Share this project</source>
+  <target>Dit project delen</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -447,6 +447,7 @@ let DwenguinoBlockly = {
       "download": () => DwenguinoBlockly.downloadProject(),
       "export": () => DwenguinoBlockly.downloadFileHandler(),
       "picture": () => DwenguinoBlockly.savePicture(),
+      "share": () => DwenguinoBlockly.shareProject(),
       "presentation": () => DwenguinoBlockly.presentation.toggle(),
       "open-file": () => $("#db_menu_item_upload").trigger("click"),
     };
@@ -503,6 +504,37 @@ let DwenguinoBlockly = {
     });
     leave.addEventListener("click", () => DwenguinoBlockly.presentation.set(false));
     DwenguinoBlockly.presentation.restore();
+  },
+  /**
+   * "Share…" (A15.5): the share link of a project in the user's account. The link shows the
+   * project as the account has it, so what is not saved yet is saved first.
+   */
+  shareProject: async function () {
+    const saver = DwenguinoBlockly.saver;
+    if (saver.target !== "account") {
+      return;
+    }
+    await saver.autosave();
+    // The link opens in the language of who shares it: their pupils read the same one.
+    const inLanguage = (url) => url ? `${url}?lang=${encodeURIComponent(DwengoUI.getLanguage())}` : "";
+    if (DwenguinoBlockly.shareUrl === undefined) {
+      DwenguinoBlockly.shareUrl = (globalSettings.editorState && globalSettings.editorState.shareUrl) || "";
+    }
+    DwengoUI.shareProject({
+      url: inLanguage(DwenguinoBlockly.shareUrl),
+      change: async (shared) => {
+        const response = await fetch(`${globalSettings.hostname}/savedstates/share`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ uuid: globalSettings.savedProgramUUID, shared }),
+        });
+        if (!response.ok) {
+          throw new Error(`share: ${response.status}`);
+        }
+        DwenguinoBlockly.shareUrl = (await response.json()).shareUrl || "";
+        return inLanguage(DwenguinoBlockly.shareUrl);
+      },
+    });
   },
   /** "Save as picture" (A15.1): the blocks, what the simulator shows, or both. */
   savePicture: function () {

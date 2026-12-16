@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 to A15.4 ✅ done; A15.5 to A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.5 ✅ done; A15.6 to A15.16 open, in the proposed order | ✓ | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -598,7 +598,7 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.2 | ✅ **Parts list** of a breadboard circuit. Done, see below. | S |
 | A15.3 | ✅ **Printable handout** of a project. Done, see below. | S |
 | A15.4 | ✅ **Presentation mode:** everything larger for the projector. Done, see below. | S |
-| A15.5 | **Share link** to a project: read-only; opening it gives a copy of one's own, with board, scenario and circuit. Backend; asks who may open a link and how long it lives. | M |
+| A15.5 | ✅ **Share link** to a project. Done, see below. | M |
 | A15.6 | **Starter project:** a share link meant as a template, optionally with fixed parts (the circuit locked, or the blocks). After A15.5. | M |
 | A15.7 | **Lesson toolbox:** the teacher chooses which block categories and breadboard parts a project offers. It only takes away, so the pupil's screen gets simpler. Fits with A14. | M |
 | A15.8 | **Embed code** for a teacher's own site or learning platform. Small in code, but it widens the frame rule of the security settings: a decision of its own first. | S |
@@ -691,6 +691,26 @@ text.
 no room. The breadboard's tray keeps its size; the circuit is as large as its pane. Drawings of the scenarios
 are as large as their pane, as before. Checked in Chrome at 1920, 1400, 1280, 1024, 768 and 390 px wide; not
 on a real projector.
+
+### Done: A15.5, the share link (16 December)
+
+**Decided.** A link is made **only with an account**, from a project saved in it. **Anyone with the link**
+opens it, without a login. The link shows **the project as it is now**. It lives **until the owner stops it**
+(or deletes the project or the account).
+
+**What it gave.** "Share…" in the project menu of an own project in an account; a draft and a visitor do not
+have it. Its dialog makes the link, copies it and stops it. The link is
+`/savedstates/shared/<code>` with the language of who shares it; the code is 18 random bytes, kept with the
+project (`shareId`, not read unless asked for) and given to the owner alone. Who opens the link gets the IDE
+with the blocks or code, board, scenario, its settings and what was built in it, as a project of their own: a
+draft in the browser, which a logged-in user saves in their account. The page holds nothing that leads back
+to the original or its owner. Stopping makes the link a 404 page with a text; sharing again gives a new link.
+Opening is limited per network (`RATE_LIMIT_SHARE_PER_MINUTE`, 300), is not cached and sends no referrer.
+
+**Left open.** The owner sees that a project is shared only in its own dialog: the list of projects has no
+mark. Nobody counts how often a link is opened. The page of a dead link is in English and Dutch. A pupil who
+opens the link again after the teacher changed the project starts from the new version; the earlier work stays
+in the list of projects in the browser.
 
 ## What we are deliberately **not** doing
 

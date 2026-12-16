@@ -73,6 +73,8 @@ export const SAVEDPROGRAM_TYPES = {
      * Missing in programs of before A12.4 and in programs without one.
      */
     scenarioDocuments?: ScenarioDocuments;
+    /** The code of the share link (A15.5), while the project is shared. Only its owner gets it. */
+    shareId?: string;
     /**
      * Names the last save (A11.4): every save gives the program a new one. The IDE sends the one
      * its content is based on, so the server can tell a save that would undo someone else's.

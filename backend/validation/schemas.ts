@@ -62,6 +62,11 @@ export const renameProgramBody = z.object({
     name: z.string().max(200),
 });
 
+export const shareProgramBody = z.object({
+    uuid,
+    shared: z.boolean(),
+});
+
 /* ---------- users ---------- */
 
 export const profileBody = z.object({

@@ -36,4 +36,12 @@ const loggingRateLimit = rateLimit({
     legacyHeaders: false,
 });
 
-export { compileRateLimit, loggingRateLimit };
+/** Opening a share link needs no login: a class opens one at the same moment, a flood is something else. */
+const shareRateLimit = rateLimit({
+    windowMs: 60 * 1000,
+    limit: settings.rateLimitSharePerMinute,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+});
+
+export { compileRateLimit, loggingRateLimit, shareRateLimit };
