@@ -506,8 +506,22 @@ test("\"Save as picture\" shows the blocks and the breadboard on one sheet (A15.
     assert.deepEqual([listed[1], listed[3], listed[5]], ["1 \u00d7", "1 \u00d7", "3 \u00d7"]);
     assert.match(listed[2], /^Dwenguino /);
     assert.match(listed[4], /^LED, /);
+    // Print (A15.3): the page with the picture, the list as text and the code. The print window itself is not opened.
+    await page.evaluate(() => { window.print = () => { window.printed = (window.printed || 0) + 1; }; });
+    await page.click(`${PANEL} >>> #print_code`);
+    await page.click(`${PANEL} >>> #picture_print`);
+    await page.waitForFunction(() => window.printed === 1, { timeout: 15000 });
+    const printedPage = await page.$eval("body > .dwengo-print-sheet", (sheet) => ({
+        shown: getComputedStyle(sheet).display, title: sheet.querySelector("h1").textContent.length > 0, picture: sheet.querySelectorAll("img.picture").length,
+        list: sheet.querySelectorAll(".list tr").length, code: sheet.querySelector("pre").textContent,
+    }));
+    assert.equal(printedPage.shown, "none"); // only in print
+    assert.deepEqual([printedPage.title, printedPage.picture, printedPage.list], [true, 1, 3]);
+    assert.match(printedPage.code, /digitalWrite\(D13, HIGH\)/);
+    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+    assert.equal(await page.$("body > .dwengo-print-sheet"), null);
     await page.$eval("vaadin-dialog#picture-dialog", (dialog) => { dialog.opened = false; });
     await page.waitForFunction(() => !document.querySelector("vaadin-dialog#picture-dialog"));
-    await page.evaluate(() => { localStorage.removeItem("dwengo.picture.content"); localStorage.removeItem("dwengo.picture.partsList"); });
+    await page.evaluate(() => { localStorage.removeItem("dwengo.picture.content"); localStorage.removeItem("dwengo.picture.partsList"); localStorage.removeItem("dwengo.picture.printCode"); });
     assert.deepEqual(problems, []);
 });

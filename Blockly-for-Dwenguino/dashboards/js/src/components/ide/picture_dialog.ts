@@ -9,6 +9,7 @@ import { LitElement, css, html, nothing, type PropertyValues, type TemplateResul
 import { customElement, property, state } from "lit/decorators.js";
 import { localized, msg, str } from "@lit/localize";
 import { showDialog } from "../util/dialog";
+import { printHandout } from "./handout";
 
 export type PictureContent = "blocks" | "scene" | "both";
 
@@ -17,6 +18,16 @@ export interface PictureSheet {
     svg: string;
     width: number;
     height: number;
+}
+
+export interface PrintDetails {
+    title: string;
+    /** The board, the scenario: what stands under the title. */
+    facts: string[];
+    /** The code, a file each: of a blocks project the code the blocks make. */
+    code: { name: string; text: string; generated?: boolean }[];
+    /** The parts list of what the simulator shows; null when it has none. */
+    list: { title: string; lines: { count: number; name: string }[] } | null;
 }
 
 export interface SavePictureOptions {
@@ -29,6 +40,8 @@ export interface SavePictureOptions {
     /** The picture with this content, as things are now; null when there is nothing to show. */
     make(what: PictureContent, withPartsList: boolean): Promise<PictureSheet | null>;
     toPng(sheet: PictureSheet): Promise<Blob>;
+    /** For the printed page (A15.3), as things are now: the project's name, board and scenario, its code and its parts list. */
+    details(): PrintDetails;
     fileName(extension: "png" | "svg"): string;
 }
 
@@ -36,6 +49,17 @@ export interface SavePictureOptions {
 const CHOICE_KEY = "dwengo.picture.content";
 /** Where the tick of "With the parts list" is kept: "yes" when it was set last. */
 const LIST_KEY = "dwengo.picture.partsList";
+/** The same for the two choices of the printed page. */
+const CODE_KEY = "dwengo.picture.printCode";
+const NOTES_KEY = "dwengo.picture.printNotes";
+
+function store(key: string, value: string): void {
+    try {
+        localStorage.setItem(key, value);
+    } catch {
+        // Without storage the choice is for this time only.
+    }
+}
 
 function storedChoice(key = CHOICE_KEY): string | null {
     try {
@@ -64,6 +88,8 @@ export class PicturePanel extends LitElement {
     @state() private sheet: PictureSheet | "making" | "failed" | null = "making";
     @state() private status = "";
     @state() private withList = false;
+    @state() private withCode = false;
+    @state() private withNotes = false;
 
     /** The PNG of the sheet that is shown, made once. */
     private png: Promise<Blob> | null = null;
@@ -81,6 +107,9 @@ export class PicturePanel extends LitElement {
             const stored = storedChoice() as PictureContent | null;
             this.content = stored && choices.includes(stored) ? stored : choices.includes("both") ? "both" : choices[0] ?? "blocks";
             this.withList = storedChoice(LIST_KEY) === "yes";
+            // A project of code has little else to print: its code is on the page unless the user took it off.
+            this.withCode = this.options.blocks ? storedChoice(CODE_KEY) === "yes" : storedChoice(CODE_KEY) !== "no";
+            this.withNotes = storedChoice(NOTES_KEY) === "yes";
             void this.make();
         }
     }
@@ -171,6 +200,35 @@ export class PicturePanel extends LitElement {
         }
     }
 
+    /** Prints the page: the picture that is shown, and what is ticked. */
+    private async print(): Promise<void> {
+        const options = this.options;
+        if (!options) {
+            return;
+        }
+        try {
+            const listed = this.listOffered() && this.withList;
+            let picture = this.sheet && this.sheet !== "making" && this.sheet !== "failed" ? this.sheet : null;
+            if (picture && listed) {
+                // The list is printed as text, so the picture is taken without it.
+                picture = await options.make(this.content, false);
+            }
+            const details = options.details();
+            this.status = "";
+            await printHandout({
+                title: details.title,
+                facts: details.facts,
+                picture,
+                list: listed ? details.list : null,
+                code: this.withCode ? details.code : [],
+                notes: this.withNotes,
+            });
+        } catch (error) {
+            console.error(error);
+            this.status = msg("The page could not be printed.");
+        }
+    }
+
     private label(content: PictureContent): string {
         return content === "blocks" ? msg("Blocks") : content === "scene" ? (this.options?.scene ?? "") : msg("Both");
     }
@@ -185,7 +243,7 @@ export class PicturePanel extends LitElement {
         }
         if (sheet === null) {
             const text = this.choices().length === 0
-                ? msg("There is nothing to make a picture of. Open the simulator, or go to the blocks.")
+                ? msg("There is nothing to make a picture of. Open the simulator for a picture of it. The code can be printed.")
                 : this.content === "blocks"
                     ? msg("There are no blocks yet.")
                     : msg("There is nothing to show yet.");
@@ -198,6 +256,8 @@ export class PicturePanel extends LitElement {
     render() {
         const choices = this.choices();
         const ready = this.sheet !== null && this.sheet !== "making" && this.sheet !== "failed";
+        // A page without a picture can still be printed, when it has the code.
+        const canPrint = this.sheet !== "making" && (ready || this.withCode);
         const canCopy = typeof ClipboardItem !== "undefined" && !!navigator.clipboard?.write;
         return html`
             ${choices.length > 1
@@ -216,7 +276,13 @@ export class PicturePanel extends LitElement {
                 <vaadin-button id="picture_png" theme="primary" ?disabled=${!ready} @click=${() => this.save("png")}>${msg("Download PNG")}</vaadin-button>
                 <vaadin-button id="picture_svg" ?disabled=${!ready} title=${msg("A drawing that stays sharp at every size")} @click=${() => this.save("svg")}>${msg("Download SVG")}</vaadin-button>
                 ${canCopy ? html`<vaadin-button id="picture_copy" ?disabled=${!ready} @click=${() => this.copy()}>${msg("Copy")}</vaadin-button>` : nothing}
+                <vaadin-button id="picture_print" ?disabled=${!canPrint} @click=${() => this.print()}>${msg("Print")}</vaadin-button>
             </div>
+            <fieldset class="printed">
+                <legend>${msg("On the printed page")}</legend>
+                <label><input type="checkbox" id="print_code" .checked=${this.withCode} @change=${(event: Event) => { this.withCode = (event.target as HTMLInputElement).checked; store(CODE_KEY, this.withCode ? "yes" : "no"); }} /><span>${msg("With the code")}</span></label>
+                <label><input type="checkbox" id="print_notes" .checked=${this.withNotes} @change=${(event: Event) => { this.withNotes = (event.target as HTMLInputElement).checked; store(NOTES_KEY, this.withNotes ? "yes" : "no"); }} /><span>${msg("With room for notes")}</span></label>
+            </fieldset>
             <div id="picture_status" class="status" role="status">${this.status}</div>
         `;
     }
@@ -253,6 +319,9 @@ export class PicturePanel extends LitElement {
             height: 18px;
             margin: 0;
             accent-color: var(--dwengo-primary, #4e7d24);
+        }
+        .printed {
+            margin: 10px 0 0;
         }
         .extra {
             margin: -4px 0 10px;
@@ -301,7 +370,7 @@ export function savePicture(options: SavePictureOptions): void {
     panel.options = options;
     showDialog({
         id: "picture-dialog",
-        title: msg("Save as picture"),
+        title: msg("Save as picture or print"),
         body: panel,
         width: "40rem",
         buttons: [{ label: msg("Close"), value: "close", theme: "tertiary" }],

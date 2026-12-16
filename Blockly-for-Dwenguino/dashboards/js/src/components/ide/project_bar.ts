@@ -114,7 +114,7 @@ export class ProjectBar extends LitElement {
             this.view === "text"
                 ? { action: "export" as const, icon: "code", label: msg("Export this code file") }
                 : { action: "export" as const, icon: "extension", label: msg("Export the blocks (blocks.xml)") },
-            { action: "picture" as const, icon: "image", label: msg("Save as picture…") },
+            { action: "picture" as const, icon: "image", label: msg("Save as picture or print…") },
         ].filter((entry) => entry !== undefined);
     }
 

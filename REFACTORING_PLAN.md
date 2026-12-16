@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 and A15.2 ✅ done; A15.3 to A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.3 ✅ done; A15.4 to A15.16 open, in the proposed order | ✓ | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -596,7 +596,7 @@ what needs no backend and no account, then sharing, then the classroom features 
 |------|------|------|
 | A15.1 | ✅ **Save as picture.** Done, see below. | S |
 | A15.2 | ✅ **Parts list** of a breadboard circuit. Done, see below. | S |
-| A15.3 | **Printable handout** of a project: picture, parts list, code. After A15.1 and A15.2. | S |
+| A15.3 | ✅ **Printable handout** of a project. Done, see below. | S |
 | A15.4 | **Presentation mode:** large blocks and code for the projector. One switch, off by default. | S |
 | A15.5 | **Share link** to a project: read-only; opening it gives a copy of one's own, with board, scenario and circuit. Backend; asks who may open a link and how long it lives. | M |
 | A15.6 | **Starter project:** a share link meant as a template, optionally with fixed parts (the circuit locked, or the blocks). After A15.5. | M |
@@ -652,7 +652,24 @@ it works (a potentiometer's turn, the light on a sensor) does not. The counting 
 `scenario/breadboard/parts_list.ts`, tested; a scenario offers a list with `getPartsList()` of the contract, so
 the robot builder of A12.10 can give one too.
 
-**Left open.** The list is in the picture only; as text it comes with the handout (A15.3).
+**Left open.** Nothing: as text the list is on the printed page (A15.3).
+
+### Done: A15.3, the printed page (16 December)
+
+**Decided.** **A Print button in the picture dialog**, no entry of its own; the menu entry is now "Save as
+picture or print…". Always on the page: the project's name, a line for **name and class**, and **the board,
+the scenario and the date**. By choice, each a tick box that is off at first: **the code** and **room for
+notes**.
+
+**What it gave.** Print opens the browser's own print window (which also saves a PDF) with one page layout:
+the picture that the dialog shows, the parts list as text when its box is ticked, the code, seven lines for
+notes. For a blocks project the code is what the blocks make, without its rows of empty lines; for a code
+project it is the files as written, and "With the code" is then ticked from the start. A code project with the
+simulator closed prints its code alone. The page is `dashboards/js/src/components/ide/handout.ts`: an element
+that only shows in print, where the rest of the page is hidden.
+
+**Left open.** Printing was checked as a PDF from Chrome; not on paper, and not in Firefox or Safari. With the
+simulator closed the scenario is not named on the page.
 
 ## What we are deliberately **not** doing
 

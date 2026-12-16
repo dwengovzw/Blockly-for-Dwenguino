@@ -8,7 +8,7 @@ import type { Scenario } from "../../scenario/scenario.ts";
 import { blocksPicture, type BlocksSelection, type BlocksWorkspace } from "./blocks_picture.ts";
 import { panePicture } from "./pane_picture.ts";
 import { toPng } from "./raster.ts";
-import { listPicture, pictureFileName, sheet, type Picture, type Sheet } from "./sheet.ts";
+import { listPicture, pictureFileName, sheet, type CountedList, type Picture, type Sheet } from "./sheet.ts";
 
 declare const DwengoUI: {
     savePicture(options: {
@@ -17,6 +17,7 @@ declare const DwengoUI: {
         partsList: boolean;
         make(what: "blocks" | "scene" | "both", withPartsList: boolean): Promise<Sheet | null>;
         toPng(sheet: Sheet): Promise<Blob>;
+        details(): { title: string; facts: string[]; code: { name: string; text: string; generated?: boolean }[]; list: CountedList | null };
         fileName(extension: "png" | "svg"): string;
     }): unknown;
 };
@@ -33,6 +34,10 @@ export interface PictureSources {
     /** Draws the scenario anew, right before a picture of its pane is taken. */
     redraw?: () => void;
     projectName: string;
+    /** The board's name for the user. */
+    boardLabel: string;
+    /** The project's code, a file each: of a blocks project the code its blocks make. */
+    code(): { name: string; text: string; generated?: boolean }[];
 }
 
 /** What the simulator shows: the scenario's own drawing, or else its pane as the browser shows it. */
@@ -61,6 +66,12 @@ export function savePicture(sources: PictureSources): void {
             return pictures.length > 0 ? sheet(pictures) : null;
         },
         toPng,
+        details: () => ({
+            title: sources.projectName,
+            facts: [sources.boardLabel, ...(sources.scenarioLabel ? [sources.scenarioLabel] : [])],
+            code: sources.code(),
+            list: scene ? sources.scenario?.getPartsList?.() ?? null : null,
+        }),
         fileName: (extension) => pictureFileName(sources.projectName, extension),
     });
 }
