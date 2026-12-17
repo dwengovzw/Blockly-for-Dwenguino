@@ -3834,9 +3834,6 @@ Vous essayez de dessiner en dehors du papier</target>
 <trans-unit id="s25295473b4e802f8">
   <source>Your teacher has the project as it was then. What you changed since is not handed in: hand in again to replace it.</source>
 </trans-unit>
-<trans-unit id="s02372118f68a7040">
-  <source>Handing in gives your teacher a copy of the project as it is now. You can go on working and hand in again.</source>
-</trans-unit>
 <trans-unit id="sd1ff13889b52dc27">
   <source>Hand in again</source>
 </trans-unit>
@@ -4145,6 +4142,99 @@ Vous essayez de dessiner en dehors du papier</target>
 </trans-unit>
 <trans-unit id="sabc3f359cb66d8c8">
   <source>Download all…</source>
+</trans-unit>
+<trans-unit id="s15f1877ad0ee8af1">
+  <source>Handing in gives your teacher a copy of the project as it is now, with its earlier versions (see “Versions…” in the project menu). You can go on working and hand in again.</source>
+</trans-unit>
+<trans-unit id="se949f39267e7c90b">
+  <source>Earlier version</source>
+</trans-unit>
+<trans-unit id="se518ddc9668167b5">
+  <source>This is an earlier version of your project. Your changes here are not saved. Choose “Go back to this version” in the project menu to work on from it.</source>
+</trans-unit>
+<trans-unit id="s98594f31d446ea50">
+  <source>This is an earlier version of the pupil's work. Your changes are not saved and the pupil does not see them.</source>
+</trans-unit>
+<trans-unit id="s3646dede5076e4be">
+  <source>Versions…</source>
+</trans-unit>
+<trans-unit id="s94f7567bbe522339">
+  <source>Go back to this version…</source>
+</trans-unit>
+<trans-unit id="sd247fed98cb2433a">
+  <source>As it was on <x id="0" equiv-text="${moment(this.version.savedAt)}"/></source>
+</trans-unit>
+<trans-unit id="sbf5ffd8a2b4178a0">
+  <source>1 line of code</source>
+</trans-unit>
+<trans-unit id="s9ff955dac938b178">
+  <source><x id="0" equiv-text="${size.codeLines}"/> lines of code</source>
+</trans-unit>
+<trans-unit id="sb872c1e6a287e40d">
+  <source>1 block</source>
+</trans-unit>
+<trans-unit id="s8bf6c6c598238b4d">
+  <source><x id="0" equiv-text="${size.blocks}"/> blocks</source>
+</trans-unit>
+<trans-unit id="sc88b562e219f6653">
+  <source>1 part or wire on the breadboard</source>
+</trans-unit>
+<trans-unit id="s6a2042e30da11e38">
+  <source><x id="0" equiv-text="${onBoard}"/> parts and wires on the breadboard</source>
+</trans-unit>
+<trans-unit id="s59401535e5edc43d">
+  <source>The versions could not be read. Check your connection and try again.</source>
+</trans-unit>
+<trans-unit id="s6ebc9bd6feae62a3">
+  <source>Loading…</source>
+</trans-unit>
+<trans-unit id="s37156fdd8b635f78">
+  <source>While you work, a version of this project is kept at most every 10 minutes, 50 in all, and one each time you hand in. Only you see them; of work you hand in, your teacher sees the versions up to that moment. They are deleted with the project.</source>
+</trans-unit>
+<trans-unit id="s30eb6d38e25c8e26">
+  <source>The versions of this project up to the moment it was handed in: one at most every 10 minutes of work. What the pupil did since is not shown.</source>
+</trans-unit>
+<trans-unit id="s69475b2a4f1df3a0">
+  <source>There are no earlier versions yet. The first one is kept at your next save.</source>
+</trans-unit>
+<trans-unit id="s1bfbbd2134f020a5">
+  <source>There are no earlier versions of this work.</source>
+</trans-unit>
+<trans-unit id="s44fa1773e1e78784">
+  <source>Saved</source>
+</trans-unit>
+<trans-unit id="s78789724e789221c">
+  <source>Size</source>
+</trans-unit>
+<trans-unit id="s3763f519c347a9f7">
+  <source>Now</source>
+</trans-unit>
+<trans-unit id="sdf9dc4459f80e5c0">
+  <source>handed in</source>
+</trans-unit>
+<trans-unit id="s9e8a2673815b230f">
+  <source>the version of <x id="0" equiv-text="${moment(version.savedAt)}"/></source>
+</trans-unit>
+<trans-unit id="sb82f61143f4a765b">
+  <source>A version opens in a new tab, where you can look at it and go back to it.</source>
+</trans-unit>
+<trans-unit id="sae57dfd4c6f0c27c">
+  <source>A version opens in a new tab. Nothing you do there changes the pupil's work.</source>
+</trans-unit>
+<trans-unit id="se19e2ed58cd65d6c">
+  <source>Versions</source>
+</trans-unit>
+<trans-unit id="restoreVersionTitle">
+  <source>Go back to this version</source>
+</trans-unit>
+<trans-unit id="restoreVersionText">
+  <source>Your project gets the content of this version. The project as it is now is kept as a version, so you can go back to that too.</source>
+</trans-unit>
+<trans-unit id="restoreVersionConfirm">
+  <source>Go back to it</source>
+</trans-unit>
+<trans-unit id="restoreVersionFailed">
+  <source>Going back did not work. Check your connection and try again.</source>
 </trans-unit>
 </body>
 </file>

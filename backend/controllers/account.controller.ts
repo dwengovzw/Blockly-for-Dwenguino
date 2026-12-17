@@ -21,6 +21,7 @@ import { ClassGroup } from "../models/class_group.model.js";
 import { AssignmentGroup } from "../models/assignment_group.model.js";
 import { StudentTeam } from "../models/student_team.model.js";
 import { HandIn } from "../models/hand_in.model.js";
+import { ProjectVersion } from "../models/project_version.model.js";
 import { logger } from "../utils/logger.js";
 
 type Id = Types.ObjectId;
@@ -70,6 +71,7 @@ class AccountController {
                 { name: 1, uuid: 1, ownedBy: 1, students: 1, awaitingStudents: 1 }).lean();
             const studentTeams = await StudentTeam.find({ students: user._id }, { uuid: 1, portfolio: 1 }).lean();
             const handIns = await HandIn.find({ student: user._id }, { student: 0, _id: 0, project: 0, assignment: 0 }).lean();
+            const programVersions = await ProjectVersion.find({ user: user._id }, { user: 0, _id: 0 }).lean();
 
             const profile = {
                 uuid: user.uuid,
@@ -103,6 +105,7 @@ class AccountController {
                 classGroups: memberships,
                 studentTeams,
                 handIns,
+                programVersions,
             };
             // Everything but the logs, then the logs one by one.
             const headJson = JSON.stringify(head, jsonReplacer, 1);
@@ -146,6 +149,7 @@ class AccountController {
 
     static async deleteUserData(id: Id, ownPortfolios: Id[]) {
         await SavedState.deleteMany({ user: id });
+        await ProjectVersion.deleteMany({ user: id }); // the earlier versions of those programs (A15.15)
         await HandIn.deleteMany({ student: id }); // what the user handed in for assignments (A15.10)
         await LogItem.deleteMany({ userId: id });
         await deletePortfolios(ownPortfolios);

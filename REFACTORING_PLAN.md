@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 to A15.7 and A15.9 to A15.14 ✅ done; A15.8 on hold; A15.15 and A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.7 and A15.9 to A15.15 ✅ done; A15.8 on hold; A15.16 open, in the proposed order | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
@@ -609,7 +609,7 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.12 | ✅ **Feedback:** the teacher's note on handed-in work, shown to the pupil, with marks for what is new. Done, see below. | M |
 | A15.13 | ✅ **Circuit report:** what the solver knows (a short, a broken LED, a part without supply) per pupil in the overview. Done, see below. | S |
 | A15.14 | ✅ **Download all handed-in work** of an assignment at once: project files and pictures. Done, see below. | M |
-| A15.15 | **Version history** of a project, to see the process and not only the result. Starts with a privacy question (what is kept, how long, who sees it). | M |
+| A15.15 | ✅ **Version history** of a project, to see the process and not only the result. Done, see below. | M |
 | A15.16 | **Automatic checks:** the teacher states expected behaviour ("D13 blinks once a second") and the . 
 ### Done: A15.10, a real assignment (16 December)
 
@@ -846,6 +846,36 @@ gives; the teacher can leave the pictures out. The zip also holds **the class li
 after the other, well under a second each on a fast computer, but a large class on a slow one waits. Work
 that is not handed in is not in the file. The picture mode of the editor has a browser check by hand, not
 one in the smoke test (which runs without a login). Texts in Dutch and English only.
+
+### Done: A15.15, version history (17 December)
+
+**Decided.** Versions are kept of **every project in an account**, not only of assignments. **The owner**
+sees them and can go back to one; **the teacher sees the versions of handed-in work, up to the hand-in**.
+A version **at most every 10 minutes** of work and one at each hand-in, **50 per project**, kept as long as
+the project. Shown as **a timeline; a version opens read-only** in a new tab.
+
+**What it gave.**
+- "Versions…" in the project menu of a project in the account, and of handed-in work a teacher has open:
+  the versions with their moment and size (blocks or lines of code, what is on the breadboard), what was
+  handed in marked. The dialog says what is kept, how long and who sees it.
+- A version opens like handed-in work: not saved, "Earlier version" and its moment in the header. The
+  owner has "Go back to this version…" there: the project gets that content, and what it was is kept as
+  a version first, so going back can be undone. A window that still had the project open is asked before
+  it saves (the conflict of A11.4).
+- *Server.* `ProjectVersion` (a copy of the content, its size, handed in or not), kept by
+  `utils/project_versions.ts` at a save of an existing project. Content equal to the last version is not
+  kept twice. Above 50, the version closest in time to its neighbours goes; the first, the last and what
+  was handed in stay. Versions are deleted with the project and with the account, and are in the export.
+- The teacher reaches versions only through handed-in work of an own class, and only those up to the
+  hand-in: what the pupil does afterwards stays with the pupil, as in A15.11.
+
+**Left open.**
+- The privacy notice users accept (`components/util/accept_terms.ts`, and the document on dwengo.org)
+  speaks of "the programs users save"; it does not name earlier versions or handed-in copies. Whether it
+  needs a sentence is for Dwengo to decide.
+- Storage: up to 50 copies of every project in an account. No limit in time other than the project's life.
+- A pupil who deletes the project takes its versions along; the handed-in copy stays with the teacher.
+- No comparison of two versions side by side, and no picture per version. Texts in Dutch and English only.
 
 ## What we are deliberately **not** doing
 

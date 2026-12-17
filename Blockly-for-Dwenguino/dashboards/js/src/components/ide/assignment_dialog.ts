@@ -78,7 +78,7 @@ export class AssignmentPanel extends LitElement {
             <p class="explain">
                 ${handed
                     ? msg("Your teacher has the project as it was then. What you changed since is not handed in: hand in again to replace it.")
-                    : msg("Handing in gives your teacher a copy of the project as it is now. You can go on working and hand in again.")}
+                    : msg("Handing in gives your teacher a copy of the project as it is now, with its earlier versions (see “Versions…” in the project menu). You can go on working and hand in again.")}
             </p>
             <vaadin-button id="assignment_hand_in" theme="primary" ?disabled=${this.busy} @click=${this.send}>
                 ${handed ? msg("Hand in again") : msg("Hand in")}

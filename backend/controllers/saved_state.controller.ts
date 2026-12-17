@@ -18,6 +18,10 @@ import { settings } from "../config/settings.js"
 import { validFixedParts } from "../../shared/types/fixed_parts.js"
 import { starterCopyOfProject } from "../utils/project_copy.js"
 import { assignmentOfProject } from "./assignment_work.controller.js"
+import { ProjectVersion } from "../models/project_version.model.js"
+import { keepVersion, versionsOf } from "../utils/project_versions.js"
+import { versionSize, type VersionList, type VersionShown } from "../../shared/types/project_version.js"
+import { logger } from "../utils/logger.js"
 
 /**
  * The owner may open a saved program, and so may everyone who can open a portfolio with an item
@@ -104,7 +108,7 @@ class SavedStateController {
                 filter.revision = baseRevision === "" ? {$in: ["", null]} : baseRevision
             }
             // One step in the database: of two saves with the same base, only one is done.
-            const prog = await SavedState.findOneAndUpdate(filter, {...fields, revision})
+            const prog = await SavedState.findOneAndUpdate(filter, {...fields, revision}, {returnDocument: "after"})
             if (!prog){
                 const existing = await SavedState.findOne({uuid}, {user: 1, revision: 1, savedAt: 1}).lean()
                 if (!existing){
@@ -118,6 +122,13 @@ class SavedStateController {
                     revision: existing.revision || "",
                     savedAt: existing.savedAt,
                 })
+            }
+            // An earlier version now and then (A15.15). The save itself is done: a version that
+            // cannot be kept does not make it fail.
+            try {
+                await keepVersion(prog.toObject())
+            } catch (error) {
+                logger.error("Keeping a version of a program failed", error)
             }
             return res.status(200).json({message: "Saved program", revision})
         }
@@ -145,6 +156,7 @@ class SavedStateController {
         if (!prog) {
             throw notFound("Saved program not found")
         }
+        await ProjectVersion.deleteMany({project: prog._id}) // its earlier versions go with it (A15.15)
         res.status(200).json({message: "Saved program removed"})
     }
 
@@ -181,6 +193,64 @@ class SavedStateController {
             userKey: res.locals.userKey,
             lang: languageOrDefault(req.query.lang),
         })
+    }
+
+    /** The earlier versions of an own program (A15.15), newest first, and the program as it is now. */
+    static async versions(req: Request, res: Response){
+        const project = await SavedState.findOne({uuid: String(req.params.uuid), user: req.user._id}).lean()
+        if (!project) {
+            throw notFound("Saved program not found")
+        }
+        const list: VersionList = {
+            versions: await versionsOf(project._id),
+            current: {savedAt: project.savedAt, size: versionSize(project as unknown as Record<string, unknown>)},
+        }
+        res.set("Cache-Control", "no-store")
+        res.status(200).json(list)
+    }
+
+    /**
+     * Opens an earlier version of an own program in the IDE (A15.15), as a project that is not
+     * saved: nothing done there changes the version or the program.
+     */
+    static async openVersion(req: Request, res: Response){
+        const version = await ProjectVersion.findOne({uuid: String(req.params.uuid), user: req.user._id}).lean()
+        const project = version ? await SavedState.findOne({_id: version.project, user: req.user._id}, {uuid: 1, name: 1}).lean() : null
+        if (!version || !project) {
+            throw notFound("Version not found")
+        }
+        const shown: VersionShown = {uuid: version.uuid as string, savedAt: version.savedAt, own: true, project: project.uuid}
+        res.set("Cache-Control", "no-store")
+        renderIdePage({
+            startblock_xml: "",
+            res,
+            // Not a saved program of its own: the id only tells the IDE that it does not save here.
+            savedProgramUUID: `version-${version.uuid}`,
+            ownProgram: false,
+            editorState: {...version.content, name: project.name, version: shown},
+            includeEmptyProgram: false,
+            loggedIn: true,
+            userKey: res.locals.userKey,
+            lang: languageOrDefault(req.query.lang),
+        })
+    }
+
+    /**
+     * Goes back to an earlier version of an own program (A15.15): the program gets the version's
+     * content. What it was until now is kept as a version first, so that going back can be undone.
+     * {uuid}: the program, to open.
+     */
+    static async restoreVersion(req: Request, res: Response){
+        const version = await ProjectVersion.findOne({uuid: String(req.params.uuid), user: req.user._id}).lean()
+        const project = version ? await SavedState.findOne({_id: version.project, user: req.user._id}) : null
+        if (!version || !project) {
+            throw notFound("Version not found")
+        }
+        await keepVersion(project.toObject(), {always: true})
+        // A new revision: a window that still has the program open is asked before it saves over this.
+        project.set({...version.content, savedAt: new Date(), revision: randomUUID()})
+        await project.save()
+        res.status(200).json({uuid: project.uuid})
     }
 
     /**

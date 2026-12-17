@@ -439,6 +439,7 @@ let DwenguinoBlockly = {
     bar.assignment = DwenguinoBlockly.projectAssignment();
     // What a pupil handed in, opened by the teacher (A15.11): the header says whose and when.
     bar.handIn = DwenguinoBlockly.shownHandIn();
+    bar.version = DwenguinoBlockly.shownVersion();
     document.title = `${bar.displayName} – dwengo IDE`;
   },
   /** Tells the user that the save they asked for worked: the status in the header lights up. */
@@ -468,6 +469,8 @@ let DwenguinoBlockly = {
       "unlock": () => DwenguinoBlockly.unlockProject(),
       "handin": () => DwenguinoBlockly.showAssignment(),
       "feedback": () => DwenguinoBlockly.giveFeedback(),
+      "versions": () => DwenguinoBlockly.showVersions(),
+      "restore": () => DwenguinoBlockly.restoreVersion(),
       "presentation": () => DwenguinoBlockly.presentation.toggle(),
       "open-file": () => $("#db_menu_item_upload").trigger("click"),
     };
@@ -624,6 +627,72 @@ let DwenguinoBlockly = {
       DwenguinoBlockly.handIn = (globalSettings.editorState && globalSettings.editorState.handIn) || null;
     }
     return DwenguinoBlockly.saver && DwenguinoBlockly.saver.target === "none" ? DwenguinoBlockly.handIn : null;
+  },
+  /** The earlier version of a project that is open here to look at (A15.15); else null. */
+  shownVersion: function () {
+    const version = (globalSettings.editorState && globalSettings.editorState.version) || null;
+    return DwenguinoBlockly.saver && DwenguinoBlockly.saver.target === "none" ? version : null;
+  },
+  /**
+   * "Versions…" (A15.15): the earlier versions of the own project that is open, or, for a
+   * teacher, of the handed-in work that is open (up to the hand-in).
+   */
+  showVersions: async function () {
+    const handIn = DwenguinoBlockly.shownHandIn();
+    const saver = DwenguinoBlockly.saver;
+    if (!handIn && saver.target !== "account") {
+      return;
+    }
+    const base = handIn
+      ? `${globalSettings.hostname}/assignment/handedin/${encodeURIComponent(handIn.uuid)}`
+      : `${globalSettings.hostname}/savedstates`;
+    if (!handIn) {
+      // The list ends with the project as it is now: that is what is saved.
+      await saver.save();
+    }
+    DwengoUI.showVersions({
+      name: saver.name,
+      own: !handIn,
+      load: async () => {
+        const response = await fetch(handIn ? `${base}/versions` : `${base}/versions/${encodeURIComponent(globalSettings.savedProgramUUID)}`, { headers: { Accept: "application/json" } });
+        if (!response.ok) {
+          throw new Error(`versions: ${response.status}`);
+        }
+        return response.json();
+      },
+      href: (uuid) => `${base}/version/${encodeURIComponent(uuid)}?lang=${DwengoUI.getLanguage()}`,
+    });
+  },
+  /** "Go back to this version…" (A15.15), on the page of an own earlier version: asks, then opens the project with it. */
+  restoreVersion: async function () {
+    const version = DwenguinoBlockly.shownVersion();
+    if (!version || !version.own) {
+      return;
+    }
+    const answer = await DwengoUI.showDialog({
+      id: "restore_version_dialog",
+      title: DwengoUI.t("restoreVersionTitle"),
+      body: DwengoUI.t("restoreVersionText"),
+      width: "30rem",
+      buttons: [
+        { label: DwengoUI.t("cancel"), value: "cancel", theme: "tertiary" },
+        { label: DwengoUI.t("restoreVersionConfirm"), value: "restore", theme: "primary" },
+      ],
+    }).closed;
+    if (answer !== "restore") {
+      return;
+    }
+    const response = await fetch(`${globalSettings.hostname}/savedstates/version/${encodeURIComponent(version.uuid)}/restore`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: "{}",
+    });
+    if (!response.ok) {
+      DwenguinoBlockly.showNotificationModal(DwengoUI.t("restoreVersionTitle"), DwengoUI.t("restoreVersionFailed"));
+      return;
+    }
+    const { uuid } = await response.json();
+    DwenguinoBlockly.leaveTo(`${globalSettings.hostname}/savedstates/open?uuid=${encodeURIComponent(uuid)}&lang=${DwengoUI.getLanguage()}`);
   },
   /** "Feedback…" (A15.12): the teacher's note on the handed-in work that is open. */
   giveFeedback: function () {

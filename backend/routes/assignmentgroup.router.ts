@@ -16,6 +16,9 @@ assignmentGroupRouter.delete("/:uuid", teacher, A.delete)
 // The teacher's overview and the handed-in work (A15.11).
 assignmentGroupRouter.get("/overview/:uuid", teacher, A.overview)
 assignmentGroupRouter.get("/handedin/:uuid", teacher, A.openHandIn)
+// The versions of handed-in work up to the hand-in (A15.15).
+assignmentGroupRouter.get("/handedin/:uuid/versions", teacher, A.handInVersions)
+assignmentGroupRouter.get("/handedin/:uuid/version/:version", teacher, A.openHandInVersion)
 // All handed-in copies at once, for the download (A15.14).
 assignmentGroupRouter.get("/work/:uuid", teacher, A.allHandIns)
 // The teacher's note on it (A15.12).

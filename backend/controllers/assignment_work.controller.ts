@@ -6,6 +6,7 @@ import { HandIn, feedbackShown, type IHandIn } from "../models/hand_in.model.js"
 import { ISavedStateDoc, SavedState } from "../models/saved_state.model.js"
 import { notFound, badRequest } from "../middleware/errors.js"
 import { contentOfProject, starterCopyOfProject } from "../utils/project_copy.js"
+import { keepVersion } from "../utils/project_versions.js"
 import { emptyProgramXml } from "../../shared/types/saved_state.types.js"
 import type { AssignmentForPupil } from "../../shared/types/assignment.js"
 
@@ -114,6 +115,8 @@ class AssignmentWorkController {
             {assignment: assignment._id, student: req.user._id},
             {project: project._id, handedInAt, late, content: {...contentOfProject(project), savedAt: project.savedAt}},
             {upsert: true, setDefaultsOnInsert: true})
+        // What is handed in is also a version of the project (A15.15): the teacher sees the versions up to it.
+        await keepVersion(project, {always: true, handedIn: true})
         res.status(200).json({handedInAt, late})
     }
 
