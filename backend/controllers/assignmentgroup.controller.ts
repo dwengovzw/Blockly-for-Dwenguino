@@ -8,6 +8,9 @@ import { User } from "../models/user.model.js"
 import { SavedState } from "../models/saved_state.model.js"
 import { HandIn, feedbackShown } from "../models/hand_in.model.js"
 import { renderIdePage } from "../utils/ide_page.js"
+import { ProjectVersion } from "../models/project_version.model.js"
+import { versionsOf } from "../utils/project_versions.js"
+import type { VersionList, VersionShown } from "../../shared/types/project_version.js"
 import { DEFAULT_BOARD } from "../../shared/types/boards.js"
 import { languageOrDefault } from "../../shared/constants/languages.js"
 import type { AssignmentOverview, HandedInWork, HandInShown, PupilInOverview } from "../../shared/types/assignment.js"
@@ -239,6 +242,40 @@ class AssignmentGroupController {
             savedProgramUUID: `handin-${handIn.uuid}`,
             ownProgram: false,
             editorState: {...handIn.content, name: `${assignment.name} – ${shown.student}`, handIn: shown},
+            includeEmptyProgram: false,
+            loggedIn: true,
+            userKey: res.locals.userKey,
+            lang: languageOrDefault(req.query.lang),
+        })
+    }
+
+    /**
+     * The versions of handed-in work, for the teacher of the assignment (A15.15): those of the
+     * pupil's project up to the moment of handing in. Nothing of what the pupil did since.
+     */
+    static async handInVersions(req: Request, res: Response) {
+        const { handIn } = await ownedHandIn(req, req.params.uuid)
+        const list: VersionList = {versions: await versionsOf(handIn.project, handIn.handedInAt)}
+        res.set("Cache-Control", "no-store")
+        res.status(200).json(list)
+    }
+
+    /** Opens one of those versions in the IDE, as handed-in work is opened. */
+    static async openHandInVersion(req: Request, res: Response) {
+        const { handIn, assignment } = await ownedHandIn(req, req.params.uuid)
+        const version = await ProjectVersion.findOne({uuid: String(req.params.version), project: handIn.project, savedAt: {$lte: handIn.handedInAt}}).lean()
+        if (!version) {
+            throw notFound("Version not found")
+        }
+        const student = await User.findById(handIn.student, {firstname: 1, lastname: 1}).lean()
+        const shown: VersionShown = {uuid: version.uuid as string, savedAt: version.savedAt, own: false}
+        res.set("Cache-Control", "no-store")
+        renderIdePage({
+            startblock_xml: "",
+            res,
+            savedProgramUUID: `version-${version.uuid}`,
+            ownProgram: false,
+            editorState: {...version.content, name: `${assignment.name} – ${[student?.firstname, student?.lastname].filter(Boolean).join(" ")}`, version: shown},
             includeEmptyProgram: false,
             loggedIn: true,
             userKey: res.locals.userKey,

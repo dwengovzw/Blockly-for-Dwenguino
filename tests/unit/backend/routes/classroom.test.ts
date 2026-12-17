@@ -8,6 +8,8 @@
 import { describe, expect, it, beforeEach } from '@jest/globals';
 import request from 'supertest';
 import { ctx, useApp, loginCookie, createUser, program } from './route_helpers';
+import { ProjectVersion } from '../../../../backend/models/project_version.model';
+import { MAX_VERSIONS } from '../../../../shared/types/project_version';
 
 useApp('development');
 const app = () => ctx.app;
@@ -473,6 +475,128 @@ describe('assignments: the pupil starts, works and hands in (A15.10)', () => {
         expect((await as(sam).get(`/assignment/work/${uuid}`)).status).toBe(403);
         expect((await as(tom).get(`/assignment/work/${uuid}`)).status).not.toBe(200); // a teacher of another class
         expect((await request(app()).get(`/assignment/work/${uuid}`)).status).toBe(401);
+    });
+
+    describe("earlier versions of a project (A15.15)", () => {
+        const withText = (text) => XML.replace('></block>', `><!-- ${text} --></block>`);
+        const save = (user, uuid, text) => as(user).post('/savedstates/save', { ...program('x'), uuid, blocklyXml: withText(text) });
+        const versions = async (user, uuid) => (await as(user).get(`/savedstates/versions/${uuid}`)).body.versions;
+        /** Makes the versions of a project so many minutes older, as if time went by. */
+        async function later(minutes: number) {
+            const all = await ProjectVersion.find({});
+            for (const version of all) {
+                version.savedAt = new Date(version.savedAt.getTime() - minutes * 60000);
+                await version.save();
+            }
+        }
+
+        it("keeps a version at most every ten minutes, and never the same content twice", async () => {
+            const uuid = await projectOf(sam, 'own');
+            expect(await versions(sam, uuid)).toEqual([]);
+            await save(sam, uuid, 'one');
+            await save(sam, uuid, 'two');   // seconds later: no version
+            expect(await versions(sam, uuid)).toHaveLength(1);
+            await later(11);
+            await save(sam, uuid, 'three');
+            const list = await versions(sam, uuid);
+            expect(list).toHaveLength(2);
+            expect(list[0]).toEqual({ uuid: expect.any(String), savedAt: expect.any(String), size: { blocks: 1, codeLines: 0, parts: 0, wires: 0 }, handedIn: false });
+            expect(new Date(list[0].savedAt).getTime()).toBeGreaterThan(new Date(list[1].savedAt).getTime());
+            await later(11);
+            await save(sam, uuid, 'three'); // the same again: nothing new to keep
+            expect(await versions(sam, uuid)).toHaveLength(2);
+            const whole = (await as(sam).get(`/savedstates/versions/${uuid}`));
+            expect(whole.headers['cache-control']).toBe('no-store');
+            expect(whole.body.current.size.blocks).toBe(1);
+        });
+
+        it("shows the versions to the owner only, and opens one without touching the project", async () => {
+            const uuid = await projectOf(sam, 'own');
+            await save(sam, uuid, 'one');
+            const [version] = await versions(sam, uuid);
+            for (const other of [sara, tess]) {
+                expect((await as(other).get(`/savedstates/versions/${uuid}`)).status).toBe(404);
+                expect((await as(other).get(`/savedstates/version/${version.uuid}`)).status).toBe(404);
+                expect((await as(other).put(`/savedstates/version/${version.uuid}/restore`)).status).toBe(404);
+            }
+            expect((await request(app()).get(`/savedstates/versions/${uuid}`)).status).toBe(401);
+            const page = await as(sam).get(`/savedstates/version/${version.uuid}`);
+            expect(page.status).toBe(200);
+            expect(page.headers['cache-control']).toBe('no-store');
+            expect(page.text).toContain('one --');
+            expect(page.text).toContain(`version-${version.uuid}`);
+        });
+
+        it("goes back to a version, and keeps what there was so that it can be undone", async () => {
+            const uuid = await projectOf(sam, 'own');
+            await save(sam, uuid, 'one');
+            await save(sam, uuid, 'two');
+            const [first] = await versions(sam, uuid);
+            const back = await as(sam).put(`/savedstates/version/${first.uuid}/restore`);
+            expect(back.status).toBe(200);
+            expect(back.body).toEqual({ uuid });
+            const opened = await as(sam).get(`/savedstates/open?uuid=${uuid}`);
+            expect(opened.text).toContain('one --');
+            expect(opened.text).not.toContain('two --');
+            // "two" is a version now
+            const list = await versions(sam, uuid);
+            expect(list).toHaveLength(2);
+            expect((await as(sam).get(`/savedstates/version/${list[0].uuid}`)).text).toContain('two --');
+            // a window that still had "two" open is told, and does not save over it unasked
+            expect((await as(sam).post('/savedstates/save', { ...program('x'), uuid, blocklyXml: withText('stale'), baseRevision: 'old' })).status).toBe(409);
+        });
+
+        it("never keeps more than the limit, and keeps the first and the last", async () => {
+            const uuid = await projectOf(sam, 'own');
+            await save(sam, uuid, 'first');
+            for (let n = 0; n < MAX_VERSIONS + 3; n++) {
+                await later(11);
+                await save(sam, uuid, `v${n}`);
+            }
+            const list = await versions(sam, uuid);
+            expect(list).toHaveLength(MAX_VERSIONS);
+            expect((await as(sam).get(`/savedstates/version/${list[0].uuid}`)).text).toContain(`v${MAX_VERSIONS + 2} --`);
+            expect((await as(sam).get(`/savedstates/version/${list[list.length - 1].uuid}`)).text).toContain('first --');
+        }, 60000);
+
+        it("goes with the project", async () => {
+            const uuid = await projectOf(sam, 'own');
+            await save(sam, uuid, 'one');
+            expect(await ProjectVersion.countDocuments({})).toBe(1);
+            await as(sam).delete(`/savedstates/delete/${uuid}`);
+            expect(await ProjectVersion.countDocuments({})).toBe(0);
+        });
+
+        it("shows the teacher the versions up to the hand-in, and nothing of later work", async () => {
+            const group = await classOfTess();
+            const uuid = await assignment(group);
+            const { project } = (await as(sam).put(`/assignment/start/${uuid}`)).body;
+            await save(sam, project, 'early');
+            await later(11);
+            await save(sam, project, 'final');
+            await later(1);
+            await as(sam).put(`/assignment/handin/${uuid}`);
+            const handIn = (await as(tess).get(`/assignment/overview/${uuid}`)).body.pupils.find((p) => p.firstname === 'sam').handIn;
+            // after the hand-in the pupil works on
+            await later(11);
+            await save(sam, project, 'afterwards');
+            expect(await versions(sam, project)).toHaveLength(3);
+
+            const seen = await as(tess).get(`/assignment/handedin/${handIn}/versions`);
+            expect(seen.status).toBe(200);
+            expect(seen.body.current).toBeUndefined();
+            expect(seen.body.versions.map((v) => v.handedIn)).toEqual([true, false]);
+            const texts = await Promise.all(seen.body.versions.map(async (v) => (await as(tess).get(`/assignment/handedin/${handIn}/version/${v.uuid}`)).text));
+            expect(texts[0]).toContain('final --');
+            expect(texts[1]).toContain('early --');
+            // the later version: not for the teacher, by its id either
+            const laterVersion = (await versions(sam, project))[0];
+            expect((await as(tess).get(`/assignment/handedin/${handIn}/version/${laterVersion.uuid}`)).status).toBe(404);
+            // the teacher reaches versions only through handed-in work of an own class
+            expect((await as(tess).get(`/savedstates/version/${laterVersion.uuid}`)).status).toBe(404);
+            expect((await as(tom).get(`/assignment/handedin/${handIn}/versions`)).status).toBe(404);
+            expect((await as(sara).get(`/assignment/handedin/${handIn}/versions`)).status).toBe(403);
+        });
     });
 
     it("gives the overview the breadboard of handed-in work, for the circuit report (A15.13)", async () => {

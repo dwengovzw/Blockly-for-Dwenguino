@@ -19,6 +19,7 @@ import { savePicture } from "./picture_dialog";
 import { shareProject } from "./share_dialog";
 import { showAssignment } from "./assignment_dialog";
 import { giveFeedback } from "./feedback_dialog";
+import { showVersions } from "./versions_dialog";
 import { ideLanguage, DwengoLanguage } from "../../localization/ide_page";
 
 /** window.DwengoUI: dialogs, and the page's language and texts (DwengoUI.t(id)). */
@@ -32,6 +33,7 @@ export interface DwengoUI extends DwengoLanguage {
     shareProject: typeof shareProject;
     showAssignment: typeof showAssignment;
     giveFeedback: typeof giveFeedback;
+    showVersions: typeof showVersions;
 }
 
 declare global {
@@ -40,4 +42,4 @@ declare global {
     }
 }
 
-window.DwengoUI = { showDialog, askProjectName, chooseProject, resolveSaveConflict, warnOpenElsewhere, savePicture, shareProject, showAssignment, giveFeedback, ...ideLanguage() };
+window.DwengoUI = { showDialog, askProjectName, chooseProject, resolveSaveConflict, warnOpenElsewhere, savePicture, shareProject, showAssignment, giveFeedback, showVersions, ...ideLanguage() };

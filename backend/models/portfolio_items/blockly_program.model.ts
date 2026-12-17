@@ -1,3 +1,4 @@
+import { ProjectVersion } from "../project_version.model.js"
 import mongoose, { CallbackError, Model, Schema } from "mongoose";
 import { SavedState } from "../saved_state.model.js";
 import { ISavedState } from "../../../shared/types/saved_state.types.js";
@@ -28,6 +29,7 @@ BlocklyProgamItemSchema.pre('deleteOne', {document:true, query: false}, async fu
     try {
         if (savedStateId){
             await SavedState.findOneAndDelete(savedStateId)
+            await ProjectVersion.deleteMany({project: savedStateId}) // its earlier versions (A15.15)
         }
         next()
     } catch (err: any) {

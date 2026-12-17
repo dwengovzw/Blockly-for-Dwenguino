@@ -10,11 +10,12 @@ import { customElement, property, state, query } from "lit/decorators.js";
 import { localized, msg, str } from "@lit/localize";
 import { deadlineText, moment, stateText } from "../assignments/assignment_text";
 import { handInState, type AssignmentForPupil, type HandInShown } from "../../../../../../shared/types/assignment";
+import type { VersionShown } from "../../../../../../shared/types/project_version";
 
 /** Where the project stands (SaveStatus in DwenguinoIDE/js/src/project/project_saver.ts). */
 export type ProjectStatus = "saved" | "saving" | "failed" | "conflict" | "draft" | "notYours";
 
-export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "share" | "unlock" | "handin" | "feedback" | "presentation";
+export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "share" | "unlock" | "handin" | "feedback" | "versions" | "restore" | "presentation";
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -45,6 +46,8 @@ export class ProjectBar extends LitElement {
     @property({ attribute: false }) assignment: AssignmentForPupil | null = null;
     /** Set when this is what a pupil handed in, opened by the teacher (A15.11). */
     @property({ attribute: false }) handIn: HandInShown | null = null;
+    /** Set when this is an earlier version of a project (A15.15), opened to look at. */
+    @property({ attribute: false }) version: VersionShown | null = null;
 
     @state() private menuOpen = false;
     @state() private flashing = false;
@@ -92,6 +95,15 @@ export class ProjectBar extends LitElement {
                     tooltip: msg("This project was saved from another window or device. Nothing is saved from this window until you choose which version to keep: choose “Save” in the project menu."),
                 };
             case "notYours":
+                if (this.version) {
+                    return {
+                        icon: "history",
+                        text: msg("Earlier version"),
+                        tooltip: this.version.own
+                            ? msg("This is an earlier version of your project. Your changes here are not saved. Choose “Go back to this version” in the project menu to work on from it.")
+                            : msg("This is an earlier version of the pupil's work. Your changes are not saved and the pupil does not see them."),
+                    };
+                }
                 if (this.handIn) {
                     return {
                         icon: "visibility",
@@ -149,6 +161,9 @@ export class ProjectBar extends LitElement {
             this.assignment && own && inAccount ? { action: "handin" as const, icon: "assignment_turned_in", label: msg("Assignment: hand in…") } : undefined,
             // Only handed-in work a teacher has open has this one (A15.12).
             this.handIn ? { action: "feedback" as const, icon: "rate_review", label: msg("Feedback…") } : undefined,
+            // Earlier versions (A15.15): of a project in one's own account, and of handed-in work.
+            (own && inAccount) || this.handIn ? { action: "versions" as const, icon: "history", label: msg("Versions…") } : undefined,
+            this.version?.own ? { action: "restore" as const, icon: "restore", label: msg("Go back to this version…") } : undefined,
             null,
             { action: "download" as const, icon: "download", label: msg("Download project") },
             { action: "open-file" as const, icon: "upload_file", label: msg("Open a file…") },
@@ -270,6 +285,11 @@ export class ProjectBar extends LitElement {
             <span id="status" class="status ${this.status} ${this.flashing ? "flash" : ""}" role="status" title=${status.tooltip}>
                 <span class="icon" aria-hidden="true">${status.icon}</span><span class="status-text">${status.text}</span>
             </span>
+            ${this.version
+                ? html`<span id="version-note" class="assignment-note">
+                      <span class="icon" aria-hidden="true">schedule</span><span class="status-text">${msg(str`As it was on ${moment(this.version.savedAt)}`)}</span>
+                  </span>`
+                : nothing}
             ${this.handIn
                 ? html`<span id="handin-note" class="assignment-note ${this.handIn.late ? "handedInLate" : "handedIn"}">
                       <span class="icon" aria-hidden="true">task_alt</span><span class="status-text">${this.handIn.late

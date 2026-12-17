@@ -4518,10 +4518,6 @@ Je probeert buiten het papier te tekenen</source>
   <source>Your teacher has the project as it was then. What you changed since is not handed in: hand in again to replace it.</source>
   <target>Je leerkracht heeft het project zoals het toen was. Wat je sindsdien veranderde, is niet ingediend: dien opnieuw in om het te vervangen.</target>
 </trans-unit>
-<trans-unit id="s02372118f68a7040">
-  <source>Handing in gives your teacher a copy of the project as it is now. You can go on working and hand in again.</source>
-  <target>Met indienen krijgt je leerkracht een kopie van het project zoals het nu is. Je kunt verder werken en opnieuw indienen.</target>
-</trans-unit>
 <trans-unit id="sd1ff13889b52dc27">
   <source>Hand in again</source>
   <target>Opnieuw indienen</target>
@@ -4933,6 +4929,130 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="sabc3f359cb66d8c8">
   <source>Download all…</source>
   <target>Alles downloaden…</target>
+</trans-unit>
+<trans-unit id="s15f1877ad0ee8af1">
+  <source>Handing in gives your teacher a copy of the project as it is now, with its earlier versions (see “Versions…” in the project menu). You can go on working and hand in again.</source>
+  <target>Met indienen krijgt je leerkracht een kopie van het project zoals het nu is, met de eerdere versies ervan (zie ‘Versies…’ in het projectmenu). Je kan verder werken en opnieuw indienen.</target>
+</trans-unit>
+<trans-unit id="se949f39267e7c90b">
+  <source>Earlier version</source>
+  <target>Eerdere versie</target>
+</trans-unit>
+<trans-unit id="se518ddc9668167b5">
+  <source>This is an earlier version of your project. Your changes here are not saved. Choose “Go back to this version” in the project menu to work on from it.</source>
+  <target>Dit is een eerdere versie van je project. Wat je hier verandert, wordt niet opgeslagen. Kies ‘Terug naar deze versie’ in het projectmenu om van hieruit verder te werken.</target>
+</trans-unit>
+<trans-unit id="s98594f31d446ea50">
+  <source>This is an earlier version of the pupil's work. Your changes are not saved and the pupil does not see them.</source>
+  <target>Dit is een eerdere versie van het werk van de leerling. Je wijzigingen worden niet opgeslagen en de leerling ziet ze niet.</target>
+</trans-unit>
+<trans-unit id="s3646dede5076e4be">
+  <source>Versions…</source>
+  <target>Versies…</target>
+</trans-unit>
+<trans-unit id="s94f7567bbe522339">
+  <source>Go back to this version…</source>
+  <target>Terug naar deze versie…</target>
+</trans-unit>
+<trans-unit id="sd247fed98cb2433a">
+  <source>As it was on <x id="0" equiv-text="${moment(this.version.savedAt)}"/></source>
+  <target>Zoals het was op <x id="0" equiv-text="${moment(this.version.savedAt)}"/></target>
+</trans-unit>
+<trans-unit id="sbf5ffd8a2b4178a0">
+  <source>1 line of code</source>
+  <target>1 regel code</target>
+</trans-unit>
+<trans-unit id="s9ff955dac938b178">
+  <source><x id="0" equiv-text="${size.codeLines}"/> lines of code</source>
+  <target><x id="0" equiv-text="${size.codeLines}"/> regels code</target>
+</trans-unit>
+<trans-unit id="sb872c1e6a287e40d">
+  <source>1 block</source>
+  <target>1 blok</target>
+</trans-unit>
+<trans-unit id="s8bf6c6c598238b4d">
+  <source><x id="0" equiv-text="${size.blocks}"/> blocks</source>
+  <target><x id="0" equiv-text="${size.blocks}"/> blokken</target>
+</trans-unit>
+<trans-unit id="sc88b562e219f6653">
+  <source>1 part or wire on the breadboard</source>
+  <target>1 onderdeel of draad op het breadboard</target>
+</trans-unit>
+<trans-unit id="s6a2042e30da11e38">
+  <source><x id="0" equiv-text="${onBoard}"/> parts and wires on the breadboard</source>
+  <target><x id="0" equiv-text="${onBoard}"/> onderdelen en draden op het breadboard</target>
+</trans-unit>
+<trans-unit id="s59401535e5edc43d">
+  <source>The versions could not be read. Check your connection and try again.</source>
+  <target>De versies konden niet gelezen worden. Controleer je verbinding en probeer opnieuw.</target>
+</trans-unit>
+<trans-unit id="s6ebc9bd6feae62a3">
+  <source>Loading…</source>
+  <target>Laden…</target>
+</trans-unit>
+<trans-unit id="s37156fdd8b635f78">
+  <source>While you work, a version of this project is kept at most every 10 minutes, 50 in all, and one each time you hand in. Only you see them; of work you hand in, your teacher sees the versions up to that moment. They are deleted with the project.</source>
+  <target>Terwijl je werkt, wordt hoogstens om de 10 minuten een versie van dit project bewaard, 50 in totaal, en één telkens je indient. Alleen jij ziet ze; van werk dat je indient, ziet je leerkracht de versies tot op dat moment. Ze worden samen met het project verwijderd.</target>
+</trans-unit>
+<trans-unit id="s30eb6d38e25c8e26">
+  <source>The versions of this project up to the moment it was handed in: one at most every 10 minutes of work. What the pupil did since is not shown.</source>
+  <target>De versies van dit project tot op het moment van indienen: hoogstens één per 10 minuten werk. Wat de leerling daarna deed, wordt niet getoond.</target>
+</trans-unit>
+<trans-unit id="s69475b2a4f1df3a0">
+  <source>There are no earlier versions yet. The first one is kept at your next save.</source>
+  <target>Er zijn nog geen eerdere versies. De eerste wordt bewaard bij je volgende keer opslaan.</target>
+</trans-unit>
+<trans-unit id="s1bfbbd2134f020a5">
+  <source>There are no earlier versions of this work.</source>
+  <target>Er zijn geen eerdere versies van dit werk.</target>
+</trans-unit>
+<trans-unit id="s44fa1773e1e78784">
+  <source>Saved</source>
+  <target>Opgeslagen</target>
+</trans-unit>
+<trans-unit id="s78789724e789221c">
+  <source>Size</source>
+  <target>Omvang</target>
+</trans-unit>
+<trans-unit id="s3763f519c347a9f7">
+  <source>Now</source>
+  <target>Nu</target>
+</trans-unit>
+<trans-unit id="sdf9dc4459f80e5c0">
+  <source>handed in</source>
+  <target>ingediend</target>
+</trans-unit>
+<trans-unit id="s9e8a2673815b230f">
+  <source>the version of <x id="0" equiv-text="${moment(version.savedAt)}"/></source>
+  <target>de versie van <x id="0" equiv-text="${moment(version.savedAt)}"/></target>
+</trans-unit>
+<trans-unit id="sb82f61143f4a765b">
+  <source>A version opens in a new tab, where you can look at it and go back to it.</source>
+  <target>Een versie opent in een nieuw tabblad. Daar kan je ze bekijken en ernaar terugkeren.</target>
+</trans-unit>
+<trans-unit id="sae57dfd4c6f0c27c">
+  <source>A version opens in a new tab. Nothing you do there changes the pupil's work.</source>
+  <target>Een versie opent in een nieuw tabblad. Niets wat je daar doet, verandert het werk van de leerling.</target>
+</trans-unit>
+<trans-unit id="se19e2ed58cd65d6c">
+  <source>Versions</source>
+  <target>Versies</target>
+</trans-unit>
+<trans-unit id="restoreVersionTitle">
+  <source>Go back to this version</source>
+  <target>Terug naar deze versie</target>
+</trans-unit>
+<trans-unit id="restoreVersionText">
+  <source>Your project gets the content of this version. The project as it is now is kept as a version, so you can go back to that too.</source>
+  <target>Je project krijgt de inhoud van deze versie. Het project zoals het nu is, wordt als versie bewaard, zodat je ook daarnaar terug kan.</target>
+</trans-unit>
+<trans-unit id="restoreVersionConfirm">
+  <source>Go back to it</source>
+  <target>Ernaar terugkeren</target>
+</trans-unit>
+<trans-unit id="restoreVersionFailed">
+  <source>Going back did not work. Check your connection and try again.</source>
+  <target>Terugkeren is niet gelukt. Controleer je verbinding en probeer opnieuw.</target>
 </trans-unit>
 </body>
 </file>
