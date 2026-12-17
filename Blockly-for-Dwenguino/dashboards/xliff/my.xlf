@@ -3759,6 +3759,72 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="sc393e1592ae38aff">
   <source><x id="0" equiv-text="${report.wires}"/> wires</source>
 </trans-unit>
+<trans-unit id="s6eb95155f445e89d">
+  <source>Collecting the work…</source>
+</trans-unit>
+<trans-unit id="s044cf1ad90502801">
+  <source>late</source>
+</trans-unit>
+<trans-unit id="s5e625c033e476aea">
+  <source>Picture <x id="0" equiv-text="${index + 1}"/> of <x id="1" equiv-text="${pupils.length}"/>: <x id="2" equiv-text="${person}"/></source>
+</trans-unit>
+<trans-unit id="s2425f143e40b71c9">
+  <source>class list</source>
+</trans-unit>
+<trans-unit id="s72a9c67cb0e1f5f8">
+  <source>Closing this dialog stops it.</source>
+</trans-unit>
+<trans-unit id="sb77dd998ed668442">
+  <source>The file is ready and is being downloaded.</source>
+</trans-unit>
+<trans-unit id="s661e93320aa5b0e9">
+  <source>Without a picture (a project of code has none): <x id="0" equiv-text="${this.without.join(&quot;, &quot;)}"/>.</source>
+</trans-unit>
+<trans-unit id="s122916d07a864721">
+  <source>Download again</source>
+</trans-unit>
+<trans-unit id="s71dff844938f22df">
+  <source>One zip file with the project file of the pupil who handed in, and the class list as a spreadsheet file (CSV).</source>
+</trans-unit>
+<trans-unit id="s3ea2a2109a684900">
+  <source>One zip file with the project file of each of the <x id="0" equiv-text="${count}"/> pupils who handed in, and the class list as a spreadsheet file (CSV).</source>
+</trans-unit>
+<trans-unit id="se58a23410465607c">
+  <source>With a picture of each project: the blocks and the simulator on one sheet</source>
+</trans-unit>
+<trans-unit id="s2a65a955b8654204">
+  <source>This takes a few seconds per pupil.</source>
+</trans-unit>
+<trans-unit id="sb5c7f081769270cd">
+  <source>The files hold pupils' names and work: keep them as carefully as the rest of your class administration.</source>
+</trans-unit>
+<trans-unit id="sef5544b54d173c4a">
+  <source>Make the file</source>
+</trans-unit>
+<trans-unit id="s162de5f972792303">
+  <source>Download all handed-in work</source>
+</trans-unit>
+<trans-unit id="s6e8059179423bfa0">
+  <source>Last name</source>
+</trans-unit>
+<trans-unit id="sab459038e3c6bcb8">
+  <source>First name</source>
+</trans-unit>
+<trans-unit id="s81f8f2b4a6dd14e1">
+  <source>Late</source>
+</trans-unit>
+<trans-unit id="s3ddf5326768ddea4">
+  <source>Problems in the circuit</source>
+</trans-unit>
+<trans-unit id="sd1f81284eeb7b503">
+  <source>File</source>
+</trans-unit>
+<trans-unit id="sb53f7a197981b790">
+  <source>yes</source>
+</trans-unit>
+<trans-unit id="sabc3f359cb66d8c8">
+  <source>Download all…</source>
+</trans-unit>
 </body>
 </file>
 </xliff>
