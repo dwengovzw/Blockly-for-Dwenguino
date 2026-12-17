@@ -477,6 +477,42 @@ describe('assignments: the pupil starts, works and hands in (A15.10)', () => {
         expect((await request(app()).get(`/assignment/work/${uuid}`)).status).toBe(401);
     });
 
+    it("gives the automatic checks of the starter project to every copy, and to the teacher as the teacher wrote them (A15.16)", async () => {
+        const group = await classOfTess();
+        const starter = await projectOf(tess, 'Blink');
+        const checks = { items: [{ id: 'a', kind: 'blinks', pin: 'LED13', seconds: 1 }, { id: 'b', kind: 'block', block: 'dwenguino_delay' }] };
+        // a check that is no check is refused, and nothing is saved
+        expect((await as(tess).post('/savedstates/save', { ...program('Blink'), uuid: starter, blocklyXml: XML, checks: { items: [{ id: 'a', kind: 'blinks', pin: 'LED13', seconds: -1 }] } })).status).toBe(400);
+        expect((await as(tess).post('/savedstates/save', { ...program('Blink'), uuid: starter, blocklyXml: XML, checks })).status).toBe(200);
+        // a save that names no checks keeps them
+        expect((await as(tess).post('/savedstates/save', { ...program('Blink'), uuid: starter, blocklyXml: XML })).status).toBe(200);
+        const uuid = await assignment(group, { starter });
+
+        const overview = async () => (await as(tess).get(`/assignment/overview/${uuid}`)).body;
+        expect((await overview()).checks).toEqual(checks.items);
+        // the pupil's copy has them as given
+        const { project } = (await as(sam).put(`/assignment/start/${uuid}`)).body;
+        const opened = await as(sam).get(`/savedstates/open?uuid=${project}`);
+        expect(opened.text).toContain('"given":true');
+        expect(opened.text).toContain('dwenguino_delay');
+        // a pupil who changes the checks in the own copy changes nothing for the teacher
+        const easy = { items: [{ id: 'z', kind: 'sound' }] };
+        expect((await as(sam).post('/savedstates/save', { ...program('x'), uuid: project, blocklyXml: XML, checks: easy })).status).toBe(200);
+        await as(sam).put(`/assignment/handin/${uuid}`);
+        const data = await overview();
+        expect(data.checks).toEqual(checks.items);
+        const work = await as(tess).get(`/assignment/handedin/${data.pupils.find((p) => p.firstname === 'sam').handIn}`);
+        expect(work.text).toContain('"kind":"blinks"');
+        expect(work.text).not.toContain('"kind":"sound"');
+        // the teacher takes the checks away: the handed-in work has none then
+        expect((await as(tess).post('/savedstates/save', { ...program('Blink'), uuid: starter, blocklyXml: XML, checks: null })).status).toBe(200);
+        expect((await overview()).checks).toEqual([]);
+        const without = await as(tess).get(`/assignment/handedin/${data.pupils.find((p) => p.firstname === 'sam').handIn}`);
+        expect(without.text).not.toContain('"kind":"sound"');
+        // an assignment without a starter project has no checks
+        expect((await as(tess).get(`/assignment/overview/${await assignment(group)}`)).body.checks).toEqual([]);
+    });
+
     describe("earlier versions of a project (A15.15)", () => {
         const withText = (text) => XML.replace('></block>', `><!-- ${text} --></block>`);
         const save = (user, uuid, text) => as(user).post('/savedstates/save', { ...program('x'), uuid, blocklyXml: withText(text) });

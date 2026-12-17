@@ -7,7 +7,7 @@
 import "@vaadin/button";
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { localized, msg } from "@lit/localize";
+import { localized, msg, str } from "@lit/localize";
 import { showDialog } from "../util/dialog";
 import { deadlineText, moment, stateText } from "../assignments/assignment_text";
 import { handInState, type AssignmentForPupil } from "../../../../../../shared/types/assignment";
@@ -18,6 +18,8 @@ export interface ShowAssignmentOptions {
     handIn(): Promise<{ handedInAt: string; late: boolean }>;
     /** The pupil saw the teacher's note (A15.12): called once, when the dialog shows an unread one. */
     read?(): void;
+    /** The automatic checks of the project (A15.16), when it has any: how many, and what opens them. */
+    checks?: { count: number; open(): void } | null;
 }
 
 declare global {
@@ -29,6 +31,7 @@ declare global {
 @localized()
 @customElement("dwengo-assignment-panel")
 export class AssignmentPanel extends LitElement {
+    @property({ attribute: false }) checks: ShowAssignmentOptions["checks"] = null;
     @property({ attribute: false }) assignment: AssignmentForPupil = { uuid: "", name: "", description: "", deadline: null, handedInAt: null, late: false };
     @property({ attribute: false }) handIn: ShowAssignmentOptions["handIn"] = async () => ({ handedInAt: "", late: false });
 
@@ -80,6 +83,11 @@ export class AssignmentPanel extends LitElement {
                     ? msg("Your teacher has the project as it was then. What you changed since is not handed in: hand in again to replace it.")
                     : msg("Handing in gives your teacher a copy of the project as it is now, with its earlier versions (see “Versions…” in the project menu). You can go on working and hand in again.")}
             </p>
+            ${this.checks ? html`
+                <p id="assignment_checks" class="line"><span class="icon" aria-hidden="true">checklist</span><span>${this.checks.count === 1
+                    ? msg("This assignment has 1 automatic check.")
+                    : msg(str`This assignment has ${this.checks.count} automatic checks.`)}
+                    <vaadin-button id="assignment_check" theme="tertiary small" @click=${() => this.checks?.open()}>${msg("Check my work")}</vaadin-button></span></p>` : nothing}
             <vaadin-button id="assignment_hand_in" theme="primary" ?disabled=${this.busy} @click=${this.send}>
                 ${handed ? msg("Hand in again") : msg("Hand in")}
             </vaadin-button>
@@ -163,12 +171,14 @@ export class AssignmentPanel extends LitElement {
 }
 
 export function showAssignment(options: ShowAssignmentOptions): void {
-    showDialog({
+    // The checks open in a dialog of their own: this one closes first.
+    const checks = options.checks ? { count: options.checks.count, open: () => { dialog.close(); options.checks?.open(); } } : null;
+    const dialog = showDialog({
         id: "assignment-dialog",
         title: options.assignment.name,
         width: "34rem",
         buttons: [{ label: msg("Close"), value: "close", theme: "tertiary" }],
-        body: html`<dwengo-assignment-panel .assignment=${options.assignment} .handIn=${options.handIn}></dwengo-assignment-panel>`,
+        body: html`<dwengo-assignment-panel .assignment=${options.assignment} .handIn=${options.handIn} .checks=${checks}></dwengo-assignment-panel>`,
     });
     if (options.assignment.feedback && !options.assignment.feedback.read) {
         options.read?.();

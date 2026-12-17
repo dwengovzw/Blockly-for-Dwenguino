@@ -2,17 +2,14 @@
  * The download of all handed-in work of an assignment as one zip file (REFACTORING_PLAN.md
  * A15.14): per pupil the project file and, when asked for, a picture of it, and the class list
  * as CSV. Everything is put together in the teacher's browser.
- *
- * A picture is made by the editor itself: the handed-in work is opened in a frame that is not
- * shown, with `picture=1` in its address, and the editor gives the picture back as a message
- * (`pictureForOverview` in dwenguino_blockly.js).
+ * A picture is made by the editor itself (./handin_frame.ts).
  */
 import { LitElement, css, html, nothing, type CSSResultGroup } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { localized, msg, str } from "@lit/localize";
 import "@vaadin/button";
 import { showDialog } from "../util/dialog";
-import { getLocale } from "../../localization/localization";
+import { pictureOf } from "./handin_frame";
 import type { HandedInWork } from "../../../../../../shared/types/assignment";
 import { toProjectFile } from "../../../../../DwenguinoIDE/js/src/project/project_file";
 import { csvSeparator, csvText, fileBaseNames, zipFileName } from "./download_model";
@@ -34,49 +31,6 @@ export interface DownloadOptions {
     pupils: PupilWork[];
     /** The class list: a row per pupil of the class, given the file name of each hand-in. */
     list(fileOf: Map<string, string>): string[][];
-}
-
-/** How long the editor gets to open one project and draw it. */
-const PICTURE_TIMEOUT_MS = 45000;
-
-/**
- * The picture of handed-in work, made by the editor in a frame that is not shown; null when
- * there is none (a project of code) or when it did not come in time.
- */
-function pictureOf(handIn: string, stopped: () => boolean): Promise<Blob | null> {
-    return new Promise((resolve) => {
-        const frame = document.createElement("iframe");
-        // Not shown and not reachable, but with a size: the editor draws in it as in a window.
-        frame.setAttribute("aria-hidden", "true");
-        frame.setAttribute("inert", "");
-        frame.tabIndex = -1;
-        frame.title = "";
-        frame.style.cssText = "position: fixed; left: -20000px; top: 0; width: 1400px; height: 900px; border: 0; visibility: hidden;";
-        let poll = 0;
-        let timer = 0;
-        const done = (png: Blob | null) => {
-            window.removeEventListener("message", receive);
-            window.clearTimeout(timer);
-            window.clearInterval(poll);
-            frame.remove();
-            resolve(png);
-        };
-        const receive = (event: MessageEvent) => {
-            // Only the editor of this site, in this frame, about this work.
-            if (event.origin !== window.location.origin || event.source !== frame.contentWindow) {
-                return;
-            }
-            const data = event.data as { type?: unknown; handIn?: unknown; png?: unknown } | null;
-            if (data?.type === "dwengo-handin-picture" && data.handIn === handIn) {
-                done(data.png instanceof Blob && data.png.type === "image/png" ? data.png : null);
-            }
-        };
-        window.addEventListener("message", receive);
-        timer = window.setTimeout(() => done(null), PICTURE_TIMEOUT_MS);
-        poll = window.setInterval(() => stopped() && done(null), 200);
-        frame.src = `${globalSettings.hostname}/assignment/handedin/${encodeURIComponent(handIn)}?picture=1&lang=${encodeURIComponent(getLocale())}`;
-        document.body.append(frame);
-    });
 }
 
 type Step = "ask" | "busy" | "done" | "failed";

@@ -13,6 +13,9 @@ import { AssignmentGroupInfo, getAssignmentOverview, setOverview } from "../../s
 import { getLocale } from "../../localization/localization";
 import { moment } from "./assignment_text";
 import { showDownloadAll } from "./download_all";
+import { checksOf } from "./handin_frame";
+import { checkSentence, seenSentence } from "../ide/check_text";
+import type { CheckResult } from "../../../../../../shared/types/project_checks";
 import { sheetMoment } from "./download_model";
 import { pupilState, type AssignmentOverview, type PupilInOverview, type PupilState } from "../../../../../../shared/types/assignment";
 import { isBoardKey, DEFAULT_BOARD } from "../../../../../../shared/types/boards";
@@ -155,6 +158,69 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
 
     private hasCircuits = false;
 
+    /**
+     * The results of the assignment's checks (A15.16) per handed-in work, with the moment of the
+     * hand-in they are of: work that was handed in again since has no result. Null: could not be run.
+     */
+    @state() private checkResults = new Map<string, { of: string; results: CheckResult[] | null }>();
+    /** Whose work is being checked; "" while none is. */
+    @state() private checking = "";
+    private checkRun = 0;
+
+    disconnectedCallback(): void {
+        super.disconnectedCallback();
+        this.checkRun++; // a run that is going on stops
+    }
+
+    private resultsOf(pupil: PupilInOverview): CheckResult[] | null | undefined {
+        const kept = pupil.handIn ? this.checkResults.get(pupil.handIn) : undefined;
+        return kept && kept.of === String(pupil.handedInAt) ? kept.results : undefined;
+    }
+
+    /**
+     * Runs the checks on every handed-in work, one after the other: the editor does it, in a
+     * frame that is not shown, on the copy that was handed in and with the checks as the
+     * starter project has them now. So the result does not rely on the pupil's browser.
+     */
+    private async runChecks(overview: AssignmentOverview): Promise<void> {
+        const run = ++this.checkRun;
+        const stopped = () => run !== this.checkRun || this.overview !== overview;
+        for (const pupil of overview.pupils) {
+            if (!pupil.handIn) {
+                continue;
+            }
+            this.checking = `${pupil.firstname} ${pupil.lastname}`.trim();
+            const results = await checksOf(pupil.handIn, stopped);
+            if (stopped()) {
+                break;
+            }
+            this.checkResults = new Map(this.checkResults).set(pupil.handIn, { of: String(pupil.handedInAt), results });
+        }
+        if (run === this.checkRun) {
+            this.checking = "";
+        }
+    }
+
+    private renderChecks(overview: AssignmentOverview, pupil: PupilInOverview) {
+        const results = this.resultsOf(pupil);
+        if (!pupil.handIn || results === undefined) {
+            return "–";
+        }
+        if (results === null) {
+            return msg("could not be run");
+        }
+        const by = new Map(results.map((result) => [result.id, result]));
+        const passed = overview.checks.filter((check) => by.get(check.id)?.passed).length;
+        return html`
+            <details class="circuit_problems">
+                <summary>${passed === overview.checks.length ? msg(str`All ${passed} done`) : msg(str`${passed} of ${overview.checks.length} done`)}</summary>
+                <ul>${overview.checks.map((check) => {
+                    const result = by.get(check.id);
+                    return html`<li><strong>${result?.passed ? msg("Done:") : msg("Not yet:")}</strong> ${checkSentence(check)}${result?.seen ? html` <span class="aside">${seenSentence(result.seen)}</span>` : nothing}</li>`;
+                })}</ul>
+            </details>`;
+    }
+
     /** Where the teacher's note stands, as text for the class list. */
     private feedbackText(pupil: PupilInOverview): string {
         const feedback = pupil.feedback;
@@ -178,7 +244,7 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
             name: overview.name,
             pupils: pupils.flatMap((pupil) => (pupil.handIn ? [{ handIn: pupil.handIn, firstname: pupil.firstname, lastname: pupil.lastname, late: pupil.late }] : [])),
             list: (fileOf) => [
-                [msg("Last name"), msg("First name"), msg("State"), msg("Last saved"), msg("Handed in"), msg("Late"), msg("Problems in the circuit"), msg("Feedback"), msg("File")],
+                [msg("Last name"), msg("First name"), msg("State"), msg("Last saved"), msg("Handed in"), msg("Late"), msg("Problems in the circuit"), msg("Checks done"), msg("Feedback"), msg("File")],
                 ...pupils.map((pupil) => {
                     const report = this.check(pupil)?.report;
                     return [
@@ -189,6 +255,8 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                         sheetMoment(pupil.handedInAt),
                         pupil.late ? msg("yes") : "",
                         report ? String(report.problems.length) : "",
+                        // The checks, when they were run here: "3/4" would be read as a date by a spreadsheet.
+                        (() => { const results = this.resultsOf(pupil); return results ? msg(str`${results.filter((result) => result.passed).length} of ${overview.checks.length}`) : ""; })(),
                         this.feedbackText(pupil),
                         (pupil.handIn && fileOf.get(pupil.handIn)) || "",
                     ];
@@ -233,6 +301,7 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                 <td>${moment(pupil.handedInAt) || "–"}${pupil.changedSince
                     ? html`<br><span class="aside">${msg("changed since; not handed in again")}</span>` : nothing}</td>
                 ${this.hasCircuits ? html`<td class="circuit_cell">${this.renderCircuit(pupil)}</td>` : nothing}
+                ${this.overview && this.overview.checks.length > 0 ? html`<td class="checks_cell">${this.renderChecks(this.overview, pupil)}</td>` : nothing}
                 <td class="feedback_cell">${this.feedbackLabel(pupil)}</td>
                 <td>${pupil.handIn
                     ? html`<a class="open" target="_blank" rel="noopener"
@@ -263,6 +332,9 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                 </label>
                 <vaadin-button id="overview_refresh" @click=${this.load}>${msg("Refresh")}</vaadin-button>
                 ${overview && pupils.some((pupil) => pupil.handIn) ? html`<vaadin-button id="overview_download" @click=${() => this.download(overview)}>${msg("Download all…")}</vaadin-button>` : nothing}
+                ${overview && overview.checks.length > 0 && pupils.some((pupil) => pupil.handIn) ? html`
+                    <vaadin-button id="overview_checks" ?disabled=${this.checking !== ""} @click=${() => this.runChecks(overview)}>${msg("Run the checks")}</vaadin-button>
+                    <span id="overview_checking" role="status">${this.checking ? msg(str`Checking the work of ${this.checking}…`) : ""}</span>` : nothing}
             </div>
             ${overview ? html`
                 <p id="overview_summary" role="status">
@@ -281,6 +353,7 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                                 <th scope="col">${msg("Last saved")}</th>
                                 <th scope="col">${msg("Handed in")}</th>
                                 ${hasCircuits ? html`<th scope="col">${msg("Circuit")}</th>` : nothing}
+                                ${overview.checks.length > 0 ? html`<th scope="col">${msg("Checks")}</th>` : nothing}
                                 <th scope="col">${msg("Feedback")}</th>
                                 <th scope="col">${msg("Work")}</th>
                             </tr>
@@ -288,6 +361,7 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                         <tbody>${pupils.map((pupil) => this.renderRow(pupil))}</tbody>
                     </table>
                 </div>
+                ${overview.checks.length > 0 ? html`<p class="aside" id="overview_checks_note">${msg(str`The starter project of this assignment has ${overview.checks.length} automatic checks. “Run the checks” runs each handed-in program in the simulator and says which of them hold. They say whether those things happen, not whether the work is good.`)}</p>` : nothing}
                 ${hasCircuits ? html`<p class="aside" id="overview_circuit_note">${msg("The circuit is checked as it is built, without the program: a short circuit, an LED without a resistor, a pin wired straight to + or −, a module without supply. It does not say whether the program is right.")}</p>` : nothing}
                 <p class="aside">${msg("You open what a pupil handed in, in a new tab. Work that is not handed in stays with the pupil.")}
                     ${msg("You write feedback there, in the project menu.")}</p>

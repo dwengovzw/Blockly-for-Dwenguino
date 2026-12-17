@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 to A15.7 and A15.9 to A15.15 ✅ done; A15.8 on hold; A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
@@ -610,7 +610,8 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.13 | ✅ **Circuit report:** what the solver knows (a short, a broken LED, a part without supply) per pupil in the overview. Done, see below. | S |
 | A15.14 | ✅ **Download all handed-in work** of an assignment at once: project files and pictures. Done, see below. | M |
 | A15.15 | ✅ **Version history** of a project, to see the process and not only the result. Done, see below. | M |
-| A15.16 | **Automatic checks:** the teacher states expected behaviour ("D13 blinks once a second") and the . 
+| A15.16 | ✅ **Automatic checks:** the teacher states expected behaviour ("LED 13 blinks once a second") and the simulator says per pupil whether it holds. Done, see below. | L |
+
 ### Done: A15.10, a real assignment (16 December)
 
 **Decided.** **Each pupil** gets a project and hands it in alone; teams and their portfolios stay next to
@@ -876,6 +877,39 @@ the project. Shown as **a timeline; a version opens read-only** in a new tab.
 - Storage: up to 50 copies of every project in an account. No limit in time other than the project's life.
 - A pupil who deletes the project takes its versions along; the handed-in copy stays with the teacher.
 - No comparison of two versions side by side, and no picture per version. Texts in Dutch and English only.
+
+### Done: A15.16, automatic checks (17 December)
+
+**Decided.** The teacher picks from **a short list of ready-made checks, in a form**; no language to write
+them in. **The pupil runs them** on the own work, and **the teacher sees handed-in work checked** in the
+overview. They are written **in the editor, with the starter project**, from "Share…". A result is **the
+sentence and what was seen instead**; no marks.
+
+**What it gave.**
+- *The checks* (`shared/types/project_checks.ts`, at most 12 per project): a pin or LED blinks about every
+  n seconds, is on or is off after n seconds; the LCD shows a text; the buzzer sounds; a servo is at an
+  angle; the program uses a block; the circuit has a part. Each can hold "while a button is held".
+- *Writing them.* "Share…" has a closed line "Automatic checks in the copy" with "Write checks…". The
+  dialog shows each check as a sentence, and "Try the checks on this project" runs them on the teacher's
+  own solution. Only a project with checks has "Checks…" in its menu: nothing new shows without them.
+- *The pupil.* The checks go along with every copy (assignment, share link, project file), marked as
+  given: there they are run, not changed. "Check my work…" in the project menu and in the assignment
+  dialog says per check "Done" or "Not yet" with what was seen ("It blinks about every 0.2 s"). It works
+  without an account, from a share link too.
+- *The teacher.* "Run the checks" in the overview runs them on each handed-in copy, in the teacher's own
+  browser (the hidden frame of A15.14), with the checks as the starter has them now. The "Checks" column
+  opens to each check; the class list of A15.14 has "Checks done".
+- *How a check runs* (`DwenguinoIDE/js/src/checks/check_run.ts`, tested without a browser): the program
+  runs on a board of its own in simulated time (3 to 90 s of it, in well under a second), once per button
+  situation. The simulator the user sees is not touched. A blink may be 25 % off, an angle 5°.
+
+**Left open.**
+- Only the board is simulated: not a scenario (a robot that drives) and not the breadboard's circuit. A
+  project in the code view is not run; its checks say so.
+- The pupil sees the checks, and can change them in the own copy or file; the teacher's overview does not
+  rely on that copy's checks. The results in the overview are not stored: they are run again when asked.
+- A check says whether something happens, not whether the work is good; the dialogs say so.
+- Texts in Dutch and English only.
 
 ## What we are deliberately **not** doing
 

@@ -3997,6 +3997,252 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="restoreVersionFailed">
   <source>Going back did not work. Check your connection and try again.</source>
 </trans-unit>
+<trans-unit id="s4ef5271c02857955">
+  <source>could not be run</source>
+</trans-unit>
+<trans-unit id="s39f40a55ffab1c0a">
+  <source>All <x id="0" equiv-text="${passed}"/> done</source>
+</trans-unit>
+<trans-unit id="scea8fe83eb12f43c">
+  <source><x id="0" equiv-text="${passed}"/> of <x id="1" equiv-text="${overview.checks.length}"/> done</source>
+</trans-unit>
+<trans-unit id="s7301430d0bb8da71">
+  <source>Done:</source>
+</trans-unit>
+<trans-unit id="s35ac5e7482215912">
+  <source>Not yet:</source>
+</trans-unit>
+<trans-unit id="s047b0cc83831ad74">
+  <source>Checks done</source>
+</trans-unit>
+<trans-unit id="sb2b44de8a70ae954">
+  <source><x id="0" equiv-text="${results.filter((result) =&gt; result.passed).length}"/> of <x id="1" equiv-text="${overview.checks.length}"/></source>
+</trans-unit>
+<trans-unit id="sb8dc8bd01f5b7b46">
+  <source>Run the checks</source>
+</trans-unit>
+<trans-unit id="s344be2e3d4ff684c">
+  <source>Checking the work of <x id="0" equiv-text="${this.checking}"/>…</source>
+</trans-unit>
+<trans-unit id="sba0b32f38cfb5cdc">
+  <source>Checks</source>
+</trans-unit>
+<trans-unit id="see7381436f46bb4c">
+  <source>The starter project of this assignment has <x id="0" equiv-text="${overview.checks.length}"/> automatic checks. “Run the checks” runs each handed-in program in the simulator and says which of them hold. They say whether those things happen, not whether the work is good.</source>
+</trans-unit>
+<trans-unit id="s56b053a1b34f444c">
+  <source>This assignment has 1 automatic check.</source>
+</trans-unit>
+<trans-unit id="s6ab445f8587e44a2">
+  <source>This assignment has <x id="0" equiv-text="${this.checks.count}"/> automatic checks.</source>
+</trans-unit>
+<trans-unit id="s0d29bdbd9d84de24">
+  <source>Check my work</source>
+</trans-unit>
+<trans-unit id="s0e115b719d2d6304">
+  <source>north</source>
+</trans-unit>
+<trans-unit id="s211598601e3fcc3c">
+  <source>east</source>
+</trans-unit>
+<trans-unit id="s65f5e9609823e47a">
+  <source>south</source>
+</trans-unit>
+<trans-unit id="s3db014f61a15542e">
+  <source>west</source>
+</trans-unit>
+<trans-unit id="s6f8c5dc4dce1e9a6">
+  <source>centre</source>
+</trans-unit>
+<trans-unit id="sbc5f8fec7f8a41a5">
+  <source><x id="0" equiv-text="${pin}"/> blinks about every <x id="1" equiv-text="${number(check.seconds ?? 0)}"/> s</source>
+</trans-unit>
+<trans-unit id="s9ce37b3aa5784689">
+  <source><x id="0" equiv-text="${pin}"/> is on after <x id="1" equiv-text="${number(check.seconds ?? 0)}"/> s</source>
+</trans-unit>
+<trans-unit id="secc4b33fb4999473">
+  <source><x id="0" equiv-text="${pin}"/> is off after <x id="1" equiv-text="${number(check.seconds ?? 0)}"/> s</source>
+</trans-unit>
+<trans-unit id="s72b6f2f0553d46a8">
+  <source>The LCD shows “<x id="0" equiv-text="${check.text ?? &quot;&quot;}"/>”</source>
+</trans-unit>
+<trans-unit id="s1d58c1f36d602f0e">
+  <source>The buzzer sounds</source>
+</trans-unit>
+<trans-unit id="s52a9837d89b5cafb">
+  <source>Servo <x id="0" equiv-text="${check.servo ?? 1}"/> goes to <x id="1" equiv-text="${number(check.angle ?? 0)}"/>°</source>
+</trans-unit>
+<trans-unit id="sf6cb64fe184fe2b3">
+  <source>The program uses the block “<x id="0" equiv-text="${check.label || check.block || &quot;&quot;}"/>”</source>
+</trans-unit>
+<trans-unit id="s1d0255682d53a3b0">
+  <source>The breadboard holds: <x id="0" equiv-text="${check.label || check.part || &quot;&quot;}"/></source>
+</trans-unit>
+<trans-unit id="s9349bed912c65886">
+  <source><x id="0" equiv-text="${sentence}"/>, while the <x id="1" equiv-text="${buttonLabel(check.button)}"/> button is held</source>
+</trans-unit>
+<trans-unit id="s9b8be0fc6ecd07ed">
+  <source>It stayed on.</source>
+</trans-unit>
+<trans-unit id="sd65047f01f0d8e79">
+  <source>It stayed off.</source>
+</trans-unit>
+<trans-unit id="s12e11f53ea302bc4">
+  <source>It changed, but did not keep blinking.</source>
+</trans-unit>
+<trans-unit id="sf1e945e594ab86fc">
+  <source>It blinks about every <x id="0" equiv-text="${number(seen.seconds)}"/> s.</source>
+</trans-unit>
+<trans-unit id="s5fcbdf632d01eb96">
+  <source>It was on at that moment.</source>
+</trans-unit>
+<trans-unit id="s63063164fa82d5b4">
+  <source>It was off at that moment.</source>
+</trans-unit>
+<trans-unit id="s2a255460d71ed5b2">
+  <source>The LCD shows “<x id="0" equiv-text="${seen.rows.join(&quot; / &quot;)}"/>”.</source>
+</trans-unit>
+<trans-unit id="sf16ebfb84daed392">
+  <source>The LCD stayed empty.</source>
+</trans-unit>
+<trans-unit id="sb6984e137171da7f">
+  <source>The buzzer stayed silent.</source>
+</trans-unit>
+<trans-unit id="s23072f774ee1ce4a">
+  <source>The servo went to <x id="0" equiv-text="${number(seen.angle)}"/>°.</source>
+</trans-unit>
+<trans-unit id="s53b2fdbfad311ed7">
+  <source>The program did not move that servo.</source>
+</trans-unit>
+<trans-unit id="s4f952ed0e90b3948">
+  <source>That block is not in the program.</source>
+</trans-unit>
+<trans-unit id="s41c6d93a1b6559dc">
+  <source>That part is not on the breadboard.</source>
+</trans-unit>
+<trans-unit id="sc0df636c28875d9c">
+  <source>The program stopped with an error: <x id="0" equiv-text="${seen.message}"/></source>
+</trans-unit>
+<trans-unit id="sbb96851599f9f904">
+  <source>A project of code cannot be run in the simulator, so this is not checked.</source>
+</trans-unit>
+<trans-unit id="se1b2d3ab993c8688">
+  <source>A pin or LED blinks</source>
+</trans-unit>
+<trans-unit id="s9353e90710e96a0e">
+  <source>A pin or LED is on at a moment</source>
+</trans-unit>
+<trans-unit id="sd44486880607c338">
+  <source>A pin or LED is off at a moment</source>
+</trans-unit>
+<trans-unit id="sdb62cc8318446e6d">
+  <source>The LCD shows a text</source>
+</trans-unit>
+<trans-unit id="s702bb2e5efdf575e">
+  <source>A servo goes to an angle</source>
+</trans-unit>
+<trans-unit id="scf38a80fcc3a45ae">
+  <source>The program uses a block</source>
+</trans-unit>
+<trans-unit id="s556a211bdc2c1604">
+  <source>The breadboard holds a part</source>
+</trans-unit>
+<trans-unit id="sbd5e6b2fff8b1a34">
+  <source>Pin or LED</source>
+</trans-unit>
+<trans-unit id="s13b6ce62a22076c2">
+  <source>Seconds for one on and off</source>
+</trans-unit>
+<trans-unit id="s7b96476d773ff947">
+  <source>Seconds after the start</source>
+</trans-unit>
+<trans-unit id="sa12da66d9373b48b">
+  <source>Text on the LCD</source>
+</trans-unit>
+<trans-unit id="se1a04696fdf790c2">
+  <source>Servo</source>
+</trans-unit>
+<trans-unit id="s04eecc8c0a9b64ae">
+  <source>Angle in degrees</source>
+</trans-unit>
+<trans-unit id="s2b2ae20d26f78ac2">
+  <source>Block</source>
+</trans-unit>
+<trans-unit id="s2e3f2619ed36c3b4">
+  <source>Part</source>
+</trans-unit>
+<trans-unit id="s219e4bf869a2f76c">
+  <source>While a button is held</source>
+</trans-unit>
+<trans-unit id="s9780202792dc8aae">
+  <source>no button</source>
+</trans-unit>
+<trans-unit id="s53a2fd884755d257">
+  <source>Fill in the blanks.</source>
+</trans-unit>
+<trans-unit id="s2943b05226997910">
+  <source>Add this check</source>
+</trans-unit>
+<trans-unit id="scf7bb7b97cf29541">
+  <source>The maker of this project wrote down what your program should do. The simulator runs your program on a board of its own and looks. It does not say whether everything is right: only whether these things happen.</source>
+</trans-unit>
+<trans-unit id="s74b02346af1f6455">
+  <source>Write down what the program should do. The checks go along with every copy of this project: the copy a pupil gets from an assignment or from a share link. There they are run, not changed. Try them here on your own solution.</source>
+</trans-unit>
+<trans-unit id="sfbb24f95c70de2b9">
+  <source>There are no checks yet.</source>
+</trans-unit>
+<trans-unit id="s3f53fca347b6edb5">
+  <source>Checking…</source>
+</trans-unit>
+<trans-unit id="se8ce885c059672a4">
+  <source>The checks could not be run. Try again.</source>
+</trans-unit>
+<trans-unit id="s24c9b4216fc0d12c">
+  <source>All <x id="0" equiv-text="${this.checks.length}"/> done.</source>
+</trans-unit>
+<trans-unit id="s3c1c8c287134ba96">
+  <source><x id="0" equiv-text="${passed}"/> of <x id="1" equiv-text="${this.checks.length}"/> done.</source>
+</trans-unit>
+<trans-unit id="sc0c8035281ee7caf">
+  <source>Check again</source>
+</trans-unit>
+<trans-unit id="sec9b43283bed3040">
+  <source>Try the checks on this project</source>
+</trans-unit>
+<trans-unit id="s94b0e0e426d6fc66">
+  <source>A project has at most <x id="0" equiv-text="${MAX_CHECKS}"/> checks.</source>
+</trans-unit>
+<trans-unit id="s28f117561ee958c7">
+  <source>Add a check</source>
+</trans-unit>
+<trans-unit id="sd48ee31be52fe4af">
+  <source>Choose what to check…</source>
+</trans-unit>
+<trans-unit id="s4697ec161e8f3a36">
+  <source>Checks of this project</source>
+</trans-unit>
+<trans-unit id="se2eb6b32a8fb9d66">
+  <source>Check my work…</source>
+</trans-unit>
+<trans-unit id="s1c848dd88f555cce">
+  <source>Checks…</source>
+</trans-unit>
+<trans-unit id="s1628bf8606a875f1">
+  <source>Automatic checks in the copy: 1.</source>
+</trans-unit>
+<trans-unit id="s1698dd860707b0a2">
+  <source>Automatic checks in the copy: <x id="0" equiv-text="${this.checks.count}"/>.</source>
+</trans-unit>
+<trans-unit id="s57e763a452963be1">
+  <source>Write checks…</source>
+</trans-unit>
+<trans-unit id="s31e079f8ab777feb">
+  <source>Change the checks…</source>
+</trans-unit>
+<trans-unit id="s65d20732066c9446">
+  <source>Automatic checks in the copy: none. With checks, whoever works in a copy can test the own program against what you wrote down.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

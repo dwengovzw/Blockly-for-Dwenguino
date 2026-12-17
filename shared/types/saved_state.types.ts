@@ -3,6 +3,7 @@
 import type { BoardKey } from "./boards.js";
 import type { ScenarioDocuments } from "./scenario_document.js";
 import type { FixedParts } from "./fixed_parts.js";
+import type { ProjectChecks } from "./project_checks.js";
 
 /* ---------- enums / constants ---------- */
 
@@ -80,6 +81,8 @@ export const SAVEDPROGRAM_TYPES = {
     starter?: FixedParts | null;
     /** What is fixed in this project itself: it is a copy of a starter project. */
     fixed?: FixedParts | null;
+    /** The automatic checks of the project (A15.16). See project_checks.ts. */
+    checks?: ProjectChecks | null;
     /**
      * Names the last save (A11.4): every save gives the program a new one. The IDE sends the one
      * its content is based on, so the server can tell a save that would undo someone else's.

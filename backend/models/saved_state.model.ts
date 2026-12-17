@@ -132,6 +132,11 @@ const SavedStateSchema = new Schema<ISavedStateDoc>({
   fixed: {
     type: Schema.Types.Mixed
   },
+  // The automatic checks of the project (A15.16): see shared/types/project_checks.ts. Checked
+  // by saveProgramBody.
+  checks: {
+    type: Schema.Types.Mixed
+  },
   // The assignment this project was started for (A15.10); none for every other project.
   assignment: {
     type: Schema.Types.ObjectId,

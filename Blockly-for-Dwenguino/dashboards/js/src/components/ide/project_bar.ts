@@ -15,7 +15,7 @@ import type { VersionShown } from "../../../../../../shared/types/project_versio
 /** Where the project stands (SaveStatus in DwenguinoIDE/js/src/project/project_saver.ts). */
 export type ProjectStatus = "saved" | "saving" | "failed" | "conflict" | "draft" | "notYours";
 
-export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "share" | "unlock" | "handin" | "feedback" | "versions" | "restore" | "presentation";
+export type ProjectAction = "new" | "open" | "save" | "save-copy" | "rename" | "download" | "open-file" | "export" | "picture" | "share" | "unlock" | "handin" | "feedback" | "versions" | "restore" | "checks" | "presentation";
 
 declare global {
     interface HTMLElementTagNameMap {
@@ -46,6 +46,8 @@ export class ProjectBar extends LitElement {
     @property({ attribute: false }) assignment: AssignmentForPupil | null = null;
     /** Set when this is what a pupil handed in, opened by the teacher (A15.11). */
     @property({ attribute: false }) handIn: HandInShown | null = null;
+    /** The automatic checks of the project (A15.16): how many, and whether they came with a copy. Null without any. */
+    @property({ attribute: false }) checks: { count: number; given: boolean } | null = null;
     /** Set when this is an earlier version of a project (A15.15), opened to look at. */
     @property({ attribute: false }) version: VersionShown | null = null;
 
@@ -161,6 +163,9 @@ export class ProjectBar extends LitElement {
             this.assignment && own && inAccount ? { action: "handin" as const, icon: "assignment_turned_in", label: msg("Assignment: hand in…") } : undefined,
             // Only handed-in work a teacher has open has this one (A15.12).
             this.handIn ? { action: "feedback" as const, icon: "rate_review", label: msg("Feedback…") } : undefined,
+            // Only a project with automatic checks has this entry (A15.16); they are written from "Share…".
+            // "My work" is for the one who makes the copy, not for a teacher who looks at handed-in work.
+            this.checks ? { action: "checks" as const, icon: "checklist", label: this.checks.given && !this.handIn ? msg("Check my work…") : msg("Checks…") } : undefined,
             // Earlier versions (A15.15): of a project in one's own account, and of handed-in work.
             (own && inAccount) || this.handIn ? { action: "versions" as const, icon: "history", label: msg("Versions…") } : undefined,
             this.version?.own ? { action: "restore" as const, icon: "restore", label: msg("Go back to this version…") } : undefined,

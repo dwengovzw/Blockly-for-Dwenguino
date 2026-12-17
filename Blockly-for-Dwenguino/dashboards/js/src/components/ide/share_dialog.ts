@@ -35,6 +35,8 @@ export interface ShareProjectOptions {
      * after it ("" when off). Rejects when it failed.
      */
     change(shared: boolean, starter: StarterChoice | null): Promise<string>;
+    /** The automatic checks that go along with the copies (A15.16): how many there are, and what opens them. */
+    checks?: { count: number; edit(): void };
 }
 
 declare global {
@@ -50,6 +52,7 @@ export class SharePanel extends LitElement {
     @property({ attribute: false }) change: ShareProjectOptions["change"] = async () => "";
     @property({ attribute: false }) starter: StarterChoice | null = null;
     @property({ attribute: false }) choices: LessonChoices = { categories: [], parts: [] };
+    @property({ attribute: false }) checks: ShareProjectOptions["checks"] | null = null;
     /** The category whose blocks are listed; "" when none is. */
     @state() private openCategory = "";
 
@@ -238,6 +241,11 @@ export class SharePanel extends LitElement {
                       <vaadin-button id="share_on" theme="primary" ?disabled=${this.busy} @click=${() => this.set(true)}>${msg("Make a link")}</vaadin-button>
                   `}
             ${this.renderStarter()} ${this.renderOffer()} ${this.renderUnlock()}
+            ${this.checks ? html`
+                <p id="share_checks" class="small">${this.checks.count === 0
+                    ? msg("Automatic checks in the copy: none. With checks, whoever works in a copy can test the own program against what you wrote down.")
+                    : this.checks.count === 1 ? msg("Automatic checks in the copy: 1.") : msg(str`Automatic checks in the copy: ${this.checks.count}.`)}
+                    <vaadin-button id="share_checks_edit" theme="tertiary small" @click=${() => this.checks?.edit()}>${this.checks.count === 0 ? msg("Write checks…") : msg("Change the checks…")}</vaadin-button></p>` : nothing}
             <p id="share_status" class="status ${this.note === "failed" || this.note === "copyFailed" ? "failed" : ""}" role="status">${this.noteText()}</p>
         `;
     }
@@ -394,11 +402,13 @@ export class SharePanel extends LitElement {
 
 /** Shows the dialog; it closes with its button, Escape or a click next to it. */
 export function shareProject(options: ShareProjectOptions): void {
-    showDialog({
+    // The checks open in a dialog of their own: this one closes first.
+    const checks = options.checks ? { count: options.checks.count, edit: () => { dialog.close(); options.checks?.edit(); } } : null;
+    const dialog = showDialog({
         id: "share-dialog",
         title: msg("Share this project"),
         width: "34rem",
         buttons: [{ label: msg("Close"), value: "close", theme: "tertiary" }],
-        body: html`<dwengo-share-panel .url=${options.url} .starter=${options.starter ?? null} .choices=${options.choices ?? { categories: [], parts: [] }} .change=${options.change}></dwengo-share-panel>`,
+        body: html`<dwengo-share-panel .url=${options.url} .starter=${options.starter ?? null} .choices=${options.choices ?? { categories: [], parts: [] }} .change=${options.change} .checks=${checks}></dwengo-share-panel>`,
     });
 }

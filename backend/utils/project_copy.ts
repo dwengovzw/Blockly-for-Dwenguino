@@ -1,4 +1,5 @@
 import { fixBlocks, joinFixedParts, validFixedParts } from "../../shared/types/fixed_parts.js"
+import { validChecks } from "../../shared/types/project_checks.js"
 
 /** The fields of a saved program that make up its content. */
 interface ProjectContent {
@@ -13,6 +14,7 @@ interface ProjectContent {
     scenarioDocuments?: unknown,
     fixed?: unknown,
     starter?: unknown,
+    checks?: unknown,
 }
 
 /** The content of a saved program as it is, without its id, owner or share link. */
@@ -28,6 +30,7 @@ export function contentOfProject(savedState: ProjectContent) {
         scenarioSettings: savedState.scenarioSettings ?? {},
         scenarioDocuments: savedState.scenarioDocuments ?? {},
         ...(validFixedParts(savedState.fixed) ? {fixed: validFixedParts(savedState.fixed)} : {}),
+        ...(validChecks(savedState.checks) ? {checks: validChecks(savedState.checks)} : {}),
     }
 }
 
@@ -42,5 +45,7 @@ export function starterCopyOfProject(savedState: ProjectContent) {
         ...content,
         blocklyXml: fixed?.parts.includes("blocks") ? fixBlocks(savedState.blocklyXml) : savedState.blocklyXml,
         ...(fixed ? {fixed} : {}),
+        // The checks go along (A15.16), as given: in the copy they are run, not changed.
+        ...(content.checks ? {checks: {...content.checks, given: true}} : {}),
     }
 }

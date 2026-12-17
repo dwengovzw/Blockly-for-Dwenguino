@@ -16,6 +16,7 @@ import { PortfolioItem } from "../models/portfolio_items/portfolio_item.model.js
 import { canAccessPortfolio } from "../queries/portfolio_access.js"
 import { settings } from "../config/settings.js"
 import { validFixedParts } from "../../shared/types/fixed_parts.js"
+import { validChecks } from "../../shared/types/project_checks.js"
 import { starterCopyOfProject } from "../utils/project_copy.js"
 import { assignmentOfProject } from "./assignment_work.controller.js"
 import { ProjectVersion } from "../models/project_version.model.js"
@@ -79,6 +80,8 @@ function programFields(body: Body<typeof saveProgramBody>) {
         ...(body.scenarioSettings ? {scenarioSettings: body.scenarioSettings} : {}),
         // What is fixed (A15.6): a copy of a starter project sends it; null takes it away.
         ...(body.fixed !== undefined ? {fixed: validFixedParts(body.fixed)} : {}),
+        // The automatic checks (A15.16); null takes them away.
+        ...(body.checks !== undefined ? {checks: validChecks(body.checks)} : {}),
         // The same for an IDE page of before A12.4, which sends no documents.
         ...(body.scenarioDocuments ? {scenarioDocuments: body.scenarioDocuments} : {}),
         savedAt: new Date(),
