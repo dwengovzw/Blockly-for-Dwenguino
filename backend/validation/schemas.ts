@@ -7,6 +7,7 @@
 
 import { FEEDBACK_MAX_LENGTH } from "../../shared/types/assignment.js";
 import { isFixedParts, type FixedParts } from "../../shared/types/fixed_parts.js";
+import { isProjectChecks, type ProjectChecks } from "../../shared/types/project_checks.js";
 import { z } from "zod";
 import { ENVIRONMENT_VIEW } from "../../shared/types/saved_state.types.js";
 import { isScenarioDocuments, type ScenarioDocuments } from "../../shared/types/scenario_document.js";
@@ -57,6 +58,8 @@ export const saveProgramBody = z.object({
     scenarioDocuments: scenarioDocuments.optional(), // left out by an IDE page of before A12.4: kept as it is
     // What is fixed in this project (A15.6): null when nothing is (any more); left out: as it was.
     fixed: fixedParts.optional(),
+    // The automatic checks of the project (A15.16): null when it has none (any more); left out: as they were.
+    checks: z.custom<ProjectChecks | null>(isProjectChecks, "Not the checks of a project").optional(),
     lang: z.string().max(10).optional(),
     // An update only (A11.4). baseRevision: the revision the IDE's content is based on; left out
     // to save whatever the account has now. revision: the name the IDE gives this save.

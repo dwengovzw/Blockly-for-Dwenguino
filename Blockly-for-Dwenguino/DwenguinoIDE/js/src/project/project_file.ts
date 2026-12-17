@@ -9,6 +9,7 @@ import type { ProjectContent } from "./project_saver";
 import type { ScenarioSettings, ScenarioSettingValue } from "../../../../../shared/types/saved_state.types";
 import { validScenarioDocuments } from "../../../../../shared/types/scenario_document";
 import { validFixedParts } from "../../../../../shared/types/fixed_parts";
+import { validChecks } from "../../../../../shared/types/project_checks";
 import { ENVIRONMENT_VIEW, SCENARIO } from "../../../../../shared/types/saved_state.types";
 import { DEFAULT_BOARD, isBoardKey } from "../../../../../shared/types/boards";
 import { safeFileName } from "../../../../../shared/constants/file_names";
@@ -114,6 +115,8 @@ export function parseProjectFile(text: string): ProjectFile | null {
             scenarioDocuments: validScenarioDocuments(file.scenarioDocuments),
             // A file of a starter project's copy stays fixed (A15.6).
             fixed: validFixedParts(file.fixed),
+            // The automatic checks go along in the file (A15.16).
+            checks: validChecks(file.checks),
             cppCode,
         },
     };

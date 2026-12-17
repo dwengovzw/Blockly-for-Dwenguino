@@ -2,6 +2,8 @@
  * An assignment as a pupil sees it (REFACTORING_PLAN.md A15.10), shared by the backend, the
  * dashboard and the IDE. Dates travel as ISO strings.
  */
+import type { ProjectCheck } from "./project_checks.js";
+
 /**
  * The teacher's note on what a pupil handed in (A15.12), as the pupil and the teacher see it.
  * The dates are for telling what is new: the pupil has not read it, or handed in again since.
@@ -63,6 +65,8 @@ export interface AssignmentOverview {
     uuid: string;
     name: string;
     deadline: string | Date | null;
+    /** The automatic checks of the assignment's starter project (A15.16); empty without any. */
+    checks: ProjectCheck[];
     pupils: PupilInOverview[];
 }
 

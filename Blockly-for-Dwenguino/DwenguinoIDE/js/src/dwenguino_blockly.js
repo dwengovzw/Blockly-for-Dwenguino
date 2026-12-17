@@ -17,6 +17,10 @@ import { savePicture, projectPicture } from './project/picture/index.ts'
 import { PresentationMode } from './presentation/presentation_mode.ts'
 import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
 import { validFixedParts } from '../../../../shared/types/fixed_parts.ts'
+import { validChecks } from '../../../../shared/types/project_checks.ts'
+import { BOARD_PINS } from '../../../../shared/types/board_pins.ts'
+import { runChecks } from './checks/check_run.ts'
+import { generateProgram } from './simulation/program_code.ts'
 import { lessonToolbox, toolboxCategories } from './project/lesson_toolbox.ts'
 
 window.$ = window.jQuery = jQuery;
@@ -66,6 +70,8 @@ let DwenguinoBlockly = {
   openedDraft: false,
   /** What is fixed in the project (a copy of a starter project, A15.6): {parts, unlockable}, or null. */
   fixed: null,
+  /** The automatic checks of the project (A15.16): {items, given}, or null. */
+  checks: null,
   /** The dialog about a save from another window is shown. */
   conflictDialogOpen: false,
   /** The project's social robot design. The scenario itself only holds it while it is the active one. */
@@ -440,6 +446,7 @@ let DwenguinoBlockly = {
     // What a pupil handed in, opened by the teacher (A15.11): the header says whose and when.
     bar.handIn = DwenguinoBlockly.shownHandIn();
     bar.version = DwenguinoBlockly.shownVersion();
+    bar.checks = DwenguinoBlockly.checks && !bar.version ? { count: DwenguinoBlockly.checks.items.length, given: DwenguinoBlockly.checks.given === true } : null;
     document.title = `${bar.displayName} – dwengo IDE`;
   },
   /** Tells the user that the save they asked for worked: the status in the header lights up. */
@@ -470,6 +477,7 @@ let DwenguinoBlockly = {
       "handin": () => DwenguinoBlockly.showAssignment(),
       "feedback": () => DwenguinoBlockly.giveFeedback(),
       "versions": () => DwenguinoBlockly.showVersions(),
+      "checks": () => DwenguinoBlockly.showChecks(),
       "restore": () => DwenguinoBlockly.restoreVersion(),
       "presentation": () => DwenguinoBlockly.presentation.toggle(),
       "open-file": () => $("#db_menu_item_upload").trigger("click"),
@@ -550,6 +558,11 @@ let DwenguinoBlockly = {
       starter: DwenguinoBlockly.starter,
       // What the copy can do without (A15.7): the blocks of this project's toolbox, its scenario's parts.
       choices: DwenguinoBlockly.lessonChoices(),
+      // The automatic checks that go along with the copies (A15.16) are written from here.
+      checks: {
+        count: DwenguinoBlockly.checks ? DwenguinoBlockly.checks.items.length : 0,
+        edit: () => DwenguinoBlockly.showChecks(),
+      },
       change: async (shared, starter) => {
         const response = await fetch(`${globalSettings.hostname}/savedstates/share`, {
           method: "PUT",
@@ -587,6 +600,7 @@ let DwenguinoBlockly = {
     }
     DwengoUI.showAssignment({
       assignment,
+      checks: DwenguinoBlockly.checks ? { count: DwenguinoBlockly.checks.items.length, open: () => DwenguinoBlockly.showChecks() } : null,
       // The teacher's note (A15.12) is shown with the assignment: tell the server it was seen.
       read: () => {
         DwenguinoBlockly.assignment = { ...assignment, feedback: { ...assignment.feedback, read: true } };
@@ -627,6 +641,64 @@ let DwenguinoBlockly = {
       DwenguinoBlockly.handIn = (globalSettings.editorState && globalSettings.editorState.handIn) || null;
     }
     return DwenguinoBlockly.saver && DwenguinoBlockly.saver.target === "none" ? DwenguinoBlockly.handIn : null;
+  },
+  /**
+   * Runs automatic checks (A15.16) on the project as it is now: the program of the blocks on a
+   * board of its own, next to the simulator the user sees. A project of code is not run.
+   */
+  runProjectChecks: function (checks) {
+    const text = DwenguinoBlockly.currentProgrammingContext === "text";
+    const documents = DwenguinoBlockly.simulationEnvironment.getScenarioDocuments() || {};
+    const breadboard = documents.breadboard && documents.breadboard.data;
+    return runChecks(checks, {
+      code: text ? null : generateProgram(DwenguinoBlockly.workspace),
+      board: DwenguinoBlockly.currentBoard,
+      blocks: text ? [] : DwenguinoBlockly.workspace.getAllBlocks(false).filter((block) => block.isEnabled() && !block.isShadow()).map((block) => block.type),
+      parts: breadboard && Array.isArray(breadboard.parts) ? breadboard.parts.map((part) => part.type) : [],
+    });
+  },
+  /**
+   * The checks of the project (A15.16). In a copy ("Check my work…") they are run; the maker of
+   * the project writes them here, from "Share…", and tries them on the own solution.
+   */
+  showChecks: function () {
+    const checks = DwenguinoBlockly.checks;
+    const given = !!checks && checks.given === true;
+    const choices = given ? { categories: [], parts: [] } : DwenguinoBlockly.lessonChoices();
+    const board = BOARD_PINS[DwenguinoBlockly.currentBoard] || BOARD_PINS[DEFAULT_BOARD];
+    const leds = [...board.parts.leds, board.parts.led13].filter(Boolean);
+    DwengoUI.showChecks({
+      checks: checks ? checks.items : [],
+      given,
+      // The LEDs first: that is what most checks are about.
+      pins: [...new Set([...leds, ...board.order])],
+      blocks: choices.categories.flatMap((category) => category.blocks).filter((block, index, all) => all.findIndex((other) => other.type === block.type) === index),
+      parts: choices.parts,
+      run: async (items) => DwenguinoBlockly.runProjectChecks(items),
+      change: (items) => {
+        DwenguinoBlockly.checks = items.length > 0 ? { items } : null;
+        DwenguinoBlockly.markUnsaved();
+        DwenguinoBlockly.renderProjectBar();
+      },
+    });
+  },
+  /**
+   * In a hidden frame of the teacher's overview (A15.16): runs the checks of the assignment on
+   * the handed-in work that is open here and gives the results to that page. Only for
+   * handed-in work, asked for in the address, and only to a page of this site.
+   */
+  checksForOverview: function () {
+    const handIn = DwenguinoBlockly.shownHandIn();
+    if (!handIn || window.parent === window || new URLSearchParams(window.location.search).get("check") !== "1") {
+      return;
+    }
+    let results = null;
+    try {
+      results = DwenguinoBlockly.checks ? DwenguinoBlockly.runProjectChecks(DwenguinoBlockly.checks.items) : [];
+    } catch (error) {
+      console.error("The checks of the handed-in work could not be run", error);
+    }
+    window.parent.postMessage({ type: "dwengo-handin-checks", handIn: handIn.uuid, results }, window.location.origin);
   },
   /** The earlier version of a project that is open here to look at (A15.15); else null. */
   shownVersion: function () {
@@ -1198,6 +1270,8 @@ let DwenguinoBlockly = {
       scenarioDocuments: simulation.getScenarioDocuments(),
       // What is fixed stays fixed in every save, draft and file of the project.
       fixed: DwenguinoBlockly.fixed,
+      // The automatic checks go along with the project (A15.16).
+      checks: DwenguinoBlockly.checks,
       cppCode: DwenguinoBlockly.textualEditor.getEditorPane().getCurrentTabData()
         .map((tabInfo) => ({ filename: tabInfo.title, cppCode: tabInfo.code })),
     };
@@ -1257,6 +1331,7 @@ let DwenguinoBlockly = {
     // that is no scenario (any more) gives the plain board.
     DwenguinoBlockly.simulationEnvironment.setCurrentScenario(state.scenario || ScenarioNames.DEFAULT);
     DwenguinoBlockly.fixed = validFixedParts(state.fixed);
+    DwenguinoBlockly.checks = validChecks(state.checks);
     DwenguinoBlockly.applyFixed();
   },
   /**
@@ -2213,6 +2288,7 @@ let DwenguinoBlockly = {
       }
     });
     DwenguinoBlockly.pictureForOverview();
+    DwenguinoBlockly.checksForOverview();
   },
 
   tearDownEnvironment: function () {

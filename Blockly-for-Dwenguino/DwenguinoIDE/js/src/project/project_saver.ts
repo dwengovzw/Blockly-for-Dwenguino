@@ -47,12 +47,15 @@ export interface ProjectContent {
     scenarioDocuments?: ScenarioDocuments;
     /** What is fixed in the project (a copy of a starter project, A15.6); null: nothing. */
     fixed?: FixedParts | null;
+    /** The automatic checks of the project (A15.16); null: none. */
+    checks?: ProjectChecks | null;
 }
 
 import type { DraftStore, StoredDraft } from "./draft_store";
 import type { ScenarioSettings } from "../../../../../shared/types/saved_state.types";
 import type { ScenarioDocuments } from "../../../../../shared/types/scenario_document.ts";
 import type { FixedParts } from "../../../../../shared/types/fixed_parts.ts";
+import type { ProjectChecks } from "../../../../../shared/types/project_checks";
 import { newId } from "./new_id";
 
 export interface ProjectSaverOptions {

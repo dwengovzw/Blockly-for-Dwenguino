@@ -22,9 +22,16 @@ const file = (changes) => JSON.stringify({ format: "dwengo-project", version: 1,
 describe("a project file", () => {
     it("holds the whole project and its name, and gives them back", () => {
         const text = toProjectFile(project(), "Lamp");
-        expect(parseProjectFile(text)).toEqual({ name: "Lamp", content: { ...project(), fixed: null } }); // nothing is fixed (A15.6)
+        expect(parseProjectFile(text)).toEqual({ name: "Lamp", content: { ...project(), fixed: null, checks: null } }); // nothing is fixed (A15.6), no checks (A15.16)
         // Readable: one part per line.
         expect(text).toContain('\n  "name": "Lamp"');
+    });
+
+    it("takes the automatic checks along, and leaves out checks that are not sound", () => {
+        const checks = { items: [{ id: "c1", kind: "blinks", pin: "LED13", seconds: 1 }], given: true };
+        expect(parseProjectFile(toProjectFile({ ...project(), checks }, "Lamp")).content.checks).toEqual(checks);
+        expect(parseProjectFile(file({ checks: { items: [{ id: "c1", kind: "explode" }] } })).content.checks).toBeNull();
+        expect(parseProjectFile(file({ checks: "all of them" })).content.checks).toBeNull();
     });
 
     it("gets a file name from the project's name", () => {
@@ -56,7 +63,7 @@ describe("a project file", () => {
     it("gives a missing or unknown part its default", () => {
         const { name, content } = parseProjectFile(JSON.stringify({ format: "dwengo-project", version: 7, extra: "of a newer editor" }));
         expect(name).toBe("");
-        expect(content).toEqual({ blocklyXml: "", view: "blocks", scenario: "board", board: "dwenguino", socialRobotXml: "", scenarioSettings: {}, scenarioDocuments: {}, fixed: null, cppCode: [] });
+        expect(content).toEqual({ blocklyXml: "", view: "blocks", scenario: "board", board: "dwenguino", socialRobotXml: "", scenarioSettings: {}, scenarioDocuments: {}, fixed: null, checks: null, cppCode: [] });
         const odd = parseProjectFile(file({ view: "sideways", scenario: "<script>", board: "toaster", socialRobotXml: "<broken", name: 12 }));
         expect(odd).toMatchObject({ name: "", content: { view: "blocks", scenario: "board", board: "dwenguino", socialRobotXml: "" } });
     });

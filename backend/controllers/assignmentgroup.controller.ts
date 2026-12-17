@@ -8,6 +8,7 @@ import { User } from "../models/user.model.js"
 import { SavedState } from "../models/saved_state.model.js"
 import { HandIn, feedbackShown } from "../models/hand_in.model.js"
 import { renderIdePage } from "../utils/ide_page.js"
+import { validChecks, type ProjectChecks } from "../../shared/types/project_checks.js"
 import { ProjectVersion } from "../models/project_version.model.js"
 import { versionsOf } from "../utils/project_versions.js"
 import type { VersionList, VersionShown } from "../../shared/types/project_version.js"
@@ -48,6 +49,13 @@ async function ownedHandIn(req: Request, uuid: unknown) {
         throw notFound("Handed-in work not found")
     }
     return { handIn, assignment }
+}
+
+/** The automatic checks of an assignment (A15.16): those of its starter project, as given checks; null without any. */
+async function starterChecks(assignment: {starter?: unknown}): Promise<ProjectChecks | null> {
+    const starter = assignment.starter ? await SavedState.findById(assignment.starter, {checks: 1}).lean() : null
+    const checks = validChecks(starter?.checks)
+    return checks ? {...checks, given: true} : null
 }
 
 /** The breadboard in a handed-in copy, for the report of its circuit (A15.13); null when it has none. */
@@ -202,7 +210,7 @@ class AssignmentGroupController {
                 circuit: breadboardOf(handIn?.content),
             }
         }).sort((a, b) => a.lastname.localeCompare(b.lastname) || a.firstname.localeCompare(b.firstname))
-        const overview: AssignmentOverview = {uuid: assignment.uuid, name: assignment.name, deadline: assignment.deadline ?? null, pupils}
+        const overview: AssignmentOverview = {uuid: assignment.uuid, name: assignment.name, deadline: assignment.deadline ?? null, checks: (await starterChecks(assignment))?.items ?? [], pupils}
         res.status(200).json(overview)
     }
 
@@ -241,7 +249,9 @@ class AssignmentGroupController {
             // Not a saved program of its own: the id only tells the IDE that this is someone else's.
             savedProgramUUID: `handin-${handIn.uuid}`,
             ownProgram: false,
-            editorState: {...handIn.content, name: `${assignment.name} – ${shown.student}`, handIn: shown},
+            // The checks are the teacher's own, as the starter project has them now (A15.16): not
+            // what the pupil's copy says they are.
+            editorState: {...handIn.content, checks: await starterChecks(assignment), name: `${assignment.name} – ${shown.student}`, handIn: shown},
             includeEmptyProgram: false,
             loggedIn: true,
             userKey: res.locals.userKey,
