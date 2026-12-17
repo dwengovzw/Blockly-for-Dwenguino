@@ -48,6 +48,19 @@ async function scenePicture(sources: PictureSources): Promise<Picture | null> {
     return sources.scenario.getPicture ? sources.scenario.getPicture() : panePicture(sources.pane, sources.redraw);
 }
 
+/**
+ * The picture of the whole project without a dialog (A15.14): the blocks and what the simulator
+ * shows on one sheet, as PNG. Null when there is nothing to draw (a project of code with the
+ * simulator closed).
+ */
+export async function projectPicture(sources: PictureSources): Promise<Blob | null> {
+    const pictures = [
+        sources.workspace ? await blocksPicture(sources.workspace) : null,
+        await scenePicture(sources),
+    ].filter((picture): picture is Picture => picture !== null);
+    return pictures.length > 0 ? toPng(sheet(pictures)) : null;
+}
+
 /** Opens the dialog, which offers what a picture can be made of at this moment. */
 export function savePicture(sources: PictureSources): void {
     const scene = sources.scenario !== null && sources.pane !== null && sources.pane.getClientRects().length > 0;

@@ -7,8 +7,8 @@
  */
 import type { ProjectContent } from "./project_saver";
 import type { ScenarioSettings, ScenarioSettingValue } from "../../../../../shared/types/saved_state.types";
-import { validScenarioDocuments } from "../../../../../shared/types/scenario_document.ts";
-import { validFixedParts } from "../../../../../shared/types/fixed_parts.ts";
+import { validScenarioDocuments } from "../../../../../shared/types/scenario_document";
+import { validFixedParts } from "../../../../../shared/types/fixed_parts";
 import { ENVIRONMENT_VIEW, SCENARIO } from "../../../../../shared/types/saved_state.types";
 import { DEFAULT_BOARD, isBoardKey } from "../../../../../shared/types/boards";
 import { safeFileName } from "../../../../../shared/constants/file_names";

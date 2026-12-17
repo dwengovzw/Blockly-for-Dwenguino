@@ -12,6 +12,8 @@ import { store } from "../../state/store";
 import { AssignmentGroupInfo, getAssignmentOverview, setOverview } from "../../state/features/assignment_group_slice";
 import { getLocale } from "../../localization/localization";
 import { moment } from "./assignment_text";
+import { showDownloadAll } from "./download_all";
+import { sheetMoment } from "./download_model";
 import { pupilState, type AssignmentOverview, type PupilInOverview, type PupilState } from "../../../../../../shared/types/assignment";
 import { isBoardKey, DEFAULT_BOARD } from "../../../../../../shared/types/boards";
 import { t } from "../../localization/ide_text";
@@ -153,6 +155,48 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
 
     private hasCircuits = false;
 
+    /** Where the teacher's note stands, as text for the class list. */
+    private feedbackText(pupil: PupilInOverview): string {
+        const feedback = pupil.feedback;
+        if (!pupil.handIn) {
+            return "";
+        }
+        if (!feedback) {
+            return msg("None yet");
+        }
+        if (!feedback.current) {
+            return msg("Handed in again since");
+        }
+        return `${feedback.improve ? msg("Asked to improve") : msg("Given")}, ${feedback.read ? msg("read") : msg("not read yet")}`;
+    }
+
+    /** The download of all handed-in work, with the class list of this overview (A15.14). */
+    private download(overview: AssignmentOverview) {
+        const pupils = overview.pupils;
+        showDownloadAll({
+            uuid: overview.uuid,
+            name: overview.name,
+            pupils: pupils.flatMap((pupil) => (pupil.handIn ? [{ handIn: pupil.handIn, firstname: pupil.firstname, lastname: pupil.lastname, late: pupil.late }] : [])),
+            list: (fileOf) => [
+                [msg("Last name"), msg("First name"), msg("State"), msg("Last saved"), msg("Handed in"), msg("Late"), msg("Problems in the circuit"), msg("Feedback"), msg("File")],
+                ...pupils.map((pupil) => {
+                    const report = this.check(pupil)?.report;
+                    return [
+                        pupil.lastname,
+                        pupil.firstname,
+                        this.stateLabel(pupilState(pupil)),
+                        sheetMoment(pupil.savedAt),
+                        sheetMoment(pupil.handedInAt),
+                        pupil.late ? msg("yes") : "",
+                        report ? String(report.problems.length) : "",
+                        this.feedbackText(pupil),
+                        (pupil.handIn && fileOf.get(pupil.handIn)) || "",
+                    ];
+                }),
+            ],
+        });
+    }
+
     private stateLabel(state: PupilState): string {
         switch (state) {
             case "handedIn": return msg("Handed in");
@@ -218,6 +262,7 @@ class AssignmentOverviewPage extends connect(store)(LitElement) {
                     </select>
                 </label>
                 <vaadin-button id="overview_refresh" @click=${this.load}>${msg("Refresh")}</vaadin-button>
+                ${overview && pupils.some((pupil) => pupil.handIn) ? html`<vaadin-button id="overview_download" @click=${() => this.download(overview)}>${msg("Download all…")}</vaadin-button>` : nothing}
             </div>
             ${overview ? html`
                 <p id="overview_summary" role="status">

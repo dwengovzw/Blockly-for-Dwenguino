@@ -66,6 +66,11 @@ export interface AssignmentOverview {
     pupils: PupilInOverview[];
 }
 
+/** All that was handed in for an assignment (A15.14): each copy with the id the overview names it by. */
+export interface HandedInWork {
+    handIns: { uuid: string; content: Record<string, unknown> }[];
+}
+
 /** The state of a pupil in the overview. */
 export type PupilState = "notStarted" | "started" | "handedIn" | "handedInLate";
 

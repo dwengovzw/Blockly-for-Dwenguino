@@ -187,6 +187,10 @@ module.exports = [
                         path.resolve(
                           "Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/breadboard"
                         ),
+                        // The project as one file, which the download of handed-in work writes (components/assignments/download_all.ts)
+                        path.resolve(
+                          "Blockly-for-Dwenguino/DwenguinoIDE/js/src/project"
+                        ),
                         path.resolve(
                           "shared/"
                         )

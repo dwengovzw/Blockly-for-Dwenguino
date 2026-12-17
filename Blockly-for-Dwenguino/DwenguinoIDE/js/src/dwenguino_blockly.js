@@ -13,7 +13,7 @@ import { openInAnotherWindow } from './project/project_lock.ts'
 import { toProjectFile, parseProjectFile, projectFileName, nameFromFile, isXmlWithRoot, PROJECT_FILE_EXTENSION } from './project/project_file.ts'
 import { ScenarioNames } from './simulation/dwenguino_simulation.js'
 import { findScenario } from './simulation/scenario_registry.ts'
-import { savePicture } from './project/picture/index.ts'
+import { savePicture, projectPicture } from './project/picture/index.ts'
 import { PresentationMode } from './presentation/presentation_mode.ts'
 import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
 import { validFixedParts } from '../../../../shared/types/fixed_parts.ts'
@@ -23,6 +23,8 @@ window.$ = window.jQuery = jQuery;
 
 /** How long opening a project waits for the code of its scenario, in ms. */
 const SCENARIO_WAIT_MS = 4000;
+/** The time the simulator's pane gets to draw itself before a picture of it is taken for the overview (A15.14). */
+const PICTURE_SETTLE_MS = 400;
 
 /* global Blockly, JsDiff, DwengoUI, BlocklyStorage */
 
@@ -650,13 +652,17 @@ let DwenguinoBlockly = {
   },
   /** "Save as picture" (A15.1): the blocks, what the simulator shows, or both. */
   savePicture: function () {
+    savePicture(DwenguinoBlockly.pictureSources());
+  },
+  /** What a picture of the project is made of at this moment. */
+  pictureSources: function () {
     const runner = DwenguinoBlockly.simulationEnvironment?.simControlsController?.simulationRunner;
     // On a narrow screen the simulator is a tab: its pane is only shown while that tab is.
     const layout = DwenguinoBlockly.getLayout();
     const simulatorShown = layout.simulatorOpen && (!layout.narrow || layout.activePane === "simulator");
     const scenario = simulatorShown && runner ? runner.currentScenario : null;
     const manifest = scenario ? findScenario(scenario.name) : null;
-    savePicture({
+    return {
       workspace: DwenguinoBlockly.currentProgrammingContext === "text" ? null : DwenguinoBlockly.workspace,
       selection: Blockly.common,
       scenario,
@@ -668,7 +674,33 @@ let DwenguinoBlockly = {
       code: () => DwenguinoBlockly.currentProgrammingContext === "text"
         ? DwenguinoBlockly.textualEditor.getEditorPane().getCurrentTabData().map((tab) => ({ name: tab.title, text: tab.code }))
         : [{ name: "", text: Blockly.Arduino.workspaceToCode(DwenguinoBlockly.workspace), generated: true }],
-    });
+    };
+  },
+  /**
+   * In a hidden frame of the teacher's overview (A15.14): makes the picture of the handed-in
+   * work that is open here and gives it to that page, which puts it in the download. Only for
+   * handed-in work, asked for in the address, and only to a page of this site.
+   */
+  pictureForOverview: async function () {
+    const handIn = DwenguinoBlockly.shownHandIn();
+    if (!handIn || window.parent === window || new URLSearchParams(window.location.search).get("picture") !== "1") {
+      return;
+    }
+    let png = null;
+    try {
+      // Blocks with the simulator next to them; a project of code has no picture.
+      if (DwenguinoBlockly.currentProgrammingContext !== "text") {
+        if (!DwenguinoBlockly.simButtonStateClicked) {
+          DwenguinoBlockly.toggleSimulator();
+        }
+        await DwenguinoBlockly.getLayout().updateComplete;
+        await new Promise((resolve) => setTimeout(resolve, PICTURE_SETTLE_MS));
+        png = await projectPicture(DwenguinoBlockly.pictureSources());
+      }
+    } catch (error) {
+      console.error("The picture of the handed-in work could not be made", error);
+    }
+    window.parent.postMessage({ type: "dwengo-handin-picture", handIn: handIn.uuid, png }, window.location.origin);
   },
   /**
    * The save the user asks for (the button, Ctrl+S, the project menu). A project in the account
@@ -2111,6 +2143,7 @@ let DwenguinoBlockly = {
         DwenguinoBlockly.switchToBlockly({saveState: true});
       }
     });
+    DwenguinoBlockly.pictureForOverview();
   },
 
   tearDownEnvironment: function () {

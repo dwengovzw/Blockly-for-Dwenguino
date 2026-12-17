@@ -449,6 +449,32 @@ describe('assignments: the pupil starts, works and hands in (A15.10)', () => {
         expect((await as(tess).get(`/assignment/overview/${uuid}`)).body.pupils.find((p) => p.firstname === 'sam').feedback).toBe(null);
     });
 
+    it("gives the teacher of the class all handed-in copies at once, and no one else (A15.14)", async () => {
+        const group = await classOfTess();
+        const uuid = await assignment(group);
+        const { project } = (await as(sam).put(`/assignment/start/${uuid}`)).body;
+        await as(sam).post('/savedstates/save', { ...program('x'), uuid: project, blocklyXml: XML });
+        await as(sam).put(`/assignment/handin/${uuid}`);
+        // changed after handing in: the copy stays what was handed in
+        await as(sam).post('/savedstates/save', { ...program('x'), uuid: project, blocklyXml: '<xml><!-- later --></xml>' });
+        await as(sara).put(`/assignment/start/${uuid}`); // started, not handed in
+
+        const work = await as(tess).get(`/assignment/work/${uuid}`);
+        expect(work.status).toBe(200);
+        expect(work.headers['cache-control']).toBe('no-store');
+        expect(work.body.handIns).toHaveLength(1);
+        const ofSam = (await as(tess).get(`/assignment/overview/${uuid}`)).body.pupils.find((p) => p.firstname === 'sam');
+        expect(work.body.handIns[0].uuid).toBe(ofSam.handIn);
+        expect(work.body.handIns[0].content.blocklyXml).toBe(XML);
+        // nothing that says whose account or project it is
+        expect(Object.keys(work.body.handIns[0]).sort()).toEqual(['content', 'uuid']);
+        expect(JSON.stringify(work.body)).not.toContain(project);
+
+        expect((await as(sam).get(`/assignment/work/${uuid}`)).status).toBe(403);
+        expect((await as(tom).get(`/assignment/work/${uuid}`)).status).not.toBe(200); // a teacher of another class
+        expect((await request(app()).get(`/assignment/work/${uuid}`)).status).toBe(401);
+    });
+
     it("gives the overview the breadboard of handed-in work, for the circuit report (A15.13)", async () => {
         const group = await classOfTess();
         const uuid = await assignment(group);

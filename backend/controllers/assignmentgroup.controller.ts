@@ -10,7 +10,7 @@ import { HandIn, feedbackShown } from "../models/hand_in.model.js"
 import { renderIdePage } from "../utils/ide_page.js"
 import { DEFAULT_BOARD } from "../../shared/types/boards.js"
 import { languageOrDefault } from "../../shared/constants/languages.js"
-import type { AssignmentOverview, HandInShown, PupilInOverview } from "../../shared/types/assignment.js"
+import type { AssignmentOverview, HandedInWork, HandInShown, PupilInOverview } from "../../shared/types/assignment.js"
 import { badRequest, notFound, HttpError } from "../middleware/errors.js"
 import type { Body } from "../validation/validate.js"
 import type { assignmentBody, favoriteBody, feedbackBody } from "../validation/schemas.js"
@@ -201,6 +201,18 @@ class AssignmentGroupController {
         }).sort((a, b) => a.lastname.localeCompare(b.lastname) || a.firstname.localeCompare(b.firstname))
         const overview: AssignmentOverview = {uuid: assignment.uuid, name: assignment.name, deadline: assignment.deadline ?? null, pupils}
         res.status(200).json(overview)
+    }
+
+    /**
+     * Everything that was handed in for an assignment, for the teacher of its class (A15.14): the
+     * copies as they are, from which the teacher's browser makes one file to download.
+     */
+    static async allHandIns(req: Request, res: Response) {
+        const assignment = await ownedAssignment(req, req.params.uuid)
+        const handIns = await HandIn.find({assignment: assignment._id}, {uuid: 1, content: 1}).lean()
+        const work: HandedInWork = {handIns: handIns.map((handIn) => ({uuid: handIn.uuid, content: handIn.content}))}
+        res.set("Cache-Control", "no-store") // pupils' work: not kept by the browser
+        res.status(200).json(work)
     }
 
     /**

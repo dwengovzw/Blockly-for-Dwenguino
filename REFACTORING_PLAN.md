@@ -47,7 +47,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
-| A15 For teachers | A15.1 to A15.7 and A15.9 to A15.13 ✅ done; A15.8 on hold; A15.14 to A15.16 open, in the proposed order | ✓ | |
+| A15 For teachers | A15.1 to A15.7 and A15.9 to A15.14 ✅ done; A15.8 on hold; A15.15 and A15.16 open, in the proposed order | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
@@ -608,7 +608,7 @@ what needs no backend and no account, then sharing, then the classroom features 
 | A15.11 | ✅ **Overview per assignment:** every pupil with state and last change, and the handed-in work opened read-only. Fills "Insights". Done, see below. | M |
 | A15.12 | ✅ **Feedback:** the teacher's note on handed-in work, shown to the pupil, with marks for what is new. Done, see below. | M |
 | A15.13 | ✅ **Circuit report:** what the solver knows (a short, a broken LED, a part without supply) per pupil in the overview. Done, see below. | S |
-| A15.14 | **Download all handed-in work** of an assignment at once: project files and pictures. | M |
+| A15.14 | ✅ **Download all handed-in work** of an assignment at once: project files and pictures. Done, see below. | M |
 | A15.15 | **Version history** of a project, to see the process and not only the result. Starts with a privacy question (what is kept, how long, who sees it). | M |
 | A15.16 | **Automatic checks:** the teacher states expected behaviour ("D13 blinks once a second") and the . 
 ### Done: A15.10, a real assignment (16 December)
@@ -823,6 +823,29 @@ column**: the size and the number of problems, which opens to the list.
 **Left open.** Without the program the report cannot say that a pin is used the wrong way round (an output
 on a button), nor that the circuit does what the assignment asks. Two pins switched against each other are
 not tried. Only handed-in work is checked. Texts in Dutch and English only.
+
+### Done: A15.14, download all handed-in work (17 December)
+
+**Decided.** Per pupil **one picture: the blocks and the scenario on one sheet**, as "Save as picture"
+gives; the teacher can leave the pictures out. The zip also holds **the class list as CSV**. The files are
+**flat, by pupil name** ("Peeters Jana.dwengo", "Peeters Jana.png"), with "(late)" in the name of late work.
+
+**What it gave.**
+- The overview has "Download all…" next to Refresh, once someone handed in. Its dialog says what the file
+  holds, has one tick box (with pictures, on) and shows the progress per pupil. Closing it stops.
+- The zip is named after the assignment. A project file opens in the editor as "assignment – pupil". The
+  class list has a row for every pupil of the class: name, state, last saved, handed in, late, problems in
+  the circuit, feedback, file. Its separator follows the computer's language, so that Excel opens it in
+  columns; a name that looks like a formula stays text.
+- Everything is put together in the teacher's browser. `GET /assignment/work/:uuid` gives the handed-in
+  copies to the teacher of the class. A picture is made by the editor itself: the overview opens the work in
+  a frame that is not shown (`picture=1`), and the editor gives the picture back as a message to a page of
+  the same site. The zip is written by our own small writer (stored, not compressed): no new dependency.
+
+**Left open.** A project of code has no picture (the dialog names those pupils). The pictures come one
+after the other, well under a second each on a fast computer, but a large class on a slow one waits. Work
+that is not handed in is not in the file. The picture mode of the editor has a browser check by hand, not
+one in the smoke test (which runs without a login). Texts in Dutch and English only.
 
 ## What we are deliberately **not** doing
 
