@@ -1644,6 +1644,48 @@ cursor: pointer;
     margin: 0.375rem 0 0;
 }
 
+.sim_gripper_choice input{
+    width: 4.5rem;
+}
+
+.sim_gripper_task{
+    position: absolute;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid #c8c8c8;
+    border-radius: 0.375rem;
+    background: #ffffff;
+    font-size: 0.875rem;
+}
+
+.sim_gripper_task p{
+    margin: 0;
+}
+
+.sim_gripper_task button{
+    flex: none;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid #1b5e20;
+    border-radius: 0.375rem;
+    background: #2e7d32;
+    color: #ffffff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.sim_gripper_task button[aria-disabled="true"]{
+    border-color: #8a8a8a;
+    background: #ececec;
+    color: #5c5c5c;
+    cursor: default;
+}
+
 .sim_gripper_choice summary{
     cursor: pointer;
 }

@@ -1,5 +1,6 @@
 /**
- * The picture of a kit gripper and the object under it in 3D (REFACTORING_PLAN.md A17.2, A17.3).
+ * The picture of a kit gripper and the object under it in 3D (REFACTORING_PLAN.md A17.2 to A17.4): the
+ * gripper on the end of the arm, the object and the target on the table.
  * It only draws: where the parts are comes from gripper_kit.ts, and what happens from the scene.
  * It draws when something changed, not all the time.
  */
@@ -8,6 +9,10 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { FLEXIBLE_HINGES, flexiblePieces, gripperPose, type GripperConfig } from "./gripper_kit.ts";
 import type { SceneState } from "./gripper_scene.ts";
 import type { KitMesh } from "./kit_model.ts";
+import { ARM } from "./pick_place.ts";
+
+/** The piece of the arm that is drawn above the gripper's plate: where it starts above the plate's lower face, and its length (metres). */
+const ARM_FROM = 0.004, ARM_LENGTH = 0.25;
 
 /** The colours of the printed kit, as its building instructions show them. */
 const COLOURS: Record<string, number> = {
@@ -38,6 +43,7 @@ export default class GripperView {
     private shown = new Map<string, THREE.Group>();
     private bent = new Map<string, BentFinger>();
     private readonly object: THREE.Mesh;
+    private readonly target: THREE.Mesh;
     private frame = 0;
 
     private readonly container: HTMLElement;
@@ -58,8 +64,18 @@ export default class GripperView {
         const sun = new THREE.DirectionalLight(0xffffff, 1.6);
         sun.position.set(0.3, 0.6, 0.4);
         this.scene.add(sun);
-        const table = new THREE.GridHelper(0.4, 8, 0xbdbdbd, 0xdcdcdc);
+        // The table reaches from before the object to past the target.
+        const table = new THREE.GridHelper(0.5, 10, 0xbdbdbd, 0xdcdcdc);
+        table.position.set(0.075, 0, 0);
         this.scene.add(table);
+        // Where the object has to go: a ring flat on the table.
+        this.target = new THREE.Mesh(new THREE.RingGeometry(ARM.targetRadius * 0.85, ARM.targetRadius, 48), new THREE.MeshBasicMaterial({ color: 0x2e7d32, side: THREE.DoubleSide }));
+        this.target.rotation.x = -Math.PI / 2;
+        this.scene.add(this.target);
+        // The end of the arm that carries the gripper.
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, ARM_LENGTH, 24), new THREE.MeshStandardMaterial({ color: 0x9e9e9e, metalness: 0.4, roughness: 0.5 }));
+        arm.position.y = ARM_FROM + ARM_LENGTH / 2;
+        this.gripper.add(arm);
         this.scene.add(this.gripper);
         this.object = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xd9a75f, roughness: 0.8, flatShading: true }));
         this.object.add(new THREE.LineSegments(new THREE.EdgesGeometry(this.object.geometry), new THREE.LineBasicMaterial({ color: 0x7a5a2c })));
@@ -82,9 +98,9 @@ export default class GripperView {
             this.geometries.set(group, parts);
         }
 
-        this.camera.position.set(0.24, 0.2, 0.3);
+        this.camera.position.set(0.37, 0.3, 0.6);
         this.controls = new OrbitControls(this.camera, canvas);
-        this.controls.target.set(0, 0.09, 0);
+        this.controls.target.set(0.075, 0.12, 0);
         this.controls.minDistance = 0.1;
         this.controls.maxDistance = 1.2;
         this.controls.update();
@@ -96,7 +112,8 @@ export default class GripperView {
 
     /** Shows this gripper and the object as the scene has them. */
     show(config: GripperConfig, state: SceneState): void {
-        this.gripper.position.y = state.height;
+        this.gripper.position.fromArray(state.wrist);
+        this.target.position.set(state.target[0], 0.0005, state.target[1]);
         const [sx, sy, sz] = state.object.size;
         this.object.scale.set(sx, sy, sz);
         this.object.position.fromArray(state.object.centre);

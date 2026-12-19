@@ -114,6 +114,9 @@ interface LinkageState {
     grip: number;
     pushedInStep: number;
     force: number;
+    /** All the pushes on the objects in this step, as one arrow, and the force of the objects on the whole linkage over the last step. */
+    pushedAll: [number, number, number];
+    load: [number, number, number];
 }
 
 interface SoftState {
@@ -501,7 +504,7 @@ export class XpbdWorld implements PhysicsWorld {
             base: [0, 0, 0], carry: [0, 0, 0],
             touching: 0, touched: 1,
             pushed: new Array(count).fill(0), leverSum: new Array(count).fill(0), pushSum: 0, lever: new Array(count).fill(0),
-            reaction: new Array(count).fill(0), steady: 0, grip: 0, pushedInStep: 0, force: 0,
+            reaction: new Array(count).fill(0), steady: 0, grip: 0, pushedInStep: 0, force: 0, pushedAll: [0, 0, 0], load: [0, 0, 0],
         };
         for (const moved of description.boxes(state.q)) {
             const [hx, hy, hz] = moved.half;
@@ -524,6 +527,7 @@ export class XpbdWorld implements PhysicsWorld {
             coordinates: () => [...state.q],
             carried: () => [state.base[0], state.base[1], state.base[2]],
             force: () => state.force,
+            load: () => [state.load[0], state.load[1], state.load[2]],
             touching: () => state.touched > 0 && state.force > 0,
         };
     }
@@ -604,12 +608,16 @@ export class XpbdWorld implements PhysicsWorld {
         this.findPairs();
         for (const linkage of this.linkages) {
             linkage.pushedInStep = 0;
+            linkage.pushedAll[0] = linkage.pushedAll[1] = linkage.pushedAll[2] = 0;
         }
         for (let sub = 0; sub < this.substeps; sub++) {
             this.substep(h);
         }
         for (const linkage of this.linkages) {
             linkage.force = Math.abs(linkage.pushedInStep) / (h * h) / this.substeps;
+            for (let axis = 0; axis < 3; axis++) {
+                linkage.load[axis] = -linkage.pushedAll[axis] / (h * h) / this.substeps;
+            }
         }
         this.time += dt;
     }
@@ -920,6 +928,9 @@ export class XpbdWorld implements PhysicsWorld {
             linkage.leverSum[j] += weight * push * along * along;
         }
         linkage.pushSum += weight * push;
+        linkage.pushedAll[0] += nx * push;
+        linkage.pushedAll[1] += ny * push;
+        linkage.pushedAll[2] += nz * push;
     }
 
     /**

@@ -138,6 +138,8 @@ export interface Linkage {
     carried(): Vec3;
     /** The force of the objects on the motor's coordinate, over the last step (0 when free). */
     force(): number;
+    /** The force of the objects on the linkage as a whole, over the last step (newton): what the arm that carries it feels. */
+    load(): Vec3;
     touching(): boolean;
 }
 

@@ -1,9 +1,11 @@
 /**
  * The gripper scenario (REFACTORING_PLAN.md A17): a gripper of the Grip->IT kit above a table
- * with a cube, moved by the servos of the board. Which gripper is built is a setting of the
- * project. The gripper itself is gripper_kit.ts (data and formulas), what happens to it and the
- * cube gripper_scene.ts (the physics), its picture gripper_view.ts; this file joins them to the
- * board and the pane. The arm and the task come in A17.4.
+ * with a cube, on an arm that does a fixed pick and place. The program moves the fingers with the
+ * servos of the board; the arm waits twice for the button of the gripper, which the user presses
+ * in the pane and the program reads on a pin. Which gripper is built and the three numbers of the
+ * task are settings of the project. The gripper itself is gripper_kit.ts (data and formulas), the
+ * arm's motion and the result pick_place.ts, what happens to gripper and cube gripper_scene.ts
+ * (the physics), the picture gripper_view.ts; this file joins them to the board and the pane.
  */
 import type BoardState from "../../simulation/board_state.ts";
 import type { RunState, Scenario, ScenarioSettingsOfOne } from "../scenario.ts";
@@ -11,7 +13,8 @@ import type { JsonValue } from "../../../../../../shared/types/scenario_document
 import DwenguinoBoardSimulation from "../dwenguino_board_simulation.js";
 import { makeFieldAndBoard } from "../field_and_board.ts";
 import { DEFAULT_GRIPPER, FINGERTIPS, FINGER_COUNTS, MECHANISMS, gripperFrom, type GripperConfig } from "./gripper_kit.ts";
-import GripperScene, { type SceneState } from "./gripper_scene.ts";
+import GripperScene, { usualDown, type SceneState } from "./gripper_scene.ts";
+import { NUMBER_LIMITS, type TaskNumbers } from "./pick_place.ts";
 import { loadKitModel } from "./kit_model.ts";
 import type GripperView from "./gripper_view.ts";
 
@@ -21,13 +24,28 @@ declare const DwengoUI: { t(id: string): string };
 const MODEL = "DwenguinoIDE/models/gripper_kit.glb";
 /** The most simulated time the scene follows in one go (seconds): at a high speed of the simulator it falls behind instead of holding up the page. */
 const MOST_AT_ONCE = 0.1;
+/**
+ * The button of the gripper: a push button between this pin and ground, read with a pull-up as
+ * the other buttons, so a program reads 0 while it is pressed. The pin is a placeholder until the
+ * kit's wiring for the competition is known; the text "gripper.button_pin" names it too.
+ */
+export const BUTTON = { pin: "D4", pressed: 0, released: 1 };
+
+/** The three numbers as the user sets them, in millimetres; `down` only when the user chose it. */
+type Chosen = { offsetX: number; offsetY: number; down?: number };
+const whole = (value: unknown, low: number, high: number): number | undefined =>
+    typeof value === "number" && Number.isFinite(value) ? Math.round(Math.min(high, Math.max(low, value))) : undefined;
+const MOST_OFFSET = NUMBER_LIMITS.offset * 1000, DOWN_FROM = NUMBER_LIMITS.down[0] * 1000, DOWN_TO = NUMBER_LIMITS.down[1] * 1000;
 
 class GripperScenario implements Scenario {
     readonly name: string;
     private readonly picture: any;
     private readonly listeners: (() => void)[] = [];
     private config: GripperConfig = { ...DEFAULT_GRIPPER };
+    private chosen: Chosen = { offsetX: 0, offsetY: 0 };
     private scene = new GripperScene(this.config);
+    private running = false;
+    private board: BoardState | null = null;
     /** How many servo connectors the board has. */
     private servos = 0;
     private panes: { field: HTMLElement; board: HTMLElement } | null = null;
@@ -35,6 +53,8 @@ class GripperScenario implements Scenario {
     private note: HTMLElement | null = null;
     private choice: HTMLElement | null = null;
     private hint: HTMLElement | null = null;
+    private status: HTMLElement | null = null;
+    private button: HTMLButtonElement | null = null;
 
     constructor(logger: unknown, name: string) {
         this.name = name;
@@ -61,10 +81,12 @@ class GripperScenario implements Scenario {
         this.note.setAttribute("role", "status");
         this.note.textContent = DwengoUI.t("gripper.loading");
         stage.appendChild(this.note);
-        panes.field.append(stage, this.makeChoice());
+        panes.field.append(stage, this.makeChoice(), this.makeTaskBar());
 
         this.servos = board.definition.parts.servos.length;
-        this.scene = new GripperScene(this.config);
+        this.board = board;
+        this.tellButton();
+        this.scene = this.makeScene();
         this.tellShared();
         this.picture.resetScenario();
         this.picture.initSimulationState(board);
@@ -98,6 +120,8 @@ class GripperScenario implements Scenario {
         // with fewer servo connectors than fingers they share.
         this.scene.setServos(Array.from({ length: this.config.fingers }, (_, finger) => board.getServoAngle((finger % servos) + 1)));
         this.scene.advance(Math.min(dt / 1000, MOST_AT_ONCE));
+        this.board = board;
+        this.tellButton();
         this.show();
         this.picture.updateScenario(board);
     }
@@ -108,13 +132,19 @@ class GripperScenario implements Scenario {
     }
 
     reset(board: BoardState): void {
-        // The fingers open and the cube is back in its place.
-        this.scene = new GripperScene(this.config);
+        // The arm is back at its start, the fingers open and the cube in its place.
+        this.scene = this.makeScene();
+        this.board = board;
+        this.tellButton();
         this.picture.resetScenario();
         this.show();
     }
 
     setRunState(state: RunState): void {
+        this.running = state === "running";
+        // Also at Start, after the board was cleared: the program's first read finds the button released.
+        this.tellButton();
+        this.show();
         this.picture.setIsSimulationRunning(state === "running");
         this.picture.setIsSimulationPaused(state === "paused");
     }
@@ -126,16 +156,37 @@ class GripperScenario implements Scenario {
         this.panes?.field.remove();
         this.panes?.board.remove();
         this.panes = null;
+        this.board = null;
         this.note = null;
         this.choice = null;
         this.hint = null;
+        this.status = null;
+        this.button = null;
+    }
+
+    /** Puts the button of the gripper on its pin of the board. */
+    private tellButton(): void {
+        this.board?.setInput(BUTTON.pin, this.scene.buttonDown() ? BUTTON.pressed : BUTTON.released);
+    }
+
+    /** The user presses the button of the gripper (the pane's button, and tests). */
+    pressButton(): void {
+        if (this.running && this.scene.press()) {
+            this.show();
+        }
     }
 
     getSettings(): ScenarioSettingsOfOne {
-        return { mechanism: this.config.mechanism, fingers: this.config.fingers, fingertip: this.config.fingertip };
+        return { mechanism: this.config.mechanism, fingers: this.config.fingers, fingertip: this.config.fingertip, ...this.chosen };
     }
 
     applySettings(values: ScenarioSettingsOfOne): void {
+        const down = whole(values.down, DOWN_FROM, DOWN_TO);
+        this.chosen = {
+            offsetX: whole(values.offsetX, -MOST_OFFSET, MOST_OFFSET) ?? 0,
+            offsetY: whole(values.offsetY, -MOST_OFFSET, MOST_OFFSET) ?? 0,
+            ...(down === undefined ? {} : { down }),
+        };
         this.build(gripperFrom(values.mechanism, values.fingers, values.fingertip));
     }
 
@@ -150,14 +201,28 @@ class GripperScenario implements Scenario {
         this.listeners.push(listener);
     }
 
-    /** Builds another gripper: its fingers start open. */
+    /** The three numbers of the task, in metres. */
+    private numbers(): Partial<TaskNumbers> {
+        const { offsetX, offsetY, down } = this.chosen;
+        return { offsetX: offsetX / 1000, offsetY: offsetY / 1000, ...(down === undefined ? {} : { down: down / 1000 }) };
+    }
+
+    private makeScene(): GripperScene {
+        return new GripperScene(this.config, { numbers: this.numbers() });
+    }
+
+    /** Builds another gripper, or the same one for other numbers: the task starts again. */
     private build(config: GripperConfig): void {
         this.config = config;
-        this.scene = new GripperScene(config);
+        this.scene = this.makeScene();
         for (const select of this.choice?.querySelectorAll("select") ?? []) {
             select.value = String(this.config[select.name as keyof GripperConfig]);
             // The flexible arm is a finger of its own, without a tip.
             select.disabled = select.name === "fingertip" && config.mechanism === "flexible";
+        }
+        for (const input of this.choice?.querySelectorAll("input") ?? []) {
+            // Until the user chooses how far down, it is what is usual for the gripper.
+            input.value = String(this.chosen[input.name as keyof Chosen] ?? Math.round(usualDown(config) * 1000));
         }
         this.tellShared();
         this.show();
@@ -173,10 +238,40 @@ class GripperScenario implements Scenario {
             data.angles = state.angles.map((angle) => angle.toFixed(1)).join(" ");
             // In whole millimetres (and no "-0").
             const millimetres = (value: number) => String(Math.round(value * 1000) || 0);
-            data.lifted = millimetres(state.lifted);
+            data.wrist = state.wrist.map(millimetres).join(" ");
             data.object = state.object.centre.map(millimetres).join(" ");
             data.held = String(state.held);
+            data.phase = state.phase;
+            data.result = state.result?.outcome ?? "";
         }
+        if (this.status) {
+            const text = DwengoUI.t(state.result ? `gripper.result_${state.result.outcome}`
+                : state.waiting === "grasp" ? "gripper.status_waitGrasp"
+                : state.waiting === "release" ? "gripper.status_waitRelease"
+                : this.running || state.phase !== "start" ? "gripper.status_moving" : "gripper.status_ready");
+            // Only a change is written, so that a screen reader says it once.
+            if (this.status.textContent !== text) {
+                this.status.textContent = text;
+            }
+        }
+        // Not `disabled`: the button keeps the focus of someone who presses it with the keyboard.
+        this.button?.setAttribute("aria-disabled", String(!(this.running && state.waiting)));
+    }
+
+    /** The task below the picture: what the arm is doing or what the run came to, and the button of the gripper. */
+    private makeTaskBar(): HTMLElement {
+        const bar = document.createElement("div");
+        bar.className = "sim_gripper_task";
+        bar.dataset.picture = "no";
+        this.status = document.createElement("p");
+        this.status.setAttribute("role", "status");
+        this.button = document.createElement("button");
+        this.button.type = "button";
+        this.button.textContent = DwengoUI.t("gripper.button");
+        this.button.title = DwengoUI.t("gripper.button_pin");
+        this.button.addEventListener("click", () => this.pressButton());
+        bar.append(this.status, this.button);
+        return bar;
     }
 
     private say(text: string): void {
@@ -222,6 +317,38 @@ class GripperScenario implements Scenario {
         add("mechanism", "gripper.mechanism", MECHANISMS.map((value) => [value, DwengoUI.t(`gripper.mechanism_${value}`)]));
         add("fingers", "gripper.fingers", FINGER_COUNTS.map((value) => [String(value), String(value)]));
         add("fingertip", "gripper.fingertip", FINGERTIPS.map((value) => [value, DwengoUI.t(`gripper.fingertip_${value}`)]));
+        const number = (name: keyof Chosen, label: string, low: number, high: number) => {
+            const row = document.createElement("label");
+            const text = document.createElement("span");
+            text.textContent = DwengoUI.t(label);
+            const input = document.createElement("input");
+            input.type = "number";
+            input.name = name;
+            input.min = String(low);
+            input.max = String(high);
+            input.step = "1";
+            input.value = String(this.chosen[name] ?? Math.round(usualDown(this.config) * 1000));
+            input.addEventListener("change", () => {
+                // An empty field: 0 for the start, and for the way down what is usual for the gripper.
+                const value = input.value.trim() === "" ? undefined : whole(Number(input.value), low, high);
+                const chosen: Chosen = { ...this.chosen, [name]: value };
+                if (value === undefined) {
+                    delete chosen[name];
+                }
+                this.chosen = { ...chosen, offsetX: chosen.offsetX ?? 0, offsetY: chosen.offsetY ?? 0 };
+                this.build(this.config);
+                this.listeners.forEach((listener) => listener());
+            });
+            row.append(text, input);
+            details.appendChild(row);
+        };
+        number("offsetX", "gripper.offsetX", -MOST_OFFSET, MOST_OFFSET);
+        number("offsetY", "gripper.offsetY", -MOST_OFFSET, MOST_OFFSET);
+        number("down", "gripper.down", DOWN_FROM, DOWN_TO);
+        const pin = document.createElement("p");
+        pin.className = "sim_gripper_hint";
+        pin.textContent = DwengoUI.t("gripper.button_pin");
+        details.appendChild(pin);
         this.hint = document.createElement("p");
         this.hint.className = "sim_gripper_hint";
         this.hint.textContent = DwengoUI.t("gripper.shared");

@@ -49,7 +49,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A14 Toolboxes by input, processing, output | not started | | |
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
-| A17 Grip->IT: pick and place | A17.1 to A17.3 ✅ done (physics trial, the kit's grippers, grasping a cube); A17.4 is next | | |
+| A17 Grip->IT: pick and place | A17.1 to A17.4 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task); A17.5 is next | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -910,7 +910,7 @@ sentence and what was seen instead**; no marks.
 - A check says whether something happens, not whether the work is good; the dialogs say so.
 - Texts in Dutch and English only.
 
-## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 to A17.3 done; asked for on 18 and 19 December)*
+## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 to A17.4 done; asked for on 18 and 19 December)*
 
 **Why.** Dwengo organises a competition in which pupils of secondary schools design a gripper that picks up
 everyday objects, also soft ones and ones that break. The gripper sits on a robot arm whose motion we define.
@@ -1036,7 +1036,7 @@ view), not worked around.
 | A17.1 | ✅ **Physics trial.** The own solver behind `PhysicsWorld`, without a gripper: a cube, a sponge and a paper cup squeezed and lifted by two flat plates with a force limit, compared with Rapier and Jolt. Done, see below. | You have the numbers and a go or no-go per kind of object, and the engine is chosen. | M |
 | A17.2 | ✅ **The kit's grippers.** The parts of the building instructions as one compressed model with named parts and a contact box per part; `gripper_kit.ts` with both mechanisms as formulas; 2 to 4 fingers, fingertip plain or with the sensor module. The prototype's STL, solver, descriptors and panel are removed. Done, see below. | Each mechanism's formulas give the pose of the building instructions exactly, and what must hold at every angle is tested; the 3D view shows every configuration move, loaded once. | M |
 | A17.3 | ✅ **Grasping a rigid cube.** The flexible rotating arm. The fingers as bodies in the physics, the servo's speed and torque, friction, the table. On every board with servos, with the servo blocks. Done, see below. | A program closes the gripper on a cube and holds it; with too little force or a bad position it slips; tested without a browser. | L |
-| A17.4 | **The arm and the task.** The fixed motion, the three numbers, the target, the result. "Close" and "open" from the arm, the button. | The whole pick and place runs with an example program; the result is right for a good run, a miss and a drop (tested). | M |
+| A17.4 | ✅ **The arm and the task.** The fixed motion, the three numbers, the target, the result. The arm waits for the gripper's button, which the program reads on a pin. Done, see below. | The whole pick and place runs with an example program; the result is right for a good run, a miss and a drop (tested). | M |
 | A17.5 | **The sensors and the blocks.** Pressure and distance from the physics; the gripper blocks with C++ and simulator generators; the catalog of the code view. | One block program picks and places in the simulation and compiles for the Halberd; on the real kit it closes on the arm's command (checked by you). | M |
 | A17.6 | **Soft objects,** one at a time: sponge, strawberry, paper cup, sheet of paper. Each with its damage measure and compared with a filmed real grasp. | Per object: it deforms and recovers or stays deformed as the film shows, within the limits; or it is left out with the reason. | L |
 | A17.7 | **The pane for pupils.** Choosing gripper, object and numbers; the run, replay and result; camera; translated, by keyboard, a text for screen readers of what happens, a message without WebGL; saved with the project; a picture for the project sheet (A15.2). | Scanned with axe; usable on a phone; the smoke test opens the scenario. | M |
@@ -1051,8 +1051,8 @@ one at a time, and each can be left out without holding up the rest.
   slower than a 2022 laptop.
 - *A17.3:* answered, see below. **Still open:** the rotating arm's servo angles when open and closed and the
   flexible arm's stiffness, measured on a real kit.
-- *A17.4:* what presses the button in the competition (a person, the table, the object), and whether the place
-  point is fixed or differs per round.
+- *A17.4:* answered, see below. **Still open:** the FR3's heights, speeds and waiting times, where the target
+  is, and the pin and wiring of the gripper's button in the competition.
 - *A17.5:* which Bluetooth commands the competition's arm sends (only open and close, or also a width), and the
   list of gripper blocks.
 - *A17.6:* the objects of the competition, each with its mass, size and a filmed grasp with a kit gripper.
@@ -1185,12 +1185,62 @@ stiffness (2.5 N m per radian at each place), how far it leans out when open (30
 back; the friction and the give of the cap, the bare tip and the flexible arm; the lift's speed.
 
 **Known limits.**
-- The fingers do not touch the table or each other: the gripper hangs so that they stay 4 mm above the table.
+- The fingers do not touch the table or each other. (Since A17.4 the arm stops when they would reach the table.)
 - A block must be clearly thicker than its face gives, or what is pressed in comes out at its back (the cap is
   3.8 mm, it gives 0.5 mm).
 - In a headless browser without a graphics card the pane drew 21 frames per second with two fingers and 15
   with four. That is software drawing; on a school laptop it is still to be looked at (the limit is 30).
 - At a high speed of the simulator the scene follows at most 0.1 s per frame and falls behind the program.
+
+### Done: A17.4, the arm and the task (19 December)
+
+**Decided (your answers).** The arm waits at the bottom of its way down until the user presses a button of the
+gripper in the simulator; the button puts a signal on a digital input of the board, and the program acts on
+it. The same at the target. The target is one fixed point, 15 cm to the side of the object.
+
+**What there is.**
+- `pick_place.ts`: the arm's motion as a list of phases in simulated time (start, down, wait for the button,
+  time to grasp, up, across, down, wait for the button, time to let go, up), the three numbers with their
+  limits, and the result of a run. `ARM` holds every number of the arm and the table.
+- `gripper_scene.ts` carries the gripper along that motion in the physics; the lift of A17.3 is gone.
+- The three numbers (start to the side, start forwards, distance down; whole millimetres) are in the closed
+  "Gripper" choice and are settings of the project. Without a distance down it is the usual one for the
+  gripper that is built: its fingers end 4 mm above the table (93 mm for the parallelogram).
+- Below the picture: a line that says what the arm does or what the run came to (read out by a screen
+  reader), and the gripper's button, which works only while the arm waits. The target is a ring on the table.
+- **The button** is on pin D4 (`BUTTON` in `gripper_scenario.ts`) and reads 0 while pressed, as the board's
+  own buttons and the "read pin" blocks (pull-up). A press lasts 0.3 s for the program.
+- **The result** is one of: placed (within 2 cm of the target's middle), beside the target, dropped on the
+  way, missed, not released, the gripper hit the table, the gripper came down on the object. It is also on
+  the pane as `data-result`, with the phase and the places, for A17.8's check.
+- **The arm stops when it hits something**, as an arm that works among people: when the fingers reach the
+  table, or when something pushes the gripper up with more than 30 N. Before that an open finger that came
+  down on the cube shot it off the table. For this a linkage reports the force on it as a whole (`load`).
+
+**The example program** (blocks of the scenario's toolbox; the browser check runs it): in the loop, "repeat
+until [read pin D4] = PRESSED", servo 1 and servo 2 to 180, wait 1 s, "repeat until" again, both servos to 0,
+wait 1 s. There is no place yet where a scenario offers an example to open: that belongs to A17.7.
+
+**Measured** (the tests hold these).
+- A good run takes 10 s of simulated time and puts the cube within 2 mm of where the arm aimed (0.1 mm in the run); with 3 and
+  4 fingers within 5 mm. A start 10 mm to the side ends 10 mm from the target's middle.
+- A miss: a start 40 mm forwards, 5 cm down instead of 9.3, or a program that does not close. A drop: a
+  program that opens on the way. Not released: a program that stays closed. 2 cm too far down: the arm stops
+  on the table. A start 35 mm to the side: the open finger lands on the cube and the arm stops.
+- In a browser: the whole run with the block program, the button by keyboard, a miss and a table hit through
+  the number fields, axe without findings, Dutch.
+
+**Placeholders in `ARM`,** until the FR3 is tried: start height 25 cm, 8 cm/s down and up, 12 cm/s across,
+1.5 s to grasp and 1 s to let go, the target's place and its 2 cm, the 30 N.
+
+**Seen, not solved.**
+- The rotating arm and the flexible arm carry the 40 g cube to the target but put it down 2 to 2.5 cm off:
+  the cube turns in their grip (they hold it low, on a line) and tips over when it is put down. Whether a real
+  kit does this is for the filmed grasps of A17.6.
+- A program that does not look at the pin for longer than 0.3 s misses the press. The arm then goes on
+  without it, and the result says missed or not released.
+- At a high speed of the simulator the scene still falls behind the program (A17.3): the arm's 10 s take
+  longer than the program's.
 
 ### What it will and will not be
 

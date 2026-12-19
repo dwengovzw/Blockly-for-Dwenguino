@@ -73,6 +73,18 @@ export default class GripperBody {
         this.fingers.forEach((finger) => finger.setCarrySpeed(velocity));
     }
 
+    /** The force of the objects on the whole gripper, over the last step (newton): what the arm feels. */
+    load(): Vec3 {
+        let [x, y, z] = this.plate.load();
+        for (const finger of this.fingers) {
+            const load = finger.load();
+            x += load[0];
+            y += load[1];
+            z += load[2];
+        }
+        return [x, y, z];
+    }
+
     /** How far the gripper has been carried from where it was made. */
     carried(): Vec3 {
         return this.plate.carried();

@@ -1,17 +1,59 @@
 // Grasping a rigid cube with the kit's grippers (A17.3): the fingers as bodies in the physics, with
-// the speed and the torque of their servo, and the scene that shows whether the cube is held.
+// the speed and the torque of their servo, tried on a gripper that hangs over the cube and is lifted.
 import { describe, expect, test } from "@jest/globals";
 import { CLOSED_AT, KIT, contactBoxes, transform } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/gripper_kit.ts";
-import GripperScene, { CUBE, SHOW_LIFT, plateHeight } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/gripper_scene.ts";
+import GripperBody from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/gripper_body.ts";
+import { CUBE, plateHeight } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/gripper_scene.ts";
 import { XpbdWorld } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/physics/xpbd/world.ts";
 
 const gripper = (mechanism = "parallel", fingers = 2, fingertip = "sensor") => ({ mechanism, fingers, fingertip });
 const cube = (mass, friction = 0.5) => ({ ...CUBE, material: { ...CUBE.material, mass, friction } });
-/** Runs a scene with every servo asked this angle. */
-const run = (scene, seconds, angle) => {
-    scene.setServos(new Array(scene.config.fingers).fill(angle));
-    scene.advance(seconds);
-    return scene.state();
+const LIFT = { height: 0.05, speed: 0.05 };
+/**
+ * A gripper that hangs with its fingers just off the table, over a cube: without the arm's task
+ * (pick_place.test.js has that). `objectAt`: where the cube stands (x, z).
+ */
+class GripperBench {
+    constructor(config, { object = CUBE, objectAt = [0, 0], servoTorque } = {}) {
+        this.config = config;
+        this.world = new XpbdWorld();
+        this.size = object.shape.size;
+        this.object = this.world.addObject(object, [objectAt[0], this.size[1] / 2, objectAt[1]]);
+        this.gripper = new GripperBody(this.world, config, [0, plateHeight(config), 0], { servoTorque });
+    }
+
+    /** This many seconds with every servo asked this angle, the gripper carried up or down at this speed. */
+    advance(seconds, angle, speed = 0) {
+        for (let finger = 0; finger < this.config.fingers; finger++) {
+            this.gripper.setServo(finger, Array.isArray(angle) ? angle[finger] : angle);
+        }
+        this.gripper.setCarrySpeed([0, speed, 0]);
+        for (let step = 0; step < Math.round(seconds * 60); step++) {
+            this.world.step(1 / 60);
+        }
+        return this.state();
+    }
+
+    state() {
+        const centre = this.object.centre();
+        return {
+            angles: this.gripper.angles(), bends: this.gripper.bends(), lifted: this.gripper.carried()[1],
+            object: { centre, rotation: this.object.rotation() },
+            held: centre[1] - this.size[1] / 2 > 0.003,
+        };
+    }
+}
+const run = (bench, seconds, angle) => bench.advance(seconds, angle);
+/** Closes the fingers, lifts the gripper 5 cm and holds it there for a second. */
+const grasp = (bench, angle = FULL) => {
+    bench.advance(2, angle);
+    bench.advance(LIFT.height / LIFT.speed, angle, LIFT.speed);
+    return bench.advance(1, angle);
+};
+/** Opens the fingers and brings the gripper down again. */
+const putBack = (bench) => {
+    bench.advance(1, 0);
+    return bench.advance(LIFT.height / LIFT.speed, 0, -LIFT.speed);
 };
 /** How far the cube is tilted (degrees). */
 const tilt = (state) => 2 * Math.asin(Math.min(1, Math.hypot(state.object.rotation[0], state.object.rotation[2]))) * 180 / Math.PI;
@@ -19,7 +61,7 @@ const FULL = 180;
 
 describe("a finger's servo", () => {
     test("turns at 600 degrees per second to the angle that is asked, and back", () => {
-        const scene = new GripperScene(gripper(), { offset: [0, 0.2] });
+        const scene = new GripperBench(gripper(), { objectAt: [0, 0.2] });
         expect(run(scene, 0.05, 60).angles[0]).toBeCloseTo(30, 1);
         expect(run(scene, 0.5, 60).angles).toEqual([expect.closeTo(60, 3), expect.closeTo(60, 3)]);
         expect(run(scene, 0.05, 0).angles[0]).toBeCloseTo(30, 1);
@@ -27,23 +69,21 @@ describe("a finger's servo", () => {
     });
 
     test.each(["parallel", "rotating", "flexible"])("with nothing in the way a %s finger closes as far as its mechanism goes", (mechanism) => {
-        const scene = new GripperScene(gripper(mechanism), { offset: [0, 0.2] });
+        const scene = new GripperBench(gripper(mechanism), { objectAt: [0, 0.2] });
         const state = run(scene, 1, FULL);
         expect(state.angles[0]).toBeCloseTo(CLOSED_AT[mechanism], 2);
         expect(scene.gripper.torques()[0]).toBe(0);
     });
 
     test("each finger has its own servo", () => {
-        const scene = new GripperScene(gripper("parallel", 3), { offset: [0, 0.2] });
-        scene.setServos([10, 20, 30]);
-        scene.advance(0.5);
-        expect(scene.state().angles).toEqual([expect.closeTo(10, 3), expect.closeTo(20, 3), expect.closeTo(30, 3)]);
+        const scene = new GripperBench(gripper("parallel", 3), { objectAt: [0, 0.2] });
+        expect(scene.advance(0.5, [10, 20, 30]).angles).toEqual([expect.closeTo(10, 3), expect.closeTo(20, 3), expect.closeTo(30, 3)]);
     });
 });
 
 describe("the parallelogram gripper and a cube", () => {
     test("closing on the cube, the fingers stop against it with the servo's torque", () => {
-        const scene = new GripperScene(gripper());
+        const scene = new GripperBench(gripper());
         const state = run(scene, 0.9, FULL);
         // The pads are 4 cm apart: well before the fingers are closed.
         for (const angle of state.angles) {
@@ -58,28 +98,28 @@ describe("the parallelogram gripper and a cube", () => {
         expect(state.held).toBe(false);
     });
 
-    test("a second after the fingers stopped the gripper rises 5 cm, with the cube", () => {
-        const scene = new GripperScene(gripper());
-        const state = run(scene, 4, FULL);
-        expect(state.lifted).toBeCloseTo(SHOW_LIFT.height, 3);
+    test("when the gripper rises 5 cm, the cube comes along", () => {
+        const scene = new GripperBench(gripper());
+        const state = grasp(scene);
+        expect(state.lifted).toBeCloseTo(LIFT.height, 3);
         expect(state.held).toBe(true);
         // It did not slip in the fingers, and hangs straight.
-        expect(state.object.centre[1]).toBeCloseTo(0.02 + SHOW_LIFT.height, 3);
+        expect(state.object.centre[1]).toBeCloseTo(0.02 + LIFT.height, 3);
         expect(tilt(state)).toBeLessThan(2);
     });
 
     test("it holds the cube for ten seconds without creeping", () => {
-        const scene = new GripperScene(gripper("parallel", 2, "plain"), { object: cube(0.3) });
-        const early = run(scene, 3, FULL), late = run(scene, 10, FULL);
+        const scene = new GripperBench(gripper("parallel", 2, "plain"), { object: cube(0.3) });
+        const early = grasp(scene), late = run(scene, 10, FULL);
         expect(late.held).toBe(true);
         late.object.centre.forEach((value, axis) => expect(Math.abs(value - early.object.centre[axis])).toBeLessThan(0.0003));
         late.angles.forEach((angle, finger) => expect(Math.abs(angle - early.angles[finger])).toBeLessThan(0.3));
     });
 
     test("when the fingers open the cube falls back on the table and the gripper comes down", () => {
-        const scene = new GripperScene(gripper());
-        run(scene, 4, FULL);
-        const state = run(scene, 2, 0);
+        const scene = new GripperBench(gripper());
+        grasp(scene);
+        const state = putBack(scene);
         expect(state.held).toBe(false);
         expect(state.object.centre[1]).toBeCloseTo(0.02, 3);
         expect(state.lifted).toBeCloseTo(0, 3);
@@ -87,31 +127,31 @@ describe("the parallelogram gripper and a cube", () => {
     });
 
     test("with too little force a heavy cube slips out of the fingers", () => {
-        const weak = new GripperScene(gripper(), { object: cube(0.3), servoTorque: 0.03 });
-        const state = run(weak, 4, FULL);
-        expect(state.lifted).toBeCloseTo(SHOW_LIFT.height, 3);
+        const weak = new GripperBench(gripper(), { object: cube(0.3), servoTorque: 0.03 });
+        const state = grasp(weak);
+        expect(state.lifted).toBeCloseTo(LIFT.height, 3);
         expect(state.held).toBe(false);
         // The same cube with the kit's servo is held.
-        expect(run(new GripperScene(gripper(), { object: cube(0.3) }), 4, FULL).held).toBe(true);
+        expect(grasp(new GripperBench(gripper(), { object: cube(0.3) })).held).toBe(true);
     });
 
     test("a cube that stands beside the fingers is missed", () => {
-        const scene = new GripperScene(gripper(), { offset: [0, 0.03] });
-        const state = run(scene, 4, FULL);
+        const scene = new GripperBench(gripper(), { objectAt: [0, 0.03] });
+        const state = grasp(scene);
         expect(state.held).toBe(false);
         expect(state.object.centre[2]).toBeCloseTo(0.03, 3);
         expect(state.angles[0]).toBeCloseTo(CLOSED_AT.parallel, 1);
     });
 
     test("a cube that stands off the middle is pushed there and held", () => {
-        const scene = new GripperScene(gripper(), { offset: [0.012, 0] });
-        const state = run(scene, 4, FULL);
+        const scene = new GripperBench(gripper(), { objectAt: [0.012, 0] });
+        const state = grasp(scene);
         expect(state.held).toBe(true);
         expect(Math.abs(state.object.centre[0])).toBeLessThan(0.004);
     });
 
     test.each([3, 4])("%i fingers hold it too", (fingers) => {
-        const state = run(new GripperScene(gripper("parallel", fingers)), 4, FULL);
+        const state = grasp(new GripperBench(gripper("parallel", fingers)));
         expect(state.held).toBe(true);
         expect(tilt(state)).toBeLessThan(5);
     });
@@ -119,19 +159,19 @@ describe("the parallelogram gripper and a cube", () => {
 
 describe("the rotating arm and a cube", () => {
     test("its long arm presses with little force: it holds the light cube, and a heavier one slips", () => {
-        expect(run(new GripperScene(gripper("rotating")), 4, FULL).held).toBe(true);
-        expect(run(new GripperScene(gripper("rotating"), { object: cube(0.1) }), 4, FULL).held).toBe(false);
+        expect(grasp(new GripperBench(gripper("rotating"))).held).toBe(true);
+        expect(grasp(new GripperBench(gripper("rotating"), { object: cube(0.1) })).held).toBe(false);
     });
 
     test("a cube that does not slide as easily is held", () => {
-        expect(run(new GripperScene(gripper("rotating"), { object: cube(0.1, 0.9) }), 4, FULL).held).toBe(true);
+        expect(grasp(new GripperBench(gripper("rotating"), { object: cube(0.1, 0.9) })).held).toBe(true);
     });
 });
 
 describe("the flexible rotating arm and a cube", () => {
     test("bends where it presses on the cube, holds it, and is straight again when it opens", () => {
-        const scene = new GripperScene(gripper("flexible"));
-        const state = run(scene, 4, FULL);
+        const scene = new GripperBench(gripper("flexible"));
+        const state = grasp(scene);
         expect(state.held).toBe(true);
         for (const bend of state.bends) {
             // Pushed outwards, at both places.
@@ -149,7 +189,7 @@ describe("the flexible rotating arm and a cube", () => {
             const kept = KIT.flexible.stiffness;
             KIT.flexible.stiffness = stiffness;
             try {
-                return run(new GripperScene(gripper("flexible")), 1, FULL).bends[0][0];
+                return run(new GripperBench(gripper("flexible")), 1, FULL).bends[0][0];
             } finally {
                 KIT.flexible.stiffness = kept;
             }
@@ -158,8 +198,8 @@ describe("the flexible rotating arm and a cube", () => {
     });
 });
 
-describe("the scene", () => {
-    test.each(["parallel", "rotating", "flexible"])("hangs the %s gripper so that its fingers stay just off the table at every angle", (mechanism) => {
+describe("the height of the gripper", () => {
+    test.each(["parallel", "rotating", "flexible"])("with the %s gripper as far down as is usual, its fingers stay just off the table at every angle", (mechanism) => {
         const config = gripper(mechanism);
         const height = plateHeight(config);
         let lowest = Infinity;
@@ -172,26 +212,6 @@ describe("the scene", () => {
         }
         expect(lowest).toBeGreaterThan(0.003);
         expect(lowest).toBeLessThan(0.008);
-    });
-
-    test("the same run twice ends at exactly the same numbers", () => {
-        const once = () => {
-            const scene = new GripperScene(gripper("flexible", 3));
-            run(scene, 2.5, FULL);
-            return JSON.stringify([run(scene, 0.5, 0), scene.gripper.torques()]);
-        };
-        expect(once()).toBe(once());
-    });
-
-    test("advances in whole steps of the physics, whatever the length of a frame", () => {
-        const inOne = new GripperScene(gripper()), inMany = new GripperScene(gripper());
-        inOne.setServos([70, 70]);
-        inMany.setServos([70, 70]);
-        inOne.advance(0.5);
-        for (let frame = 0; frame < 100; frame++) {
-            inMany.advance(0.005);
-        }
-        expect(JSON.stringify(inMany.state())).toBe(JSON.stringify(inOne.state()));
     });
 });
 
