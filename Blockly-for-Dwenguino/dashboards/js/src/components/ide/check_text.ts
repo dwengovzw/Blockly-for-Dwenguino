@@ -4,7 +4,8 @@
  * the teacher's overview.
  */
 import { msg, str } from "@lit/localize";
-import type { CheckButton, CheckSeen, ProjectCheck } from "../../../../../../shared/types/project_checks";
+import { IDE_MESSAGES } from "../../localization/ide_messages";
+import type { CheckButton, CheckSeen, GripperObject, ProjectCheck } from "../../../../../../shared/types/project_checks";
 
 /** A number as it is read: at most two decimals, none when it is whole. */
 function number(value: number): string {
@@ -26,6 +27,16 @@ export function buttonLabel(button: CheckButton): string {
     }
 }
 
+/** An object of the gripper's task as it stands in a sentence. */
+export function gripperObjectLabel(object: GripperObject): string {
+    switch (object) {
+        case "sponge": return msg("the sponge");
+        case "strawberry": return msg("the strawberry");
+        case "cup": return msg("the paper cup");
+        default: return msg("the wooden cube");
+    }
+}
+
 /** What a check asks, as one sentence. */
 export function checkSentence(check: ProjectCheck): string {
     const pin = pinLabel(check.pin ?? "");
@@ -38,6 +49,9 @@ export function checkSentence(check: ProjectCheck): string {
             case "sound": return msg("The buzzer sounds");
             case "servo": return msg(str`Servo ${check.servo ?? 1} goes to ${number(check.angle ?? 0)}°`);
             case "block": return msg(str`The program uses the block “${check.label || check.block || ""}”`);
+            case "gripper": return check.whole
+                ? msg(str`The gripper puts ${gripperObjectLabel(check.object ?? "cube")} on the target and leaves it whole`)
+                : msg(str`The gripper puts ${gripperObjectLabel(check.object ?? "cube")} on the target`);
             default: return msg(str`The breadboard holds: ${check.label || check.part || ""}`);
         }
     })();
@@ -59,6 +73,13 @@ export function seenSentence(seen: CheckSeen): string {
         case "servoUnused": return msg("The program did not move that servo.");
         case "noBlock": return msg("That block is not in the program.");
         case "noPart": return msg("That part is not on the breadboard.");
+        case "gripper": {
+            // The sentences of the gripper's own result line.
+            const text = (id: string) => IDE_MESSAGES[id]?.() ?? "";
+            const outcome = seen.outcome === "unfinished" ? msg("The arm was not done with its task in time.") : text(`gripper.result_${seen.outcome}`);
+            const damage = seen.damage ? ` ${text(`gripper.damage_${seen.damage}`)}${seen.millimetres === undefined ? "" : ` (${number(seen.millimetres)} mm)`}.` : "";
+            return outcome + damage;
+        }
         case "error": return msg(str`The program stopped with an error: ${seen.message}`);
         default: return msg("A project of code cannot be run in the simulator, so this is not checked.");
     }

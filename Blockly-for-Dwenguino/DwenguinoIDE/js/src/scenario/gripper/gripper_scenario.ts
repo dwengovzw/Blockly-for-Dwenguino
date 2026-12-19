@@ -20,8 +20,8 @@ import DwenguinoBoardSimulation from "../dwenguino_board_simulation.js";
 import { makeFieldAndBoard } from "../field_and_board.ts";
 import { DEFAULT_GRIPPER, FINGERTIPS, FINGER_COUNTS, MECHANISMS, gripperFrom, type GripperConfig } from "./gripper_kit.ts";
 import GripperScene, { SIGNALS, usualDown, type SceneState, type Signal } from "./gripper_scene.ts";
-import { NUMBER_LIMITS, type TaskNumbers } from "./pick_place.ts";
 import { OBJECT_NAMES, objectFrom, type ObjectName } from "./objects.ts";
+import { BUTTON, DOWN_FROM, DOWN_TO, MOST_OFFSET, sceneOptionsOf, taskFrom, whole, type Chosen } from "./task_settings.ts";
 import { loadKitModel } from "./kit_model.ts";
 import type GripperView from "./gripper_view.ts";
 import type { ViewName } from "./gripper_view.ts";
@@ -43,18 +43,7 @@ declare const DwengoUI: { t(id: string): string };
 const MODEL = "DwenguinoIDE/models/gripper_kit.glb";
 /** The most simulated time the scene follows in one go (seconds): at a high speed of the simulator it falls behind instead of holding up the page. */
 const MOST_AT_ONCE = 0.1;
-/**
- * The button of the gripper: a push button between this pin and ground, read with a pull-up as
- * the other buttons, so a program reads 0 while it is pressed. The pin is a placeholder until the
- * kit's wiring for the competition is known; the text "gripper.button_pin" names it too.
- */
-export const BUTTON = { pin: "D4", pressed: 0, released: 1 };
-
-/** The three numbers as the user sets them, in millimetres; `down` only when the user chose it. */
-type Chosen = { offsetX: number; offsetY: number; down?: number };
-const whole = (value: unknown, low: number, high: number): number | undefined =>
-    typeof value === "number" && Number.isFinite(value) ? Math.round(Math.min(high, Math.max(low, value))) : undefined;
-const MOST_OFFSET = NUMBER_LIMITS.offset * 1000, DOWN_FROM = NUMBER_LIMITS.down[0] * 1000, DOWN_TO = NUMBER_LIMITS.down[1] * 1000;
+export { BUTTON };
 
 class GripperScenario implements Scenario {
     readonly name: string;
@@ -282,15 +271,11 @@ class GripperScenario implements Scenario {
     }
 
     applySettings(values: ScenarioSettingsOfOne): void {
-        const down = whole(values.down, DOWN_FROM, DOWN_TO);
-        this.chosen = {
-            offsetX: whole(values.offsetX, -MOST_OFFSET, MOST_OFFSET) ?? 0,
-            offsetY: whole(values.offsetY, -MOST_OFFSET, MOST_OFFSET) ?? 0,
-            ...(down === undefined ? {} : { down }),
-        };
-        this.signal = values.signal === "bluetooth" ? "bluetooth" : "button";
-        this.object = objectFrom(values.object);
-        this.build(gripperFrom(values.mechanism, values.fingers, values.fingertip));
+        const task = taskFrom(values);
+        this.chosen = task.chosen;
+        this.signal = task.signal;
+        this.object = task.object;
+        this.build(task.config);
     }
 
     // What a program can ask (index.ts gives these to it).
@@ -321,14 +306,8 @@ class GripperScenario implements Scenario {
         this.listeners.push(listener);
     }
 
-    /** The three numbers of the task, in metres. */
-    private numbers(): Partial<TaskNumbers> {
-        const { offsetX, offsetY, down } = this.chosen;
-        return { offsetX: offsetX / 1000, offsetY: offsetY / 1000, ...(down === undefined ? {} : { down: down / 1000 }) };
-    }
-
     private makeScene(): GripperScene {
-        return new GripperScene(this.config, { object: this.object, numbers: this.numbers(), signal: this.signal });
+        return new GripperScene(this.config, sceneOptionsOf({ config: this.config, chosen: this.chosen, signal: this.signal, object: this.object }));
     }
 
     /** Builds another gripper, or the same one for other numbers: the task starts again. */

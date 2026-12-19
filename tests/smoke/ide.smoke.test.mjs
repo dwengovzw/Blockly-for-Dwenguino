@@ -230,7 +230,7 @@ test("an accessibility scan of the simulator pane is clean, also with the list o
     assert.deepEqual(await simulatorViolations(), []);
     await page.click(`${BAR} >>> #sim_scenario_button`);
     const names = await page.$eval(BAR, (bar) => [...bar.shadowRoot.querySelector("dwengo-scenario-picker").shadowRoot.querySelectorAll("[role=menuitemradio] .label")].map((label) => label.textContent.trim()));
-    assert.equal(names.length, 6); // the hidden scenarios (conveyor, plotter, gripper) are not in the list
+    assert.equal(names.length, 7); // the hidden scenarios (conveyor, plotter) are not in the list
     assert.ok(names.every((name) => name.length > 3), "a scenario in the list has no name");
     assert.deepEqual(await simulatorViolations(), []);
     await page.keyboard.press("Escape");
@@ -349,7 +349,7 @@ test("the code of a scenario is loaded when the scenario is chosen (A12.4)", asy
 test("the riding robot stands in a world of centimetres; a hidden scenario is not offered (A12.6)", async () => {
     // The scenarios with `hidden: true` are offered only on a site that names them in EXTRA_SCENARIOS.
     assert.deepEqual(await page.$eval(BAR, (bar) => bar.scenarios.map((scenario) => scenario.name)),
-        ["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard"]);
+        ["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard", "gripper"]);
     // The robot starts 30 cm from the left and from the top of a field of 150 x 100 cm, at any size of the pane.
     const robot = await page.evaluate(() => {
         const element = document.getElementById("sim_animation"), field = document.getElementById("sim_robot_field");
@@ -422,6 +422,27 @@ test("the breadboard editor places a wire with two clicks, by mouse and by keybo
     });
     assert.deepEqual(violations, []);
     await page.evaluate(() => document.getElementById("smoke_breadboard").remove());
+    assert.deepEqual(problems, []);
+});
+
+test("the gripper shows its task, and its 3D picture or a message when the browser has no 3D (A17.8)", async () => {
+    assert.deepEqual(ideScripts.filter((name) => name.startsWith("scenario-gripper")), []);
+    await chooseScenario("gripper");
+    // The gripper stands ready above the cube; the board is under it.
+    await page.waitForSelector("#sim_field_pane[data-phase=start]");
+    await page.waitForSelector("#sim_field_pane + #sim_board_pane #sim_board", { visible: true });
+    // The model and three.js come after the scenario: then there is the picture, or a note that says why not.
+    await page.waitForFunction(() => document.querySelector(".sim_gripper_canvas") || !/…|\.\.\./.test(document.querySelector(".sim_gripper_note").textContent));
+    const pane = await page.$eval("#sim_field_pane", (field) => ({
+        gripper: field.dataset.gripper, object: field.dataset.objectName, result: field.dataset.result,
+        picture: !!field.querySelector(".sim_gripper_canvas"), note: field.querySelector(".sim_gripper_note").textContent.trim(),
+    }));
+    assert.equal(pane.gripper, "parallel 2 sensor");
+    assert.equal(pane.object, "cube");
+    assert.equal(pane.result, "");
+    assert.ok(pane.picture || pane.note.length > 10, JSON.stringify(pane));
+    assert.deepEqual(await simulatorViolations(), []);
+    assert.ok(ideScripts.some((name) => name.startsWith("scenario-gripper")));
     assert.deepEqual(problems, []);
 });
 

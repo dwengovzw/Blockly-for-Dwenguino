@@ -5,7 +5,10 @@
  * touched: the simulator the user sees goes on as it was.
  *
  * Only the board is simulated, not a scenario: a check looks at what the program does with the
- * board's pins and parts. Without the DOM and without Blockly, so that it is tested as it is.
+ * board's pins and parts. The one exception is the gripper's task (A17.8), which has a run of
+ * its own with its physics (scenario/gripper/gripper_check.ts): `gripper` of the input, which
+ * the caller loads only when a project has such a check. Without the DOM and without Blockly,
+ * so that it is tested as it is.
  */
 import { ProgramRunner, SCENARIO_STEP_MS } from "../simulation/program_runner.ts";
 import BoardState from "../simulation/board_state.ts";
@@ -22,6 +25,8 @@ export interface CheckInput {
     blocks: string[];
     /** The types of the parts on the breadboard. */
     parts: string[];
+    /** Runs the gripper checks (runGripperChecks, with the project's gripper settings). Without it they do not hold. */
+    gripper?: (checks: ProjectCheck[], code: string | null, board: BoardKey) => CheckResult[];
 }
 
 /** A blink is measured over this many periods. */
@@ -180,6 +185,11 @@ export function runChecks(checks: ProjectCheck[], input: CheckInput): CheckResul
         } else if (RUN_KINDS.includes(check.kind)) {
             running.push(check);
         }
+    }
+    const gripper = checks.filter((check) => check.kind === "gripper");
+    if (gripper.length > 0) {
+        const told = input.gripper ? input.gripper(gripper, input.code, input.board) : [];
+        gripper.forEach((check) => results.set(check.id, told.find((result) => result.id === check.id) ?? { id: check.id, passed: false, seen: { kind: "gripper", outcome: "unfinished" } }));
     }
     for (const button of new Set(running.map((check) => check.button))) {
         const group = running.filter((check) => check.button === button);

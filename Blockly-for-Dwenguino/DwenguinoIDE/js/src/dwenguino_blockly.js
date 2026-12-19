@@ -646,16 +646,25 @@ let DwenguinoBlockly = {
   /**
    * Runs automatic checks (A15.16) on the project as it is now: the program of the blocks on a
    * board of its own, next to the simulator the user sees. A project of code is not run.
+   * @returns {Promise<import('../../../../shared/types/project_checks.ts').CheckResult[]>}
    */
-  runProjectChecks: function (checks) {
+  runProjectChecks: async function (checks) {
     const text = DwenguinoBlockly.currentProgrammingContext === "text";
     const documents = DwenguinoBlockly.simulationEnvironment.getScenarioDocuments() || {};
     const breadboard = documents.breadboard && documents.breadboard.data;
+    // The gripper's task has a run with its physics (A17.8): fetched only for a project that checks it.
+    let gripper;
+    if (checks.some((check) => check.kind === "gripper")) {
+      const { runGripperChecks } = await import(/* webpackChunkName: "scenario-gripper" */ './scenario/gripper/gripper_check.ts');
+      const settings = (DwenguinoBlockly.simulationEnvironment.getScenarioSettings() || {}).gripper;
+      gripper = (items, code, board) => runGripperChecks(items, code, board, settings);
+    }
     return runChecks(checks, {
       code: text ? null : generateProgram(DwenguinoBlockly.workspace),
       board: DwenguinoBlockly.currentBoard,
       blocks: text ? [] : DwenguinoBlockly.workspace.getAllBlocks(false).filter((block) => block.isEnabled() && !block.isShadow()).map((block) => block.type),
       parts: breadboard && Array.isArray(breadboard.parts) ? breadboard.parts.map((part) => part.type) : [],
+      gripper,
     });
   },
   /**
@@ -675,6 +684,8 @@ let DwenguinoBlockly = {
       pins: [...new Set([...leds, ...board.order])],
       blocks: choices.categories.flatMap((category) => category.blocks).filter((block, index, all) => all.findIndex((other) => other.type === block.type) === index),
       parts: choices.parts,
+      // The gripper's task can be checked in a project that is at the gripper (A17.8).
+      gripper: DwenguinoBlockly.simulationEnvironment.getScenarioName() === "gripper",
       run: async (items) => DwenguinoBlockly.runProjectChecks(items),
       change: (items) => {
         DwenguinoBlockly.checks = items.length > 0 ? { items } : null;
@@ -688,14 +699,14 @@ let DwenguinoBlockly = {
    * the handed-in work that is open here and gives the results to that page. Only for
    * handed-in work, asked for in the address, and only to a page of this site.
    */
-  checksForOverview: function () {
+  checksForOverview: async function () {
     const handIn = DwenguinoBlockly.shownHandIn();
     if (!handIn || window.parent === window || new URLSearchParams(window.location.search).get("check") !== "1") {
       return;
     }
     let results = null;
     try {
-      results = DwenguinoBlockly.checks ? DwenguinoBlockly.runProjectChecks(DwenguinoBlockly.checks.items) : [];
+      results = DwenguinoBlockly.checks ? await DwenguinoBlockly.runProjectChecks(DwenguinoBlockly.checks.items) : [];
     } catch (error) {
       console.error("The checks of the handed-in work could not be run", error);
     }
