@@ -8,7 +8,7 @@ import {
 } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/gripper_kit.ts";
 import { FLEXIBLE_CAD, KIT_BOXES, KIT_MESHES, LINKAGE_CAD, ROTATIONAL_CAD } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/kit_geometry.ts";
 import { parseKitModel } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/kit_model.ts";
-import GripperScenario from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/gripper_scenario.ts";
+import GripperScenario, { BUTTON } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/gripper_scenario.ts";
 
 const MODEL = "Blockly-for-Dwenguino/DwenguinoIDE/models/gripper_kit.glb";
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -282,21 +282,37 @@ describe("the model file", () => {
 });
 
 describe("the scenario", () => {
-    const board = (angles) => ({ definition: { parts: { servos: angles.map((_, k) => `SERVO_${k + 1}`) } }, getServoAngle: (nr) => angles[nr - 1] ?? 0 });
+    /** A board with these servo angles; `pins` keeps what the scenario puts on its pins. */
+    const board = (angles, pins = {}) => ({
+        definition: { parts: { servos: angles.map((_, k) => `SERVO_${k + 1}`) } },
+        getServoAngle: (nr) => angles[nr - 1] ?? 0,
+        setInput: (name, value) => { pins[name] = value; },
+    });
     const scenario = () => {
         const made = new GripperScenario(null, "gripper");
         // Without a page there is no picture of the board to update.
-        made.picture = { updateScenario() {}, resetScenario() {} };
+        made.picture = { updateScenario() {}, resetScenario() {}, setIsSimulationRunning() {}, setIsSimulationPaused() {} };
         return made;
     };
 
     test("keeps the gripper that is built as settings of the project", () => {
         const made = scenario();
-        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor" });
+        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0 });
         made.applySettings({ mechanism: "rotating", fingers: 4, fingertip: "plain" });
-        expect(made.getSettings()).toEqual({ mechanism: "rotating", fingers: 4, fingertip: "plain" });
+        expect(made.getSettings()).toEqual({ mechanism: "rotating", fingers: 4, fingertip: "plain", offsetX: 0, offsetY: 0 });
         made.applySettings({ mechanism: "x", fingers: 40 });
-        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor" });
+        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0 });
+    });
+
+    test("keeps the three numbers of the task as settings too, in whole millimetres and within their limits", () => {
+        const made = scenario();
+        made.applySettings({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 12.4, offsetY: -500, down: 80 });
+        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 12, offsetY: -40, down: 80 });
+        const now = made.getGripper();
+        near(now.wrist, [0.012, 0.25, -0.04], 9);
+        // Without a distance down, it is what is usual for the gripper that is built.
+        made.applySettings({ mechanism: "flexible", fingers: 2, offsetX: "a" });
+        expect(made.getSettings()).toEqual({ mechanism: "flexible", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0 });
     });
 
     test("its fingers follow the board's servos in simulated time, and open again at Stop", () => {
@@ -324,17 +340,48 @@ describe("the scenario", () => {
         near(made.getGripper().angles, [40, 20, 40], 3);
     });
 
-    test("a program that closes the fingers picks up the cube, and Stop puts everything back", () => {
+    test("the arm waits for the button, which the program reads on its pin; the run ends with a result, and Stop puts everything back", () => {
         const made = scenario();
-        for (let frame = 0; frame < 150; frame++) {
-            made.update(20, board([180, 180]));
+        const pins = {};
+        made.setRunState("running");
+        let closed = false, was = false, presses = 0;
+        const phases = new Set();
+        for (let frame = 0; frame < 50 * 20 && !made.getGripper().result; frame++) {
+            // The program: a press of the button closes the gripper, the next one opens it.
+            const down = pins[BUTTON.pin] === BUTTON.pressed;
+            closed = down && !was ? !closed : closed;
+            was = down;
+            made.update(20, board(closed ? [180, 180] : [0, 0], pins));
+            const now = made.getGripper();
+            phases.add(now.phase);
+            if (now.waiting && pins[BUTTON.pin] === BUTTON.released) {
+                made.pressButton();
+                presses++;
+            }
         }
-        const now = made.getGripper();
-        expect(now.held).toBe(true);
-        expect(now.lifted).toBeCloseTo(0.05, 3);
-        made.reset(board([180, 180]));
-        expect(made.getGripper().held).toBe(false);
-        expect(made.getGripper().lifted).toBe(0);
+        expect(presses).toBe(2);
+        expect(phases.has("across")).toBe(true);
+        expect(made.getGripper().result.outcome).toBe("placed");
+        expect(pins[BUTTON.pin]).toBe(BUTTON.released);
+        made.reset(board([180, 180], pins));
+        const again = made.getGripper();
+        expect(again.phase).toBe("start");
+        expect(again.result).toBe(null);
+        near(again.object.centre, [0, 0.02, 0], 9);
+        near(again.wrist, [0, 0.25, 0], 9);
+    });
+
+    test("the button does nothing while the simulation does not run, or while the arm moves", () => {
+        const made = scenario();
+        const pins = {};
+        made.pressButton();
+        made.setRunState("running");
+        made.pressButton();
+        for (let frame = 0; frame < 50; frame++) {
+            made.update(20, board([0, 0], pins));
+        }
+        expect(pins[BUTTON.pin]).toBe(BUTTON.released);
+        expect(made.getGripper().phase).toBe("down");
     });
 
     test("at a high speed of the simulator the scene falls behind instead of working through it all", () => {

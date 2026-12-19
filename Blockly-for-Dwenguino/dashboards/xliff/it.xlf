@@ -4350,6 +4350,54 @@ Provi a disegnare fuori dal foglio</target>
 <trans-unit id="gripper.shared">
   <source>This board has fewer servo connectors than the gripper has fingers: some fingers move together.</source>
 </trans-unit>
+<trans-unit id="gripper.offsetX">
+  <source>Start, to the side (mm)</source>
+</trans-unit>
+<trans-unit id="gripper.offsetY">
+  <source>Start, forwards (mm)</source>
+</trans-unit>
+<trans-unit id="gripper.down">
+  <source>Distance down (mm)</source>
+</trans-unit>
+<trans-unit id="gripper.button">
+  <source>Gripper button</source>
+</trans-unit>
+<trans-unit id="gripper.button_pin">
+  <source>The gripper's button is on pin D4. A program reads 0 while it is pressed, as with the board's buttons.</source>
+</trans-unit>
+<trans-unit id="gripper.status_ready">
+  <source>Start the simulation: the arm brings the gripper to the object.</source>
+</trans-unit>
+<trans-unit id="gripper.status_moving">
+  <source>The arm is moving.</source>
+</trans-unit>
+<trans-unit id="gripper.status_waitGrasp">
+  <source>The arm waits at the object. Press the gripper's button so that your program closes the gripper.</source>
+</trans-unit>
+<trans-unit id="gripper.status_waitRelease">
+  <source>The arm waits at the target. Press the gripper's button so that your program opens the gripper.</source>
+</trans-unit>
+<trans-unit id="gripper.result_placed">
+  <source>Placed: the object lies on the target.</source>
+</trans-unit>
+<trans-unit id="gripper.result_beside">
+  <source>The object was put down beside the target.</source>
+</trans-unit>
+<trans-unit id="gripper.result_dropped">
+  <source>The object fell out of the gripper on the way.</source>
+</trans-unit>
+<trans-unit id="gripper.result_missed">
+  <source>The gripper did not take the object along.</source>
+</trans-unit>
+<trans-unit id="gripper.result_notReleased">
+  <source>The gripper did not let go of the object.</source>
+</trans-unit>
+<trans-unit id="gripper.result_hitTable">
+  <source>The gripper hit the table and the arm stopped. Let the arm go down less far.</source>
+</trans-unit>
+<trans-unit id="gripper.result_hitObject">
+  <source>The gripper came down on the object and the arm stopped.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>
