@@ -8,6 +8,10 @@
  * gives the signal are settings of the project. The gripper itself is gripper_kit.ts (data and formulas), the
  * arm's motion and the result pick_place.ts, what happens to gripper and cube gripper_scene.ts
  * (the physics), the picture gripper_view.ts; this file joins them to the board and the pane.
+ *
+ * For the pupil (A17.7): a line says what the arm is doing, also to a screen reader; the last run
+ * is kept (replay.ts) and a slider looks back at it; buttons take a fixed view of the picture; a
+ * button in the choice loads the example program; the picture goes on the project's sheet.
  */
 import type BoardState from "../../simulation/board_state.ts";
 import type { RunState, Scenario, ScenarioSettingsOfOne } from "../scenario.ts";
@@ -20,6 +24,18 @@ import { NUMBER_LIMITS, type TaskNumbers } from "./pick_place.ts";
 import { OBJECT_NAMES, objectFrom, type ObjectName } from "./objects.ts";
 import { loadKitModel } from "./kit_model.ts";
 import type GripperView from "./gripper_view.ts";
+import type { ViewName } from "./gripper_view.ts";
+import { Recording } from "./replay.ts";
+import { EXAMPLES } from "./examples.ts";
+import type { Picture } from "../../project/picture/sheet.ts";
+
+/** The fixed views of the picture, in the order of their buttons. */
+const VIEW_NAMES: ViewName[] = ["front", "side", "top", "start"];
+/** The phases of the arm that have a sentence of their own, and the ones in which it carries the object. */
+const PHASE_TEXTS = ["down", "grasp", "up", "across", "downToPlace", "release", "upToEnd"];
+const CARRYING = ["up", "across", "downToPlace"];
+/** In text that goes into a drawing. */
+const escaped = (text: string): string => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 declare const settings: { basepath: string };
 declare const DwengoUI: { t(id: string): string };
@@ -50,6 +66,14 @@ class GripperScenario implements Scenario {
     private object: ObjectName = "cube";
     private scene = new GripperScene(this.config);
     private running = false;
+    private runState: RunState = "stopped";
+    /** The last run, to look back at, and how long it has run (simulated seconds). */
+    private recording = new Recording();
+    private elapsed = 0;
+    /** The moment of the last run that is shown instead of the scene as it is now; null: now. */
+    private lookingAt: number | null = null;
+    private replay: HTMLElement | null = null;
+    private slider: HTMLInputElement | null = null;
     private board: BoardState | null = null;
     /** How many servo connectors the board has. */
     private servos = 0;
@@ -86,7 +110,7 @@ class GripperScenario implements Scenario {
         this.note.setAttribute("role", "status");
         this.note.textContent = DwengoUI.t("gripper.loading");
         stage.appendChild(this.note);
-        panes.field.append(stage, this.makeChoice(), this.makeTaskBar());
+        panes.field.append(stage, this.makeChoice(), this.makeViews(), this.makeTaskBar());
 
         this.servos = board.definition.parts.servos.length;
         this.board = board;
@@ -104,7 +128,7 @@ class GripperScenario implements Scenario {
                     return; // The user left the scenario while it loaded.
                 }
                 try {
-                    this.view = new module.default(stage, meshes, DwengoUI.t("gripper.view"));
+                    this.view = new module.default(stage, meshes, `${DwengoUI.t("gripper.view")} ${DwengoUI.t("gripper.view_keys")}`);
                 } catch (error) {
                     this.say(DwengoUI.t("gripper.no3d"));
                     return;
@@ -124,7 +148,10 @@ class GripperScenario implements Scenario {
         // Finger 1 is on the board's first servo connector, as in the kit's sketch; on a board
         // with fewer servo connectors than fingers they share.
         this.scene.setServos(Array.from({ length: this.config.fingers }, (_, finger) => board.getServoAngle((finger % servos) + 1)));
-        this.scene.advance(Math.min(dt / 1000, MOST_AT_ONCE));
+        const step = Math.min(dt / 1000, MOST_AT_ONCE);
+        this.scene.advance(step);
+        this.elapsed += step;
+        this.recording.add(this.elapsed, this.scene.state());
         this.board = board;
         this.tellButton();
         this.show();
@@ -139,6 +166,7 @@ class GripperScenario implements Scenario {
     reset(board: BoardState): void {
         // The arm is back at its start, the fingers open and the cube in its place.
         this.scene = this.makeScene();
+        this.lookingAt = null;
         this.board = board;
         this.tellButton();
         this.picture.resetScenario();
@@ -146,6 +174,13 @@ class GripperScenario implements Scenario {
     }
 
     setRunState(state: RunState): void {
+        if (state === "running" && this.runState === "stopped") {
+            // A new run: the one before is forgotten.
+            this.recording = new Recording();
+            this.elapsed = 0;
+        }
+        this.runState = state;
+        this.lookingAt = null;
         this.running = state === "running";
         // Also at Start, after the board was cleared: the program's first read finds the button released.
         this.tellButton();
@@ -167,6 +202,67 @@ class GripperScenario implements Scenario {
         this.hint = null;
         this.status = null;
         this.button = null;
+        this.replay = null;
+        this.slider = null;
+    }
+
+    /** The picture of the gripper and the object as they are shown, with a line that says what is built and what the run came to. */
+    async getPicture(): Promise<Picture | null> {
+        const image = this.view?.picture();
+        if (!image) {
+            return null;
+        }
+        const shown = this.shownState();
+        const part = (label: string, value: string) => `${DwengoUI.t(label)}: ${value}`;
+        const line = [
+            part("gripper.mechanism", DwengoUI.t(`gripper.mechanism_${this.config.mechanism}`)),
+            part("gripper.fingers", String(this.config.fingers)),
+            part("gripper.fingertip", DwengoUI.t(`gripper.fingertip_${this.config.fingertip}`)),
+            part("gripper.object", DwengoUI.t(`gripper.object_${this.object}`)),
+        ].join(" · ") + `. ${this.words(shown, true)}`;
+        const room = 22;
+        return {
+            width: image.width,
+            height: image.height + room,
+            body: `<image width="${image.width}" height="${image.height}" href="${image.url}"/>`
+                + `<text x="4" y="${image.height + 15}" font-family="sans-serif" font-size="12" fill="#222222">${escaped(line)}</text>`,
+        };
+    }
+
+    /** Looks back at this moment of the last run (the slider, and tests); null: the scene as it is now. */
+    lookBack(moment: number | null): void {
+        this.lookingAt = moment === null || this.recording.length === 0 ? null : Math.min(this.recording.length - 1, Math.max(0, Math.round(moment)));
+        this.show();
+    }
+
+    /** The last run that is kept: how many moments, and whether it has its result. */
+    getReplay(): { moments: number; complete: boolean; lookingAt: number | null } {
+        return { moments: this.recording.length, complete: this.recording.complete, lookingAt: this.lookingAt };
+    }
+
+    /** What is shown: a moment of the last run, or the scene as it is now. */
+    private shownState(): SceneState {
+        return (this.lookingAt === null ? null : this.recording.at(this.lookingAt)?.state) ?? this.scene.state();
+    }
+
+    /** What the arm is doing or what the run came to, as a sentence. */
+    private words(state: SceneState, started: boolean): string {
+        if (state.result) {
+            let text = DwengoUI.t(`gripper.result_${state.result.outcome}`);
+            // What the run did to an object that can be damaged: a word, and how far its shape stays off.
+            const damage = state.result.damage;
+            if (damage && state.object.name !== "cube") {
+                text += ` ${DwengoUI.t(`gripper.damage_${damage.state}`)}${damage.state === "whole" ? "" : ` (${damage.millimetres} mm)`}.`;
+            }
+            return text;
+        }
+        if (state.waiting) {
+            return DwengoUI.t(state.waiting === "grasp" ? "gripper.status_waitGrasp" : "gripper.status_waitRelease");
+        }
+        if (PHASE_TEXTS.includes(state.phase)) {
+            return DwengoUI.t(`gripper.phase_${state.phase}`) + (state.held && CARRYING.includes(state.phase) ? ` ${DwengoUI.t("gripper.holding")}` : "");
+        }
+        return DwengoUI.t(started || state.phase !== "start" ? "gripper.status_moving" : "gripper.status_ready");
     }
 
     /** Puts the button of the gripper on its pin of the board. */
@@ -239,6 +335,9 @@ class GripperScenario implements Scenario {
     private build(config: GripperConfig): void {
         this.config = config;
         this.scene = this.makeScene();
+        // The last run was of another gripper, object or numbers.
+        this.recording = new Recording();
+        this.lookingAt = null;
         for (const select of this.choice?.querySelectorAll("select") ?? []) {
             select.value = select.name === "signal" ? this.signal : select.name === "object" ? this.object : String(this.config[select.name as keyof GripperConfig]);
             // The flexible arm is a finger of its own, without a tip.
@@ -254,7 +353,8 @@ class GripperScenario implements Scenario {
 
     private show(): void {
         const state = this.scene.state();
-        this.view?.show(this.config, state);
+        const moment = this.lookingAt === null ? null : this.recording.at(this.lookingAt);
+        this.view?.show(this.config, moment?.state ?? state);
         // The scene as numbers, for checks and for tools that read the page.
         if (this.panes) {
             const data = this.panes.field.dataset;
@@ -273,17 +373,12 @@ class GripperScenario implements Scenario {
             data.closeAsked = String(state.closeAsked);
             data.pressure = String(state.pressure);
             data.distance = String(state.distance);
+            data.replay = `${this.recording.length} ${this.lookingAt ?? ""}`.trim();
         }
         if (this.status) {
-            let text = DwengoUI.t(state.result ? `gripper.result_${state.result.outcome}`
-                : state.waiting === "grasp" ? "gripper.status_waitGrasp"
-                : state.waiting === "release" ? "gripper.status_waitRelease"
-                : this.running || state.phase !== "start" ? "gripper.status_moving" : "gripper.status_ready");
-            // What the run did to an object that can be damaged: a word, and how far its shape stays off.
-            const damage = state.result?.damage;
-            if (damage && this.object !== "cube") {
-                text += ` ${DwengoUI.t(`gripper.damage_${damage.state}`)}${damage.state === "whole" ? "" : ` (${damage.millimetres} mm)`}.`;
-            }
+            const text = moment
+                ? `${DwengoUI.t("gripper.replay_at")} ${moment.time.toFixed(1)} s. ${this.words(moment.state, true)}`
+                : this.words(state, this.running);
             // Only a change is written, so that a screen reader says it once.
             if (this.status.textContent !== text) {
                 this.status.textContent = text;
@@ -295,6 +390,38 @@ class GripperScenario implements Scenario {
             // An arm that sends its commands itself has no use for the button.
             this.button.hidden = this.signal === "bluetooth";
         }
+        // Looking back: once the run has its result, or while the simulator stands still.
+        if (this.replay && this.slider) {
+            const offered = this.recording.length > 1 && (this.recording.complete || !this.running);
+            this.replay.hidden = !offered;
+            if (offered) {
+                const last = this.recording.length - 1;
+                const at = this.lookingAt ?? last;
+                this.slider.max = String(last);
+                if (this.slider.value !== String(at)) {
+                    this.slider.value = String(at);
+                }
+                this.slider.setAttribute("aria-valuetext", `${(this.recording.at(at)?.time ?? 0).toFixed(1)} s`);
+            }
+        }
+    }
+
+    /** The fixed views of the picture: small buttons in its corner. */
+    private makeViews(): HTMLElement {
+        const group = document.createElement("div");
+        group.className = "sim_gripper_views";
+        group.dataset.picture = "no";
+        group.setAttribute("role", "group");
+        group.setAttribute("aria-label", DwengoUI.t("gripper.views"));
+        for (const name of VIEW_NAMES) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.name = name;
+            button.textContent = DwengoUI.t(`gripper.view_${name}`);
+            button.addEventListener("click", () => this.view?.look(name));
+            group.appendChild(button);
+        }
+        return group;
     }
 
     /** The task below the picture: what the arm is doing or what the run came to, and the button of the gripper. */
@@ -309,7 +436,20 @@ class GripperScenario implements Scenario {
         this.button.textContent = DwengoUI.t("gripper.button");
         this.button.title = DwengoUI.t("gripper.button_pin");
         this.button.addEventListener("click", () => this.pressButton());
-        bar.append(this.status, this.button);
+        // The last run, to look back at: shown once there is one.
+        this.replay = document.createElement("label");
+        this.replay.className = "sim_gripper_replay";
+        this.replay.hidden = true;
+        const text = document.createElement("span");
+        text.textContent = DwengoUI.t("gripper.replay");
+        this.slider = document.createElement("input");
+        this.slider.type = "range";
+        this.slider.name = "replay";
+        this.slider.min = "0";
+        this.slider.step = "1";
+        this.slider.addEventListener("input", () => this.lookBack(Number(this.slider?.value)));
+        this.replay.append(text, this.slider);
+        bar.append(this.replay, this.status, this.button);
         return bar;
     }
 
@@ -410,6 +550,16 @@ class GripperScenario implements Scenario {
         this.addSelect(details, "signal", "gripper.signal", SIGNALS.map((value) => [value, DwengoUI.t(`gripper.signal_${value}`)]), this.signal, (value) => {
             this.signal = value === "bluetooth" ? "bluetooth" : "button";
         });
+        // The example program for the chosen signal: the editor asks before it replaces blocks.
+        const example = document.createElement("button");
+        example.type = "button";
+        example.name = "example";
+        example.className = "sim_gripper_example";
+        example.textContent = DwengoUI.t("gripper.example");
+        example.addEventListener("click", () => {
+            details.dispatchEvent(new CustomEvent("scenario-example", { detail: { xml: EXAMPLES[this.signal] }, bubbles: true, composed: true }));
+        });
+        details.appendChild(example);
         const pin = document.createElement("p");
         pin.className = "sim_gripper_hint";
         pin.textContent = DwengoUI.t("gripper.button_pin");

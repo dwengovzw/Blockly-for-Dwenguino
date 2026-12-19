@@ -2,7 +2,8 @@
  * The picture of a kit gripper and the object under it in 3D (REFACTORING_PLAN.md A17.2 to A17.6): the
  * gripper on the end of the arm, the object (a soft one with the shape it has now) and the target on the table.
  * It only draws: where the parts are comes from gripper_kit.ts, and what happens from the scene.
- * It draws when something changed, not all the time.
+ * It draws when something changed, not all the time. The user turns it with the pointer, with the
+ * arrow keys, or takes one of the fixed views (A17.7).
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -13,6 +14,18 @@ import { ARM } from "./pick_place.ts";
 
 /** The piece of the arm that is drawn above the gripper's plate: where it starts above the plate's lower face, and its length (metres). */
 const ARM_FROM = 0.004, ARM_LENGTH = 0.25;
+
+/** Where the camera looks at, and where it stands for each fixed view (metres). */
+const LOOK_AT = [0.075, 0.12, 0] as const;
+export const VIEWS = {
+    start: [0.37, 0.3, 0.6],
+    front: [0.075, 0.16, 0.78],
+    side: [0.86, 0.16, 0],
+    top: [0.075, 0.95, 0.001],
+} as const;
+export type ViewName = keyof typeof VIEWS;
+/** A press of an arrow key turns the picture this far (radians); + and - bring it this much nearer or farther. */
+const KEY_TURN = Math.PI / 12, KEY_ZOOM = 1.2;
 
 /** The colours of the printed kit, as its building instructions show them. */
 const COLOURS: Record<string, number> = {
@@ -48,7 +61,7 @@ interface BentFinger {
 }
 
 /** The longest side of the triangle that starts at `at` in the list, between these points. */
-function longestSide(points: Float64Array, triangles: readonly number[], at: number): number {
+function longestSide(points: ArrayLike<number>, triangles: readonly number[], at: number): number {
     let longest = 0;
     for (let side = 0; side < 3; side++) {
         const a = 3 * triangles[at + side], b = 3 * triangles[at + ((side + 1) % 3)];
@@ -84,6 +97,21 @@ export default class GripperView {
         canvas.className = "sim_gripper_canvas";
         canvas.setAttribute("role", "img");
         canvas.setAttribute("aria-label", label);
+        // With the focus on the picture, the arrow keys turn it and + and - bring it nearer or farther.
+        canvas.tabIndex = 0;
+        canvas.addEventListener("keydown", (event) => {
+            const turn: Record<string, [number, number]> = { ArrowLeft: [-KEY_TURN, 0], ArrowRight: [KEY_TURN, 0], ArrowUp: [0, -KEY_TURN], ArrowDown: [0, KEY_TURN] };
+            if (turn[event.key]) {
+                this.turn(turn[event.key][0], turn[event.key][1]);
+            } else if (event.key === "+" || event.key === "=") {
+                this.turn(0, 0, 1 / KEY_ZOOM);
+            } else if (event.key === "-") {
+                this.turn(0, 0, KEY_ZOOM);
+            } else {
+                return;
+            }
+            event.preventDefault();
+        });
         container.appendChild(canvas);
 
         this.scene.background = new THREE.Color(0xf7f7f7);
@@ -125,9 +153,9 @@ export default class GripperView {
             this.geometries.set(group, parts);
         }
 
-        this.camera.position.set(0.37, 0.3, 0.6);
+        this.camera.position.fromArray(VIEWS.start);
         this.controls = new OrbitControls(this.camera, canvas);
-        this.controls.target.set(0.075, 0.12, 0);
+        this.controls.target.fromArray(LOOK_AT);
         this.controls.minDistance = 0.1;
         this.controls.maxDistance = 1.2;
         this.controls.update();
@@ -194,8 +222,38 @@ export default class GripperView {
         this.draw();
     }
 
+    /** Takes one of the fixed views. */
+    look(view: ViewName): void {
+        this.camera.position.fromArray(VIEWS[view]);
+        this.controls.target.fromArray(LOOK_AT);
+        this.controls.update();
+        this.draw();
+    }
+
+    /** Turns the camera around what it looks at (radians: to the right, downwards) and moves it nearer or farther (a factor on its distance). */
+    turn(right: number, down: number, farther = 1): void {
+        const from = new THREE.Spherical().setFromVector3(this.camera.position.clone().sub(this.controls.target));
+        from.theta += right;
+        from.phi = Math.min(Math.PI / 2 - 0.02, Math.max(0.02, from.phi + down));
+        from.radius = Math.min(this.controls.maxDistance, Math.max(this.controls.minDistance, from.radius * farther));
+        this.camera.position.setFromSpherical(from).add(this.controls.target);
+        this.controls.update();
+        this.draw();
+    }
+
+    /** The picture as it is now, as an image (a PNG as a data URL) with its size on the page; null when it has no size. */
+    picture(): { url: string; width: number; height: number } | null {
+        const canvas = this.renderer.domElement;
+        if (canvas.clientWidth === 0 || canvas.clientHeight === 0) {
+            return null;
+        }
+        // A 3D drawing can only be read in the moment it is drawn.
+        this.renderer.render(this.scene, this.camera);
+        return { url: canvas.toDataURL("image/png"), width: canvas.clientWidth, height: canvas.clientHeight };
+    }
+
     /** Draws a soft object as it is now: its surface lies `radius` outside its points. */
-    private showSoft(name: string, points: Float64Array, skin: { triangles: readonly number[]; radius: number }): void {
+    private showSoft(name: string, points: ArrayLike<number>, skin: { triangles: readonly number[]; radius: number }): void {
         let soft = this.soft;
         if (!soft || soft.name !== name || soft.out.length !== points.length) {
             this.dropSoft();

@@ -64,6 +64,8 @@ const RULES: Rule[] = [
     { key: "notAssignable", pattern: /lvalue required as left operand of assignment/ },
     { key: "breakOutsideLoop", pattern: /(?:break|continue) statement not within/ },
     { key: "missingValue", pattern: /expected primary-expression before '([^']+)' token/ },
+    // A library that only the Halberd has (the gripper blocks), compiled for another board.
+    { key: "halberdLibrary", pattern: /(Halberd\w*)\.h: No such file or directory/ },
     { key: "missingFile", pattern: /([^\s:]+): No such file or directory/ },
     { key: "undefinedFunction", pattern: /undefined reference to [`']([^'`(]+)/ },
 ];

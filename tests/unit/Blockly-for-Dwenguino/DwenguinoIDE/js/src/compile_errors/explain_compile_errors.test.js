@@ -20,6 +20,8 @@ const CASES = [
     ["sketch.cpp:2:9: error: expected primary-expression before ';' token", "missingValue", [";"], 2],
     ["sketch.cpp:2:2: error: missing terminating \" character", "unclosedText", ["\""], 2],
     ["sketch.cpp:1:25: fatal error: bestaatniet.h: No such file or directory", "missingFile", ["bestaatniet.h"], 1],
+    // The gripper blocks compiled for a Dwenguino: the library is the Halberd's.
+    ["sketch.cpp:3:10: fatal error: HalberdGripper.h: No such file or directory", "halberdLibrary", ["HalberdGripper"], 3],
     ["sketch.cpp:2:2: error: 'else' without a previous 'if'", "elseWithoutIf", [], 2],
     ["sketch.cpp:2:4: error: lvalue required as left operand of assignment", "notAssignable", [], 2],
     ["sketch.cpp:2:2: error: 'Int' does not name a type", "notAType", ["Int"], 2],
