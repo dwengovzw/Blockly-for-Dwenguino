@@ -44,11 +44,12 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A9 Code view (Monaco) | ✅ done | ✓ | A9.1 only |
 | A10 Backend | ✅ done; two points wait for others (A10.7, A10.8) | ✓ | |
 | A11 Projects and saving | ✅ done | ✓ | |
-| A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 open | ✓ | |
+| A12 Simulator | A12.1 to A12.9c ✅ done; A12.10 waits for your word; A12.11 became A17 | ✓ | |
 | A13 Accessibility audit | not started | | |
 | A14 Toolboxes by input, processing, output | not started | | |
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
+| A17 Grip->IT: pick and place | audited and decided on 19 December; not started; starts with the physics trial A17.1 | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -66,7 +67,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
    as the database, and it is deleted before each new dump. The off-site backup has never run. C1 needs almost no
    downtime.
 2. **`develop` to `unified` and to production**, when you decide. Nothing in A12 blocks it any more.
-3. **The breadboard is offered to everyone** since A12.9, with its modules since A12.9b. Then the social robot (A12.10) and the gripper (A12.11). Each step leaves the simulator
+3. **The breadboard is offered to everyone** since A12.9, with its modules since A12.9b. Then the social robot (A12.10) and the gripper, which is its own part (A17). Each step leaves the simulator
    working, so each can go to production on its own.
 4. **A13, the accessibility audit**, when you say. The breadboard editor (A12.7) was built before it, for
    keyboard, touch and screen reader from the start; the audit looks at it with the rest.
@@ -86,7 +87,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12.5 | A look at the controls bar and the board picture on your own phone and with your own keyboard. The choices made while building are listed under A12.5. |
 | A12.6 | A look at the riding robot: the field (150 × 100 cm), its speed (50 cm/s), and the robot's size. The size is not the 20 × 15 cm of the question: the picture is wider than long, so the robot is 15 cm long and 19 cm wide, with its wheels 15 cm apart (about one turn per second on the spot). Three numbers in `robot_world.ts`. |
 | A12.7, A12.9 | A look at the breadboard, which every site now offers (staging after the push). And a check of what the photo of the shield does not say: that an Arduino socket carries the board's pin of the same name (13 is D13, SDA is D15, SCL is D14); that the top socket of the power row is connected to nothing; that the V3 takes the same shield. All in `expansion_board.ts`. |
-| A12.11 | A 3D model of the gripper with its joints (from the CAD files), and the definition of the gripper blocks. |
+| A17 | The competition's numbers when they exist: the FR3's speeds and heights, the objects with mass and size, a filmed grasp per object with a kit gripper, the slowest laptop to count on. Each is asked at the step that needs it (listed in A17). |
 | A10.7 | Logging in with GitHub, LeerID and ACM on a staging site: it needs the real client ids and secrets, which only the servers have. Also: does ACM have a user info URL of its own? It uses LeerID's unless `ACM_OAUTH_USERINFO_URL` is set. |
 | A10.8 | With the research team: do activity logs carry the user? Today they are anonymous, as they always were. The `userId` field stays in the model until this is decided. |
 | A10.1 | The secrets in the servers' env files still have their old names. The new ones are `*_OAUTH_CLIENT_SECRET`; until then the app logs a warning at start-up. |
@@ -110,7 +111,7 @@ Collected from the steps; each was checked again on 15 December unless it says o
 | Jenkins | Its nginx proxy refuses webhook payloads over 1 MB, so a very large push does not start "Dev build"; start "Dev build trigger" by hand. `deploy/docker_deploy.sh` is unused. | B5 |
 | Backend | `strict` is off in `backend/tsconfig.json` (`noImplicitAny` is on). | later, folder by folder |
 | Backend | `Portfolio.created` and `lastEdited` default to the server's start time. | not planned |
-| Root `tsconfig.json` | `tsc -p tsconfig.json` fails on two `PER_ENTITY_WEIGHTS_EXAMPLES.js` files (gripper design notes). | A12.11 |
+| Root `tsconfig.json` | `tsc -p tsconfig.json` fails on two `PER_ENTITY_WEIGHTS_EXAMPLES.js` files (gripper design notes). | A17.8 |
 | Generators | Dead: the `dwenguino_delay` generator in `generators/arduino/dwenguino.js` (`base.js` overrides it). The Arduino generator of `math_change` prints the variable's id (the block is in no toolbox). The typed procedure blocks have no Arduino code. The Python generator passes variable objects where it needs ids. | not planned |
 | Tests | `tests/integration/frontend/test_block_programs/leds_loop_test.xml` no longer compiles: pin inputs accept only pin blocks. Not checked again. | not planned |
 | Toolchain | On a developer machine, arduino-cli prefers a dwengo platform in its own data folder over the one in the repo. The image has none. | not planned |
@@ -119,7 +120,7 @@ Collected from the steps; each was checked again on 15 December unless it says o
 | IDE | The page opened in Dutch in a browser set to English. | A13 looks at it |
 | IDE | At 360 px the header is 387 px wide, so the page is shown a little smaller. On a phone the board picture's buttons are 26 to 30 px. | A13 |
 | Code view | The serial monitor is a prebuilt, English element whose source is not in this repo. Monaco's own texts stay English in Greek, Arabic and Malay. | not planned |
-| Projects | A copy gets the original's name. The read-only pages have no project bar. A project file opens only through "Open a file…". The gripper's settings are not saved. | not planned |
+| Projects | A copy gets the original's name. The read-only pages have no project bar. A project file opens only through "Open a file…". | not planned |
 | Simulator | The scenario moves in steps of 16 ms, so a wait of 1000 ms drives the robot for 992 ms (49.6 cm, not 50). The same on every computer. | not planned |
 | Simulator | Breadboard: a button of the board itself (SW_N, …) does nothing on a pin that the circuit reaches; there the circuit decides. The LED of pin 13 on the board takes no current from the circuit. | when someone needs it |
 | Simulator | Breadboard: the bar has fourteen tools and scrolls sideways on a phone; with A12.10 it gets more parts and needs groups. A module covers the holes beside its pins, and those holes can still be chosen with the keyboard. | A12.10 |
@@ -463,15 +464,14 @@ description can now say more than its electrical model, and nothing else names a
 | 20 | Dead files: the social robot's `costumes/`. | A12.10 |
 | 25 | On a phone the conveyor is cut off and the social robot's stage is cropped. | conveyor: when it is offered again; A12.10 |
 | 26 | Social robot builder: new parts land on the same spot, pin labels show only on hover, options open only by double-click, and only the part of a type that was added last can be removed. The design is kept in four places and its XML has no version. One new kind of part touches about 12 places in 5 files. | A12.10 |
-| 27 | The gripper prototype (hidden; offered with `EXTRA_SCENARIOS=gripper`) is a 3D viewer, not yet a gripper: 2 of 150 parts move, the solver cannot meet its constraints, every Stop loads the 11.5 MB model again, nothing can be sensed or grasped, and the panel is a developer tool in English. | A12.11 |
-| 28 | The prototype is moved by servo 1 and 2 of a simulated Dwenguino. The real gripper runs on a Halberd with the libraries `HalberdGripper` and `HalberdGripperSensor`, and has no blocks. | A12.11 |
+| 27, 28 | The gripper prototype (hidden) is a viewer, not a gripper, and is not the kit's hardware. The audit is in A17. | A17 |
 
 ### Steps to do
 
 | # | Step | Where | Done when |
 |---|------|-------|-----------|
 | A12.10 | **The social robot on the parts system** (18, 20, 25, 26). *(L)* The robot's parts are the same descriptions, with a picture for the stage. The LED matrix, the continuous servo and the LCD become parts too, for the robot and the breadboard, and the robot's display blocks work in both; the breadboard's bar of tools gets groups. Designs in the old XML are converted when opened. The builder's problems of finding 26 are solved in the new builder. The old factory and renderer and `costumes/` go. | `scenario/socialrobot/`, the parts of A12.7 | Old designs, also from before A11, open as the same robot (tests with saved designs). A part written once works on the breadboard and on the robot. |
-| A12.11 | **The gripper** (27, 28). *(L)* It starts with questions (below). Then: gripper blocks with C++ and JavaScript generators, a model of the sensors, and the scene as a module: the model loaded once and compressed, Stop puts the pose back, drawing only when something changed, a message without WebGL2, no developer panel for pupils, settings saved, tests for the kinematics. The doubled files in `documentation/gripper/` go. | `scenario/gripper/`, `blockly/blocks/`, `blockly/generators/` | The same block program opens and closes the simulated and the real gripper. The gripper is no longer hidden. |
+| A12.11 | **The gripper:** moved to part A17 (19 December). | | |
 
 **Asked at the start of a step.** Every step with a design choice starts with questions to you, with the options
 explained; the answers are written under "Decided". Known so far:
@@ -479,7 +479,6 @@ explained; the answers are written under "Decided". Known so far:
 | Step | Questions |
 |------|-----------|
 | A12.10 | How a robot part is connected: by choosing a pin as today, or with wires. |
-| A12.11 | What a pupil programs. `HalberdGripper` is firmware for a gripper that gets its commands over Bluetooth (axes, poses, sensors), so which of it becomes blocks has to be defined first. Which sensor readings the simulation gives. How a grasp is decided: by a rule, or by a physics engine. |
 
 ## A13. Accessibility audit *(M for the audit; its findings size the fixes; not started)*
 
@@ -526,7 +525,7 @@ what the alternative is.
 **Known before it starts.**
 - On a phone the board picture's buttons are 26 to 30 px, and at 360 px the IDE's header is wider than the screen.
 - The social robot builder shows pin labels on hover only and opens options by double-click only (finding 26).
-  It is rebuilt in A12.10, and the gripper in A12.11, so the audit looks at both briefly and gives its findings
+  It is rebuilt in A12.10, and the gripper in A17, so the audit looks at both briefly and gives its findings
   to those steps.
 - The riding robot and the spirograph are drawings without a text for what happens in them, and the buzzer is
   sound only.
@@ -910,6 +909,160 @@ sentence and what was seen instead**; no marks.
   rely on that copy's checks. The results in the overview are not stored: they are run again when asked.
 - A check says whether something happens, not whether the work is good; the dialogs say so.
 - Texts in Dutch and English only.
+
+## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; not started; asked for on 18 and 19 December)*
+
+**Why.** Dwengo organises a competition in which pupils of secondary schools design a gripper that picks up
+everyday objects, also soft ones and ones that break. The gripper sits on a robot arm whose motion we define.
+The simulation is the practice ground for it: the same task, the grippers of the Grip->IT kit, objects that
+behave as real ones do. It replaces the gripper step A12.11 and the gripper prototype.
+
+**The task.** The arm starts above the object, goes straight down, the gripper closes, the arm goes up, moves
+to another point above the table, goes down, the gripper opens, the arm goes up. The pupil chooses three
+numbers: an offset in x and in y of the start position, and how far the arm goes down. The rest is the gripper
+and its program.
+
+### The audit of the prototype (18 December)
+
+Read in full and run in a browser (`EXTRA_SCENARIOS=gripper`). It is a viewer for a mechanism described in a
+file, not yet a gripper.
+
+| What | Finding |
+|------|---------|
+| The mechanism | One merged STL of 11.5 MB, cut into loose pieces at every load; the largest piece is taken as the base and the next two as the jaws. The other pieces never move. |
+| The solver | A general constraint solver (about 1,500 lines). The gripper's constraints ask two points of one rigid part to meet, so it never converges, and with a program running the model falls apart. |
+| Grasping | The list of touch sensors is empty, and the test object is 0.015 units in a model in millimetres. Nothing can be held or sensed. |
+| The hardware | Moved by servo 1 and 2 of a simulated Dwenguino. The kit runs on a Halberd, with a pressure sensor and a distance sensor, and has no blocks. |
+| Time | Servo movement by the wall clock, the object falls 1/60 s per update: speed and pause of the simulator do not apply. |
+| Loading | The model is served uncompressed and loaded again at every Stop. The loader for compressed models fetches its decoder from a Google server. |
+| The interface | A developer panel in English over the model, `alert()`, debug labels in the scene, about 75 console lines per load and one per update. No message without WebGL. |
+| The contract | On the old base class; no saved settings, no picture, no tests. |
+| Leftovers | Two `utils.js` with the same functions, eight documents that exist twice, the copy in `documentation/gripper/` that breaks the root type check, an icon of 673 KB. |
+
+Of all this the three.js view stays. The solver, the descriptors, the uploads and the panel go.
+
+### The kit (from the Grip->IT sheets)
+
+Learning path `gripit_fiches` in `dwengovzw/learning_content`; the design files of every printed part are
+there as STEP and STL (`learning_objects/*/content/gripit/fiches/*/final_designs/`).
+
+- **A gripper is built of finger modules** on the Halberd connection plate: two to four fingers. Each finger has
+  its own MG90s servo.
+- **Two mechanisms:** the parallelogram (the fingers stay parallel) and the rotating arm, which also exists in
+  a flexible version.
+- **The fingertip** is plain, or the sensor module: a pressure sensor (analog, A0) and a VL53L4CD distance
+  sensor (I2C), under a soft TPU cap.
+- **Own work** goes on the dovetail connection: an own fingertip, an own finger, or a gripper from nothing on
+  the plate.
+
+### Decided (19 December)
+
+- **Real physics, not a rule:** contact, friction and deformation decide whether an object is held, slips, is
+  crushed or breaks.
+- **Three kinds of object:** rigid (a cube), soft and elastic (a sponge), soft and permanently deformed (a
+  paper cup, a sheet of paper, a strawberry). Small everyday objects, **under 300 g**.
+- **First the grippers of the kit**, chosen within it: mechanism, number of fingers, fingertip. An own design
+  comes later, if feasible.
+- **The gripper acts on its own; no remote control.** What starts it is one of: the arm's command over
+  Bluetooth (open and close of `HalberdGripper`), a button on the gripper, or its own sensors.
+- **The arm is a Fairino FR3.** Its speeds and heights follow from tests in practice that are still to be done;
+  until then they are placeholders in one file.
+- **An own physics solver is tried first** (A17.1). An existing engine stays possible: when the trial or a
+  later step shows it is better, or when the application gets bloated (the limits are below).
+- **The models of the 3D building instructions on dwengo.org may be reused.**
+
+### The design
+
+**One scene, in real units.** A table, the object, a target, the gripper on the arm's wrist. Millimetres,
+grams, seconds; simulated time with a fixed step, so speed, pause and step of the simulator apply and a
+program gives the same result on every computer (as `robot_world.ts` does for the riding robot). The model is
+apart from its picture and runs without a browser.
+
+**A gripper is data** (`gripper_kit.ts`): the fingers, each with a mechanism, a place on the plate and a
+fingertip. A mechanism is a formula from the servo's angle to the pose of its parts, taken from the CAD and
+tested against it. An own finger or fingertip later is one more entry with its own shape.
+
+**A servo has a speed and a largest torque.** A finger stops on an object instead of going through it; how
+hard it presses follows from the servo, the mechanism and the flexible parts (the flexible arm, the TPU cap).
+Without this nothing can be squeezed too hard.
+
+**The physics** stands behind one small interface (`PhysicsWorld`: add a body, step, read poses, contact
+forces and damage), so that the engine can be changed without touching the scene, the task or the view.
+- *Tried first:* an own solver of the position-based kind (XPBD). The scene is small (one gripper, one object,
+  a table). A constraint that is stretched too far keeps its new length (permanent deformation) or is removed
+  (breaking), which no ready engine for the browser is known to offer. No dependency and no WebAssembly.
+- *The other options:* Rapier (rigid bodies only), Jolt or Bullet as WebAssembly (soft bodies, several MB, no
+  permanent deformation without changing the engine).
+- *Contact with a finger* uses a simplified shape of each part (made when the models are converted), not the
+  printed mesh.
+
+**The arm** follows the fixed motion with the FR3's speeds; the pupil's three numbers are settings of the
+scenario, saved with the project. The arm sends "close" and "open" at the moments of the task.
+
+**The program** runs on a simulated Halberd, as every scenario's does:
+- servo blocks for the fingers (they exist);
+- the pressure and the distance of the sensor module, read from the physics: the force on the cap, and the
+  distance to the nearest surface in front of the sensor;
+- "when the arm says close" and "when the arm says open" (the Bluetooth commands), and a button the user can
+  also press during a run;
+- generated C++ that uses `HalberdGripper` and `HalberdGripperSensor`, so the same blocks run on the kit.
+
+**The result** of a run is a fact, not a mark: placed on the target, dropped, missed, never released; and for
+a soft object how much it was deformed for good or whether it broke. It is shown after the run, can be a check
+(A15.16) and can stand in the teacher's overview (A15.11).
+
+**The rule of A15 holds:** the scenario opens with a kit gripper, a cube and a working example program. The
+choice of gripper, object and numbers is in the scenario's pane, closed by default.
+
+### Limits that decide "bloated" and "another engine"
+
+Measured in A17.1 and again at the end of each step.
+
+| What | Limit |
+|------|-------|
+| Speed | The task with a soft object runs at real time or faster on a school laptop (the slowest device Dwengo names; until then a Chromebook of about 2020), with the view at 30 frames per second or more. |
+| Size | The scenario's own code under 150 KB compressed (three.js not counted, it is fetched only here); all models together under 2 MB; nothing of it in the IDE's first load. |
+| The solver | Under about 3,000 lines with its tests apart; a rigid 300 g cube is held for 10 s of simulated time without creeping or shaking. |
+| Same result | Twice the same run gives the same numbers, in Chrome and in Firefox. |
+
+A limit that cannot be kept is told to you with the options (a simpler object, an existing engine, a smaller
+view), not worked around.
+
+### Steps
+
+| Step | What | Done when | Size |
+|------|------|-----------|------|
+| A17.1 | **Physics trial.** The own solver behind `PhysicsWorld`, without a gripper: a cube, a sponge and a paper cup squeezed and lifted by two flat plates with a force limit. Measured against the limits above, with a short comparison with Rapier and Jolt for the same scene (size, speed, what they cannot do). | You have the numbers and a go or no-go per kind of object, and the engine is chosen. | M |
+| A17.2 | **The kit's grippers.** The parts converted to one compressed model with named parts (from the building instructions' models or the STEP files) and a simple contact shape per part; `gripper_kit.ts` with both mechanisms as formulas; the configurations (2 to 4 fingers, fingertip). The prototype's STL, solver, descriptors and panel are removed. | Each mechanism's positions equal the CAD's at three servo angles (tested); the 3D view shows every configuration move, loaded once. | M |
+| A17.3 | **Grasping a rigid cube.** The fingers as bodies in the physics, the servo's speed and torque, friction, the table. The scenario on the Halberd with the servo blocks. | A program closes the gripper on a cube and holds it; with too little force or a bad position it slips; tested without a browser. | L |
+| A17.4 | **The arm and the task.** The fixed motion, the three numbers, the target, the result. "Close" and "open" from the arm, the button. | The whole pick and place runs with an example program; the result is right for a good run, a miss and a drop (tested). | M |
+| A17.5 | **The sensors and the blocks.** Pressure and distance from the physics; the gripper blocks with C++ and simulator generators; the catalog of the code view. | One block program picks and places in the simulation and compiles for the Halberd; on the real kit it closes on the arm's command (checked by you). | M |
+| A17.6 | **Soft objects,** one at a time: sponge, strawberry, paper cup, sheet of paper. Each with its damage measure and compared with a filmed real grasp. | Per object: it deforms and recovers or stays deformed as the film shows, within the limits; or it is left out with the reason. | L |
+| A17.7 | **The pane for pupils.** Choosing gripper, object and numbers; the run, replay and result; camera; translated, by keyboard, a text for screen readers of what happens, a message without WebGL; saved with the project; a picture for the project sheet (A15.2). | Scanned with axe; usable on a phone; the smoke test opens the scenario. | M |
+| A17.8 | **Offered.** `hidden` goes; the result as a kind of check (A15.16) and a column in the overview (A15.11); the doubled documents and `documentation/gripper/` go; AGENTS.md. | The scenario is in the list on every site; the root type check passes. | S |
+| Later | **Own designs.** First an own fingertip or finger as an STL on the dovetail connection (a contact shape is made from it in the browser); a gripper from nothing after that. Not sized. | | |
+
+After A17.4 there is something to use: the kit's grippers pick and place a cube. The soft objects then come
+one at a time, and each can be left out without holding up the rest.
+
+**Asked at the start of a step.**
+- *A17.1:* which laptop counts as the slowest.
+- *A17.3:* the Halberd's servo connections a kit gripper uses, and whether a gripper of the kit also runs on a
+  Dwenguino.
+- *A17.4:* what presses the button in the competition (a person, the table, the object), and whether the place
+  point is fixed or differs per round.
+- *A17.5:* which Bluetooth commands the competition's arm sends (only open and close, or also a width), and the
+  list of gripper blocks.
+- *A17.6:* the objects of the competition, each with its mass, size and a filmed grasp with a kit gripper.
+
+### What it will and will not be
+
+- **Plausible, not predictive.** It can show that a flexible finger spares a strawberry and that too much
+  force crushes a cup. It does not say whether a gripper wins. Thin objects that buckle (the cup, the paper)
+  are the hardest and may stay rough.
+- **As good as its measurements.** Without masses, friction and filmed grasps the objects are guesses.
+- **The arm is a motion, not a robot:** no joints, no reach, no collisions of the arm itself.
+- **It is the largest single part of this plan,** larger than the breadboard (A12.7 to A12.9c).
 
 ## What we are deliberately **not** doing
 
