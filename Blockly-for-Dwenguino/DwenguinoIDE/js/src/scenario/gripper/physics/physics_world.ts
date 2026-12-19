@@ -15,6 +15,8 @@ export type Quat = readonly [number, number, number, number];
 export type ObjectShape =
     /** A block, by its three sizes. */
     | { type: "box"; size: Vec3 }
+    /** A rounded solid (an egg shape) that fits in these three sizes; a soft object only. */
+    | { type: "ellipsoid"; size: Vec3 }
     /** A cup that is open at the top: a thin wall around the y axis, with a bottom. */
     | { type: "cup"; bottomRadius: number; topRadius: number; height: number };
 
@@ -65,6 +67,11 @@ export interface PhysicsObject {
     rotation(): Quat;
     /** The points of a soft object, x y z after each other, for the view; empty for a rigid one. */
     points(): Float64Array;
+    /**
+     * The outside of a soft object for the view: triangles between its points (three numbers of
+     * points each), and how far the real surface lies outside those points. Null for a rigid one.
+     */
+    skin(): { triangles: readonly number[]; radius: number } | null;
     damage(): Damage;
 }
 

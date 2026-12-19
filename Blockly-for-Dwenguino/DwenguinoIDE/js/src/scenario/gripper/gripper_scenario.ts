@@ -1,10 +1,10 @@
 /**
  * The gripper scenario (REFACTORING_PLAN.md A17): a gripper of the Grip->IT kit above a table
- * with a cube, on an arm that does a fixed pick and place. The program moves the fingers with the
+ * with an object (a cube, or one of the soft objects of objects.ts), on an arm that does a fixed pick and place. The program moves the fingers with the
  * servos of the board; the arm waits twice for the button of the gripper, which the user presses
  * in the pane and the program reads on a pin; or, when the user chooses so, it sends "close" and
  * "open" itself as the real arm does over Bluetooth (A17.5). A program can also read the sensor
- * module of the first finger. Which gripper is built, the three numbers of the task and what
+ * module of the first finger. Which gripper is built, the object, the three numbers of the task and what
  * gives the signal are settings of the project. The gripper itself is gripper_kit.ts (data and formulas), the
  * arm's motion and the result pick_place.ts, what happens to gripper and cube gripper_scene.ts
  * (the physics), the picture gripper_view.ts; this file joins them to the board and the pane.
@@ -17,6 +17,7 @@ import { makeFieldAndBoard } from "../field_and_board.ts";
 import { DEFAULT_GRIPPER, FINGERTIPS, FINGER_COUNTS, MECHANISMS, gripperFrom, type GripperConfig } from "./gripper_kit.ts";
 import GripperScene, { SIGNALS, usualDown, type SceneState, type Signal } from "./gripper_scene.ts";
 import { NUMBER_LIMITS, type TaskNumbers } from "./pick_place.ts";
+import { OBJECT_NAMES, objectFrom, type ObjectName } from "./objects.ts";
 import { loadKitModel } from "./kit_model.ts";
 import type GripperView from "./gripper_view.ts";
 
@@ -46,6 +47,7 @@ class GripperScenario implements Scenario {
     private config: GripperConfig = { ...DEFAULT_GRIPPER };
     private chosen: Chosen = { offsetX: 0, offsetY: 0 };
     private signal: Signal = "button";
+    private object: ObjectName = "cube";
     private scene = new GripperScene(this.config);
     private running = false;
     private board: BoardState | null = null;
@@ -180,7 +182,7 @@ class GripperScenario implements Scenario {
     }
 
     getSettings(): ScenarioSettingsOfOne {
-        return { mechanism: this.config.mechanism, fingers: this.config.fingers, fingertip: this.config.fingertip, ...this.chosen, signal: this.signal };
+        return { mechanism: this.config.mechanism, fingers: this.config.fingers, fingertip: this.config.fingertip, ...this.chosen, signal: this.signal, object: this.object };
     }
 
     applySettings(values: ScenarioSettingsOfOne): void {
@@ -191,6 +193,7 @@ class GripperScenario implements Scenario {
             ...(down === undefined ? {} : { down }),
         };
         this.signal = values.signal === "bluetooth" ? "bluetooth" : "button";
+        this.object = objectFrom(values.object);
         this.build(gripperFrom(values.mechanism, values.fingers, values.fingertip));
     }
 
@@ -229,7 +232,7 @@ class GripperScenario implements Scenario {
     }
 
     private makeScene(): GripperScene {
-        return new GripperScene(this.config, { numbers: this.numbers(), signal: this.signal });
+        return new GripperScene(this.config, { object: this.object, numbers: this.numbers(), signal: this.signal });
     }
 
     /** Builds another gripper, or the same one for other numbers: the task starts again. */
@@ -237,7 +240,7 @@ class GripperScenario implements Scenario {
         this.config = config;
         this.scene = this.makeScene();
         for (const select of this.choice?.querySelectorAll("select") ?? []) {
-            select.value = select.name === "signal" ? this.signal : String(this.config[select.name as keyof GripperConfig]);
+            select.value = select.name === "signal" ? this.signal : select.name === "object" ? this.object : String(this.config[select.name as keyof GripperConfig]);
             // The flexible arm is a finger of its own, without a tip.
             select.disabled = select.name === "fingertip" && config.mechanism === "flexible";
         }
@@ -261,6 +264,8 @@ class GripperScenario implements Scenario {
             const millimetres = (value: number) => String(Math.round(value * 1000) || 0);
             data.wrist = state.wrist.map(millimetres).join(" ");
             data.object = state.object.centre.map(millimetres).join(" ");
+            data.objectName = state.object.name;
+            data.damage = `${state.damage.state} ${state.damage.millimetres}`;
             data.held = String(state.held);
             data.phase = state.phase;
             data.result = state.result?.outcome ?? "";
@@ -270,10 +275,15 @@ class GripperScenario implements Scenario {
             data.distance = String(state.distance);
         }
         if (this.status) {
-            const text = DwengoUI.t(state.result ? `gripper.result_${state.result.outcome}`
+            let text = DwengoUI.t(state.result ? `gripper.result_${state.result.outcome}`
                 : state.waiting === "grasp" ? "gripper.status_waitGrasp"
                 : state.waiting === "release" ? "gripper.status_waitRelease"
                 : this.running || state.phase !== "start" ? "gripper.status_moving" : "gripper.status_ready");
+            // What the run did to an object that can be damaged: a word, and how far its shape stays off.
+            const damage = state.result?.damage;
+            if (damage && this.object !== "cube") {
+                text += ` ${DwengoUI.t(`gripper.damage_${damage.state}`)}${damage.state === "whole" ? "" : ` (${damage.millimetres} mm)`}.`;
+            }
             // Only a change is written, so that a screen reader says it once.
             if (this.status.textContent !== text) {
                 this.status.textContent = text;
@@ -315,6 +325,26 @@ class GripperScenario implements Scenario {
         if (this.hint) {
             this.hint.hidden = this.servos === 0 || this.servos >= this.config.fingers;
         }
+    }
+
+    /** A choice that is not about the gripper itself: `choose` takes the value, and the task starts again. */
+    private addSelect(to: HTMLElement, name: string, label: string, options: [string, string][], value: string, choose: (value: string) => void): void {
+        const row = document.createElement("label");
+        const text = document.createElement("span");
+        text.textContent = DwengoUI.t(label);
+        const select = document.createElement("select");
+        select.name = name;
+        for (const [option, shown] of options) {
+            select.add(new Option(shown, option));
+        }
+        select.value = value;
+        select.addEventListener("change", () => {
+            choose(select.value);
+            this.build(this.config);
+            this.listeners.forEach((listener) => listener());
+        });
+        row.append(text, select);
+        to.appendChild(row);
     }
 
     /** The choice of gripper: closed until the user opens it. */
@@ -371,25 +401,15 @@ class GripperScenario implements Scenario {
             row.append(text, input);
             details.appendChild(row);
         };
+        this.addSelect(details, "object", "gripper.object", OBJECT_NAMES.map((value) => [value, DwengoUI.t(`gripper.object_${value}`)]), this.object, (value) => {
+            this.object = objectFrom(value);
+        });
         number("offsetX", "gripper.offsetX", -MOST_OFFSET, MOST_OFFSET);
         number("offsetY", "gripper.offsetY", -MOST_OFFSET, MOST_OFFSET);
         number("down", "gripper.down", DOWN_FROM, DOWN_TO);
-        const row = document.createElement("label");
-        const text = document.createElement("span");
-        text.textContent = DwengoUI.t("gripper.signal");
-        const select = document.createElement("select");
-        select.name = "signal";
-        for (const value of SIGNALS) {
-            select.add(new Option(DwengoUI.t(`gripper.signal_${value}`), value));
-        }
-        select.value = this.signal;
-        select.addEventListener("change", () => {
-            this.signal = select.value === "bluetooth" ? "bluetooth" : "button";
-            this.build(this.config);
-            this.listeners.forEach((listener) => listener());
+        this.addSelect(details, "signal", "gripper.signal", SIGNALS.map((value) => [value, DwengoUI.t(`gripper.signal_${value}`)]), this.signal, (value) => {
+            this.signal = value === "bluetooth" ? "bluetooth" : "button";
         });
-        row.append(text, select);
-        details.appendChild(row);
         const pin = document.createElement("p");
         pin.className = "sim_gripper_hint";
         pin.textContent = DwengoUI.t("gripper.button_pin");

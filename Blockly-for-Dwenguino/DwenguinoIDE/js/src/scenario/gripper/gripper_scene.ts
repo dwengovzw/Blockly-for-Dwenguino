@@ -11,6 +11,7 @@ import GripperBody, { type GripperBodyOptions } from "./gripper_body.ts";
 import { CLOSED_AT, contactBoxes, fingerPose, transform, type GripperConfig } from "./gripper_kit.ts";
 import { axesOf, distanceSeen, pressureRaw, type SeenBox } from "./sensors.ts";
 import { ARM, ArmMotion, TaskWatch, numbersFrom, type Phase, type TaskNumbers, type TaskResult } from "./pick_place.ts";
+import { OBJECTS, damageOf, sizeOf, type ObjectDamage, type ObjectName, type TaskObject } from "./objects.ts";
 import type { ObjectDescription, PhysicsObject, Quat, Vec3 } from "./physics/physics_world.ts";
 import { XpbdWorld } from "./physics/xpbd/world.ts";
 
@@ -24,12 +25,8 @@ const OFF_TABLE = 0.003;
 /** Which way the first finger opens: away from the gripper's axis, along the table. */
 const OUTWARDS: Vec3 = [1, 0, 0];
 
-/** The object until the task brings more (A17.6): a wooden cube of 4 cm, 40 g. */
-export const CUBE: ObjectDescription = {
-    name: "cube",
-    shape: { type: "box", size: [0.04, 0.04, 0.04] },
-    material: { mass: 0.04, friction: 0.5, rigid: true },
-};
+/** The object of a scene that names none: the wooden cube of 4 cm, 40 g. */
+export const CUBE: ObjectDescription = OBJECTS.cube.description;
 
 /** What tells the gripper to close and to open: its button, which the user presses, or the arm's commands over Bluetooth. */
 export type Signal = "button" | "bluetooth";
@@ -37,7 +34,8 @@ export const SIGNALS: Signal[] = ["button", "bluetooth"];
 
 export interface SceneOptions extends GripperBodyOptions {
     signal?: Signal;
-    object?: ObjectDescription;
+    /** One of the task's objects by its name, or (for tests) any object. */
+    object?: ObjectName | ObjectDescription;
     /** Where the object stands on the table (x, z); the arm takes it to be at 0, 0. */
     objectAt?: [number, number];
     /** The pupil's numbers; what is left out is 0 for the start and, for the way down, what is usual for the gripper. */
@@ -50,7 +48,10 @@ export interface SceneState {
     bends: number[][];
     /** Where the middle of the gripper's plate is. */
     wrist: Vec3;
-    object: { centre: Vec3; rotation: Quat; size: Vec3 };
+    /** `points`: of a soft object, x y z after each other (the physics' own numbers: read, do not keep); `skin`: its outside. */
+    object: { name: string; centre: Vec3; rotation: Quat; size: Vec3; points: Float64Array | null; skin: { triangles: readonly number[]; radius: number } | null };
+    /** What happened to the object for good, so far. */
+    damage: ObjectDamage;
     /** The object is off the table. */
     held: boolean;
     phase: Phase;
@@ -102,7 +103,8 @@ export default class GripperScene {
     readonly object: PhysicsObject;
     private readonly arm: ArmMotion;
     private readonly watch = new TaskWatch();
-    private readonly size: Vec3;
+    private readonly thing: TaskObject;
+    private readonly size: [number, number, number];
     private readonly start: Vec3;
     /** Simulated time that is not yet stepped. */
     private owed = 0;
@@ -115,11 +117,10 @@ export default class GripperScene {
     constructor(config: GripperConfig, options: SceneOptions = {}) {
         this.config = config;
         this.world = new XpbdWorld();
-        const description = options.object ?? CUBE;
-        if (description.shape.type !== "box") {
-            throw new Error("The scene takes a box for now");
-        }
-        this.size = description.shape.size;
+        this.thing = typeof options.object === "string" ? OBJECTS[options.object]
+            : options.object ? { description: options.object, dentedFrom: Infinity, brokenFrom: Infinity } : OBJECTS.cube;
+        const description = this.thing.description;
+        this.size = sizeOf(description);
         const [x, z] = options.objectAt ?? [0, 0];
         this.object = this.world.addObject(description, [x, this.size[1] / 2, z]);
         const asked = options.numbers ?? {};
@@ -185,7 +186,7 @@ export default class GripperScene {
         const angles = this.gripper.angles(), wrist = this.wrist();
         const pad = fingerPose(this.config.mechanism, angles[0]).pad;
         const from: Vec3 = [wrist[0] + pad[0], wrist[1] + pad[1], wrist[2] + pad[2]];
-        const boxes: SeenBox[] = [{ centre: this.object.centre(), half: [this.size[0] / 2, this.size[1] / 2, this.size[2] / 2], axes: axesOf(this.object.rotation()) }];
+        const boxes: SeenBox[] = [this.seen()];
         for (const box of contactBoxes(this.config, angles, this.gripper.bends())) {
             if (box.finger > 0) {
                 const m = box.matrix;
@@ -193,6 +194,25 @@ export default class GripperScene {
             }
         }
         return distanceSeen(from, [-OUTWARDS[0], 0, -OUTWARDS[2]], boxes);
+    }
+
+    /** The object as the distance sensor sees it: a box. Around a soft object, the upright box that holds its points. */
+    private seen(): SeenBox {
+        const skin = this.object.skin();
+        if (!skin) {
+            return { centre: this.object.centre(), half: [this.size[0] / 2, this.size[1] / 2, this.size[2] / 2], axes: axesOf(this.object.rotation()) };
+        }
+        const points = this.object.points();
+        const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+        for (let k = 0; k < points.length; k++) {
+            low[k % 3] = Math.min(low[k % 3], points[k]);
+            high[k % 3] = Math.max(high[k % 3], points[k]);
+        }
+        return {
+            centre: [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2, (low[2] + high[2]) / 2],
+            half: [(high[0] - low[0]) / 2 + skin.radius, (high[1] - low[1]) / 2 + skin.radius, (high[2] - low[2]) / 2 + skin.radius],
+            axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+        };
     }
 
     /** Advances the scene by this much simulated time, in whole steps of the physics. */
@@ -229,6 +249,16 @@ export default class GripperScene {
     }
 
     private offTable(): boolean {
+        const skin = this.object.skin();
+        if (skin) {
+            // A soft object: its lowest point.
+            const points = this.object.points();
+            let lowest = Infinity;
+            for (let k = 1; k < points.length; k += 3) {
+                lowest = Math.min(lowest, points[k]);
+            }
+            return lowest - skin.radius > OFF_TABLE;
+        }
         // The lowest corner of the object, however it is turned.
         const centre = this.object.centre(), [qx, qy, qz, qw] = this.object.rotation();
         const up = [2 * (qx * qy - qw * qz), 1 - 2 * (qx * qx + qz * qz), 2 * (qy * qz + qw * qx)];
@@ -239,16 +269,20 @@ export default class GripperScene {
     state(): SceneState {
         const centre = this.object.centre();
         const held = this.offTable();
+        const damage = damageOf(this.thing, this.object.damage());
+        const result = this.watch.result(this.arm.phase, held, [centre[0], centre[2]], this.hit);
+        const skin = this.object.skin();
         return {
             angles: this.gripper.angles(),
             bends: this.gripper.bends(),
             wrist: this.wrist(),
-            object: { centre, rotation: this.object.rotation(), size: this.size },
+            object: { name: this.thing.description.name, centre, rotation: this.object.rotation(), size: this.size, points: skin ? this.object.points() : null, skin },
+            damage,
             held,
             phase: this.arm.phase,
             waiting: this.arm.waiting(),
             target: [ARM.target[0], ARM.target[1]],
-            result: this.watch.result(this.arm.phase, held, [centre[0], centre[2]], this.hit),
+            result: result ? { ...result, damage } : null,
             closeAsked: this.closeAsked(),
             pressure: this.pressure(),
             distance: this.distance(),

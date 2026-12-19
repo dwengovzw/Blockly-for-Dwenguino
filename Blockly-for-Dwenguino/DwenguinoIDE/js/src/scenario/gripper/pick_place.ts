@@ -10,6 +10,7 @@
  * pupil chooses three numbers: where the wrist starts, sideways and forwards of the point above
  * the object, and how far it goes down.
  */
+import type { ObjectDamage } from "./objects.ts";
 import type { Vec3 } from "./physics/physics_world.ts";
 
 /**
@@ -187,6 +188,8 @@ export type Outcome =
 
 export interface TaskResult {
     outcome: Outcome;
+    /** What the run did to the object for good (the scene fills it in). */
+    damage?: ObjectDamage;
     /** How far the object's middle is from the middle of the target, along the table (metres). */
     distance: number;
 }

@@ -280,6 +280,8 @@ export class XpbdWorld implements PhysicsWorld {
     private touches: number[] = [];
     /** Pairs of points of a thin object that are close and are not neighbours: they may touch. */
     private pairs: number[] = [];
+    /** Per soft point and block: the side (1 to 6) the point came into the block from, 0 when outside. */
+    private sides = new Int8Array(0);
     private substepCount = 0;
     /** The length of a substep. */
     private h = 0;
@@ -407,6 +409,7 @@ export class XpbdWorld implements PhysicsWorld {
             centre: () => this.softCentre(state),
             rotation: () => bestTurn(state.shape, this.pos, state.first, state.count, this.softCentre(state)),
             points: () => this.pos.subarray(3 * state.first, 3 * (state.first + state.count)),
+            skin: () => ({ triangles: body.skin, radius: body.radius }),
             damage: () => this.softDamage(state),
         };
     }
@@ -485,6 +488,7 @@ export class XpbdWorld implements PhysicsWorld {
             centre: () => [state.x[0], state.x[1], state.x[2]],
             rotation: () => [state.q[0], state.q[1], state.q[2], state.q[3]] as Quat,
             points: () => new Float64Array(0),
+            skin: () => null,
             damage: () => ({ deformed: 0, yielded: 0, torn: 0 }),
         };
     }
@@ -609,6 +613,9 @@ export class XpbdWorld implements PhysicsWorld {
         for (const linkage of this.linkages) {
             linkage.pushedInStep = 0;
             linkage.pushedAll[0] = linkage.pushedAll[1] = linkage.pushedAll[2] = 0;
+        }
+        if (this.sides.length !== this.count * this.boxes.length) {
+            this.sides = new Int8Array(this.count * this.boxes.length);
         }
         for (let sub = 0; sub < this.substeps; sub++) {
             this.substep(h);
@@ -852,8 +859,13 @@ export class XpbdWorld implements PhysicsWorld {
         }
     }
 
-    /** How deep the point is in the block (with this margin around the point), and which way is out. */
-    private inBox(box: BoxState, x: number, y: number, z: number, margin: number): boolean {
+    /**
+     * How deep the point is in the block (with this margin around the point), and which way is out.
+     * For point `k` of a soft object in block number `b`, out is the side it came in from, and
+     * that side is kept for as long as it is inside: a thin block that closes fast would otherwise
+     * push a point that is past its middle out at the back.
+     */
+    private inBox(box: BoxState, x: number, y: number, z: number, margin: number, k = -1, b = 0): boolean {
         const hit = this.hit;
         const f = box.frame;
         const dx = x - f[9], dy = y - f[10], dz = z - f[11];
@@ -861,27 +873,58 @@ export class XpbdWorld implements PhysicsWorld {
         const ly = dx * f[3] + dy * f[4] + dz * f[5];
         const lz = dx * f[6] + dy * f[7] + dz * f[8];
         const ox = Math.abs(lx) - box.half[0], oy = Math.abs(ly) - box.half[1], oz = Math.abs(lz) - box.half[2];
+        const memory = k < 0 ? -1 : k * this.boxes.length + b;
         if (ox > margin || oy > margin || oz > margin) {
+            if (memory >= 0) {
+                this.sides[memory] = 0;
+            }
             return false;
         }
         let nx = 0, ny = 0, nz = 0;
         if (ox <= 0 && oy <= 0 && oz <= 0) {
-            // Inside: out through the nearest face.
-            if (ox >= oy && ox >= oz) {
-                nx = lx >= 0 ? 1 : -1;
-                hit.depth = margin - ox;
-            } else if (oy >= oz) {
-                ny = ly >= 0 ? 1 : -1;
-                hit.depth = margin - oy;
+            // Inside: out through the side it came in from, or else through the nearest face.
+            let side = memory >= 0 ? this.sides[memory] : 0;
+            if (side === 0) {
+                let axis = ox >= oy && ox >= oz ? 0 : oy >= oz ? 1 : 2;
+                let positive = (axis === 0 ? lx : axis === 1 ? ly : lz) >= 0;
+                if (memory >= 0) {
+                    const g = box.prev;
+                    const ex = this.prev[3 * k] - g[9], ey = this.prev[3 * k + 1] - g[10], ez = this.prev[3 * k + 2] - g[11];
+                    const mx = ex * g[0] + ey * g[1] + ez * g[2];
+                    const my = ex * g[3] + ey * g[4] + ez * g[5];
+                    const mz = ex * g[6] + ey * g[7] + ez * g[8];
+                    const qx = Math.abs(mx) - box.half[0], qy = Math.abs(my) - box.half[1], qz = Math.abs(mz) - box.half[2];
+                    if (qx > 0 || qy > 0 || qz > 0) {
+                        axis = qx >= qy && qx >= qz ? 0 : qy >= qz ? 1 : 2;
+                        positive = (axis === 0 ? mx : axis === 1 ? my : mz) >= 0;
+                    }
+                }
+                side = 2 * axis + (positive ? 1 : 2);
+                if (memory >= 0) {
+                    this.sides[memory] = side;
+                }
+            }
+            if (side <= 2) {
+                nx = side === 1 ? 1 : -1;
+                hit.depth = margin + box.half[0] - nx * lx;
+            } else if (side <= 4) {
+                ny = side === 3 ? 1 : -1;
+                hit.depth = margin + box.half[1] - ny * ly;
             } else {
-                nz = lz >= 0 ? 1 : -1;
-                hit.depth = margin - oz;
+                nz = side === 5 ? 1 : -1;
+                hit.depth = margin + box.half[2] - nz * lz;
             }
         } else {
             const px = Math.max(ox, 0), py = Math.max(oy, 0), pz = Math.max(oz, 0);
             const distance = Math.sqrt(px * px + py * py + pz * pz);
             if (distance >= margin) {
+                if (memory >= 0) {
+                    this.sides[memory] = 0;
+                }
                 return false;
+            }
+            if (memory >= 0) {
+                this.sides[memory] = 0;
             }
             nx = (lx >= 0 ? px : -px) / distance;
             ny = (ly >= 0 ? py : -py) / distance;
@@ -986,8 +1029,9 @@ export class XpbdWorld implements PhysicsWorld {
                 pos[p + 2] = prev[p + 2] + tz * keep;
             }
         }
-        for (const box of this.boxes) {
-            if (!this.inBox(box, pos[p], pos[p + 1], pos[p + 2], r)) {
+        for (let b = 0; b < this.boxes.length; b++) {
+            const box = this.boxes[b];
+            if (!this.inBox(box, pos[p], pos[p + 1], pos[p + 2], r, k, b)) {
                 continue;
             }
             const linkage = box.linkage;
