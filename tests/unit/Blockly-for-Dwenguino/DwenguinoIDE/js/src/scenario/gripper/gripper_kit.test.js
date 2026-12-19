@@ -297,22 +297,22 @@ describe("the scenario", () => {
 
     test("keeps the gripper that is built as settings of the project", () => {
         const made = scenario();
-        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0, signal: "button" });
+        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0, signal: "button", object: "cube" });
         made.applySettings({ mechanism: "rotating", fingers: 4, fingertip: "plain" });
-        expect(made.getSettings()).toEqual({ mechanism: "rotating", fingers: 4, fingertip: "plain", offsetX: 0, offsetY: 0, signal: "button" });
+        expect(made.getSettings()).toEqual({ mechanism: "rotating", fingers: 4, fingertip: "plain", offsetX: 0, offsetY: 0, signal: "button", object: "cube" });
         made.applySettings({ mechanism: "x", fingers: 40 });
-        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0, signal: "button" });
+        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0, signal: "button", object: "cube" });
     });
 
     test("keeps the three numbers of the task as settings too, in whole millimetres and within their limits", () => {
         const made = scenario();
         made.applySettings({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 12.4, offsetY: -500, down: 80 });
-        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 12, offsetY: -40, down: 80, signal: "button" });
+        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 12, offsetY: -40, down: 80, signal: "button", object: "cube" });
         const now = made.getGripper();
         near(now.wrist, [0.012, 0.25, -0.04], 9);
         // Without a distance down, it is what is usual for the gripper that is built.
         made.applySettings({ mechanism: "flexible", fingers: 2, offsetX: "a" });
-        expect(made.getSettings()).toEqual({ mechanism: "flexible", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0, signal: "button" });
+        expect(made.getSettings()).toEqual({ mechanism: "flexible", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0, signal: "button", object: "cube" });
     });
 
     test("its fingers follow the board's servos in simulated time, and open again at Stop", () => {

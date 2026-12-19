@@ -4458,6 +4458,30 @@ Provi a disegnare fuori dal foglio</target>
 <trans-unit id="code.HalberdGripperSensor.distanceSensorConnected">
   <source>Whether the distance sensor was found at begin().</source>
 </trans-unit>
+<trans-unit id="gripper.object">
+  <source>Object</source>
+</trans-unit>
+<trans-unit id="gripper.object_cube">
+  <source>wooden cube</source>
+</trans-unit>
+<trans-unit id="gripper.object_sponge">
+  <source>sponge</source>
+</trans-unit>
+<trans-unit id="gripper.object_strawberry">
+  <source>strawberry</source>
+</trans-unit>
+<trans-unit id="gripper.object_cup">
+  <source>paper cup</source>
+</trans-unit>
+<trans-unit id="gripper.damage_whole">
+  <source>The object is whole</source>
+</trans-unit>
+<trans-unit id="gripper.damage_dented">
+  <source>The object is dented</source>
+</trans-unit>
+<trans-unit id="gripper.damage_broken">
+  <source>The object is broken</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

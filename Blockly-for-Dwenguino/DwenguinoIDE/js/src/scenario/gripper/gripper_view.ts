@@ -1,6 +1,6 @@
 /**
- * The picture of a kit gripper and the object under it in 3D (REFACTORING_PLAN.md A17.2 to A17.4): the
- * gripper on the end of the arm, the object and the target on the table.
+ * The picture of a kit gripper and the object under it in 3D (REFACTORING_PLAN.md A17.2 to A17.6): the
+ * gripper on the end of the arm, the object (a soft one with the shape it has now) and the target on the table.
  * It only draws: where the parts are comes from gripper_kit.ts, and what happens from the scene.
  * It draws when something changed, not all the time.
  */
@@ -19,6 +19,22 @@ const COLOURS: Record<string, number> = {
     green: 0x3fa34d, purple: 0x6a4fe0, pink: 0xf0607f, orange: 0xf7931e, maroon: 0x9d2235, tpu: 0x2a2a2a, metal: 0x9aa3ab, servo: 0x1f4fe0, pcb: 0x7fc4a0,
 };
 
+/** The colour of each soft object; one that is not named here is drawn as the sponge. */
+const SOFT_COLOURS: Record<string, number> = { sponge: 0xf2cf4a, strawberry: 0xd4283c, cup: 0xf4f1e8 };
+
+/** A soft object in the picture: a surface between its points, which follows them. */
+interface SoftPicture {
+    name: string;
+    mesh: THREE.Mesh;
+    /** Which way is out at each point, at rest: the surface lies this way from the points. */
+    out: Float32Array;
+    /** Per triangle of the surface: its longest side at the start. */
+    sides: Float32Array;
+}
+
+/** A triangle of a soft object's surface whose side got this many times longer is torn: it is left out. */
+const TORN = 2.5;
+
 /** The group of the model that bends: the flexible finger. */
 const BENDS = "flexible.rotor";
 /** Around a place where the flexible finger bends, its points go over from one piece to the next within this distance (metres). */
@@ -29,6 +45,16 @@ interface BentFinger {
     geometry: THREE.BufferGeometry;
     rest: Float32Array;
     bend: string;
+}
+
+/** The longest side of the triangle that starts at `at` in the list, between these points. */
+function longestSide(points: Float64Array, triangles: readonly number[], at: number): number {
+    let longest = 0;
+    for (let side = 0; side < 3; side++) {
+        const a = 3 * triangles[at + side], b = 3 * triangles[at + ((side + 1) % 3)];
+        longest = Math.max(longest, Math.hypot(points[a] - points[b], points[a + 1] - points[b + 1], points[a + 2] - points[b + 2]));
+    }
+    return longest;
 }
 
 export default class GripperView {
@@ -43,6 +69,7 @@ export default class GripperView {
     private shown = new Map<string, THREE.Group>();
     private bent = new Map<string, BentFinger>();
     private readonly object: THREE.Mesh;
+    private soft: SoftPicture | null = null;
     private readonly target: THREE.Mesh;
     private frame = 0;
 
@@ -114,10 +141,17 @@ export default class GripperView {
     show(config: GripperConfig, state: SceneState): void {
         this.gripper.position.fromArray(state.wrist);
         this.target.position.set(state.target[0], 0.0005, state.target[1]);
-        const [sx, sy, sz] = state.object.size;
-        this.object.scale.set(sx, sy, sz);
-        this.object.position.fromArray(state.object.centre);
-        this.object.quaternion.fromArray(state.object.rotation);
+        const { points, skin } = state.object;
+        this.object.visible = !(points && skin);
+        if (points && skin) {
+            this.showSoft(state.object.name, points, skin);
+        } else {
+            this.dropSoft();
+            const [sx, sy, sz] = state.object.size;
+            this.object.scale.set(sx, sy, sz);
+            this.object.position.fromArray(state.object.centre);
+            this.object.quaternion.fromArray(state.object.rotation);
+        }
 
         // The parts that have something to draw (the pieces of a flexible finger are drawn as one finger).
         const placed = gripperPose(config, state.angles, state.bends).filter((part) => this.geometries.has(part.group));
@@ -158,6 +192,55 @@ export default class GripperView {
             }
         }
         this.draw();
+    }
+
+    /** Draws a soft object as it is now: its surface lies `radius` outside its points. */
+    private showSoft(name: string, points: Float64Array, skin: { triangles: readonly number[]; radius: number }): void {
+        let soft = this.soft;
+        if (!soft || soft.name !== name || soft.out.length !== points.length) {
+            this.dropSoft();
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(points), 3));
+            geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(skin.triangles), 1));
+            // Which way is out is told once, from the shape at the start.
+            geometry.computeVertexNormals();
+            const out = new Float32Array(geometry.getAttribute("normal").array as Float32Array);
+            const material = new THREE.MeshStandardMaterial({ color: SOFT_COLOURS[name] ?? SOFT_COLOURS.sponge, roughness: 0.85, side: THREE.DoubleSide });
+            const mesh = new THREE.Mesh(geometry, material);
+            // Its points move, so the box three.js keeps around it would be wrong.
+            mesh.frustumCulled = false;
+            this.scene.add(mesh);
+            soft = this.soft = { name, mesh, out, sides: new Float32Array(skin.triangles.length / 3).map((_, t) => longestSide(points, skin.triangles, 3 * t)) };
+        }
+        // The surface without what is torn loose (a crushed strawberry): the triangles that are left, first.
+        const index = soft.mesh.geometry.getIndex()!;
+        const kept = index.array as Uint32Array;
+        let count = 0;
+        for (let t = 0; t < soft.sides.length; t++) {
+            if (longestSide(points, skin.triangles, 3 * t) <= TORN * soft.sides[t]) {
+                kept[count++] = skin.triangles[3 * t];
+                kept[count++] = skin.triangles[3 * t + 1];
+                kept[count++] = skin.triangles[3 * t + 2];
+            }
+        }
+        index.needsUpdate = true;
+        soft.mesh.geometry.setDrawRange(0, count);
+        const attribute = soft.mesh.geometry.getAttribute("position");
+        const to = attribute.array as Float32Array;
+        for (let k = 0; k < points.length; k++) {
+            to[k] = points[k] + skin.radius * soft.out[k];
+        }
+        attribute.needsUpdate = true;
+        soft.mesh.geometry.computeVertexNormals();
+    }
+
+    private dropSoft(): void {
+        if (this.soft) {
+            this.scene.remove(this.soft.mesh);
+            this.soft.mesh.geometry.dispose();
+            (this.soft.mesh.material as THREE.Material).dispose();
+            this.soft = null;
+        }
     }
 
     /**
@@ -207,6 +290,7 @@ export default class GripperView {
             geometry.dispose();
         }
         this.object.geometry.dispose();
+        this.dropSoft();
         for (const parts of this.geometries.values()) {
             for (const { geometry, material } of parts) {
                 geometry.dispose();

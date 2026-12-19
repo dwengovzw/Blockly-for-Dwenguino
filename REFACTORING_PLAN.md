@@ -49,7 +49,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A14 Toolboxes by input, processing, output | not started | | |
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
-| A17 Grip->IT: pick and place | A17.1 to A17.5 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task, the sensors and the blocks); A17.6 is next | | |
+| A17 Grip->IT: pick and place | A17.1 to A17.6 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task, the sensors and the blocks, the soft objects); A17.7 is next | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -910,7 +910,7 @@ sentence and what was seen instead**; no marks.
 - A check says whether something happens, not whether the work is good; the dialogs say so.
 - Texts in Dutch and English only.
 
-## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 to A17.5 done; asked for on 18 and 19 December)*
+## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 to A17.6 done; asked for on 18 and 19 December)*
 
 **Why.** Dwengo organises a competition in which pupils of secondary schools design a gripper that picks up
 everyday objects, also soft ones and ones that break. The gripper sits on a robot arm whose motion we define.
@@ -1038,7 +1038,7 @@ view), not worked around.
 | A17.3 | ✅ **Grasping a rigid cube.** The flexible rotating arm. The fingers as bodies in the physics, the servo's speed and torque, friction, the table. On every board with servos, with the servo blocks. Done, see below. | A program closes the gripper on a cube and holds it; with too little force or a bad position it slips; tested without a browser. | L |
 | A17.4 | ✅ **The arm and the task.** The fixed motion, the three numbers, the target, the result. The arm waits for the gripper's button, which the program reads on a pin. Done, see below. | The whole pick and place runs with an example program; the result is right for a good run, a miss and a drop (tested). | M |
 | A17.5 | ✅ **The sensors and the blocks.** Pressure and distance from the physics; the gripper blocks with C++ and simulator generators; the catalog of the code view. Done, see below; the check on a real kit is yours. | One block program picks and places in the simulation and compiles for the Halberd; on the real kit it closes on the arm's command (checked by you). | M |
-| A17.6 | **Soft objects,** one at a time: sponge, strawberry, paper cup, sheet of paper. Each with its damage measure and compared with a filmed real grasp. | Per object: it deforms and recovers or stays deformed as the film shows, within the limits; or it is left out with the reason. | L |
+| A17.6 | ✅ **Soft objects:** sponge, strawberry, paper cup, each with its damage; the sheet of paper is left out. Done, see below; the comparison with filmed grasps waits for the films. | Per object: it deforms and recovers or stays deformed as the film shows, within the limits; or it is left out with the reason. | L |
 | A17.7 | **The pane for pupils.** Choosing gripper, object and numbers; the run, replay and result; camera; translated, by keyboard, a text for screen readers of what happens, a message without WebGL; saved with the project; a picture for the project sheet (A15.2). | Scanned with axe; usable on a phone; the smoke test opens the scenario. | M |
 | A17.8 | **Offered.** `hidden` goes; the result as a kind of check (A15.16) and a column in the overview (A15.11); the doubled documents and `documentation/gripper/` go; AGENTS.md. | The scenario is in the list on every site; the root type check passes. | S |
 | Later | **Own designs.** First an own fingertip or finger as an STL on the dovetail connection (a contact shape is made from it in the browser); a gripper from nothing after that. Not sized. | | |
@@ -1055,7 +1055,8 @@ one at a time, and each can be left out without holding up the rest.
   is, and the pin and wiring of the gripper's button in the competition.
 - *A17.5:* answered, see below. **Still open:** a run on a real kit with the arm's software; the pressure
   sensor's curve and where the distance sensor looks, measured on a real module.
-- *A17.6:* the objects of the competition, each with its mass, size and a filmed grasp with a kit gripper.
+- *A17.6:* answered, see below. **Still open:** the objects of the competition, each with its mass, size and a
+  filmed grasp with a kit gripper.
 
 ### Done: A17.1, the physics trial (19 December)
 
@@ -1107,7 +1108,7 @@ if rigid contact with many finger parts becomes too slow in A17.3.
 - A squeezed cup keeps a round rim where a real one goes oval; the dent is local.
 - The rigid body is the dearest part (every surface point against every plate); it can skip what is far.
 - A plate holds up to 1.15 times its largest force before it gives way (a guess for the servo's gears).
-- The materials are guesses until the filmed grasps of A17.6.
+- The materials are guesses until there are filmed grasps (see A17.6).
 
 ### Done: A17.2, the kit's grippers (19 December)
 
@@ -1283,6 +1284,49 @@ one, on A0).
   the compiler's message says that a header is missing. A clearer message belongs to A17.7.
 - No width from the arm, no "grasped" report to the arm, no event blocks.
 - The check "on the real kit it closes on the arm's command" is still to be done by you.
+
+### Done: A17.6, the soft objects (19 December)
+
+**Decided (your answers).** The materials are guessed now and corrected when the objects are measured and
+filmed. Damage is a word and a number (whole, dented or broken, with how far the shape stays off in
+millimetres): a fact, not a mark. The sheet of paper is left out for now: a thin sheet that lies flat on the
+table is the solver's hardest case and no kit gripper picks one up from above.
+
+**What there is.**
+- `objects.ts`: the four objects (`OBJECTS`: cube, sponge 5 x 6 x 8 cm of 10 g, strawberry of 20 g, paper cup
+  of 8 g) with their material and the two limits of their damage, and `damageOf`. The sponge and the cube are
+  never damaged; the strawberry dents and breaks; the cup dents.
+- The object is a setting of the project (`object`), chosen in the closed "Gripper" choice. The result line
+  says what became of a soft object, and the pane has `data-damage` for A17.8's check.
+- The solver has an egg shape (`ellipsoid`) and gives the outside of a soft object as triangles (`skin`),
+  which the view draws as it deforms; what is torn loose is not drawn.
+
+**Changed in the solver.** A point of a soft object that is inside a finger's block now leaves on the side it
+came in from, and that side is kept while it is inside. Before, it left through the nearest face, so a thin
+fingertip that closed fast pushed the sponge out at its back and shot it 30 cm away. The earlier tests pass
+unchanged.
+
+**Measured** (parallelogram, 2 fingers, the gripper closed to one servo angle; most of these runs are tests):
+
+| Object | Too loose | Whole | Dented | At the servo's full force |
+|--------|-----------|-------|--------|---------------------------|
+| Sponge | 45°: left behind | 60° to 180°: placed | never | placed, squeezed 4 mm and back |
+| Strawberry | 80°: left behind | 88°: placed | 100°: placed, 0.6 mm | broken |
+| Paper cup | 15°: left behind | 30°: placed | 70°: placed, 1.7 mm | dented 7 mm, put down 4.5 cm beside the target |
+
+At full force the rotating arm and the flexible arm place the strawberry whole, and dent the cup less (1 and
+2.7 mm): the difference between the mechanisms that the competition is about shows. A run costs 95 to 140 ms
+of computing per simulated second (220 ms with four fingers on the cup) on this machine.
+
+**Guesses:** every material and both damage limits (`OBJECTS`), until the films.
+
+**Rough, on purpose or for now.**
+- Of a broken object the result goes by its lowest piece and its middle: a crushed strawberry counts as left
+  behind even when most of it was carried. Its pieces can fly off faster than real ones would.
+- The dented cup sometimes stays hanging on a finger after the gripper opens (flexible arm, four fingers):
+  the result is then "did not let go".
+- The cup's weak spots of A17.1 still hold (stiffness capped by the substep, a round rim).
+- Not yet compared with a filmed grasp: there are none.
 
 ### What it will and will not be
 
