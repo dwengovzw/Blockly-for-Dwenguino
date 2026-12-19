@@ -5430,6 +5430,14 @@ Je probeert buiten het papier te tekenen</source>
   <source>With sensor module</source>
   <target>Met sensormodule</target>
 </trans-unit>
+<trans-unit id="gripper.mechanism_flexible">
+  <source>Flexible rotating arm</source>
+  <target>Flexibele rotatiearm</target>
+</trans-unit>
+<trans-unit id="gripper.shared">
+  <source>This board has fewer servo connectors than the gripper has fingers: some fingers move together.</source>
+  <target>Dit bord heeft minder servo-aansluitingen dan de grijper vingers heeft: sommige vingers bewegen samen.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

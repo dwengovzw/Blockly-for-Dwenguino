@@ -99,11 +99,54 @@ export interface Pusher {
     force(): number;
 }
 
+/** A block of a linkage: half its three sizes, and its place as a 4x4 matrix by columns (it only turns and moves). */
+export interface MovedBox {
+    half: Vec3;
+    matrix: readonly number[];
+}
+
+/**
+ * A set of blocks that move together by a few numbers, its coordinates: a finger of a gripper.
+ * The first coordinate is turned by a motor as a servo has: it goes to its target with at most
+ * `maxSpeed`, presses with at most `maxForce` and only gives way to a clearly larger force. The
+ * other coordinates are places where the linkage gives like a spring. When a coordinate is an
+ * angle (radians), its speed is in radians per second and its force and stiffness in newton metre.
+ */
+export interface LinkageDescription {
+    /**
+     * Where the blocks are for these coordinates: always the same blocks in the same order. It is
+     * asked often, and may only use +, -, *, / and the square root (or physics/xpbd/det_math.ts),
+     * so that a run gives the same numbers in every browser.
+     */
+    boxes(coordinates: readonly number[]): MovedBox[];
+    /** The places that give, after the motor's coordinate. */
+    springs?: { stiffness: number }[];
+    /** How much its faces give under a force (metre per newton). */
+    softness: number;
+    maxForce: number;
+    maxSpeed: number;
+    friction: number;
+}
+
+export interface Linkage {
+    /** Where the motor's coordinate should be. */
+    setTarget(value: number): void;
+    /** Carries the linkage as a whole (the arm moving the gripper): metres per second. */
+    setCarrySpeed(velocity: Vec3): void;
+    coordinates(): number[];
+    /** How far it has been carried. */
+    carried(): Vec3;
+    /** The force of the objects on the motor's coordinate, over the last step (0 when free). */
+    force(): number;
+    touching(): boolean;
+}
+
 export interface PhysicsWorld {
     /** Simulated seconds since the world was made. */
     readonly time: number;
     addObject(description: ObjectDescription, position: Vec3): PhysicsObject;
     addPusher(description: PusherDescription): Pusher;
+    addLinkage(description: LinkageDescription): Linkage;
     /** Advances the world by one step of this length (the caller always uses the same length). */
     step(dt: number): void;
 }

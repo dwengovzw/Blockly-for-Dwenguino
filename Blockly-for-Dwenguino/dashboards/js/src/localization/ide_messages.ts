@@ -133,6 +133,8 @@ export const IDE_MESSAGES: Record<string, () => string> = {
     "gripper.mechanism": () => msg("Mechanism", { id: "gripper.mechanism" }),
     "gripper.mechanism_parallel": () => msg("Parallelogram", { id: "gripper.mechanism_parallel" }),
     "gripper.mechanism_rotating": () => msg("Rotating arm", { id: "gripper.mechanism_rotating" }),
+    "gripper.mechanism_flexible": () => msg("Flexible rotating arm", { id: "gripper.mechanism_flexible" }),
+    "gripper.shared": () => msg("This board has fewer servo connectors than the gripper has fingers: some fingers move together.", { id: "gripper.shared" }),
     "gripper.fingers": () => msg("Fingers", { id: "gripper.fingers" }),
     "gripper.fingertip": () => msg("Fingertip", { id: "gripper.fingertip" }),
     "gripper.fingertip_plain": () => msg("Plain", { id: "gripper.fingertip_plain" }),
