@@ -5690,6 +5690,46 @@ Je probeert buiten het papier te tekenen</source>
   <source>The library '%1' only exists for the Halberd board. Choose the Halberd as your board, or take the blocks that need it (the gripper blocks) out of your program.</source>
   <target>De bibliotheek '%1' bestaat alleen voor het Halberd-bord. Kies de Halberd als bord, of haal de blokken die ze nodig hebben (de grijperblokken) uit je programma.</target>
 </trans-unit>
+<trans-unit id="s601f917b38e2f2d6">
+  <source>the sponge</source>
+  <target>de spons</target>
+</trans-unit>
+<trans-unit id="s7275c7694c8c568d">
+  <source>the strawberry</source>
+  <target>de aardbei</target>
+</trans-unit>
+<trans-unit id="s431ed08906a9f346">
+  <source>the paper cup</source>
+  <target>het papieren bekertje</target>
+</trans-unit>
+<trans-unit id="sd0aa2388efb87c07">
+  <source>the wooden cube</source>
+  <target>de houten kubus</target>
+</trans-unit>
+<trans-unit id="s841b5946e99c492d">
+  <source>The gripper puts <x id="0" equiv-text="${gripperObjectLabel(check.object ?? &quot;cube&quot;)}"/> on the target and leaves it whole</source>
+  <target>De grijper legt <x id="0" equiv-text="${gripperObjectLabel(check.object ?? &quot;cube&quot;)}"/> heel op het doel</target>
+</trans-unit>
+<trans-unit id="s787254d01d12c006">
+  <source>The gripper puts <x id="0" equiv-text="${gripperObjectLabel(check.object ?? &quot;cube&quot;)}"/> on the target</source>
+  <target>De grijper legt <x id="0" equiv-text="${gripperObjectLabel(check.object ?? &quot;cube&quot;)}"/> op het doel</target>
+</trans-unit>
+<trans-unit id="s3b75c09f03057241">
+  <source>The arm was not done with its task in time.</source>
+  <target>De arm was niet op tijd klaar met zijn taak.</target>
+</trans-unit>
+<trans-unit id="s0893ab2cb45ae43e">
+  <source>The gripper puts an object on the target</source>
+  <target>De grijper legt een voorwerp op het doel</target>
+</trans-unit>
+<trans-unit id="s730182ad28374cda">
+  <source>Object</source>
+  <target>Voorwerp</target>
+</trans-unit>
+<trans-unit id="s0df9ea545f3bbd9d">
+  <source>It has to stay whole</source>
+  <target>Het moet heel blijven</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

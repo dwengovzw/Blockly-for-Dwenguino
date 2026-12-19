@@ -47,9 +47,9 @@ const NOT_COMPLETE = ["tests/integration/frontend/test_block_programs/leds_loop_
  */
 const NOTES = {
     "Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/name_on_lcd.xml": [{ id: "lcdRow", row: 2, rows: 2 }],
-    // The gripper blocks, run here without the gripper scenario (which is hidden, so it is not named).
-    "tests/fixtures/block_programs/gripper_arm_commands.xml": [{ id: "otherScenario", scenario: null }],
-    "tests/fixtures/block_programs/gripper_sensors.xml": [{ id: "otherScenario", scenario: null }],
+    // The gripper blocks, run here without the gripper scenario: the note names it, since it is offered (A17.8).
+    "tests/fixtures/block_programs/gripper_arm_commands.xml": [{ id: "otherScenario", scenario: "gripper" }],
+    "tests/fixtures/block_programs/gripper_sensors.xml": [{ id: "otherScenario", scenario: "gripper" }],
 };
 
 const BOARDS = ["dwenguino", "dwenguino_v3", "halberd"];

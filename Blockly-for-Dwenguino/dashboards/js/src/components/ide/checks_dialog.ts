@@ -15,10 +15,10 @@ import { customElement, property, state } from "lit/decorators.js";
 import { localized, msg, str } from "@lit/localize";
 import { showDialog } from "../util/dialog";
 import {
-    CHECK_BUTTONS, CHECK_KINDS, CHECK_LIMITS, MAX_CHECKS, RUN_KINDS, validChecks,
-    type CheckButton, type CheckKind, type CheckResult, type ProjectCheck,
+    CHECK_BUTTONS, CHECK_KINDS, CHECK_LIMITS, GRIPPER_OBJECTS, MAX_CHECKS, RUN_KINDS, validChecks,
+    type CheckButton, type CheckKind, type CheckResult, type GripperObject, type ProjectCheck,
 } from "../../../../../../shared/types/project_checks";
-import { buttonLabel, checkSentence, pinLabel, seenSentence } from "./check_text";
+import { buttonLabel, checkSentence, gripperObjectLabel, pinLabel, seenSentence } from "./check_text";
 
 export interface ShowChecksOptions {
     checks: ProjectCheck[];
@@ -28,6 +28,8 @@ export interface ShowChecksOptions {
     pins: string[];
     blocks: { type: string; label: string }[];
     parts: { name: string; label: string }[];
+    /** The project shows the gripper: its task can be checked. */
+    gripper?: boolean;
     /** Runs the checks on the project as it is now. */
     run(checks: ProjectCheck[]): Promise<CheckResult[]>;
     /** Keeps the checks with the project. */
@@ -49,6 +51,7 @@ function kindLabel(kind: CheckKind): string {
         case "sound": return msg("The buzzer sounds");
         case "servo": return msg("A servo goes to an angle");
         case "block": return msg("The program uses a block");
+        case "gripper": return msg("The gripper puts an object on the target");
         default: return msg("The breadboard holds a part");
     }
 }
@@ -115,6 +118,7 @@ export class ChecksPanel extends LitElement {
             case "servo": this.draft = { id, kind, servo: 1, angle: 90 }; break;
             case "block": this.draft = { id, kind, block: options.blocks[0]?.type ?? "", label: options.blocks[0]?.label ?? "" }; break;
             case "part": this.draft = { id, kind, part: options.parts[0]?.name ?? "", label: options.parts[0]?.label ?? "" }; break;
+            case "gripper": this.draft = { id, kind, object: "cube" }; break;
             default: this.draft = { id, kind };
         }
     }
@@ -181,6 +185,14 @@ export class ChecksPanel extends LitElement {
                             ${options.parts.map((part) => html`<option value=${part.name} ?selected=${part.name === draft.part}>${part.label}</option>`)}
                         </select>
                     </label>`;
+                case "gripper": return html`
+                    <label>${msg("Object")}
+                        <select id="check_object" @change=${(event: Event) => set({ object: (event.target as HTMLSelectElement).value as GripperObject })}>
+                            ${GRIPPER_OBJECTS.map((object) => html`<option value=${object} ?selected=${object === draft.object}>${gripperObjectLabel(object)}</option>`)}
+                        </select>
+                    </label>
+                    <label class="tick"><input id="check_whole" type="checkbox" .checked=${draft.whole === true}
+                        @change=${(event: Event) => { const { whole: _old, ...rest } = draft; this.draft = (event.target as HTMLInputElement).checked ? { ...rest, whole: true } : rest; }}>${msg("It has to stay whole")}</label>`;
                 default: return nothing;
             }
         })();
@@ -209,7 +221,8 @@ export class ChecksPanel extends LitElement {
             return nothing;
         }
         const passed = this.results ? this.checks.filter((check) => this.results!.get(check.id)?.passed).length : 0;
-        const kinds = CHECK_KINDS.filter((kind) => (kind !== "block" || options.blocks.length > 0) && (kind !== "part" || options.parts.length > 0));
+        const kinds = CHECK_KINDS.filter((kind) => (kind !== "block" || options.blocks.length > 0) && (kind !== "part" || options.parts.length > 0)
+            && (kind !== "gripper" || options.gripper === true));
         return html`
             <p class="aside" id="checks_about">${options.given
                 ? msg("The maker of this project wrote down what your program should do. The simulator runs your program on a board of its own and looks. It does not say whether everything is right: only whether these things happen.")
@@ -303,6 +316,17 @@ export class ChecksPanel extends LitElement {
             gap: 0.25rem;
             font-size: 0.875rem;
             font-weight: 500;
+        }
+        label.tick {
+            flex-direction: row;
+            align-items: center;
+            align-self: flex-end;
+            min-height: 2.25rem;
+        }
+        label.tick input {
+            min-height: 0;
+            width: 1.125rem;
+            height: 1.125rem;
         }
         label.add {
             margin-top: 1rem;

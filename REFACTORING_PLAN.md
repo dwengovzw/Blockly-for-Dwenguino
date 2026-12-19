@@ -49,7 +49,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A14 Toolboxes by input, processing, output | not started | | |
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
-| A17 Grip->IT: pick and place | A17.1 to A17.7 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task, the sensors and the blocks, the soft objects, the pane for pupils); A17.8 (offering it) is next | | |
+| A17 Grip->IT: pick and place | A17.1 to A17.8 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task, the sensors and the blocks, the soft objects, the pane for pupils, offered with a check); what is left are your checks on a real kit, the filmed objects and a real laptop | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -111,7 +111,7 @@ Collected from the steps; each was checked again on 15 December unless it says o
 | Jenkins | Its nginx proxy refuses webhook payloads over 1 MB, so a very large push does not start "Dev build"; start "Dev build trigger" by hand. `deploy/docker_deploy.sh` is unused. | B5 |
 | Backend | `strict` is off in `backend/tsconfig.json` (`noImplicitAny` is on). | later, folder by folder |
 | Backend | `Portfolio.created` and `lastEdited` default to the server's start time. | not planned |
-| Root `tsconfig.json` | `tsc -p tsconfig.json` fails on `documentation/gripper/PER_ENTITY_WEIGHTS_EXAMPLES.js` (design notes of the removed prototype). | A17.8 |
+| Root `tsconfig.json` | `tsc -p tsconfig.json` is used by no build or test and does not pass. The design notes in `documentation/gripper/` broke it first and are gone (A17.8); behind them were about 770 other errors: 73 imports that end in `.ts` (the IDE's own code, which webpack reads), and untyped parameters and values, 554 of them in `tests/unit/backend/`. The builds check with `dashboards.tsconfig.json` and `backend/tsconfig.json`. | a step of its own: give the IDE's code a tsconfig of its own, or remove this one |
 | Generators | Dead: the `dwenguino_delay` generator in `generators/arduino/dwenguino.js` (`base.js` overrides it). The Arduino generator of `math_change` prints the variable's id (the block is in no toolbox). The typed procedure blocks have no Arduino code. The Python generator passes variable objects where it needs ids. | not planned |
 | Tests | `tests/integration/frontend/test_block_programs/leds_loop_test.xml` no longer compiles: pin inputs accept only pin blocks. Not checked again. | not planned |
 | Toolchain | On a developer machine, arduino-cli prefers a dwengo platform in its own data folder over the one in the repo. The image has none. | not planned |
@@ -910,7 +910,7 @@ sentence and what was seen instead**; no marks.
 - A check says whether something happens, not whether the work is good; the dialogs say so.
 - Texts in Dutch and English only.
 
-## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 to A17.7 done; asked for on 18 and 19 December)*
+## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 to A17.8 done; asked for on 18 and 19 December)*
 
 **Why.** Dwengo organises a competition in which pupils of secondary schools design a gripper that picks up
 everyday objects, also soft ones and ones that break. The gripper sits on a robot arm whose motion we define.
@@ -1040,7 +1040,7 @@ view), not worked around.
 | A17.5 | ✅ **The sensors and the blocks.** Pressure and distance from the physics; the gripper blocks with C++ and simulator generators; the catalog of the code view. Done, see below; the check on a real kit is yours. | One block program picks and places in the simulation and compiles for the Halberd; on the real kit it closes on the arm's command (checked by you). | M |
 | A17.6 | ✅ **Soft objects:** sponge, strawberry, paper cup, each with its damage; the sheet of paper is left out. Done, see below; the comparison with filmed grasps waits for the films. | Per object: it deforms and recovers or stays deformed as the film shows, within the limits; or it is left out with the reason. | L |
 | A17.7 | ✅ **The pane for pupils.** Done, see below; the smoke test opens the scenario in A17.8, when it is offered. Choosing gripper, object and numbers; the run, replay and result; camera; translated, by keyboard, a text for screen readers of what happens, a message without WebGL; saved with the project; a picture for the project sheet (A15.2). | Scanned with axe; usable on a phone; the smoke test opens the scenario. | M |
-| A17.8 | **Offered.** `hidden` goes; the result as a kind of check (A15.16) and a column in the overview (A15.11); the doubled documents and `documentation/gripper/` go; AGENTS.md. | The scenario is in the list on every site; the root type check passes. | S |
+| A17.8 | ✅ **Offered.** Done, see below. `hidden` goes; the result as a kind of check (A15.16), which the overview's Checks column shows (A15.11); `documentation/gripper/` goes; AGENTS.md. | The scenario is in the list on every site. The root type check does not pass: see the open points. | S |
 | Later | **Own designs.** First an own fingertip or finger as an STL on the dovetail connection (a contact shape is made from it in the browser); a gripper from nothing after that. Not sized. | | |
 
 After A17.4 there is something to use: the kit's grippers pick and place a cube. The soft objects then come
@@ -1366,6 +1366,36 @@ and the task's line stay inside the pane.
 - No slow motion and no camera that follows the gripper (not chosen).
 - In headless Chrome with software 3D the simulator says it cannot keep up (a run of 10 s takes 16 to 19 s).
   The frame rate on a real school laptop is still to be seen.
+
+### Done: A17.8, offered (19 December)
+
+**Asked first.** A check names its object (one check per object, as the competition tests several). In the
+button mode the check presses the button itself. No column of its own in the overview: the Checks column.
+
+- *Offered.* `hidden` is gone from the gripper's manifest: it is the seventh scenario in the list on every
+  site. The conveyor and the plotter stay hidden.
+- *The check.* A kind `gripper` in `shared/types/project_checks.ts`: "The gripper puts the strawberry on the
+  target", with a tick box "It has to stay whole". It is offered in the checks dialog of a project that is at
+  the gripper. `scenario/gripper/gripper_check.ts` runs the program on a board of its own with the project's
+  gripper and three numbers on the object of the check, without the picture; one run per object. Where the
+  check does not hold it says what the task came to, in the words of the pane's result line ("The gripper did
+  not take the object along. The object is broken (38 mm)."). The physics is fetched only for a project with
+  such a check. `task_settings.ts` reads the task from a project's settings, for the scenario and the check.
+- *The overview.* The teacher's Checks column and the class list as CSV show these checks as the others.
+- *The smoke test* opens the scenario: its task stands ready, the picture or the note without 3D, axe clean.
+- *Removed:* `documentation/gripper/` (five design notes of the prototype). The doubled documents of the
+  audit went with the prototype in A17.2.
+
+**Measured in a browser.** Three objects checked in 5 s (cube, sponge, strawberry; a run of about 10
+simulated seconds each).
+
+**Not done, and what stays rough.**
+- The root type check does not pass: the removed notes hid about 770 other errors (see the open points).
+- A check takes the project's signal. A program written for the other signal misses.
+- A program that reads the button outside the arm's two waits is not pressed for: the check only presses
+  while the arm waits, as the pane's button.
+- What is still yours: a run on a real kit, the filmed objects, the frame rate on a real school laptop
+  (A17.7), and with them the numbers in `KIT`, `ARM`, `OBJECTS`, `SENSOR` and `BUTTON`.
 
 ### What it will and will not be
 

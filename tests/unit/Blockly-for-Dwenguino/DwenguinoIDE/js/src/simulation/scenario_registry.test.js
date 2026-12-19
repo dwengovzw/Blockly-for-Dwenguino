@@ -35,21 +35,22 @@ describe("the registry", () => {
     });
 
     test("offers the plain board first, then the scenarios a user can choose", () => {
-        expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard"]);
+        expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard", "gripper"]);
     });
 
-    test("keeps the conveyor, the plotter and the gripper, hidden (A12.6)", () => {
-        for (const name of ["conveyor", "plotter", "gripper"]) {
+    test("keeps the conveyor and the plotter, hidden (A12.6); the gripper is offered (A17.8)", () => {
+        for (const name of ["conveyor", "plotter"]) {
             expect(findScenario(name).hidden).toBe(true);
             expect(isOffered(findScenario(name))).toBe(false);
         }
-        expect(names(SCENARIOS.filter((manifest) => manifest.hidden))).toEqual(["conveyor", "plotter", "gripper"]);
+        expect(names(SCENARIOS.filter((manifest) => manifest.hidden))).toEqual(["conveyor", "plotter"]);
+        expect(isOffered(findScenario("gripper"))).toBe(true);
     });
 
     test("the breadboard is offered since it runs with the program, and fits the boards with the expansion connector (A12.9)", () => {
         const breadboard = findScenario("breadboard");
         expect(isOffered(breadboard)).toBe(true);
-        expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard"]);
+        expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard", "gripper"]);
         expect(missingParts(breadboard, "dwenguino")).toEqual([]);
         expect(missingParts(breadboard, "dwenguino_v3")).toEqual([]);
         expect(missingParts(breadboard, "halberd")).toEqual(["expansion"]);
@@ -58,8 +59,8 @@ describe("the registry", () => {
 
     test("offers a hidden scenario on a site whose setting names it, after the others", () => {
         siteOffers("conveyor");
-        expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard", "conveyor"]);
-        siteOffers("gripper", "plotter", "conveyor");
+        expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard", "conveyor", "gripper"]);
+        siteOffers("plotter", "conveyor");
         expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard", "conveyor", "plotter", "gripper"]);
     });
 
@@ -72,7 +73,7 @@ describe("the registry", () => {
         }
         globalThis.globalSettings = { extraScenarios: ["conveyor", 7, null, "toaster"] };
         expect(extraScenarios()).toEqual(["conveyor", "toaster"]);
-        expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard", "conveyor"]);
+        expect(names(offeredScenarios())).toEqual(["board", "spyrograph", "moving", "wall", "socialrobot", "breadboard", "conveyor", "gripper"]);
         globalThis.globalSettings = null;
         expect(extraScenarios()).toEqual([]);
     });
@@ -131,7 +132,7 @@ describe("a scenario and the selected board", () => {
         });
     });
 
-    test.each(["conveyor", "plotter", "gripper"])("the hidden scenario %s gives the plain board, and the project keeps its scenario", (name) => {
+    test.each(["conveyor", "plotter"])("the hidden scenario %s gives the plain board, and the project keeps its scenario", (name) => {
         expect(chooseScenario(name, "dwenguino")).toEqual({
             manifest: findScenario("board"),
             project: name,

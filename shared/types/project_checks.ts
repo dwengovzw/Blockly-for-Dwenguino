@@ -18,15 +18,24 @@ export const MAX_CHECKS = 12;
  * - servo: servo `servo` reaches `angle` degrees at some moment
  * - block: the program has a block of type `block`
  * - part: the breadboard holds a part of type `part`
+ * - gripper: the gripper of the project puts `object` on the target of the pick and place task
+ *   (A17), and with `whole` leaves it whole
  */
-export const CHECK_KINDS = ["blinks", "on", "off", "lcd", "sound", "servo", "block", "part"] as const;
+export const CHECK_KINDS = ["blinks", "on", "off", "lcd", "sound", "servo", "block", "part", "gripper"] as const;
 export type CheckKind = (typeof CHECK_KINDS)[number];
 
 /** The buttons of the board a check can hold while the program runs. */
 export const CHECK_BUTTONS = ["N", "E", "S", "W", "C"] as const;
 export type CheckButton = (typeof CHECK_BUTTONS)[number];
 
-/** The kinds that watch the program run; the others look at what the project holds. */
+/** The objects a gripper check can name: the names of scenario/gripper/objects.ts (a test compares them). */
+export const GRIPPER_OBJECTS = ["cube", "sponge", "strawberry", "cup"] as const;
+export type GripperObject = (typeof GRIPPER_OBJECTS)[number];
+
+/**
+ * The kinds that watch the program run on the board; "block" and "part" look at what the project
+ * holds, and "gripper" has a run of its own with the gripper's task.
+ */
 export const RUN_KINDS: readonly CheckKind[] = ["blinks", "on", "off", "lcd", "sound", "servo"];
 
 export const CHECK_LIMITS = {
@@ -53,6 +62,9 @@ export interface ProjectCheck {
     part?: string;
     /** block, part: its name as its maker read it, for the sentence of the check. */
     label?: string;
+    /** gripper: the object of the task, and whether it has to stay whole. */
+    object?: GripperObject;
+    whole?: boolean;
     /** Held from the start of the run; only for the kinds that watch the program run. */
     button?: CheckButton;
 }
@@ -72,6 +84,12 @@ export type CheckSeen =
     | { kind: "silent" }
     | { kind: "servoAt"; angle: number } | { kind: "servoUnused" }
     | { kind: "noBlock" } | { kind: "noPart" }
+    /**
+     * What the gripper's task came to: an outcome of scenario/gripper/pick_place.ts ("missed",
+     * "dropped", …), or "unfinished" when the arm was not done in time; for a soft object what
+     * became of it, with how far its shape stays off in millimetres.
+     */
+    | { kind: "gripper"; outcome: string; damage?: "whole" | "dented" | "broken"; millimetres?: number }
     /** The program stopped with an error. */
     | { kind: "error"; message: string }
     /** A project of code: the simulator does not run it. */
@@ -138,6 +156,15 @@ function validCheck(value: unknown): ProjectCheck | null {
             }
             break;
         }
+        case "gripper":
+            if (!GRIPPER_OBJECTS.includes(raw.object as GripperObject) || (raw.whole !== undefined && typeof raw.whole !== "boolean")) {
+                return null;
+            }
+            check.object = raw.object as GripperObject;
+            if (raw.whole === true) {
+                check.whole = true;
+            }
+            break;
         default:
             break;
     }

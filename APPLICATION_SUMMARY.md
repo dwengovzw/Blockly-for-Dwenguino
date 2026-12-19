@@ -20,8 +20,9 @@ can run independently.
 ### Headline features
 - Block editor that generates Arduino/Dwenguino **C++** with **live block→code translation**.
 - **In-browser simulation** with multiple pluggable *scenarios*: the plain board, a riding robot (in an open
-  field and between walls), a spirograph and a social robot. Three more are hidden and offered only on a site
-  that names them in `EXTRA_SCENARIOS`: the conveyor, the plotter and a 3D **gripper** prototype.
+  field and between walls), a spirograph, a social robot, the breadboard and the Grip->IT **gripper** (a pick and place
+  task in 3D with its own physics). Two more are hidden and offered only on a site that names them in
+  `EXTRA_SCENARIOS`: the conveyor and the plotter.
 - Example programs for classroom workshops (`DwenguinoIDE/exercise_templates/`).
 - **Textual editor** (Monaco) as an alternative to blocks, with tabs and error logging.
 - **Server-side compilation & upload** to the Dwenguino/Halberd board.
@@ -175,11 +176,10 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
   - `socialrobot/` — **2D canvas** robot with a component factory (`robot_components_factory.js`) and
     a rich `components/` library (led, rgbled, ledmatrix, servo, continuous/base servo, lcd, buzzer,
     sonar, pir, light/sound/touch sensors, button). Uses an `event_bus` and draggable components.
-  - `gripper/` — a **3D kinematics simulator** built on Three.js: `KinematicsEngine`,
-    `ConstraintSolver`, `ModelLoader` (GLB/GLTF + DRACO), `ThreeSceneManager`, `TouchSensorManager`,
-    `GraspableObject`, driven by JSON **kinematics descriptors**. This is an **actively developed
-    area** — see `documentation/gripper/` (`KINEMATICS_DESCRIPTOR_GUIDE.md`, `PER_ENTITY_WEIGHTS_*`,
-    `ROTATION_GAIN_TUNING.md`) and the many markdown notes inside `gripper/`.
+  - `gripper/` — the Grip->IT kit's grippers on an arm that picks and places an object (a cube, a sponge,
+    a strawberry, a paper cup): the mechanisms as formulas, an own physics solver in `physics/`, the task and
+    its result, a three.js picture loaded when first shown. See the gripper row in `AGENTS.md` and part A17
+    of the plan.
   - `ridingrobot/` — the riding robot, with and without walls: `robot_world.ts` is its world (a field of
     150 × 100 cm, a robot on two wheels, movement by `dt`; no DOM), `riding_robot_scenario.ts` draws it in
     shares of the field, so a program drives the same path at every screen size.
@@ -192,7 +192,7 @@ interface), `css/blockly-dwengo.css` (toolbox), and the older `css/style.css`.
     `<dwengo-breadboard-editor>` in `dashboards/js/src/components/ide/`. The circuit is saved with the
     project. While a program runs the circuit works: the pins drive it, LEDs light, and `digitalRead` and
     `analogRead` give what the circuit puts on a pin (`live.ts`; plan A12.9).
-  - `conveyor/`, `plotter/` (and `gripper/`) — hidden scenarios (`hidden: true` in the manifest): not in the
+  - `conveyor/`, `plotter/` — hidden scenarios (`hidden: true` in the manifest): not in the
     picker unless the server setting `EXTRA_SCENARIOS` names them. A project made with one opens with the
     plain board and keeps its scenario.
 - **`textual_editor/`** — the code view's files and its one Monaco editor, with a text model per tab:
@@ -325,7 +325,6 @@ These are candidate areas for the later cleanup/DRY/readability and UI-revamp ph
 - Commented-out middleware (mongo-sanitize) and code blocks in `server.ts` should be resolved.
 
 **Housekeeping**
-- The root design notes moved to `documentation/gripper/`; more notes remain inside `gripper/docs/`.
 - Generated `docs/` (JSDoc) is no longer committed (`npm run docs`).
 
 **UI/UX (for the revamp phase)**
@@ -343,7 +342,7 @@ These are candidate areas for the later cleanup/DRY/readability and UI-revamp ph
 | Change generated C++ | `Blockly-for-Dwenguino/blockly/generators/arduino/` |
 | Work on the main IDE behavior | `Blockly-for-Dwenguino/DwenguinoIDE/js/src/dwenguino_blockly.js` |
 | Add/modify a simulation | `DwenguinoIDE/js/src/scenario/<scenario>/` |
-| Work on the 3D gripper | `DwenguinoIDE/js/src/scenario/gripper/` (+ root kinematics docs) |
+| Work on the 3D gripper | `DwenguinoIDE/js/src/scenario/gripper/` (see `AGENTS.md`) |
 | Textual (Monaco) editor | `DwenguinoIDE/js/src/textual_editor/` |
 | Teacher/student dashboards | `dashboards/js/src/` (components + `state/features`) |
 | Backend API endpoint | `backend/routes/` → `backend/controllers/` → `backend/models/` |
