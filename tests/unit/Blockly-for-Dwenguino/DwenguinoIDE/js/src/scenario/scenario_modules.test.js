@@ -19,8 +19,8 @@ beforeAll(() => {
 const CONTRACT = ["init", "update", "render", "reset", "setRunState", "destroy", "getSettings", "applySettings",
     "getDocument", "applyDocument", "addStateHasChangedListener"];
 
-// The gripper's folder needs WebGL and its 3D model, which a test without a browser cannot load.
-const LOADABLE = SCENARIOS.filter((manifest) => manifest.name !== "gripper");
+// The gripper fetches its 3D picture only when it is shown, so its folder loads here as the others do.
+const LOADABLE = SCENARIOS;
 
 describe("every scenario folder", () => {
     test.each(LOADABLE.map((manifest) => [manifest.name]))("%s: loads, makes a scenario of the contract, and gives its functions", async (name) => {

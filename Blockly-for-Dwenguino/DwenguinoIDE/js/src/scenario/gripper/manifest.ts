@@ -1,7 +1,7 @@
 import type { ScenarioManifest } from "../scenario.ts";
 import { SCENARIO } from "../../../../../../shared/types/saved_state.types";
 
-/** The gripper: a prototype, hidden. It becomes the Halberd gripper in A12.11. */
+/** The gripper of the Grip->IT kit (A17): hidden until its pick-and-place task is there. */
 const gripper: ScenarioManifest = {
     name: SCENARIO.gripper,
     label: "simulator.scenario_gripper",
@@ -10,7 +10,7 @@ const gripper: ScenarioManifest = {
     needs: [],
     functions: [],
     hidden: true,
-    load: () => import(/* webpackChunkName: "scenario-gripper" */ "./index.js"),
+    load: () => import(/* webpackChunkName: "scenario-gripper" */ "./index.ts"),
 };
 
 export default gripper;

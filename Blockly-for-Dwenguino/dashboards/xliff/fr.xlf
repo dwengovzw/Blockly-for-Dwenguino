@@ -4482,6 +4482,42 @@ Vous essayez de dessiner en dehors du papier</target>
 <trans-unit id="s65d20732066c9446">
   <source>Automatic checks in the copy: none. With checks, whoever works in a copy can test the own program against what you wrote down.</source>
 </trans-unit>
+<trans-unit id="gripper.loading">
+  <source>Loading the gripper…</source>
+</trans-unit>
+<trans-unit id="gripper.noModel">
+  <source>The gripper could not be loaded. Check the connection and choose the scenario again.</source>
+</trans-unit>
+<trans-unit id="gripper.no3d">
+  <source>This browser cannot show 3D pictures here.</source>
+</trans-unit>
+<trans-unit id="gripper.view">
+  <source>The gripper in 3D. Drag to look at it from another side.</source>
+</trans-unit>
+<trans-unit id="gripper.choose">
+  <source>Gripper</source>
+</trans-unit>
+<trans-unit id="gripper.mechanism">
+  <source>Mechanism</source>
+</trans-unit>
+<trans-unit id="gripper.mechanism_parallel">
+  <source>Parallelogram</source>
+</trans-unit>
+<trans-unit id="gripper.mechanism_rotating">
+  <source>Rotating arm</source>
+</trans-unit>
+<trans-unit id="gripper.fingers">
+  <source>Fingers</source>
+</trans-unit>
+<trans-unit id="gripper.fingertip">
+  <source>Fingertip</source>
+</trans-unit>
+<trans-unit id="gripper.fingertip_plain">
+  <source>Plain</source>
+</trans-unit>
+<trans-unit id="gripper.fingertip_sensor">
+  <source>With sensor module</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

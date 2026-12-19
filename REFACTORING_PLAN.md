@@ -49,7 +49,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A14 Toolboxes by input, processing, output | not started | | |
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
-| A17 Grip->IT: pick and place | A17.1 (physics trial) ✅ done: the own solver stays; A17.2 is next | | |
+| A17 Grip->IT: pick and place | A17.1 (physics trial) and A17.2 (the kit's grippers) ✅ done; A17.3 is next | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -111,7 +111,7 @@ Collected from the steps; each was checked again on 15 December unless it says o
 | Jenkins | Its nginx proxy refuses webhook payloads over 1 MB, so a very large push does not start "Dev build"; start "Dev build trigger" by hand. `deploy/docker_deploy.sh` is unused. | B5 |
 | Backend | `strict` is off in `backend/tsconfig.json` (`noImplicitAny` is on). | later, folder by folder |
 | Backend | `Portfolio.created` and `lastEdited` default to the server's start time. | not planned |
-| Root `tsconfig.json` | `tsc -p tsconfig.json` fails on two `PER_ENTITY_WEIGHTS_EXAMPLES.js` files (gripper design notes). | A17.8 |
+| Root `tsconfig.json` | `tsc -p tsconfig.json` fails on `documentation/gripper/PER_ENTITY_WEIGHTS_EXAMPLES.js` (design notes of the removed prototype). | A17.8 |
 | Generators | Dead: the `dwenguino_delay` generator in `generators/arduino/dwenguino.js` (`base.js` overrides it). The Arduino generator of `math_change` prints the variable's id (the block is in no toolbox). The typed procedure blocks have no Arduino code. The Python generator passes variable objects where it needs ids. | not planned |
 | Tests | `tests/integration/frontend/test_block_programs/leds_loop_test.xml` no longer compiles: pin inputs accept only pin blocks. Not checked again. | not planned |
 | Toolchain | On a developer machine, arduino-cli prefers a dwengo platform in its own data folder over the one in the repo. The image has none. | not planned |
@@ -910,7 +910,7 @@ sentence and what was seen instead**; no marks.
 - A check says whether something happens, not whether the work is good; the dialogs say so.
 - Texts in Dutch and English only.
 
-## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 done; asked for on 18 and 19 December)*
+## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 and A17.2 done; asked for on 18 and 19 December)*
 
 **Why.** Dwengo organises a competition in which pupils of secondary schools design a gripper that picks up
 everyday objects, also soft ones and ones that break. The gripper sits on a robot arm whose motion we define.
@@ -1034,8 +1034,8 @@ view), not worked around.
 | Step | What | Done when | Size |
 |------|------|-----------|------|
 | A17.1 | ✅ **Physics trial.** The own solver behind `PhysicsWorld`, without a gripper: a cube, a sponge and a paper cup squeezed and lifted by two flat plates with a force limit, compared with Rapier and Jolt. Done, see below. | You have the numbers and a go or no-go per kind of object, and the engine is chosen. | M |
-| A17.2 | **The kit's grippers.** The parts converted to one compressed model with named parts (from the building instructions' models or the STEP files) and a simple contact shape per part; `gripper_kit.ts` with both mechanisms as formulas; the configurations (2 to 4 fingers, fingertip). The prototype's STL, solver, descriptors and panel are removed. | Each mechanism's positions equal the CAD's at three servo angles (tested); the 3D view shows every configuration move, loaded once. | M |
-| A17.3 | **Grasping a rigid cube.** The fingers as bodies in the physics, the servo's speed and torque, friction, the table. The scenario on the Halberd with the servo blocks. | A program closes the gripper on a cube and holds it; with too little force or a bad position it slips; tested without a browser. | L |
+| A17.2 | ✅ **The kit's grippers.** The parts of the building instructions as one compressed model with named parts and a contact box per part; `gripper_kit.ts` with both mechanisms as formulas; 2 to 4 fingers, fingertip plain or with the sensor module. The prototype's STL, solver, descriptors and panel are removed. Done, see below. | Each mechanism's formulas give the pose of the building instructions exactly, and what must hold at every angle is tested; the 3D view shows every configuration move, loaded once. | M |
+| A17.3 | **Grasping a rigid cube.** The flexible rotating arm (moved here from A17.2). The fingers as bodies in the physics, the servo's speed and torque, friction, the table. The scenario on the Halberd with the servo blocks. | A program closes the gripper on a cube and holds it; with too little force or a bad position it slips; tested without a browser. | L |
 | A17.4 | **The arm and the task.** The fixed motion, the three numbers, the target, the result. "Close" and "open" from the arm, the button. | The whole pick and place runs with an example program; the result is right for a good run, a miss and a drop (tested). | M |
 | A17.5 | **The sensors and the blocks.** Pressure and distance from the physics; the gripper blocks with C++ and simulator generators; the catalog of the code view. | One block program picks and places in the simulation and compiles for the Halberd; on the real kit it closes on the arm's command (checked by you). | M |
 | A17.6 | **Soft objects,** one at a time: sponge, strawberry, paper cup, sheet of paper. Each with its damage measure and compared with a filmed real grasp. | Per object: it deforms and recovers or stays deformed as the film shows, within the limits; or it is left out with the reason. | L |
@@ -1050,7 +1050,7 @@ one at a time, and each can be left out without holding up the rest.
 - *A17.1:* which laptop counts as the slowest. **Still open:** the trial counted with a processor 6 times
   slower than a 2022 laptop.
 - *A17.3:* the Halberd's servo connections a kit gripper uses, and whether a gripper of the kit also runs on a
-  Dwenguino.
+  Dwenguino. Also: the rotating arm's servo angles when open and when closed, measured on a real kit.
 - *A17.4:* what presses the button in the competition (a person, the table, the object), and whether the place
   point is fixed or differs per round.
 - *A17.5:* which Bluetooth commands the competition's arm sends (only open and close, or also a width), and the
@@ -1108,6 +1108,39 @@ if rigid contact with many finger parts becomes too slow in A17.3.
 - The rigid body is the dearest part (every surface point against every plate); it can skip what is far.
 - A plate holds up to 1.15 times its largest force before it gives way (a guess for the servo's gears).
 - The materials are guesses until the filmed grasps of A17.6.
+
+### Done: A17.2, the kit's grippers (19 December)
+
+**Decided (your answers).** Servo 0° is fully open for both mechanisms and a larger angle closes, as the kit's
+example sketch, with the printed gears' ratios (10:16 and 14:25). The check against the CAD is one pose plus
+geometry: the building instructions hold each gripper in one pose only. Now both mechanisms, 2 to 4 fingers
+and the fingertip; the flexible arm goes to A17.3 and the short arms for own designs to "own designs".
+
+**What there is.** In `scenario/gripper/`:
+- `tools/gripper_kit/convert.mjs` makes, from the downloaded building instructions, `DwenguinoIDE/models/gripper_kit.glb`
+  (20 meshes grouped by what moves together and by colour, 75,000 triangles, 760 KB, about 490 KB as sent) and
+  `kit_geometry.ts` (the axes, the tip's place, a box per part that can touch). Both are generated: run the
+  tool again, do not edit them.
+- `gripper_kit.ts`: one finger as formulas in metres, a gripper as that finger turned about the wrist's axis,
+  the servo's speed, the contact boxes. The numbers that may need correcting after a test on a real kit are
+  together in `KIT`.
+- `gripper_view.ts` (three.js, in a part of the bundle of its own, loaded when the scenario is first shown)
+  and `gripper_scenario.ts`: finger k follows servo k; the choice of gripper is a closed "Gripper" list in the
+  pane and is saved with the project. The scenario stays hidden until A17.8.
+
+**Measured.** The parallelogram opens to 79.6 mm between two pads at servo 0° (the sketch: 79 mm), the pads
+meet on the axis at 142°, and the finger stays parallel at every angle. In the browser: the model is fetched
+once (also after leaving the scenario and coming back), every configuration shows and moves with a servo
+program, in Dutch too, and axe finds nothing in the pane. The 11.5 MB STL and the other 45 files of the prototype are gone.
+
+**Guesses, to correct in `KIT`.**
+- The rotating arm is open as the building instructions show it and closed where its pads meet (a turn of
+  38°, servo 68°). The sketch gives no numbers for it.
+- The servo turns at 600° per second.
+- A board with fewer servo connectors than fingers lets fingers share a servo (the Dwenguino has two). A17.3
+  puts the scenario on the Halberd.
+
+Not done here: a picture of the 3D pane for the project sheet (A17.7).
 
 ### What it will and will not be
 

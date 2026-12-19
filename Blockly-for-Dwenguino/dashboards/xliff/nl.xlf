@@ -5382,6 +5382,54 @@ Je probeert buiten het papier te tekenen</source>
   <source>Automatic checks in the copy: none. With checks, whoever works in a copy can test the own program against what you wrote down.</source>
   <target>Automatische controles in de kopie: geen. Met controles kan wie in een kopie werkt het eigen programma toetsen aan wat jij opschreef.</target>
 </trans-unit>
+<trans-unit id="gripper.loading">
+  <source>Loading the gripper…</source>
+  <target>De grijper wordt geladen…</target>
+</trans-unit>
+<trans-unit id="gripper.noModel">
+  <source>The gripper could not be loaded. Check the connection and choose the scenario again.</source>
+  <target>De grijper kon niet geladen worden. Controleer de verbinding en kies het scenario opnieuw.</target>
+</trans-unit>
+<trans-unit id="gripper.no3d">
+  <source>This browser cannot show 3D pictures here.</source>
+  <target>Deze browser kan hier geen 3D-beelden tonen.</target>
+</trans-unit>
+<trans-unit id="gripper.view">
+  <source>The gripper in 3D. Drag to look at it from another side.</source>
+  <target>De grijper in 3D. Sleep om hem van een andere kant te bekijken.</target>
+</trans-unit>
+<trans-unit id="gripper.choose">
+  <source>Gripper</source>
+  <target>Grijper</target>
+</trans-unit>
+<trans-unit id="gripper.mechanism">
+  <source>Mechanism</source>
+  <target>Mechanisme</target>
+</trans-unit>
+<trans-unit id="gripper.mechanism_parallel">
+  <source>Parallelogram</source>
+  <target>Parallellogram</target>
+</trans-unit>
+<trans-unit id="gripper.mechanism_rotating">
+  <source>Rotating arm</source>
+  <target>Rotatiearm</target>
+</trans-unit>
+<trans-unit id="gripper.fingers">
+  <source>Fingers</source>
+  <target>Vingers</target>
+</trans-unit>
+<trans-unit id="gripper.fingertip">
+  <source>Fingertip</source>
+  <target>Vingertop</target>
+</trans-unit>
+<trans-unit id="gripper.fingertip_plain">
+  <source>Plain</source>
+  <target>Zonder sensor</target>
+</trans-unit>
+<trans-unit id="gripper.fingertip_sensor">
+  <source>With sensor module</source>
+  <target>Met sensormodule</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
