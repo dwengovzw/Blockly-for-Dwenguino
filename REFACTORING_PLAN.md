@@ -49,7 +49,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A14 Toolboxes by input, processing, output | not started | | |
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
-| A17 Grip->IT: pick and place | audited and decided on 19 December; not started; starts with the physics trial A17.1 | | |
+| A17 Grip->IT: pick and place | A17.1 (physics trial) ✅ done: the own solver stays; A17.2 is next | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -910,7 +910,7 @@ sentence and what was seen instead**; no marks.
 - A check says whether something happens, not whether the work is good; the dialogs say so.
 - Texts in Dutch and English only.
 
-## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; not started; asked for on 18 and 19 December)*
+## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 done; asked for on 18 and 19 December)*
 
 **Why.** Dwengo organises a competition in which pupils of secondary schools design a gripper that picks up
 everyday objects, also soft ones and ones that break. The gripper sits on a robot arm whose motion we define.
@@ -991,8 +991,9 @@ forces and damage), so that the engine can be changed without touching the scene
 - *Tried first:* an own solver of the position-based kind (XPBD). The scene is small (one gripper, one object,
   a table). A constraint that is stretched too far keeps its new length (permanent deformation) or is removed
   (breaking), which no ready engine for the browser is known to offer. No dependency and no WebAssembly.
-- *The other options:* Rapier (rigid bodies only), Jolt or Bullet as WebAssembly (soft bodies, several MB, no
-  permanent deformation without changing the engine).
+- *The other options:* Rapier and Jolt as WebAssembly, compared in A17.1 (below). Rapier has soft bodies
+  with permanent deformation since 0.21; Jolt has soft bodies without it.
+- *Units:* the physics computes in metres, kilograms, seconds and newtons; the scene converts.
 - *Contact with a finger* uses a simplified shape of each part (made when the models are converted), not the
   printed mesh.
 
@@ -1032,7 +1033,7 @@ view), not worked around.
 
 | Step | What | Done when | Size |
 |------|------|-----------|------|
-| A17.1 | **Physics trial.** The own solver behind `PhysicsWorld`, without a gripper: a cube, a sponge and a paper cup squeezed and lifted by two flat plates with a force limit. Measured against the limits above, with a short comparison with Rapier and Jolt for the same scene (size, speed, what they cannot do). | You have the numbers and a go or no-go per kind of object, and the engine is chosen. | M |
+| A17.1 | ✅ **Physics trial.** The own solver behind `PhysicsWorld`, without a gripper: a cube, a sponge and a paper cup squeezed and lifted by two flat plates with a force limit, compared with Rapier and Jolt. Done, see below. | You have the numbers and a go or no-go per kind of object, and the engine is chosen. | M |
 | A17.2 | **The kit's grippers.** The parts converted to one compressed model with named parts (from the building instructions' models or the STEP files) and a simple contact shape per part; `gripper_kit.ts` with both mechanisms as formulas; the configurations (2 to 4 fingers, fingertip). The prototype's STL, solver, descriptors and panel are removed. | Each mechanism's positions equal the CAD's at three servo angles (tested); the 3D view shows every configuration move, loaded once. | M |
 | A17.3 | **Grasping a rigid cube.** The fingers as bodies in the physics, the servo's speed and torque, friction, the table. The scenario on the Halberd with the servo blocks. | A program closes the gripper on a cube and holds it; with too little force or a bad position it slips; tested without a browser. | L |
 | A17.4 | **The arm and the task.** The fixed motion, the three numbers, the target, the result. "Close" and "open" from the arm, the button. | The whole pick and place runs with an example program; the result is right for a good run, a miss and a drop (tested). | M |
@@ -1046,7 +1047,8 @@ After A17.4 there is something to use: the kit's grippers pick and place a cube.
 one at a time, and each can be left out without holding up the rest.
 
 **Asked at the start of a step.**
-- *A17.1:* which laptop counts as the slowest.
+- *A17.1:* which laptop counts as the slowest. **Still open:** the trial counted with a processor 6 times
+  slower than a 2022 laptop.
 - *A17.3:* the Halberd's servo connections a kit gripper uses, and whether a gripper of the kit also runs on a
   Dwenguino.
 - *A17.4:* what presses the button in the competition (a person, the table, the object), and whether the place
@@ -1054,6 +1056,58 @@ one at a time, and each can be left out without holding up the rest.
 - *A17.5:* which Bluetooth commands the competition's arm sends (only open and close, or also a width), and the
   list of gripper blocks.
 - *A17.6:* the objects of the competition, each with its mass, size and a filmed grasp with a kit gripper.
+
+### Done: A17.1, the physics trial (19 December)
+
+**The engine: the own solver stays.** Go for all three kinds of object. Code in
+`scenario/gripper/physics/`: `physics_world.ts` (the interface), `xpbd/` (the solver, about 1,100 lines,
+6.5 KB compressed), `squeeze_trial.ts` (the trial, which runs on any engine behind the interface).
+
+**What the model became.** Springs between points were tried first and failed for a light thin object: a
+spring is at most as stiff as a point's mass over the square of the substep, and a cup of 8 g went oval by
+2 cm under 0.3 N. A soft object is now points in **groups** that are pulled back to their own shape (shape
+matching): a group pushed past its yield keeps a dent, and past its tearing point falls apart. A plate (later
+a fingertip) has a soft face and a motor with a largest force, and gives way to a clearly larger force.
+
+**Measured** (20 substeps per step of 1/60 s; two plates; a 2022 laptop):
+
+| | Cube, 300 g | Sponge, 10 g, 10 kPa | Paper cup, 8 g |
+|---|---|---|---|
+| Force on a plate against its limit | within 2 % from 3.2 N | exact | exact |
+| Lifted from | 2.9 N (theory 2.9 to 3.1 N) | 0.09 N (theory 0.06 to 0.08 N) | any force: with little it hangs by its rim |
+| Slip in 10 s held | 0.1 mm at 4 N | 0 | 0 |
+| Squeeze | none | 13 % at 3 N (theory 11 %), the same at 40 substeps | 0.3 N: keeps its shape; 6 N: dented for good |
+| Computing per simulated second | 50 ms | 18 ms | 22 ms |
+| With a processor 6 times slower | 300 ms | 110 ms | 140 ms |
+
+- *Same result:* Chrome 158, Firefox 159 and Node give the same numbers, point for point.
+- *Off centre:* an object that starts 8 mm off is pushed to the middle and lifted.
+- *Tearing:* a soft block with a tearing point is whole at 1 N, dented at 4 N and torn at 10 N.
+- *Tests:* 18, without a browser (`tests/unit/.../scenario/gripper/physics.test.js`).
+
+**Against the limits:** speed, size, solver size, the 10 s hold and the same result are all kept, for a scene
+of two plates. The view and real fingers are not in these numbers.
+
+**Rapier 0.21 and Jolt 1.1.2 for the same trial** (Rapier run behind the same interface, Jolt read only):
+
+| | Own solver | Rapier | Jolt |
+|---|---|---|---|
+| Download | 6.5 KB | 1.2 MB, loaded asynchronously | 0.9 MB |
+| Cube | 50 ms | 3 ms, threshold exact | not run |
+| Sponge | 18 ms | 540 ms (77 ms on a coarser grid); creeps while held; shoots out at the default settings | not run |
+| Cup | 22 ms | 140 to 200 ms; stiffness is a frequency, and changes with the iteration count | no permanent deformation |
+| Same result everywhere | yes | this build: only on one machine (its README); a separate deterministic build exists, not checked for soft bodies | not checked |
+
+Rapier is better for rigid bodies and worse for the soft ones, at 180 times the download. It stays the option
+if rigid contact with many finger parts becomes too slow in A17.3.
+
+**Known weak spots, for A17.3 and A17.6.**
+- The cup's stiffness is capped by the substep: about 7 mm per newton at 20 substeps, 3.4 mm at 30. A real
+  cup must be measured before choosing.
+- A squeezed cup keeps a round rim where a real one goes oval; the dent is local.
+- The rigid body is the dearest part (every surface point against every plate); it can skip what is far.
+- A plate holds up to 1.15 times its largest force before it gives way (a guess for the servo's gears).
+- The materials are guesses until the filmed grasps of A17.6.
 
 ### What it will and will not be
 
