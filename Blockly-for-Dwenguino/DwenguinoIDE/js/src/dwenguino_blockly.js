@@ -132,6 +132,7 @@ let DwenguinoBlockly = {
 
     // Changes are saved by themselves: within 5 seconds, and when the student leaves the tab.
     setInterval(() => DwenguinoBlockly.saver.autosave(), 5000);
+    document.addEventListener("scenario-example", (e) => DwenguinoBlockly.loadScenarioExample(e.detail && e.detail.xml));
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
         DwenguinoBlockly.saver.autosave();
@@ -2158,6 +2159,27 @@ let DwenguinoBlockly = {
       // initialization is not affected from a failed load.
       window.setTimeout(BlocklyStorage.restoreBlocks, 0);
     }
+  },
+
+  /**
+   * A scenario offers an example program (the event "scenario-example" with its blocks as XML,
+   * A17.7): it takes the place of the blocks, after a question when there are any. Not in the
+   * code view, and not in a project whose blocks are fixed.
+   */
+  loadScenarioExample: function (xml) {
+    if (typeof xml !== "string" || DwenguinoBlockly.currentProgrammingContext === "text") {
+      return false;
+    }
+    const blocks = DwenguinoBlockly.workspace.getAllBlocks(false);
+    if (DwenguinoBlockly.workspace.options.readOnly || blocks.some((block) => !block.isDeletable())) {
+      return false;
+    }
+    // The empty program every project starts with is not something to ask about.
+    if (blocks.length > 1 && !confirm(DwengoUI.t("exampleReplaces"))) {
+      return false;
+    }
+    DwenguinoBlockly.setWorkspaceBlockFromXml(xml);
+    return true;
   },
 
   setWorkspaceBlockFromXml: function (xml) {

@@ -4377,6 +4377,64 @@ exports[`example programs tests/fixtures/block_programs/gripper_arm_commands.xml
 }"
 `;
 
+exports[`example programs tests/fixtures/block_programs/gripper_button.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+#include <Servo.h>
+
+Servo servoOnPinSERVO_1;
+
+Servo servoOnPinSERVO_2;
+
+void setup()
+{
+  initDwenguino();
+
+  pinMode(D4, INPUT_PULLUP);
+
+
+}
+
+
+void loop()
+{
+    while (!(digitalRead(D4) == PRESSED)) {
+    }
+    servoOnPinSERVO_1.attach(SERVO_1);
+    servoOnPinSERVO_1.write(180);
+    servoOnPinSERVO_2.attach(SERVO_2);
+    servoOnPinSERVO_2.write(180);
+    delay(1000);
+    while (!(digitalRead(D4) == PRESSED)) {
+    }
+    servoOnPinSERVO_1.attach(SERVO_1);
+    servoOnPinSERVO_1.write(0);
+    servoOnPinSERVO_2.attach(SERVO_2);
+    servoOnPinSERVO_2.write(0);
+    delay(1000);
+
+}"
+`;
+
+exports[`example programs tests/fixtures/block_programs/gripper_button.xml: javascript 1`] = `
+"while (true) {
+  while (!((DwenguinoSimulation.digitalRead(D4) == 0))) {
+  }
+  DwenguinoSimulation.servoWithPin(SERVO_1, 180);
+  DwenguinoSimulation.servoWithPin(SERVO_2, 180);
+  DwenguinoSimulation.sleep(1000);
+  while (!((DwenguinoSimulation.digitalRead(D4) == 0))) {
+  }
+  DwenguinoSimulation.servoWithPin(SERVO_1, 0);
+  DwenguinoSimulation.servoWithPin(SERVO_2, 0);
+  DwenguinoSimulation.sleep(1000);
+}"
+`;
+
 exports[`example programs tests/fixtures/block_programs/gripper_sensors.xml: arduino 1`] = `
 "#include <Wire.h>
 

@@ -49,7 +49,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A14 Toolboxes by input, processing, output | not started | | |
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
-| A17 Grip->IT: pick and place | A17.1 to A17.6 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task, the sensors and the blocks, the soft objects); A17.7 is next | | |
+| A17 Grip->IT: pick and place | A17.1 to A17.7 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task, the sensors and the blocks, the soft objects, the pane for pupils); A17.8 (offering it) is next | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -910,7 +910,7 @@ sentence and what was seen instead**; no marks.
 - A check says whether something happens, not whether the work is good; the dialogs say so.
 - Texts in Dutch and English only.
 
-## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 to A17.6 done; asked for on 18 and 19 December)*
+## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 to A17.7 done; asked for on 18 and 19 December)*
 
 **Why.** Dwengo organises a competition in which pupils of secondary schools design a gripper that picks up
 everyday objects, also soft ones and ones that break. The gripper sits on a robot arm whose motion we define.
@@ -1039,7 +1039,7 @@ view), not worked around.
 | A17.4 | ✅ **The arm and the task.** The fixed motion, the three numbers, the target, the result. The arm waits for the gripper's button, which the program reads on a pin. Done, see below. | The whole pick and place runs with an example program; the result is right for a good run, a miss and a drop (tested). | M |
 | A17.5 | ✅ **The sensors and the blocks.** Pressure and distance from the physics; the gripper blocks with C++ and simulator generators; the catalog of the code view. Done, see below; the check on a real kit is yours. | One block program picks and places in the simulation and compiles for the Halberd; on the real kit it closes on the arm's command (checked by you). | M |
 | A17.6 | ✅ **Soft objects:** sponge, strawberry, paper cup, each with its damage; the sheet of paper is left out. Done, see below; the comparison with filmed grasps waits for the films. | Per object: it deforms and recovers or stays deformed as the film shows, within the limits; or it is left out with the reason. | L |
-| A17.7 | **The pane for pupils.** Choosing gripper, object and numbers; the run, replay and result; camera; translated, by keyboard, a text for screen readers of what happens, a message without WebGL; saved with the project; a picture for the project sheet (A15.2). | Scanned with axe; usable on a phone; the smoke test opens the scenario. | M |
+| A17.7 | ✅ **The pane for pupils.** Done, see below; the smoke test opens the scenario in A17.8, when it is offered. Choosing gripper, object and numbers; the run, replay and result; camera; translated, by keyboard, a text for screen readers of what happens, a message without WebGL; saved with the project; a picture for the project sheet (A15.2). | Scanned with axe; usable on a phone; the smoke test opens the scenario. | M |
 | A17.8 | **Offered.** `hidden` goes; the result as a kind of check (A15.16) and a column in the overview (A15.11); the doubled documents and `documentation/gripper/` go; AGENTS.md. | The scenario is in the list on every site; the root type check passes. | S |
 | Later | **Own designs.** First an own fingertip or finger as an STL on the dovetail connection (a contact shape is made from it in the browser); a gripper from nothing after that. Not sized. | | |
 
@@ -1143,7 +1143,7 @@ program, in Dutch too, and axe finds nothing in the pane. The 11.5 MB STL and th
 and turns about its own bolt, as far as the servo (1:1), not 14:25 about the large gear's axis. It closes in
 42° of servo and opens 144 mm wide.
 
-Not done here: a picture of the 3D pane for the project sheet (A17.7).
+The picture of the 3D pane for the project sheet came in A17.7.
 
 ### Done: A17.3, grasping a rigid cube (19 December)
 
@@ -1220,7 +1220,7 @@ it. The same at the target. The target is one fixed point, 15 cm to the side of 
 
 **The example program** (blocks of the scenario's toolbox; the browser check runs it): in the loop, "repeat
 until [read pin D4] = PRESSED", servo 1 and servo 2 to 180, wait 1 s, "repeat until" again, both servos to 0,
-wait 1 s. There is no place yet where a scenario offers an example to open: that belongs to A17.7.
+wait 1 s. Since A17.7 the "Gripper" choice loads it.
 
 **Measured** (the tests hold these).
 - A good run takes 10 s of simulated time and puts the cube within 2 mm of where the arm aimed (0.1 mm in the run); with 3 and
@@ -1281,7 +1281,7 @@ one, on A0).
 
 **Not done, on purpose.**
 - A program with these blocks does not compile for a Dwenguino: the libraries exist for the Halberd only, and
-  the compiler's message says that a header is missing. A clearer message belongs to A17.7.
+  the compiler's message said that a header is missing. Since A17.7 the editor explains it.
 - No width from the arm, no "grasped" report to the arm, no event blocks.
 - The check "on the real kit it closes on the arm's command" is still to be done by you.
 
@@ -1327,6 +1327,45 @@ of computing per simulated second (220 ms with four fingers on the cup) on this 
   the result is then "did not let go".
 - The cup's weak spots of A17.1 still hold (stiffness capped by the substep, a round rim).
 - Not yet compared with a filmed grasp: there are none.
+
+### Done: A17.7, the pane for pupils (19 December)
+
+**Decided (your answers).** The last run is recorded and a slider looks back at it. The picture gets three
+fixed views and a way back to the first one. A button in the closed "Gripper" choice loads the example
+program.
+
+**What there is,** all inside the scenario's pane (nothing new in the simulator's bar):
+- *What happens, in words.* The line under the picture names each part of the run ("The arm goes down to the
+  object", "The arm moves to the target. The gripper holds the object", ...). It is a status region, so a
+  screen reader says each change once.
+- *Looking back.* `replay.ts` keeps the scene every thirtieth of a simulated second up to the result (at most
+  40 s). Once the run has its result, or while the simulator stands still, a slider under the picture shows
+  any moment again, with its time and what the arm was doing. It works with the arrow keys. The run is kept
+  through Stop and forgotten at the next Start or when the gripper, object or numbers change.
+- *The camera.* Buttons Front, Side, Top and Reset view in the picture's corner. The picture takes the focus:
+  the arrow keys turn it, + and - bring it nearer or farther.
+- *The example program.* "Load the example program" loads the one for the chosen signal
+  (`examples.ts`: the button, or the arm's commands). The editor (`loadScenarioExample` in
+  `dwenguino_blockly.js`, on the event `scenario-example`) asks first when there are blocks, and does nothing
+  in the code view, in a project that is read-only or whose blocks are fixed. Another scenario can offer an
+  example the same way.
+- *The project's sheet.* `getPicture()` gives the 3D picture as it is shown, also a moment looked back at,
+  with a line that names the gripper, the object and what the run came to.
+- *A clearer compile message.* The gripper blocks compiled for a Dwenguino now say that the library only
+  exists for the Halberd (`halberdLibrary` in `explain_compile_errors.ts`).
+
+Already there and checked again: the choices are saved with the project, the message when the browser has
+no WebGL, Dutch, axe clean with the choice open and the slider shown.
+
+**Measured in a browser.** A run looked back at holds about 215 moments. At 390 px wide the views, the choice
+and the task's line stay inside the pane.
+
+**Not done.**
+- The smoke test does not open the scenario: its server does not offer hidden scenarios. It belongs to A17.8.
+- Looking back shows the picture and the line, not the board (its LEDs and servo values of that moment).
+- No slow motion and no camera that follows the gripper (not chosen).
+- In headless Chrome with software 3D the simulator says it cannot keep up (a run of 10 s takes 16 to 19 s).
+  The frame rate on a real school laptop is still to be seen.
 
 ### What it will and will not be
 

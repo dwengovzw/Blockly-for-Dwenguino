@@ -49,7 +49,7 @@ export interface SceneState {
     /** Where the middle of the gripper's plate is. */
     wrist: Vec3;
     /** `points`: of a soft object, x y z after each other (the physics' own numbers: read, do not keep); `skin`: its outside. */
-    object: { name: string; centre: Vec3; rotation: Quat; size: Vec3; points: Float64Array | null; skin: { triangles: readonly number[]; radius: number } | null };
+    object: { name: string; centre: Vec3; rotation: Quat; size: Vec3; points: ArrayLike<number> | null; skin: { triangles: readonly number[]; radius: number } | null };
     /** What happened to the object for good, so far. */
     damage: ObjectDamage;
     /** The object is off the table. */

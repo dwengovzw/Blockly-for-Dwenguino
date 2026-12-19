@@ -4335,6 +4335,63 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="gripper.damage_broken">
   <source>The object is broken</source>
 </trans-unit>
+<trans-unit id="gripper.phase_down">
+  <source>The arm goes down to the object.</source>
+</trans-unit>
+<trans-unit id="gripper.phase_grasp">
+  <source>The arm waits while the gripper closes.</source>
+</trans-unit>
+<trans-unit id="gripper.phase_up">
+  <source>The arm goes up.</source>
+</trans-unit>
+<trans-unit id="gripper.phase_across">
+  <source>The arm moves to the target.</source>
+</trans-unit>
+<trans-unit id="gripper.phase_downToPlace">
+  <source>The arm goes down at the target.</source>
+</trans-unit>
+<trans-unit id="gripper.phase_release">
+  <source>The arm waits while the gripper opens.</source>
+</trans-unit>
+<trans-unit id="gripper.phase_upToEnd">
+  <source>The arm goes up for the last time.</source>
+</trans-unit>
+<trans-unit id="gripper.holding">
+  <source>The gripper holds the object.</source>
+</trans-unit>
+<trans-unit id="gripper.replay">
+  <source>Look back at the run</source>
+</trans-unit>
+<trans-unit id="gripper.replay_at">
+  <source>Looking back, at</source>
+</trans-unit>
+<trans-unit id="gripper.views">
+  <source>View of the picture</source>
+</trans-unit>
+<trans-unit id="gripper.view_front">
+  <source>Front</source>
+</trans-unit>
+<trans-unit id="gripper.view_side">
+  <source>Side</source>
+</trans-unit>
+<trans-unit id="gripper.view_top">
+  <source>Top</source>
+</trans-unit>
+<trans-unit id="gripper.view_start">
+  <source>Reset view</source>
+</trans-unit>
+<trans-unit id="gripper.view_keys">
+  <source>With the arrow keys you turn the picture, with + and - you bring it nearer or farther.</source>
+</trans-unit>
+<trans-unit id="gripper.example">
+  <source>Load the example program</source>
+</trans-unit>
+<trans-unit id="exampleReplaces">
+  <source>The example program takes the place of the blocks you have now. Load it?</source>
+</trans-unit>
+<trans-unit id="compileErrors.halberdLibrary">
+  <source>The library '%1' only exists for the Halberd board. Choose the Halberd as your board, or take the blocks that need it (the gripper blocks) out of your program.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>
