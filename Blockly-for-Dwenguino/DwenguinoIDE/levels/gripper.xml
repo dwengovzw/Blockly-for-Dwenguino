@@ -292,6 +292,13 @@
 
 </category>
 
+<category id="catGripper" colour="150" name='Gripper'>
+    <block type="gripper_close_asked"></block>
+    <block type="gripper_pressure"></block>
+    <block type="gripper_distance"></block>
+    <block type="gripper_connect"></block>
+</category>
+
 <sep></sep>
 
 <category id="catComments" colour="200" name='Comments'>

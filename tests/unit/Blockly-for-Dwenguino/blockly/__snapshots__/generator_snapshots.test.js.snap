@@ -2026,6 +2026,136 @@ while (true) {
 D0}"
 `;
 
+exports[`blocks gripper.xml Gripper #0 gripper_close_asked: arduino 1`] = `
+"#include <HalberdGripper.h>
+
+HalberdGripper gripper;
+volatile bool gripper_close_asked = false;
+float gripper_open_pose[] = { 0.079f };
+float gripper_closed_pose[] = { 0.0f };
+
+bool gripperCloseAsked() {
+  gripper.reportPosition(0, gripper_close_asked ? 0.0f : 0.079f);
+  gripper.update();
+  return gripper_close_asked;
+}
+
+void setup() 
+{
+  gripper.configureAxis(0, 0.0f, 0.079f, 0.15f);
+  gripper.definePose("open", gripper_open_pose);
+  gripper.definePose("closed", gripper_closed_pose);
+  gripper.onOpen([]() { gripper_close_asked = false; });
+  gripper.onClose([]() { gripper_close_asked = true; });
+  gripper.begin("gripper");
+}
+
+
+void loop() 
+{
+  gripperCloseAsked()
+}"
+`;
+
+exports[`blocks gripper.xml Gripper #0 gripper_close_asked: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.gripperCloseAsked()}"
+`;
+
+exports[`blocks gripper.xml Gripper #1 gripper_pressure: arduino 1`] = `
+"#include <HalberdGripperSensor.h>
+
+HalberdGripperSensor gripper_sensors;
+
+void setup() 
+{
+  gripper_sensors.begin();
+}
+
+
+void loop() 
+{
+  gripper_sensors.readPressureRaw()
+}"
+`;
+
+exports[`blocks gripper.xml Gripper #1 gripper_pressure: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.gripperPressure()}"
+`;
+
+exports[`blocks gripper.xml Gripper #2 gripper_distance: arduino 1`] = `
+"#include <HalberdGripperSensor.h>
+
+HalberdGripperSensor gripper_sensors;
+
+int gripperDistance() {
+  uint16_t millimetres;
+  gripper_sensors.readDistance(millimetres);
+  return gripper_sensors.lastDistanceMm();
+}
+
+void setup() 
+{
+  gripper_sensors.begin();
+}
+
+
+void loop() 
+{
+  gripperDistance()
+}"
+`;
+
+exports[`blocks gripper.xml Gripper #2 gripper_distance: javascript 1`] = `
+"
+
+while (true) {
+DwenguinoSimulation.gripperDistance()}"
+`;
+
+exports[`blocks gripper.xml Gripper #3 gripper_connect: arduino 1`] = `
+"#include <HalberdGripper.h>
+
+HalberdGripper gripper;
+volatile bool gripper_close_asked = false;
+float gripper_open_pose[] = { 0.079f };
+float gripper_closed_pose[] = { 0.0f };
+
+bool gripperCloseAsked() {
+  gripper.reportPosition(0, gripper_close_asked ? 0.0f : 0.079f);
+  gripper.update();
+  return gripper_close_asked;
+}
+
+void setup() 
+{
+  gripper.configureAxis(0, 0.0f, 0.079f, 0.15f);
+  gripper.definePose("open", gripper_open_pose);
+  gripper.definePose("closed", gripper_closed_pose);
+  gripper.onOpen([]() { gripper_close_asked = false; });
+  gripper.onClose([]() { gripper_close_asked = true; });
+  gripper.begin("gripper");
+}
+
+
+void loop() 
+{
+  
+}"
+`;
+
+exports[`blocks gripper.xml Gripper #3 gripper_connect: javascript 1`] = `
+"
+
+while (true) {
+}"
+`;
+
 exports[`blocks gripper.xml Input #0 input_button: arduino 1`] = `
 "
 
@@ -4173,6 +4303,140 @@ exports[`example programs Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/
   DwenguinoSimulation.startDcMotor(1, 100);
   DwenguinoSimulation.startDcMotor(2, -100);
   DwenguinoSimulation.sleep(100);
+}"
+`;
+
+exports[`example programs tests/fixtures/block_programs/gripper_arm_commands.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+#include <HalberdGripper.h>
+
+#include <Servo.h>
+
+HalberdGripper gripper;
+volatile bool gripper_close_asked = false;
+float gripper_open_pose[] = { 0.079f };
+float gripper_closed_pose[] = { 0.0f };
+
+bool gripperCloseAsked() {
+  gripper.reportPosition(0, gripper_close_asked ? 0.0f : 0.079f);
+  gripper.update();
+  return gripper_close_asked;
+}
+
+Servo servoOnPinSERVO_1;
+
+Servo servoOnPinSERVO_2;
+
+void setup()
+{
+  initDwenguino();
+
+  gripper.configureAxis(0, 0.0f, 0.079f, 0.15f);
+  gripper.definePose("open", gripper_open_pose);
+  gripper.definePose("closed", gripper_closed_pose);
+  gripper.onOpen([]() { gripper_close_asked = false; });
+  gripper.onClose([]() { gripper_close_asked = true; });
+  gripper.begin("gripper-1");
+
+}
+
+
+void loop()
+{
+    if (gripperCloseAsked()) {
+      servoOnPinSERVO_1.attach(SERVO_1);
+      servoOnPinSERVO_1.write(180);
+      servoOnPinSERVO_2.attach(SERVO_2);
+      servoOnPinSERVO_2.write(180);
+
+    } else {
+      servoOnPinSERVO_1.attach(SERVO_1);
+      servoOnPinSERVO_1.write(0);
+      servoOnPinSERVO_2.attach(SERVO_2);
+      servoOnPinSERVO_2.write(0);
+
+    }
+
+}"
+`;
+
+exports[`example programs tests/fixtures/block_programs/gripper_arm_commands.xml: javascript 1`] = `
+"while (true) {
+  if (DwenguinoSimulation.gripperCloseAsked()) {
+    DwenguinoSimulation.servoWithPin(SERVO_1, 180);
+    DwenguinoSimulation.servoWithPin(SERVO_2, 180);
+  } else {
+    DwenguinoSimulation.servoWithPin(SERVO_1, 0);
+    DwenguinoSimulation.servoWithPin(SERVO_2, 0);
+  }
+}"
+`;
+
+exports[`example programs tests/fixtures/block_programs/gripper_sensors.xml: arduino 1`] = `
+"#include <Wire.h>
+
+#include <Dwenguino.h>
+
+#include <LiquidCrystal.h>
+
+#include <HalberdGripperSensor.h>
+
+#include <Servo.h>
+
+HalberdGripperSensor gripper_sensors;
+
+int gripperDistance() {
+  uint16_t millimetres;
+  gripper_sensors.readDistance(millimetres);
+  return gripper_sensors.lastDistanceMm();
+}
+
+Servo servoOnPinSERVO_1;
+
+Servo servoOnPinSERVO_2;
+
+void setup()
+{
+  initDwenguino();
+
+  gripper_sensors.begin();
+
+}
+
+
+void loop()
+{
+    if (gripperDistance() < 30 && gripper_sensors.readPressureRaw() < 4000) {
+      servoOnPinSERVO_1.attach(SERVO_1);
+      servoOnPinSERVO_1.write(180);
+      servoOnPinSERVO_2.attach(SERVO_2);
+      servoOnPinSERVO_2.write(180);
+
+    } else {
+      servoOnPinSERVO_1.attach(SERVO_1);
+      servoOnPinSERVO_1.write(0);
+      servoOnPinSERVO_2.attach(SERVO_2);
+      servoOnPinSERVO_2.write(0);
+
+    }
+
+}"
+`;
+
+exports[`example programs tests/fixtures/block_programs/gripper_sensors.xml: javascript 1`] = `
+"while (true) {
+  if (DwenguinoSimulation.gripperDistance() < 30 && DwenguinoSimulation.gripperPressure() < 4000) {
+    DwenguinoSimulation.servoWithPin(SERVO_1, 180);
+    DwenguinoSimulation.servoWithPin(SERVO_2, 180);
+  } else {
+    DwenguinoSimulation.servoWithPin(SERVO_1, 0);
+    DwenguinoSimulation.servoWithPin(SERVO_2, 0);
+  }
 }"
 `;
 

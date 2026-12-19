@@ -4398,6 +4398,66 @@ Provi a disegnare fuori dal foglio</target>
 <trans-unit id="gripper.result_hitObject">
   <source>The gripper came down on the object and the arm stopped.</source>
 </trans-unit>
+<trans-unit id="catGripper">
+  <source>Gripper</source>
+</trans-unit>
+<trans-unit id="gripper.block_connect">
+  <source>connect the gripper to the arm as</source>
+</trans-unit>
+<trans-unit id="gripper.block_connect_tooltip">
+  <source>The name by which the arm finds this gripper over Bluetooth. Put this block in setup.</source>
+</trans-unit>
+<trans-unit id="gripper.block_close_asked">
+  <source>the arm asks to close</source>
+</trans-unit>
+<trans-unit id="gripper.block_close_asked_tooltip">
+  <source>True from the moment the arm says close until it says open.</source>
+</trans-unit>
+<trans-unit id="gripper.block_pressure">
+  <source>pressure on the fingertip</source>
+</trans-unit>
+<trans-unit id="gripper.block_pressure_tooltip">
+  <source>The pressure sensor of the sensor module: from 0 (nothing) to 4095.</source>
+</trans-unit>
+<trans-unit id="gripper.block_distance">
+  <source>distance at the fingertip (mm)</source>
+</trans-unit>
+<trans-unit id="gripper.block_distance_tooltip">
+  <source>The distance sensor of the sensor module: how far the nearest thing in front of the fingertip is, in millimetres.</source>
+</trans-unit>
+<trans-unit id="gripper.signal">
+  <source>The arm</source>
+</trans-unit>
+<trans-unit id="gripper.signal_button">
+  <source>waits for the button</source>
+</trans-unit>
+<trans-unit id="gripper.signal_bluetooth">
+  <source>sends close and open (Bluetooth)</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.definePose">
+  <source>Declares a pose with a name, such as "open" and "closed": one value per axis, before begin().</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor">
+  <source>The sensor module of a Grip-&gt;IT fingertip: a pressure sensor (on A0) and a distance sensor (over I2C).</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor.begin">
+  <source>Starts both sensors; false when the distance sensor is not found.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor.readPressureRaw">
+  <source>The pressure sensor as a number from 0 to 4095.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor.readPressureVoltage">
+  <source>The pressure sensor's voltage in volts.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor.readDistance">
+  <source>Stores a new distance in millimetres; false when there is no new valid measurement yet.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor.lastDistanceMm">
+  <source>The last distance that was read, in millimetres.</source>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor.distanceSensorConnected">
+  <source>Whether the distance sensor was found at begin().</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

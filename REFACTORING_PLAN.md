@@ -49,7 +49,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A14 Toolboxes by input, processing, output | not started | | |
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
-| A17 Grip->IT: pick and place | A17.1 to A17.4 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task); A17.5 is next | | |
+| A17 Grip->IT: pick and place | A17.1 to A17.5 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task, the sensors and the blocks); A17.6 is next | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -910,7 +910,7 @@ sentence and what was seen instead**; no marks.
 - A check says whether something happens, not whether the work is good; the dialogs say so.
 - Texts in Dutch and English only.
 
-## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 to A17.4 done; asked for on 18 and 19 December)*
+## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 to A17.5 done; asked for on 18 and 19 December)*
 
 **Why.** Dwengo organises a competition in which pupils of secondary schools design a gripper that picks up
 everyday objects, also soft ones and ones that break. The gripper sits on a robot arm whose motion we define.
@@ -1037,7 +1037,7 @@ view), not worked around.
 | A17.2 | ✅ **The kit's grippers.** The parts of the building instructions as one compressed model with named parts and a contact box per part; `gripper_kit.ts` with both mechanisms as formulas; 2 to 4 fingers, fingertip plain or with the sensor module. The prototype's STL, solver, descriptors and panel are removed. Done, see below. | Each mechanism's formulas give the pose of the building instructions exactly, and what must hold at every angle is tested; the 3D view shows every configuration move, loaded once. | M |
 | A17.3 | ✅ **Grasping a rigid cube.** The flexible rotating arm. The fingers as bodies in the physics, the servo's speed and torque, friction, the table. On every board with servos, with the servo blocks. Done, see below. | A program closes the gripper on a cube and holds it; with too little force or a bad position it slips; tested without a browser. | L |
 | A17.4 | ✅ **The arm and the task.** The fixed motion, the three numbers, the target, the result. The arm waits for the gripper's button, which the program reads on a pin. Done, see below. | The whole pick and place runs with an example program; the result is right for a good run, a miss and a drop (tested). | M |
-| A17.5 | **The sensors and the blocks.** Pressure and distance from the physics; the gripper blocks with C++ and simulator generators; the catalog of the code view. | One block program picks and places in the simulation and compiles for the Halberd; on the real kit it closes on the arm's command (checked by you). | M |
+| A17.5 | ✅ **The sensors and the blocks.** Pressure and distance from the physics; the gripper blocks with C++ and simulator generators; the catalog of the code view. Done, see below; the check on a real kit is yours. | One block program picks and places in the simulation and compiles for the Halberd; on the real kit it closes on the arm's command (checked by you). | M |
 | A17.6 | **Soft objects,** one at a time: sponge, strawberry, paper cup, sheet of paper. Each with its damage measure and compared with a filmed real grasp. | Per object: it deforms and recovers or stays deformed as the film shows, within the limits; or it is left out with the reason. | L |
 | A17.7 | **The pane for pupils.** Choosing gripper, object and numbers; the run, replay and result; camera; translated, by keyboard, a text for screen readers of what happens, a message without WebGL; saved with the project; a picture for the project sheet (A15.2). | Scanned with axe; usable on a phone; the smoke test opens the scenario. | M |
 | A17.8 | **Offered.** `hidden` goes; the result as a kind of check (A15.16) and a column in the overview (A15.11); the doubled documents and `documentation/gripper/` go; AGENTS.md. | The scenario is in the list on every site; the root type check passes. | S |
@@ -1053,8 +1053,8 @@ one at a time, and each can be left out without holding up the rest.
   flexible arm's stiffness, measured on a real kit.
 - *A17.4:* answered, see below. **Still open:** the FR3's heights, speeds and waiting times, where the target
   is, and the pin and wiring of the gripper's button in the competition.
-- *A17.5:* which Bluetooth commands the competition's arm sends (only open and close, or also a width), and the
-  list of gripper blocks.
+- *A17.5:* answered, see below. **Still open:** a run on a real kit with the arm's software; the pressure
+  sensor's curve and where the distance sensor looks, measured on a real module.
 - *A17.6:* the objects of the competition, each with its mass, size and a filmed grasp with a kit gripper.
 
 ### Done: A17.1, the physics trial (19 December)
@@ -1241,6 +1241,48 @@ wait 1 s. There is no place yet where a scenario offers an example to open: that
   without it, and the result says missed or not released.
 - At a high speed of the simulator the scene still falls behind the program (A17.3): the arm's 10 s take
   longer than the program's.
+
+### Done: A17.5, the sensors and the blocks (19 December)
+
+**Decided (your answers).** A program learns what the arm asks from a value block, not from event blocks. In
+the simulator the arm waits for the button (the default) or sends "close" and "open" itself: a choice in the
+closed "Gripper" choice, saved with the project. The pressure block gives the sensor's raw number, 0 to 4095.
+The arm sends only open and close for now.
+
+**The blocks** (category "Gripper" of the scenario's toolbox; `blockly/blocks/gripper.js` and a `gripper.js`
+per generator):
+
+| Block | In the simulator | On the Halberd |
+|-------|------------------|----------------|
+| the arm asks to close (true or false) | true from the arm's "close" until its "open" | `HalberdGripper`: one axis, the poses "open" and "closed", and a function that calls `update()` and gives the last command. It reports the asked opening at once, so the arm gets its "done" and waits as long as it is set to |
+| pressure on the fingertip | the force that pushes the first finger's cap outwards, 20 N = 4095 | `readPressureRaw()` of `HalberdGripperSensor` |
+| distance at the fingertip (mm) | from the middle of the first finger's cap to the gripper's axis: the object or another finger, at most 1300 | the last valid `readDistance` |
+| connect the gripper to the arm as [name] | nothing | `begin(name)`; without the block the name is "gripper". Only letters, digits, - and _, at most 20 |
+
+The fingers still move with the servo blocks. Outside the gripper scenario the blocks do nothing and the
+simulator says so, as for every scenario's blocks.
+
+**What there is besides.** `sensors.ts` (the two sensors, with their numbers in `SENSOR`); the scenario gives
+the program `gripperCloseAsked`, `gripperPressure` and `gripperDistance`; an arm that sends its commands does
+not wait and the button is not shown; `HalberdGripperSensor` and `definePose` in the code view's catalog; two
+example programs in `tests/fixtures/block_programs/` (`gripper_arm_commands.xml`: closed while the arm asks;
+`gripper_sensors.xml`), whose C++ is in the generator snapshots.
+
+**Measured.** Both example programs compile for the Halberd with the repository's toolchain (131 KB and 64 KB).
+With the first one the whole pick and place runs in the simulator without a button, in the tests and in a
+browser. Holding the cube the parallelogram reads about 2150, the rotating arm 400; open fingers read 78 mm
+(the opposite cap), on the cube 1 mm. Without the sensor module and on the flexible arm both sensors give
+nothing (0 and 1300).
+
+**Guesses** (in `SENSOR`): 20 N for the full range and a straight line; that the distance sensor looks from
+the cap towards the gripper's axis; that only the first finger has a module that is read (the library reads
+one, on A0).
+
+**Not done, on purpose.**
+- A program with these blocks does not compile for a Dwenguino: the libraries exist for the Halberd only, and
+  the compiler's message says that a header is missing. A clearer message belongs to A17.7.
+- No width from the arm, no "grasped" report to the arm, no event blocks.
+- The check "on the real kit it closes on the arm's command" is still to be done by you.
 
 ### What it will and will not be
 
