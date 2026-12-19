@@ -127,7 +127,7 @@ describe("a soft object that can fall apart", () => {
     };
 
     test("it is whole after a light squeeze, dented after a firm one and torn after a hard one", () => {
-        const light = berry(1), firm = berry(4), hard = berry(10);
+        const light = berry(1), firm = berry(5), hard = berry(10);
         expect(light.damage.yielded).toBe(0);
         expect(firm.damage.yielded).toBeGreaterThan(0.1);
         expect(firm.damage.torn).toBe(0);

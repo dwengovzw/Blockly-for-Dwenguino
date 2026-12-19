@@ -49,7 +49,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A14 Toolboxes by input, processing, output | not started | | |
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
-| A17 Grip->IT: pick and place | A17.1 (physics trial) and A17.2 (the kit's grippers) ✅ done; A17.3 is next | | |
+| A17 Grip->IT: pick and place | A17.1 to A17.3 ✅ done (physics trial, the kit's grippers, grasping a cube); A17.4 is next | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -910,7 +910,7 @@ sentence and what was seen instead**; no marks.
 - A check says whether something happens, not whether the work is good; the dialogs say so.
 - Texts in Dutch and English only.
 
-## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 and A17.2 done; asked for on 18 and 19 December)*
+## A17. Grip->IT: pick and place with the kit's grippers *(XL in all; A17.1 to A17.3 done; asked for on 18 and 19 December)*
 
 **Why.** Dwengo organises a competition in which pupils of secondary schools design a gripper that picks up
 everyday objects, also soft ones and ones that break. The gripper sits on a robot arm whose motion we define.
@@ -1035,7 +1035,7 @@ view), not worked around.
 |------|------|-----------|------|
 | A17.1 | ✅ **Physics trial.** The own solver behind `PhysicsWorld`, without a gripper: a cube, a sponge and a paper cup squeezed and lifted by two flat plates with a force limit, compared with Rapier and Jolt. Done, see below. | You have the numbers and a go or no-go per kind of object, and the engine is chosen. | M |
 | A17.2 | ✅ **The kit's grippers.** The parts of the building instructions as one compressed model with named parts and a contact box per part; `gripper_kit.ts` with both mechanisms as formulas; 2 to 4 fingers, fingertip plain or with the sensor module. The prototype's STL, solver, descriptors and panel are removed. Done, see below. | Each mechanism's formulas give the pose of the building instructions exactly, and what must hold at every angle is tested; the 3D view shows every configuration move, loaded once. | M |
-| A17.3 | **Grasping a rigid cube.** The flexible rotating arm (moved here from A17.2). The fingers as bodies in the physics, the servo's speed and torque, friction, the table. The scenario on the Halberd with the servo blocks. | A program closes the gripper on a cube and holds it; with too little force or a bad position it slips; tested without a browser. | L |
+| A17.3 | ✅ **Grasping a rigid cube.** The flexible rotating arm. The fingers as bodies in the physics, the servo's speed and torque, friction, the table. On every board with servos, with the servo blocks. Done, see below. | A program closes the gripper on a cube and holds it; with too little force or a bad position it slips; tested without a browser. | L |
 | A17.4 | **The arm and the task.** The fixed motion, the three numbers, the target, the result. "Close" and "open" from the arm, the button. | The whole pick and place runs with an example program; the result is right for a good run, a miss and a drop (tested). | M |
 | A17.5 | **The sensors and the blocks.** Pressure and distance from the physics; the gripper blocks with C++ and simulator generators; the catalog of the code view. | One block program picks and places in the simulation and compiles for the Halberd; on the real kit it closes on the arm's command (checked by you). | M |
 | A17.6 | **Soft objects,** one at a time: sponge, strawberry, paper cup, sheet of paper. Each with its damage measure and compared with a filmed real grasp. | Per object: it deforms and recovers or stays deformed as the film shows, within the limits; or it is left out with the reason. | L |
@@ -1049,8 +1049,8 @@ one at a time, and each can be left out without holding up the rest.
 **Asked at the start of a step.**
 - *A17.1:* which laptop counts as the slowest. **Still open:** the trial counted with a processor 6 times
   slower than a 2022 laptop.
-- *A17.3:* the Halberd's servo connections a kit gripper uses, and whether a gripper of the kit also runs on a
-  Dwenguino. Also: the rotating arm's servo angles when open and when closed, measured on a real kit.
+- *A17.3:* answered, see below. **Still open:** the rotating arm's servo angles when open and closed and the
+  flexible arm's stiffness, measured on a real kit.
 - *A17.4:* what presses the button in the competition (a person, the table, the object), and whether the place
   point is fixed or differs per round.
 - *A17.5:* which Bluetooth commands the competition's arm sends (only open and close, or also a width), and the
@@ -1112,7 +1112,7 @@ if rigid contact with many finger parts becomes too slow in A17.3.
 ### Done: A17.2, the kit's grippers (19 December)
 
 **Decided (your answers).** Servo 0° is fully open for both mechanisms and a larger angle closes, as the kit's
-example sketch, with the printed gears' ratios (10:16 and 14:25). The check against the CAD is one pose plus
+example sketch, with the printed gears' ratios. The check against the CAD is one pose plus
 geometry: the building instructions hold each gripper in one pose only. Now both mechanisms, 2 to 4 fingers
 and the fingertip; the flexible arm goes to A17.3 and the short arms for own designs to "own designs".
 
@@ -1134,13 +1134,63 @@ once (also after leaving the scenario and coming back), every configuration show
 program, in Dutch too, and axe finds nothing in the pane. The 11.5 MB STL and the other 45 files of the prototype are gone.
 
 **Guesses, to correct in `KIT`.**
-- The rotating arm is open as the building instructions show it and closed where its pads meet (a turn of
-  38°, servo 68°). The sketch gives no numbers for it.
+- The rotating arm is open as the building instructions show it and closed where its pads meet. The sketch
+  gives no numbers for it.
 - The servo turns at 600° per second.
-- A board with fewer servo connectors than fingers lets fingers share a servo (the Dwenguino has two). A17.3
-  puts the scenario on the Halberd.
+
+**Corrected in A17.3.** The rotating arm's large gear only passes the turning on: the arm has its own gear
+and turns about its own bolt, as far as the servo (1:1), not 14:25 about the large gear's axis. It closes in
+42° of servo and opens 144 mm wide.
 
 Not done here: a picture of the 3D pane for the project sheet (A17.7).
+
+### Done: A17.3, grasping a rigid cube (19 December)
+
+**Decided (your answers).** The scenario works on every board with servos; finger k is on the board's k-th
+servo connector, as the kit's sketch, and on a board with fewer connectors than fingers some fingers share
+(the choice of gripper says so). The flexible arm is stiff pieces with spring hinges. Until the arm is there
+(A17.4) a small lift shows the grip: a second after the closed fingers have stopped, the gripper rises 5 cm,
+and it comes down when they open.
+
+**What there is.**
+- The solver has *linkages* (`addLinkage` of `PhysicsWorld`): blocks whose places follow from a few
+  coordinates, the first turned by a motor with a speed and a largest torque, the others giving like springs.
+  A rigid object and a block touch both ways (the object's points in the block, the block's corners in the
+  object). The pusher of A17.1 is a linkage of one block.
+- `gripper_body.ts`: a finger is a linkage with the blocks of its parts, an MG90s as motor (600°/s, 0.18 N m).
+  `gripper_scene.ts`: table, cube, gripper and the lift, in steps of 1/60 s; the scenario and the tests run the
+  same scene. The cube is wood, 4 cm, 40 g.
+- The flexible arm is a finger of its own (two walls with ribs, 9 cm, no tip): its print file from the kit's
+  sheets is in the model. It bends at two places; its top turns back in as the rest is pushed out, as its ribs
+  make it do. In the picture it bends smoothly.
+
+**Measured** (the tests hold these).
+- The parallelogram stops against the cube at the servo's torque, lifts it without slipping and holds a 300 g
+  cube 10 s within 0.3 mm. With a servo of a sixth of the torque the 300 g cube slips out. A cube beside the
+  fingers is missed; one 12 mm off the middle is pushed there and held. 3 and 4 fingers hold it too.
+- The rotating arm presses with under 2 N (its arm is 10 cm and its gears are 1:1) and its pads lean 13° on
+  a 4 cm cube: it holds the 40 g cube, a 100 g cube slips, and with more friction (0.9) it is held.
+- The flexible arm bends 3° and 1.5° on the cube and is straight again when it opens.
+- Speed, in Node on a 2022 laptop: 40 to 115 ms per simulated second (two parallel fingers 60, four 115).
+  Size: the scenario's code 17 KB compressed, the model 950 KB (570 KB as sent); the solver 1,470 lines.
+  Twice the same run gives the same numbers.
+
+**Changed in the solver, with A17.1's tests still passing.** Friction on a block now counts for its motor (a
+sponge is squeezed 12 % at 3 N, theory 11 %; it was 13 %). A motor stops at once for a rising force and goes
+on only when the force has been lower for some time, and its gears are judged on the force over some time:
+without that a light cube rattled between the fingers and one finger slowly pushed the other back.
+
+**Guesses** (in `KIT` of `gripper_kit.ts` and `FINGER_SURFACE` of `gripper_body.ts`): the flexible arm's
+stiffness (2.5 N m per radian at each place), how far it leans out when open (30°) and how much its top turns
+back; the friction and the give of the cap, the bare tip and the flexible arm; the lift's speed.
+
+**Known limits.**
+- The fingers do not touch the table or each other: the gripper hangs so that they stay 4 mm above the table.
+- A block must be clearly thicker than its face gives, or what is pressed in comes out at its back (the cap is
+  3.8 mm, it gives 0.5 mm).
+- In a headless browser without a graphics card the pane drew 21 frames per second with two fingers and 15
+  with four. That is software drawing; on a school laptop it is still to be looked at (the limit is 30).
+- At a high speed of the simulator the scene follows at most 0.1 s per frame and falls behind the program.
 
 ### What it will and will not be
 

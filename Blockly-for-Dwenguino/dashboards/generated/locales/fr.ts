@@ -729,6 +729,8 @@ Vérifiez s'il y a une erreur dans votre programme, avez-vous oublié un bloc qu
 'gripper.mechanism': `Mechanism`,
 'gripper.mechanism_parallel': `Parallelogram`,
 'gripper.mechanism_rotating': `Rotating arm`,
+'gripper.mechanism_flexible': `Flexible rotating arm`,
+'gripper.shared': `This board has fewer servo connectors than the gripper has fingers: some fingers move together.`,
 'gripper.fingers': `Fingers`,
 'gripper.fingertip': `Fingertip`,
 'gripper.fingertip_plain': `Plain`,

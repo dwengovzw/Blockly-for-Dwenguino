@@ -1,12 +1,12 @@
-// The grippers of the Grip->IT kit (A17.2): the formulas of the two mechanisms against the parts
+// The grippers of the Grip->IT kit (A17.2, A17.3): the formulas of the mechanisms against the parts
 // as the building instructions place them, the model file, and the scenario's settings.
 import { beforeAll, describe, expect, test } from "@jest/globals";
 import { readFileSync, statSync } from "node:fs";
 import {
-    ARM_LENGTH, CAD_AT, CLOSED_AT, DEFAULT_GRIPPER, FINGER_COUNTS, KIT, MECHANISMS, contactBoxes, fingerFrame, fingerGroups, fingerPose, followServo,
-    gripperFrom, gripperPose, multiply, padDistance, reachable, transform,
+    ARM_LENGTH, CAD_AT, CLOSED_AT, DEFAULT_GRIPPER, FINGER_COUNTS, FLEXIBLE_HINGES, KIT, MECHANISMS, contactBoxes, fingerFrame, fingerGroups, fingerPose,
+    flexiblePieces, gripperFrom, gripperPose, multiply, padDistance, reachable, transform,
 } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/gripper_kit.ts";
-import { KIT_BOXES, KIT_MESHES, LINKAGE_CAD, ROTATIONAL_CAD } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/kit_geometry.ts";
+import { FLEXIBLE_CAD, KIT_BOXES, KIT_MESHES, LINKAGE_CAD, ROTATIONAL_CAD } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/kit_geometry.ts";
 import { parseKitModel } from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/kit_model.ts";
 import GripperScenario from "../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/gripper_scenario.ts";
 
@@ -85,13 +85,23 @@ describe("the rotating arm", () => {
     test("at the angle of the building instructions every part is where they put it", () => {
         const pose = fingerPose("rotating", CAD_AT.rotating);
         near(pose.groups["rotational.rotor"], IDENTITY);
+        near(pose.groups["rotational.idler"], IDENTITY);
         near(pose.groups["rotational.gear"], IDENTITY);
         near(pose.groups.tip, ROTATIONAL_CAD.tip);
     });
 
-    test("the gears mesh", () => {
-        const { servoTeeth, armTeeth } = KIT.rotating;
-        expect(between(ROTATIONAL_CAD.gear, ROTATIONAL_CAD.rotorOnBase)).toBeCloseTo((servoTeeth + armTeeth) / 2000, 3);
+    test("the large gear stands between the servo's gear and the arm's, and meshes with both", () => {
+        const { servoTeeth, idlerTeeth, armTeeth } = KIT.rotating;
+        expect(between(ROTATIONAL_CAD.gear, ROTATIONAL_CAD.idler)).toBeCloseTo((servoTeeth + idlerTeeth) / 2000, 4);
+        expect(between(ROTATIONAL_CAD.idler, ROTATIONAL_CAD.rotorOnBase)).toBeCloseTo((idlerTeeth + armTeeth) / 2000, 4);
+    });
+
+    test("so the arm turns as far as the servo, the same way, and the large gear the other way", () => {
+        const turnOf = (matrix) => Math.atan2(matrix[1], matrix[0]) * 180 / Math.PI;
+        const pose = fingerPose("rotating", 20);
+        expect(turnOf(pose.groups["rotational.rotor"])).toBeCloseTo(-20, 6);
+        expect(turnOf(pose.groups["rotational.gear"])).toBeCloseTo(-20, 6);
+        expect(turnOf(pose.groups["rotational.idler"])).toBeCloseTo((20 * 14) / 25, 6);
     });
 
     test("the arm turns about its axis: every point of it keeps its distance to the axis", () => {
@@ -106,7 +116,54 @@ describe("the rotating arm", () => {
     test("a larger angle closes, until the pads of two fingers meet", () => {
         expect(padDistance("rotating", 0)).toBeGreaterThan(0.05);
         expect(padDistance("rotating", 30)).toBeLessThan(padDistance("rotating", 0));
-        expect(Math.abs(padDistance("rotating", CLOSED_AT.rotating))).toBeLessThan(0.002);
+        expect(Math.abs(padDistance("rotating", CLOSED_AT.rotating))).toBeLessThan(0.0005);
+        expect(CLOSED_AT.rotating).toBeGreaterThan(30);
+        expect(CLOSED_AT.rotating).toBeLessThan(60);
+    });
+});
+
+describe("the flexible rotating arm", () => {
+    test("hangs on the arm's axis, leans outwards when open and closes until its tips meet", () => {
+        const open = fingerPose("flexible", 0), closed = fingerPose("flexible", CLOSED_AT.flexible);
+        near(transform(open.groups["flexible.rotor"], [0, 0, 0]).slice(0, 2), ROTATIONAL_CAD.rotorOnBase);
+        // Its tip is below its axis and further out; closed, it is on the gripper's axis.
+        expect(open.reach[1]).toBeLessThan(ROTATIONAL_CAD.rotorOnBase[1] - 0.06);
+        expect(open.reach[0]).toBeGreaterThan(ROTATIONAL_CAD.rotorOnBase[0] + 0.03);
+        expect(Math.abs(closed.reach[0])).toBeLessThan(0.0005);
+        // Its inner wall faces the gripper's axis: the pad is nearer to it than the middle line of the finger.
+        const middle = transform(open.groups["flexible.piece1"], [0, (FLEXIBLE_HINGES[1] + FLEXIBLE_HINGES[2]) / 2, 0]);
+        expect(open.pad[0]).toBeLessThan(middle[0]);
+    });
+
+    test("is as long as its print file: 9 cm from its axis to its tip", () => {
+        const pose = fingerPose("flexible", 10);
+        expect(between(pose.reach, ROTATIONAL_CAD.rotorOnBase)).toBeCloseTo(Math.hypot(FLEXIBLE_CAD.tip, FLEXIBLE_CAD.halfWidthTip), 5);
+        expect(FLEXIBLE_CAD.tip).toBeGreaterThan(0.085);
+        expect(FLEXIBLE_CAD.tip).toBeLessThan(0.095);
+    });
+
+    test("bends at two places: pushed out there, its tip moves out, and its top turns back in", () => {
+        const straight = fingerPose("flexible", 20), bent = fingerPose("flexible", 20, [0.2, 0.1]);
+        expect(bent.reach[0]).toBeGreaterThan(straight.reach[0] + 0.005);
+        // Its pieces stay joined: each turns about a point of the piece before.
+        const pieces = flexiblePieces([0.2, 0.1]);
+        near(transform(pieces[0], [0, FLEXIBLE_HINGES[0], 0]), [0, FLEXIBLE_HINGES[0], 0]);
+        near(transform(pieces[1], [0, FLEXIBLE_HINGES[1], 0]), transform(pieces[0], [0, FLEXIBLE_HINGES[1], 0]));
+        near(transform(pieces[2], [0, FLEXIBLE_HINGES[2], 0]), transform(pieces[1], [0, FLEXIBLE_HINGES[2], 0]));
+        // The top piece is turned back by what the two below it are bent (the ribs of the finger).
+        const turnOf = (matrix) => Math.atan2(matrix[1], matrix[0]);
+        expect(turnOf(pieces[1])).toBeCloseTo(0.3, 6);
+        expect(turnOf(pieces[2])).toBeCloseTo(0.3 - KIT.flexible.wrap * 0.3, 6);
+        // Not bent, it is the straight finger of the print file.
+        flexiblePieces([]).forEach((piece) => near(piece, IDENTITY));
+    });
+
+    test("has no tip of its own, and a block for its gear and for each of its three pieces", () => {
+        const config = { mechanism: "flexible", fingers: 2, fingertip: "sensor" };
+        expect(fingerGroups(config)).not.toEqual(expect.arrayContaining(["tip"]));
+        const parts = contactBoxes(config, [0, 0]).filter((box) => box.finger === 0).map((box) => box.part);
+        expect(parts).toEqual(expect.arrayContaining(["flexible_arm_block", "flexible_arm_piece_1", "flexible_arm_piece_2", "flexible_arm_piece_3", "base_v5"]));
+        expect(parts).not.toContain("finger_extension_v3");
     });
 });
 
@@ -118,14 +175,6 @@ describe("a servo", () => {
             expect(reachable(mechanism, NaN)).toBe(0);
             near(fingerPose(mechanism, 180).pad, fingerPose(mechanism, CLOSED_AT[mechanism]).pad);
         }
-    });
-
-    test("turns at its speed towards the angle that is asked", () => {
-        // 600 degrees per second: 6 degrees in 10 ms.
-        expect(followServo("parallel", 0, 90, 0.01)).toBeCloseTo(6, 6);
-        expect(followServo("parallel", 88, 90, 0.01)).toBeCloseTo(90, 6);
-        expect(followServo("parallel", 90, 0, 0.01)).toBeCloseTo(84, 6);
-        expect(followServo("parallel", 100, 180, 10)).toBeCloseTo(CLOSED_AT.parallel, 6);
     });
 });
 
@@ -194,7 +243,8 @@ describe("the model file", () => {
     test("has a mesh for every group a gripper shows, and a group for every box", () => {
         const groups = new Set(meshes.map((mesh) => mesh.name.slice(0, mesh.name.lastIndexOf("."))));
         for (const mechanism of MECHANISMS) {
-            for (const group of ["plate", ...fingerGroups({ mechanism, fingers: 2, fingertip: "sensor" })]) {
+            // The pieces of the flexible finger are drawn as one finger: they have no mesh of their own.
+            for (const group of ["plate", ...fingerGroups({ mechanism, fingers: 2, fingertip: "sensor" })].filter((name) => !name.startsWith("flexible.piece"))) {
                 expect(groups.has(group)).toBe(true);
             }
         }
@@ -251,18 +301,46 @@ describe("the scenario", () => {
 
     test("its fingers follow the board's servos in simulated time, and open again at Stop", () => {
         const made = scenario();
-        made.update(50, board([90, 30]));
-        expect(made.getGripper().angles).toEqual([30, 30]);
-        made.update(1000, board([90, 30]));
-        expect(made.getGripper().angles).toEqual([90, 30]);
-        made.reset(board([90, 30]));
+        const run = (seconds, angles) => {
+            for (let frame = 0; frame < seconds * 50; frame++) {
+                made.update(20, board(angles));
+            }
+        };
+        // 600 degrees per second: 10 degrees in the one step of the physics (1/60 s) that fits in 20 ms.
+        run(0.02, [40, 20]);
+        near(made.getGripper().angles, [10, 10], 3);
+        run(0.5, [40, 20]);
+        near(made.getGripper().angles, [40, 20], 3);
+        made.reset(board([40, 20]));
         expect(made.getGripper().angles).toEqual([0, 0]);
     });
 
     test("with more fingers than servo connectors, fingers share a servo", () => {
         const made = scenario();
         made.applySettings({ mechanism: "parallel", fingers: 3, fingertip: "plain" });
-        made.update(1000, board([40, 70]));
-        expect(made.getGripper().angles).toEqual([40, 70, 40]);
+        for (let frame = 0; frame < 25; frame++) {
+            made.update(20, board([40, 20]));
+        }
+        near(made.getGripper().angles, [40, 20, 40], 3);
+    });
+
+    test("a program that closes the fingers picks up the cube, and Stop puts everything back", () => {
+        const made = scenario();
+        for (let frame = 0; frame < 150; frame++) {
+            made.update(20, board([180, 180]));
+        }
+        const now = made.getGripper();
+        expect(now.held).toBe(true);
+        expect(now.lifted).toBeCloseTo(0.05, 3);
+        made.reset(board([180, 180]));
+        expect(made.getGripper().held).toBe(false);
+        expect(made.getGripper().lifted).toBe(0);
+    });
+
+    test("at a high speed of the simulator the scene falls behind instead of working through it all", () => {
+        const made = scenario();
+        made.update(5000, board([70, 70]));
+        // A tenth of a second at most: the servos are not there yet.
+        expect(made.getGripper().angles[0]).toBeCloseTo(60, 3);
     });
 });

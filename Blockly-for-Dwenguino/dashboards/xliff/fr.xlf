@@ -4518,6 +4518,12 @@ Vous essayez de dessiner en dehors du papier</target>
 <trans-unit id="gripper.fingertip_sensor">
   <source>With sensor module</source>
 </trans-unit>
+<trans-unit id="gripper.mechanism_flexible">
+  <source>Flexible rotating arm</source>
+</trans-unit>
+<trans-unit id="gripper.shared">
+  <source>This board has fewer servo connectors than the gripper has fingers: some fingers move together.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

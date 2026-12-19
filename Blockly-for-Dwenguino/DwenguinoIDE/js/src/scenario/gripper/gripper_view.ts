@@ -1,10 +1,12 @@
 /**
- * The picture of a kit gripper in 3D (REFACTORING_PLAN.md A17.2). It only draws: where the parts
- * are comes from gripper_kit.ts. It draws when something changed, not all the time.
+ * The picture of a kit gripper and the object under it in 3D (REFACTORING_PLAN.md A17.2, A17.3).
+ * It only draws: where the parts are comes from gripper_kit.ts, and what happens from the scene.
+ * It draws when something changed, not all the time.
  */
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { gripperPose, type GripperConfig } from "./gripper_kit.ts";
+import { FLEXIBLE_HINGES, flexiblePieces, gripperPose, type GripperConfig } from "./gripper_kit.ts";
+import type { SceneState } from "./gripper_scene.ts";
 import type { KitMesh } from "./kit_model.ts";
 
 /** The colours of the printed kit, as its building instructions show them. */
@@ -12,8 +14,17 @@ const COLOURS: Record<string, number> = {
     green: 0x3fa34d, purple: 0x6a4fe0, pink: 0xf0607f, orange: 0xf7931e, maroon: 0x9d2235, tpu: 0x2a2a2a, metal: 0x9aa3ab, servo: 0x1f4fe0, pcb: 0x7fc4a0,
 };
 
-/** How high the plate hangs above the table in the picture (metres), until the arm carries it (A17.4). */
-const PLATE_HEIGHT = 0.19;
+/** The group of the model that bends: the flexible finger. */
+const BENDS = "flexible.rotor";
+/** Around a place where the flexible finger bends, its points go over from one piece to the next within this distance (metres). */
+const BEND_ZONE = 0.005;
+
+/** A flexible finger in the picture: its own copy of the points, moved when the finger bends. */
+interface BentFinger {
+    geometry: THREE.BufferGeometry;
+    rest: Float32Array;
+    bend: string;
+}
 
 export default class GripperView {
     private readonly renderer: THREE.WebGLRenderer;
@@ -25,6 +36,8 @@ export default class GripperView {
     private readonly observer: ResizeObserver;
     /** Per finger and group of the model: what is drawn for it. */
     private shown = new Map<string, THREE.Group>();
+    private bent = new Map<string, BentFinger>();
+    private readonly object: THREE.Mesh;
     private frame = 0;
 
     private readonly container: HTMLElement;
@@ -47,8 +60,10 @@ export default class GripperView {
         this.scene.add(sun);
         const table = new THREE.GridHelper(0.4, 8, 0xbdbdbd, 0xdcdcdc);
         this.scene.add(table);
-        this.gripper.position.y = PLATE_HEIGHT;
         this.scene.add(this.gripper);
+        this.object = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xd9a75f, roughness: 0.8, flatShading: true }));
+        this.object.add(new THREE.LineSegments(new THREE.EdgesGeometry(this.object.geometry), new THREE.LineBasicMaterial({ color: 0x7a5a2c })));
+        this.scene.add(this.object);
 
         const materials = new Map<string, THREE.Material>();
         for (const mesh of meshes) {
@@ -69,7 +84,7 @@ export default class GripperView {
 
         this.camera.position.set(0.24, 0.2, 0.3);
         this.controls = new OrbitControls(this.camera, canvas);
-        this.controls.target.set(0, 0.11, 0);
+        this.controls.target.set(0, 0.09, 0);
         this.controls.minDistance = 0.1;
         this.controls.maxDistance = 1.2;
         this.controls.update();
@@ -79,14 +94,23 @@ export default class GripperView {
         this.resize();
     }
 
-    /** Shows this gripper with its servos at these angles. */
-    show(config: GripperConfig, servoAngles: number[]): void {
-        const placed = gripperPose(config, servoAngles);
+    /** Shows this gripper and the object as the scene has them. */
+    show(config: GripperConfig, state: SceneState): void {
+        this.gripper.position.y = state.height;
+        const [sx, sy, sz] = state.object.size;
+        this.object.scale.set(sx, sy, sz);
+        this.object.position.fromArray(state.object.centre);
+        this.object.quaternion.fromArray(state.object.rotation);
+
+        // The parts that have something to draw (the pieces of a flexible finger are drawn as one finger).
+        const placed = gripperPose(config, state.angles, state.bends).filter((part) => this.geometries.has(part.group));
         const wanted = new Set(placed.map((part) => `${part.finger}/${part.group}`));
         for (const [key, object] of this.shown) {
             if (!wanted.has(key)) {
                 this.gripper.remove(object);
                 this.shown.delete(key);
+                this.bent.get(key)?.geometry.dispose();
+                this.bent.delete(key);
             }
         }
         for (const part of placed) {
@@ -96,20 +120,76 @@ export default class GripperView {
                 object = new THREE.Group();
                 object.matrixAutoUpdate = false;
                 for (const { geometry, material } of this.geometries.get(part.group) ?? []) {
-                    object.add(new THREE.Mesh(geometry, material));
+                    if (part.group === BENDS) {
+                        const own = geometry.clone();
+                        const mesh = new THREE.Mesh(own, material);
+                        // Its points move, so the box three.js keeps around it would be wrong.
+                        mesh.frustumCulled = false;
+                        object.add(mesh);
+                        this.bent.set(key, { geometry: own, rest: (geometry.getAttribute("position").array as Float32Array), bend: "" });
+                    } else {
+                        object.add(new THREE.Mesh(geometry, material));
+                    }
                 }
                 this.gripper.add(object);
                 this.shown.set(key, object);
             }
             object.matrix.fromArray(part.matrix);
+            const bent = this.bent.get(key);
+            if (bent) {
+                this.bend(bent, state.bends[part.finger] ?? []);
+            }
         }
         this.draw();
+    }
+
+    /**
+     * Bends a flexible finger in the picture: each of its points moves with the piece it is in,
+     * and near a place where the finger bends partly with the piece before and partly with the next.
+     */
+    private bend(finger: BentFinger, bend: number[]): void {
+        const now = bend.map((angle) => angle.toFixed(4)).join(" ");
+        if (now === finger.bend) {
+            return;
+        }
+        finger.bend = now;
+        const pieces = [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ...flexiblePieces(bend)];
+        const { rest } = finger;
+        const attribute = finger.geometry.getAttribute("position");
+        const to = attribute.array as Float32Array;
+        for (let k = 0; k < rest.length; k += 3) {
+            const x = rest[k], y = rest[k + 1];
+            // The piece the point is in (0: the block with the gear), and how far it is on its way to the next.
+            let piece = 0, share = 0;
+            for (let hinge = 0; hinge < FLEXIBLE_HINGES.length; hinge++) {
+                const past = (y - FLEXIBLE_HINGES[hinge] + BEND_ZONE) / (2 * BEND_ZONE);
+                if (past >= 1) {
+                    piece = hinge + 1;
+                } else if (past > 0) {
+                    share = past * past * (3 - 2 * past);
+                }
+            }
+            const a = pieces[piece];
+            let px = a[0] * x + a[4] * y + a[12], py = a[1] * x + a[5] * y + a[13];
+            if (share > 0) {
+                const b = pieces[piece + 1];
+                px += share * (b[0] * x + b[4] * y + b[12] - px);
+                py += share * (b[1] * x + b[5] * y + b[13] - py);
+            }
+            to[k] = px;
+            to[k + 1] = py;
+        }
+        attribute.needsUpdate = true;
     }
 
     destroy(): void {
         cancelAnimationFrame(this.frame);
         this.observer.disconnect();
         this.controls.dispose();
+        for (const { geometry } of this.bent.values()) {
+            geometry.dispose();
+        }
+        this.object.geometry.dispose();
         for (const parts of this.geometries.values()) {
             for (const { geometry, material } of parts) {
                 geometry.dispose();

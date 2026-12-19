@@ -1639,6 +1639,11 @@ cursor: pointer;
     font-size: 0.875rem;
 }
 
+.sim_gripper_hint{
+    max-width: 16rem;
+    margin: 0.375rem 0 0;
+}
+
 .sim_gripper_choice summary{
     cursor: pointer;
 }

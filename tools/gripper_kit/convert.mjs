@@ -1,9 +1,12 @@
-// Makes the model and the measures of the Grip->IT kit's grippers for the simulator (REFACTORING_PLAN.md A17.2).
+// Makes the model and the measures of the Grip->IT kit's grippers for the simulator (REFACTORING_PLAN.md A17.2, A17.3).
 //
 // Source: the interactive building instructions on dwengo.org (https://dwengo.org/static/assembly_viewer/),
 // which hold every part as a small GLB and its place in the assembled gripper. Download, into one folder:
 //   steps/linkage.json and steps/rotational.json            as  <folder>/linkage.json, <folder>/rotational.json
 //   models/<gripper>/instances.json and every .glb it names  as  <folder>/models/<gripper>/...
+// and the flexible rotating arm, which the building instructions do not hold, from the kit's sheets
+// (github.com/dwengovzw/learning_content, .../gripit/fiches/0040_rotational_gripper/final_designs/):
+//   compliant_rotational_geared_arm_v2.stl                    as  <folder>/compliant_rotational_geared_arm_v2.stl
 // and run:  node tools/gripper_kit/convert.mjs <folder>
 //
 // It writes
@@ -83,7 +86,8 @@ const RULES = {
         ["bayonet_screw_connector", null],
         ["base_v5", null], ["servo", null], ["socket_head_cap_screw_iso_iso_4762_m3_x_6", null], ["socket_head_cap_screw_iso_iso_4762_m2_x_10", "rotational.base"],
         ["spur_gear_iso_iso_spur_gear_1m_14t", "rotational.gear"], ["socket_head_cap_screw_iso_iso_4762_m2_5_x_4", "rotational.gear"],
-        ["spur_gear_large_d25", "rotational.rotor"], ["spacer_for_large_spur_gear", "rotational.rotor"], ["ridgid_rotational_geared_arm", "rotational.rotor"],
+        // The large gear only passes the turning on: it sits on its own bolt between the servo's gear and the gear of the arm.
+        ["spur_gear_large_d25", "rotational.idler"], ["spacer_for_large_spur_gear", "rotational.idler"], ["ridgid_rotational_geared_arm", "rotational.rotor"],
         ["socket_head_cap_screw_iso_iso_4762_m5_x_12", "rotational.rotor"],
         ["finger_v1_dovetail_connector", null], ["finger_extension_v3", null],
         ["finger_sensor_board", null], ["sensor_sleeve_v4_tpu_cover", null], ["sensor_sleeve_v4", null],
@@ -93,7 +97,7 @@ const RULES = {
 // the bolt and its nut move with.
 const AXES = {
     linkage: { armOnBase: ["m4_x_20_20c-2", "linkage.base"], linkOnBase: ["m4_x_20_20c-4", "linkage.base"], armOnCarrier: ["m4_x_20_20c-3", "linkage.carrier"], linkOnCarrier: ["m4_x_20_20c-1", "linkage.carrier"] },
-    rotational: { rotorOnBase: ["m4_x_25_25c-1", "rotational.base"], armOnGear: ["m4_x_25_25c-2", "rotational.rotor"] },
+    rotational: { idlerOnBase: ["m4_x_25_25c-1", "rotational.base"], rotorOnBase: ["m4_x_25_25c-2", "rotational.base"] },
 };
 /** The parts that can touch an object or each other, by the start of their id: each gets a box. */
 const TOUCHING = ["bayonet_screw_connector", "base_v5", "servo", "geared_arm", "non_geared_link", "finger_link_v3", "ridgid_rotational_geared_arm",
@@ -113,6 +117,59 @@ function addMesh(name, geometry, matrix) {
     for (const index of geometry.indices) {
         mesh.indices.push(first + index);
     }
+}
+
+/** A binary STL as positions and indices, its points snapped to a grid of `grid` mm so that a fine print file becomes a light model. */
+function readStl(path, grid) {
+    const buffer = readFileSync(path);
+    const count = buffer.readUInt32LE(80);
+    if (buffer.length !== 84 + 50 * count) throw new Error(`${path} is not a binary STL`);
+    const seen = new Map();
+    const positions = [], indices = [];
+    for (let t = 0; t < count; t++) {
+        const corner = [];
+        for (let v = 0; v < 3; v++) {
+            const p = [0, 1, 2].map((a) => Math.round(buffer.readFloatLE(84 + 50 * t + 12 + 12 * v + 4 * a) / grid));
+            const key = `${p[0]},${p[1]},${p[2]}`;
+            if (!seen.has(key)) { seen.set(key, positions.length / 3); positions.push(p[0] * grid, p[1] * grid, p[2] * grid); }
+            corner.push(seen.get(key));
+        }
+        if (corner[0] !== corner[1] && corner[1] !== corner[2] && corner[0] !== corner[2]) indices.push(...corner);
+    }
+    return { positions, indices };
+}
+
+/**
+ * The flexible rotating arm: a finger of its own (a triangle of two thin walls with ribs between
+ * them) that takes the place of the rigid arm and its tip. Its file has the gear's axis along x
+ * through the origin and the finger along +y. It is kept in a frame of its own, the "arm frame":
+ * origin on the gear's axis, y along the finger, x across it (the walls are at -x and +x), z along the
+ * axis; `armMatrix` (the rigid arm's place in the finger's frame) gives where the axis is.
+ */
+function addFlexibleArm(armMatrix) {
+    const stl = readStl(join(source, "compliant_rotational_geared_arm_v2.stl"), 0.3);
+    // file (x, y, z) -> arm frame (z, y, -x), and along z to where the rigid arm sits on its bolt.
+    const turn = [0, 0, -1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1];
+    const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
+    const moved = [];
+    for (let k = 0; k < stl.positions.length; k += 3) {
+        const p = apply(turn, [stl.positions[k], stl.positions[k + 1], stl.positions[k + 2]]);
+        p[2] += armMatrix[14];
+        moved.push(...p);
+        for (let a = 0; a < 3; a++) { low[a] = Math.min(low[a], p[a]); high[a] = Math.max(high[a], p[a]); }
+    }
+    addMesh("flexible.rotor.pink", { positions: moved, indices: stl.indices }, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+    // The width of the finger at a few heights (its two walls come together at the tip).
+    const widthAt = (y) => { let w = 0; for (let k = 0; k < moved.length; k += 3) if (Math.abs(moved[k + 1] - y) < 1) w = Math.max(w, Math.abs(moved[k])); return w; };
+    const root = 12;
+    data.flexible = {
+        /** Along the finger: where the bending part starts, and the tip. */
+        root: root * MM, tip: high[1] * MM,
+        /** Half the finger's width at the root and at the tip, and the finger along the axis. */
+        halfWidthRoot: widthAt(root) * MM, halfWidthTip: widthAt(high[1] - 1.5) * MM,
+        zLow: low[2] * MM, zHigh: high[2] * MM,
+    };
+    console.log(`flexible arm: ${stl.indices.length / 3} triangles, ${JSON.stringify(data.flexible)}`);
 }
 
 for (const gripper of ["linkage", "rotational"]) {
@@ -211,9 +268,13 @@ for (const gripper of ["linkage", "rotational"]) {
         };
         data.base = "linkage";
     } else {
+        const arm = instances.find((i) => i.id.startsWith("ridgid_rotational_geared_arm"));
+        addFlexibleArm(mul(toFinger, arm.matrix));
         data.rotational = {
-            // The large gear's own origin lies on its axis (the box around its 25 teeth is not centred on it).
-            rotorOnBase: xy(apply(toFinger, instances.find((i) => i.id.startsWith("spur_gear_large_d25")).matrix.slice(12, 15)).map((v) => v * MM)),
+            // A gear's own origin lies on its axis (the box around its teeth is not centred on it): the
+            // arm has its gear printed on, the large gear stands between it and the servo's gear.
+            rotorOnBase: xy(apply(toFinger, arm.matrix.slice(12, 15)).map((v) => v * MM)),
+            idler: xy(apply(toFinger, instances.find((i) => i.id.startsWith("spur_gear_large_d25")).matrix.slice(12, 15)).map((v) => v * MM)),
             gear: xy(point(instances.find((i) => i.id.startsWith("spur_gear_iso_iso_spur_gear_1m_14t") && ofFinger.has(i.id)))),
             tip: tipFrame.map((v, k) => (k >= 12 && k < 15 ? v * MM : v)),
         };
@@ -303,8 +364,11 @@ const text = `// Made by tools/gripper_kit/convert.mjs from the kit's building i
 /** The parallelogram finger as it stands in the building instructions: its four axes (x, y), the servo's gear, and where the tip sits. */
 export const LINKAGE_CAD = ${JSON.stringify(tidy(data.linkage))};
 
-/** The finger with the rotating arm as it stands in the building instructions. */
+/** The finger with the rotating arm as it stands in the building instructions: the axes of the arm, of the large gear between and of the servo's gear. */
 export const ROTATIONAL_CAD = ${JSON.stringify(tidy(data.rotational))};
+
+/** The flexible rotating arm in its own frame (origin on its axis, y along the finger, x across it): where it bends from, its tip, half its width there, and its extent along the axis. */
+export const FLEXIBLE_CAD = ${JSON.stringify(tidy(data.flexible))};
 
 /** The middle of the soft cap, in the tip's frame. */
 export const PAD_IN_TIP = ${JSON.stringify(tidy(data.pad))};
