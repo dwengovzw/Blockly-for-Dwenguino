@@ -297,22 +297,22 @@ describe("the scenario", () => {
 
     test("keeps the gripper that is built as settings of the project", () => {
         const made = scenario();
-        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0 });
+        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0, signal: "button" });
         made.applySettings({ mechanism: "rotating", fingers: 4, fingertip: "plain" });
-        expect(made.getSettings()).toEqual({ mechanism: "rotating", fingers: 4, fingertip: "plain", offsetX: 0, offsetY: 0 });
+        expect(made.getSettings()).toEqual({ mechanism: "rotating", fingers: 4, fingertip: "plain", offsetX: 0, offsetY: 0, signal: "button" });
         made.applySettings({ mechanism: "x", fingers: 40 });
-        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0 });
+        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0, signal: "button" });
     });
 
     test("keeps the three numbers of the task as settings too, in whole millimetres and within their limits", () => {
         const made = scenario();
         made.applySettings({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 12.4, offsetY: -500, down: 80 });
-        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 12, offsetY: -40, down: 80 });
+        expect(made.getSettings()).toEqual({ mechanism: "parallel", fingers: 2, fingertip: "sensor", offsetX: 12, offsetY: -40, down: 80, signal: "button" });
         const now = made.getGripper();
         near(now.wrist, [0.012, 0.25, -0.04], 9);
         // Without a distance down, it is what is usual for the gripper that is built.
         made.applySettings({ mechanism: "flexible", fingers: 2, offsetX: "a" });
-        expect(made.getSettings()).toEqual({ mechanism: "flexible", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0 });
+        expect(made.getSettings()).toEqual({ mechanism: "flexible", fingers: 2, fingertip: "sensor", offsetX: 0, offsetY: 0, signal: "button" });
     });
 
     test("its fingers follow the board's servos in simulated time, and open again at Stop", () => {
@@ -369,6 +369,28 @@ describe("the scenario", () => {
         expect(again.result).toBe(null);
         near(again.object.centre, [0, 0.02, 0], 9);
         near(again.wrist, [0, 0.25, 0], 9);
+    });
+
+    test("with the arm's commands over Bluetooth, a program that asks the gripper picks and places without the button", async () => {
+        const made = scenario();
+        made.applySettings({ mechanism: "parallel", fingers: 2, fingertip: "sensor", signal: "bluetooth" });
+        expect(made.getSettings().signal).toBe("bluetooth");
+        made.applySettings({ ...made.getSettings(), signal: "radio" });
+        expect(made.getSettings().signal).toBe("button");
+        made.applySettings({ ...made.getSettings(), signal: "bluetooth" });
+        const { default: module } = await import("../../../../../../../../Blockly-for-Dwenguino/DwenguinoIDE/js/src/scenario/gripper/index.ts");
+        const program = module.functions(made, board([0, 0]));
+        made.setRunState("running");
+        let pressed = 0, most = 0;
+        for (let frame = 0; frame < 50 * 20 && !made.getGripper().result; frame++) {
+            const angle = program.gripperCloseAsked() ? 180 : 0;
+            made.update(20, board([angle, angle]));
+            pressed = Math.max(pressed, program.gripperPressure());
+            most = Math.max(most, program.gripperDistance());
+        }
+        expect(made.getGripper().result.outcome).toBe("placed");
+        expect(pressed).toBeGreaterThan(1500);
+        expect(most).toBeGreaterThan(70);
     });
 
     test("the button does nothing while the simulation does not run, or while the arm moves", () => {

@@ -2106,6 +2106,7 @@ let DwenguinoBlockly = {
       "catArduino",
       "catComments",
       "catConveyor",
+      "catGripper",
     ];
     for (var i = 0, cat; (cat = categories[i]); i++) {
       var element = document.getElementById(cat);

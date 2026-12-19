@@ -8,7 +8,7 @@ const gripper: ScenarioManifest = {
     icon: "scenario_gripper.png",
     toolbox: "gripper.xml",
     needs: [],
-    functions: [],
+    functions: ["gripperCloseAsked", "gripperPressure", "gripperDistance"],
     hidden: true,
     load: () => import(/* webpackChunkName: "scenario-gripper" */ "./index.ts"),
 };

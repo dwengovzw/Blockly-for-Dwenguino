@@ -1,6 +1,7 @@
 /**
  * The arm's side of the pick-and-place task (REFACTORING_PLAN.md A17.4): the fixed motion of the
- * wrist that carries the gripper, and what a run came to. Without the DOM and without the physics:
+ * wrist that carries the gripper, and what a run came to (A17.5: or the arm sends "close" and
+ * "open" itself and does not wait). Without the DOM and without the physics:
  * gripper_scene.ts joins it to both.
  *
  * The motion: the wrist starts above the object, goes straight down and waits for the button of
@@ -79,14 +80,23 @@ export class ArmMotion {
     /** How long the present phase has lasted. */
     private time = 0;
 
-    constructor(numbers: TaskNumbers) {
+    /** Whether it waits for the button; an arm that sends "close" and "open" itself goes on at once. */
+    private readonly waits: boolean;
+
+    constructor(numbers: TaskNumbers, waits = true) {
         this.numbers = numbers;
+        this.waits = waits;
         this.position = [numbers.offsetX, ARM.startHeight, numbers.offsetY];
     }
 
     /** What the arm waits for: a press of the button, to grasp or to let go. */
     waiting(): "grasp" | "release" | null {
-        return this.phase === "waitGrasp" ? "grasp" : this.phase === "waitRelease" ? "release" : null;
+        return !this.waits ? null : this.phase === "waitGrasp" ? "grasp" : this.phase === "waitRelease" ? "release" : null;
+    }
+
+    /** Between its "close" and its "open": the arm wants the gripper closed. */
+    wantsClosed(): boolean {
+        return this.phase === "grasp" || this.phase === "up" || this.phase === "across" || this.phase === "downToPlace" || this.phase === "waitRelease";
     }
 
     /** The arm stops where it is, for good (it hit something). */
@@ -110,7 +120,7 @@ export class ArmMotion {
             case "start": return this.wait(ARM.pause);
             case "down": return this.go([offsetX, low, offsetY], ARM.downSpeed, dt);
             case "waitGrasp": case "waitRelease":
-                if (pressed) {
+                if (pressed || !this.waits) {
                     this.next();
                 }
                 return [0, 0, 0];

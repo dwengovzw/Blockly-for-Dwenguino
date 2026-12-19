@@ -3,11 +3,13 @@
  * on the arm's wrist, and the arm's task, advanced in simulated time. Without the DOM, so that the
  * scenario and the tests run the same scene.
  *
- * The arm (pick_place.ts) carries the gripper through its fixed motion and waits twice for the
- * button of the gripper; the program of the pupil moves the fingers.
+ * The arm (pick_place.ts) carries the gripper through its fixed motion. It waits twice for the
+ * button of the gripper, or it sends "close" and "open" itself (A17.5); the program of the pupil
+ * moves the fingers, and can read the sensor module of the first finger (sensors.ts).
  */
 import GripperBody, { type GripperBodyOptions } from "./gripper_body.ts";
-import { CLOSED_AT, contactBoxes, transform, type GripperConfig } from "./gripper_kit.ts";
+import { CLOSED_AT, contactBoxes, fingerPose, transform, type GripperConfig } from "./gripper_kit.ts";
+import { axesOf, distanceSeen, pressureRaw, type SeenBox } from "./sensors.ts";
 import { ARM, ArmMotion, TaskWatch, numbersFrom, type Phase, type TaskNumbers, type TaskResult } from "./pick_place.ts";
 import type { ObjectDescription, PhysicsObject, Quat, Vec3 } from "./physics/physics_world.ts";
 import { XpbdWorld } from "./physics/xpbd/world.ts";
@@ -19,6 +21,9 @@ const CLEARANCE = 0.004;
 /** An object whose underside is higher than this is off the table (metres). */
 const OFF_TABLE = 0.003;
 
+/** Which way the first finger opens: away from the gripper's axis, along the table. */
+const OUTWARDS: Vec3 = [1, 0, 0];
+
 /** The object until the task brings more (A17.6): a wooden cube of 4 cm, 40 g. */
 export const CUBE: ObjectDescription = {
     name: "cube",
@@ -26,7 +31,12 @@ export const CUBE: ObjectDescription = {
     material: { mass: 0.04, friction: 0.5, rigid: true },
 };
 
+/** What tells the gripper to close and to open: its button, which the user presses, or the arm's commands over Bluetooth. */
+export type Signal = "button" | "bluetooth";
+export const SIGNALS: Signal[] = ["button", "bluetooth"];
+
 export interface SceneOptions extends GripperBodyOptions {
+    signal?: Signal;
     object?: ObjectDescription;
     /** Where the object stands on the table (x, z); the arm takes it to be at 0, 0. */
     objectAt?: [number, number];
@@ -50,6 +60,11 @@ export interface SceneState {
     target: [number, number];
     /** What the run came to, once the arm is done. */
     result: TaskResult | null;
+    /** The arm has said "close" and not yet "open" (always false when it waits for the button). */
+    closeAsked: boolean;
+    /** The sensor module of the first finger: its pressure (0 to 4095) and its distance (millimetres). */
+    pressure: number;
+    distance: number;
 }
 
 /** The lowest point of the fingers of this gripper under its plate, at these servo angles (a negative number). */
@@ -81,6 +96,7 @@ export function usualDown(config: GripperConfig): number {
 export default class GripperScene {
     readonly config: GripperConfig;
     readonly numbers: TaskNumbers;
+    readonly signal: Signal;
     readonly world: XpbdWorld;
     readonly gripper: GripperBody;
     readonly object: PhysicsObject;
@@ -108,7 +124,8 @@ export default class GripperScene {
         this.object = this.world.addObject(description, [x, this.size[1] / 2, z]);
         const asked = options.numbers ?? {};
         this.numbers = numbersFrom(asked.offsetX, asked.offsetY, asked.down, usualDown(config));
-        this.arm = new ArmMotion(this.numbers);
+        this.signal = options.signal === "bluetooth" ? "bluetooth" : "button";
+        this.arm = new ArmMotion(this.numbers, this.signal === "button");
         this.start = [this.arm.position[0], this.arm.position[1], this.arm.position[2]];
         this.gripper = new GripperBody(this.world, config, this.start, options);
     }
@@ -126,7 +143,7 @@ export default class GripperScene {
      */
     press(): boolean {
         if (!this.arm.waiting()) {
-            return false;
+            return false; // also when the arm sends its commands itself
         }
         this.clicked = true;
         this.pressLeft = ARM.press;
@@ -136,6 +153,46 @@ export default class GripperScene {
     /** The button is pressed now, as the program sees it. */
     buttonDown(): boolean {
         return this.pressLeft > 0;
+    }
+
+    /** The arm has said "close" over Bluetooth, and not yet "open". */
+    closeAsked(): boolean {
+        return this.signal === "bluetooth" && this.arm.wantsClosed();
+    }
+
+    /** The first finger has the sensor module (the flexible arm has no fingertip to put it on). */
+    private hasSensors(): boolean {
+        return this.config.fingertip === "sensor" && this.config.mechanism !== "flexible";
+    }
+
+    /** What the pressure sensor of the first finger gives: from the force that pushes its cap outwards. */
+    pressure(): number {
+        if (!this.hasSensors()) {
+            return 0;
+        }
+        const load = this.gripper.fingerLoad(0);
+        return pressureRaw(load[0] * OUTWARDS[0] + load[2] * OUTWARDS[2]);
+    }
+
+    /**
+     * What the distance sensor of the first finger gives (millimetres): it looks from the middle of
+     * the cap to the gripper's axis, and sees the object and the other fingers.
+     */
+    distance(): number {
+        if (!this.hasSensors()) {
+            return distanceSeen([0, 0, 0], [1, 0, 0], []);
+        }
+        const angles = this.gripper.angles(), wrist = this.wrist();
+        const pad = fingerPose(this.config.mechanism, angles[0]).pad;
+        const from: Vec3 = [wrist[0] + pad[0], wrist[1] + pad[1], wrist[2] + pad[2]];
+        const boxes: SeenBox[] = [{ centre: this.object.centre(), half: [this.size[0] / 2, this.size[1] / 2, this.size[2] / 2], axes: axesOf(this.object.rotation()) }];
+        for (const box of contactBoxes(this.config, angles, this.gripper.bends())) {
+            if (box.finger > 0) {
+                const m = box.matrix;
+                boxes.push({ centre: [wrist[0] + m[12], wrist[1] + m[13], wrist[2] + m[14]], half: box.half, axes: [[m[0], m[1], m[2]], [m[4], m[5], m[6]], [m[8], m[9], m[10]]] });
+            }
+        }
+        return distanceSeen(from, [-OUTWARDS[0], 0, -OUTWARDS[2]], boxes);
     }
 
     /** Advances the scene by this much simulated time, in whole steps of the physics. */
@@ -192,6 +249,9 @@ export default class GripperScene {
             waiting: this.arm.waiting(),
             target: [ARM.target[0], ARM.target[1]],
             result: this.watch.result(this.arm.phase, held, [centre[0], centre[2]], this.hit),
+            closeAsked: this.closeAsked(),
+            pressure: this.pressure(),
+            distance: this.distance(),
         };
     }
 }

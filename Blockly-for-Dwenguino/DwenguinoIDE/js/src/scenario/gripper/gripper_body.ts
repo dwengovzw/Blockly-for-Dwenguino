@@ -100,6 +100,11 @@ export default class GripperBody {
         return this.fingers.map((finger) => finger.coordinates().slice(1));
     }
 
+    /** The force of the objects on one finger, over the last step (newton). */
+    fingerLoad(finger: number): Vec3 {
+        return this.fingers[finger]?.load() ?? [0, 0, 0];
+    }
+
     /** The torque each servo holds against (newton metre). */
     torques(): number[] {
         return this.fingers.map((finger) => finger.force());

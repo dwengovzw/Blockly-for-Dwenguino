@@ -47,6 +47,9 @@ const NOT_COMPLETE = ["tests/integration/frontend/test_block_programs/leds_loop_
  */
 const NOTES = {
     "Blockly-for-Dwenguino/DwenguinoIDE/exercise_templates/Workshop1/name_on_lcd.xml": [{ id: "lcdRow", row: 2, rows: 2 }],
+    // The gripper blocks, run here without the gripper scenario (which is hidden, so it is not named).
+    "tests/fixtures/block_programs/gripper_arm_commands.xml": [{ id: "otherScenario", scenario: null }],
+    "tests/fixtures/block_programs/gripper_sensors.xml": [{ id: "otherScenario", scenario: null }],
 };
 
 const BOARDS = ["dwenguino", "dwenguino_v3", "halberd"];
@@ -63,7 +66,8 @@ beforeEach(() => {
 
 function runnerFor(board) {
     return new ProgramRunner({
-        functions: new SimulationSandbox(board).programFunctions(),
+        // With the functions of every scenario, as in the IDE: outside its scenario one does nothing and the user is told.
+        functions: new SimulationSandbox(board, scenarioFunctionOwners()).programFunctions(),
         constants: BoardState.pinConstants(),
         scenarioStep() {},
         now: () => 0,
@@ -120,7 +124,7 @@ describe("the example programs in the simulator's interpreter", () => {
             expect([file, runner.error?.message ?? null]).toEqual([file, null]);
             // What the board lacks is a note, never a stop.
             for (const note of board.getNotes()) {
-                expect(["lcdRow", "missingPart", "missingPin", "sharedPin"]).toContain(note.id);
+                expect(["lcdRow", "missingPart", "missingPin", "sharedPin", "otherScenario"]).toContain(note.id);
             }
             programWorkspace.dispose();
         }

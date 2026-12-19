@@ -5502,6 +5502,86 @@ Je probeert buiten het papier te tekenen</source>
   <source>The gripper came down on the object and the arm stopped.</source>
   <target>De grijper kwam op het voorwerp terecht en de arm is gestopt.</target>
 </trans-unit>
+<trans-unit id="catGripper">
+  <source>Gripper</source>
+  <target>Grijper</target>
+</trans-unit>
+<trans-unit id="gripper.block_connect">
+  <source>connect the gripper to the arm as</source>
+  <target>verbind de grijper met de arm als</target>
+</trans-unit>
+<trans-unit id="gripper.block_connect_tooltip">
+  <source>The name by which the arm finds this gripper over Bluetooth. Put this block in setup.</source>
+  <target>De naam waarmee de arm deze grijper vindt via Bluetooth. Zet dit blok in setup.</target>
+</trans-unit>
+<trans-unit id="gripper.block_close_asked">
+  <source>the arm asks to close</source>
+  <target>de arm vraagt om te sluiten</target>
+</trans-unit>
+<trans-unit id="gripper.block_close_asked_tooltip">
+  <source>True from the moment the arm says close until it says open.</source>
+  <target>Waar vanaf het moment dat de arm sluiten zegt tot hij openen zegt.</target>
+</trans-unit>
+<trans-unit id="gripper.block_pressure">
+  <source>pressure on the fingertip</source>
+  <target>druk op de vingertop</target>
+</trans-unit>
+<trans-unit id="gripper.block_pressure_tooltip">
+  <source>The pressure sensor of the sensor module: from 0 (nothing) to 4095.</source>
+  <target>De druksensor van de sensormodule: van 0 (niets) tot 4095.</target>
+</trans-unit>
+<trans-unit id="gripper.block_distance">
+  <source>distance at the fingertip (mm)</source>
+  <target>afstand aan de vingertop (mm)</target>
+</trans-unit>
+<trans-unit id="gripper.block_distance_tooltip">
+  <source>The distance sensor of the sensor module: how far the nearest thing in front of the fingertip is, in millimetres.</source>
+  <target>De afstandssensor van de sensormodule: hoe ver het dichtste ding voor de vingertop is, in millimeter.</target>
+</trans-unit>
+<trans-unit id="gripper.signal">
+  <source>The arm</source>
+  <target>De arm</target>
+</trans-unit>
+<trans-unit id="gripper.signal_button">
+  <source>waits for the button</source>
+  <target>wacht op de knop</target>
+</trans-unit>
+<trans-unit id="gripper.signal_bluetooth">
+  <source>sends close and open (Bluetooth)</source>
+  <target>stuurt sluiten en openen (Bluetooth)</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripper.definePose">
+  <source>Declares a pose with a name, such as "open" and "closed": one value per axis, before begin().</source>
+  <target>Legt een stand met een naam vast, zoals "open" en "closed": één waarde per as, vóór begin().</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor">
+  <source>The sensor module of a Grip-&gt;IT fingertip: a pressure sensor (on A0) and a distance sensor (over I2C).</source>
+  <target>De sensormodule van een Grip-&gt;IT-vingertop: een druksensor (op A0) en een afstandssensor (via I2C).</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor.begin">
+  <source>Starts both sensors; false when the distance sensor is not found.</source>
+  <target>Start beide sensoren; false als de afstandssensor niet gevonden is.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor.readPressureRaw">
+  <source>The pressure sensor as a number from 0 to 4095.</source>
+  <target>De druksensor als een getal van 0 tot 4095.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor.readPressureVoltage">
+  <source>The pressure sensor's voltage in volts.</source>
+  <target>De spanning van de druksensor in volt.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor.readDistance">
+  <source>Stores a new distance in millimetres; false when there is no new valid measurement yet.</source>
+  <target>Bewaart een nieuwe afstand in millimeter; false als er nog geen nieuwe geldige meting is.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor.lastDistanceMm">
+  <source>The last distance that was read, in millimetres.</source>
+  <target>De laatst gelezen afstand, in millimeter.</target>
+</trans-unit>
+<trans-unit id="code.HalberdGripperSensor.distanceSensorConnected">
+  <source>Whether the distance sensor was found at begin().</source>
+  <target>Of de afstandssensor gevonden is bij begin().</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
