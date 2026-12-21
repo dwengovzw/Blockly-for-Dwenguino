@@ -4,8 +4,8 @@ import { TabInfo } from "./tab_info"
 import { loadMonaco, MonacoApi } from "./monaco_loader";
 import { dwengoTheme, THEME_NAME } from "./monaco_theme";
 import type { CodeViewElement, EditorSettings } from "./code_view_element";
-import { compileMarkers } from "./compile_markers";
-import { DEFAULT_FILE_NAME } from "../../../../../shared/constants/file_names.js";
+import { compileMarkers, markerRange } from "./compile_markers";
+import { defaultFileName, type FileLanguage } from "./file_language";
 
 /** Monaco's owner of the compile markers, so that they are replaced without touching other markers. */
 const COMPILE_MARKER_OWNER = "dwengo-compile";
@@ -30,6 +30,8 @@ class EditorPane{
      * view: the <dwengo-code-view> element; editorContainer: its "editor" slot, in which the editor is made.
      */
     _fixed = false;
+    /** The language of the selected board's programs: a new file gets its extension (A18.6). */
+    _language:FileLanguage = "cpp";
     constructor(view:CodeViewElement, editorContainer:HTMLElement){
         BindMethods(this);
         this._view = view;
@@ -52,7 +54,7 @@ class EditorPane{
         view.addEventListener("file-select", onFile((tab) => this.selectTab(tab)));
         view.addEventListener("file-close", onFile((tab) => this.closeTab(tab)));
         view.addEventListener("file-rename", onFile((tab, detail) => this.renameTab(tab, detail.title)));
-        view.addEventListener("file-new", () => this.openTab("", this.uniqueTitle(DEFAULT_FILE_NAME)));
+        view.addEventListener("file-new", () => this.openTab("", this.uniqueTitle(defaultFileName(this._language))));
         view.addEventListener("editor-settings-changed", (event) => this.applySettings((event as CustomEvent<EditorSettings>).detail));
         this.updateView();
     }
@@ -283,6 +285,30 @@ class EditorPane{
         this._monaco.editor.setModelMarkers(model, COMPILE_MARKER_OWNER, markers);
     }
 
+    /** The selected board's programs are in this language: what a new file is named. */
+    setProgramLanguage(language:FileLanguage){
+        this._language = language;
+    }
+
+    /**
+     * A program stopped on the board with an error on this line (A18.6): a squiggle on the line of the tab
+     * that was sent (see startCompile), with the error on hover. The next program that is sent clears it.
+     */
+    showProgramError(line:number, message:string){
+        const tab = this._compiledTab;
+        if (!tab || !this._monaco){
+            return;
+        }
+        const model = tab.getModel(this._monaco);
+        if (line < 1 || line > model.getLineCount()){
+            return;
+        }
+        this._monaco.editor.setModelMarkers(model, COMPILE_MARKER_OWNER, [{
+            startLineNumber: line, endLineNumber: line, ...markerRange(model.getLineContent(line), null),
+            message, severity: this._monaco.MarkerSeverity.Error,
+        }]);
+    }
+
     /** Puts the cursor on a line of the compiled tab (selecting it first) and gives the editor the focus. */
     goToLine(line:number, column:number|null = null){
         const tab = this._compiledTab ?? this.$_selectedTab;
@@ -307,7 +333,7 @@ class EditorPane{
 
     /** The selected file's name, also used for downloads. */
     getCurrentTabName(){
-        return this.$_selectedTab ? this.$_selectedTab.getTitle() : DEFAULT_FILE_NAME;
+        return this.$_selectedTab ? this.$_selectedTab.getTitle() : defaultFileName(this._language);
     }
 
     saveCurrentTab(){

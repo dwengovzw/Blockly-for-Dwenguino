@@ -623,7 +623,7 @@ test("the Dwenguino V3 with Python is a hidden board; chosen, it explains itself
     assert.deepEqual(problems, []);
 });
 
-test("a program of blocks and one typed in the code view go to the board with MicroPython and run there (A18.4, A18.5)", async () => {
+test("a program of blocks and one typed in the code view go to the board with MicroPython and run there (A18.4 to A18.6)", async () => {
     // No real board here: navigator.serial is a made-up one with a made-up board with MicroPython
     // behind it (tests/fixtures/micropython/). The page's own code does the rest (A18.4).
     await page.evaluateOnNewDocument(`(${installFakeSerial})(${makeFakeBoard}, {})`);
@@ -693,8 +693,16 @@ test("a program of blocks and one typed in the code view go to the board with Mi
     await page.evaluate(() => document.getElementById("db_code_pane").shadowRoot.querySelector("#new-file").click());
     await page.waitForFunction(() => {
         const selected = document.getElementById("db_code_pane").shadowRoot.querySelector(".files vaadin-tab[selected] .file-title");
-        return selected && selected.textContent !== "blocks.py";
+        return selected && selected.textContent === "program.py"; // a new file is a Python file on this board (A18.6)
     });
+
+    // The code view knows the board's package: after "lcd." it offers what the display can do (A18.6).
+    await write("from dwenguino import *\nlcd.");
+    const suggestions = await page.waitForSelector("#editor_pane_editor .suggest-widget.visible .monaco-list-row", { timeout: 10000 });
+    await page.waitForFunction(() => [...document.querySelectorAll("#editor_pane_editor .suggest-widget.visible .monaco-list-row")].some((row) => row.textContent.includes("print")));
+    assert.ok(suggestions);
+    await page.keyboard.press("Escape");
+
     await write("print('one')\nprint('two')\n");
     await page.click("#db_menu_item_run");
     await consoleState("ended");
@@ -709,6 +717,8 @@ test("a program of blocks and one typed in the code view go to the board with Mi
     await consoleState("error");
     assert.match(await status(), /error on line 2: NameError/);
     assert.equal(await page.$eval(`${CONSOLE} >>> #python_console_line`, (button) => button.textContent.trim()), "Show line 2");
+    // The line is marked in the file too, with the error (A18.6).
+    await page.waitForSelector("#editor_pane_editor .monaco-editor .squiggly-error");
 
     // A program that goes on is stopped: MicroPython restarts without it, the program stays on the board.
     await write("print('start')\nwhile True:\n");
@@ -728,6 +738,22 @@ test("a program of blocks and one typed in the code view go to the board with Mi
     await page.keyboard.type("Ann\n");
     await consoleState("ended");
     assert.equal(await printed(), "Name? Ann\nHello Ann\n");
+
+    // A file is Python by its name: one with another name (from the time the project had another
+    // board) is not sent (A18.6). The name is changed as the code view's rename button does.
+    const rename = async (title) => {
+        await page.evaluate((title) => {
+            const view = document.getElementById("db_code_pane");
+            view.dispatchEvent(new CustomEvent("file-rename", { detail: { id: view.selected, title } }));
+        }, title);
+        await page.waitForFunction((title) => document.getElementById("db_code_pane").shadowRoot.querySelector(".files vaadin-tab[selected] .file-title")?.textContent === title, {}, title);
+    };
+    await rename("old.cpp");
+    await write("void setup() {}\n");
+    await page.click("#db_menu_item_run");
+    await notice(/not a Python file/);
+    assert.equal(await page.evaluate(() => window.__fakeSerial.board.files["main.py"]), "name = input('Name? ')\nprint('Hello', name)\n");
+    await rename("program.py");
 
     // The cable comes out: the next upload finds no board and says what to do; with the board back it works.
     await page.evaluate(() => window.__fakeSerial.unplug());

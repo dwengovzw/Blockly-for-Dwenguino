@@ -1,4 +1,4 @@
-// Monaco as the code view uses it: the editor, the features below and only the C++ language.
+// Monaco as the code view uses it: the editor, the features below and two languages: C++ and Python.
 // Imported by monaco_loader.ts only, so that webpack puts all of it in the lazily loaded "monaco" chunk.
 import * as monaco from "monaco-editor/editor";
 
@@ -36,8 +36,10 @@ import "monaco-editor/features/wordOperations/register";
 import "monaco-editor/features/wordPartOperations/register";
 
 import "monaco-editor/languages/definitions/cpp/register";
+import "monaco-editor/languages/definitions/python/register"; // files that end in .py (A18.6)
 
 import { registerIntelliSense } from "./monaco_intellisense";
+import { registerPythonIntelliSense } from "./monaco_python";
 
 // The editor worker (word suggestions, diffs) is the only worker: C++ has no language worker.
 (self as any).MonacoEnvironment = {
@@ -45,5 +47,6 @@ import { registerIntelliSense } from "./monaco_intellisense";
 };
 
 registerIntelliSense(monaco);
+registerPythonIntelliSense(monaco);
 
 export { monaco };
