@@ -1,0 +1,631 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Comments #0 line_comment 1`] = `
+"from dwenguino import *
+
+#
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #0 setup_loop_structure 1`] = `
+"from dwenguino import *
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #1 dwenguino_delay 1`] = `
+"from dwenguino import *
+import time
+
+time.sleep(0.1)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #2 dwenguino_wait_for_switch 1`] = `
+"from dwenguino import *
+
+button.north.wait()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #3 clear_lcd 1`] = `
+"from dwenguino import *
+
+lcd.clear()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #4 dwenguino_lcd 1`] = `
+"from dwenguino import *
+
+lcd.print("Hallo Dwenguino", 0, 0)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #5 dc_motor 1`] = `
+"from dwenguino import *
+
+motor1.speed(100)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #6 dwenguino_servo 1`] = `
+"from dwenguino import *
+
+servo1.angle(45)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #7 dwenguino_servo_dropdown 1`] = `
+"from dwenguino import *
+
+SERVO_1
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #8 dwenguino_pins 1`] = `
+"from dwenguino import *
+
+D0
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #9 dwenguino_tone_on_pin 1`] = `
+"from dwenguino import *
+
+buzzer.tone(440)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #10 dwenguino_no_tone_on_pin 1`] = `
+"from dwenguino import *
+
+buzzer.off()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #11 dwenguino_digital_read_switch 1`] = `
+"from dwenguino import *
+
+digital_read(SW_N)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #12 dwenguino_pressed 1`] = `
+"from dwenguino import *
+
+LOW
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #13 dwenguino_highlow 1`] = `
+"from dwenguino import *
+
+HIGH
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #14 input_read_pin 1`] = `
+"from dwenguino import *
+
+digital_read(D12, True)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #15 dwenguino_digital_write 1`] = `
+"from dwenguino import *
+
+digital_write(D13, HIGH)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #16 dwenguino_analog_write 1`] = `
+"from dwenguino import *
+
+analog_write(D11, 128)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #17 dwenguino_analog_read 1`] = `
+"from dwenguino import *
+
+analog_read(A0)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #18 sonar_sensor 1`] = `
+"from dwenguino import *
+
+sonar = Sonar(D11, D12)
+
+sonar.distance()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #19 dwenguino_set_led 1`] = `
+"from dwenguino import *
+
+led13.on()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #20 dwenguino_leds_reg 1`] = `
+"from dwenguino import *
+
+leds.show(0b01010101)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #21 dwenguino_led_pins 1`] = `
+"from dwenguino import *
+
+LED0
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Dwenguino #22 dwenguino_on_off 1`] = `
+"from dwenguino import *
+
+HIGH
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Logic #0 controls_if 1`] = `
+"from dwenguino import *
+
+if False:
+    pass
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Logic #1 controls_if 1`] = `
+"from dwenguino import *
+
+if False:
+    pass
+else:
+    pass
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Logic #2 logic_compare 1`] = `
+"from dwenguino import *
+
+0 == 0
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Logic #3 logic_operation 1`] = `
+"from dwenguino import *
+
+False and False
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Logic #4 logic_negate 1`] = `
+"from dwenguino import *
+
+not True
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Logic #5 logic_boolean 1`] = `
+"from dwenguino import *
+
+True
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Loops #0 controls_for 1`] = `
+"from dwenguino import *
+
+for i in range(11):
+    pass
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Loops #1 controls_whileUntil 1`] = `
+"from dwenguino import *
+
+while False:
+    pass
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Math #0 char_type 1`] = `
+"from dwenguino import *
+
+100
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Math #1 char_type 1`] = `
+"from dwenguino import *
+
+0b10101010
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Math #2 math_arithmetic 1`] = `
+"from dwenguino import *
+
+0 + 0
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Math #3 math_arithmetic 1`] = `
+"from dwenguino import *
+
+0 - 0
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Math #4 math_arithmetic 1`] = `
+"from dwenguino import *
+
+0 * 0
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Math #5 math_arithmetic 1`] = `
+"from dwenguino import *
+
+0 // 0
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Math #6 math_random_int 1`] = `
+"from dwenguino import *
+import random
+
+random.randint(0, 10)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Math #7 random_seed 1`] = `
+"from dwenguino import *
+import random
+
+random.seed(42)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Text #0 text 1`] = `
+"from dwenguino import *
+
+""
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml Text #1 text_join 1`] = `
+"from dwenguino import *
+
+""
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml catFunctions #0 procedures_defnoreturn 1`] = `
+"from dwenguino import *
+
+
+def unnamed():
+    pass
+
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml catFunctions #1 procedures_defreturn 1`] = `
+"from dwenguino import *
+
+
+def unnamed():
+    pass
+
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes board.xml catFunctions #2 procedures_callreturn 1`] = `
+"from dwenguino import *
+
+unnamed()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Dwenguino #2 dwenguino_pins 1`] = `
+"from dwenguino import *
+
+D0
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Input #0 input_button 1`] = `
+"from dwenguino import *
+
+digital_read(SW_S, True)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Input #1 sonar_sensor 1`] = `
+"from dwenguino import *
+
+sonar = Sonar(SONAR_1_TRIG, SONAR_1_ECHO)
+
+sonar.distance()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Input #2 input_sound_sensor 1`] = `
+"from dwenguino import *
+
+sound_sensor = SoundSensor(SOUND_1)
+
+sound_sensor.read()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Input #6 input_touch_sensor 1`] = `
+"from dwenguino import *
+
+touch_sensor = TouchSensor(D12)
+
+touch_sensor.read()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Input #7 input_pir_sensor 1`] = `
+"from dwenguino import *
+
+pir_sensor = PirSensor(D12)
+
+pir_sensor.read()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Input #8 input_light_sensor 1`] = `
+"from dwenguino import *
+
+light_sensor = LightSensor(D7)
+
+light_sensor.read()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #2 dwenguino_tone_on_pin 1`] = `
+"from dwenguino import *
+
+buzzer.tone(440)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #3 dwenguino_no_tone_on_pin 1`] = `
+"from dwenguino import *
+
+buzzer.off()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #5 output_set_pin 1`] = `
+"from dwenguino import *
+
+leds[0].on()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #6 dwenguino_pins 1`] = `
+"from dwenguino import *
+
+LED0
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #8 output_show_ledmatrix_image 1`] = `
+"from dwenguino import *
+
+led_matrix = LedMatrix()
+
+led_matrix.show(0, [0b00000000, 0b01100110, 0b11111111, 0b11111111, 0b01111110, 0b00111100, 0b00011000, 0b00000000])
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #9 output_show_ledmatrix_eye_pattern 1`] = `
+"from dwenguino import *
+
+led_matrix = LedMatrix()
+
+led_matrix.show(0, [0b00111100, 0b01000010, 0b01011010, 0b01011010, 0b01000010, 0b01000010, 0b01000010, 0b00111100])
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #10 output_clear_ledmatrix_segment 1`] = `
+"from dwenguino import *
+
+led_matrix = LedMatrix()
+
+led_matrix.clear(0)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #11 output_clear_ledmatrix 1`] = `
+"from dwenguino import *
+
+led_matrix = LedMatrix()
+
+led_matrix.clear()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #12 output_rgbled 1`] = `
+"from dwenguino import *
+
+rgb_led = RgbLed(RGB_1_R, RGB_1_G, RGB_1_B)
+
+rgb_led.color(133, 196, 65)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #13 output_rgbled_off 1`] = `
+"from dwenguino import *
+
+rgb_led = RgbLed(RGB_1_R, RGB_1_G, RGB_1_B)
+
+rgb_led.off()
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #14 output_rgb_color 1`] = `
+"from dwenguino import *
+
+133, 196, 65
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #15 dwenguino_servo 1`] = `
+"from dwenguino import *
+
+servo3 = Servo(SERVO_3)
+
+servo3.angle(45)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #16 dwenguino_continuous_servo 1`] = `
+"from dwenguino import *
+
+continuous_servo = ContinuousServo(SERVO_5)
+
+continuous_servo.speed(0)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #17 output_arms_down 1`] = `
+"from dwenguino import *
+
+servo3 = Servo(SERVO_3)
+servo4 = Servo(SERVO_4)
+
+servo3.angle(0)
+servo4.angle(0)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #18 output_arms_up 1`] = `
+"from dwenguino import *
+
+servo3 = Servo(SERVO_3)
+servo4 = Servo(SERVO_4)
+
+servo3.angle(180)
+servo4.angle(180)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #19 output_wave_arms 1`] = `
+"from dwenguino import *
+import time
+
+servo3 = Servo(SERVO_3)
+servo4 = Servo(SERVO_4)
+
+servo3.angle(0)
+servo4.angle(180)
+time.sleep(1)
+servo3.angle(180)
+servo4.angle(0)
+time.sleep(1)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #20 output_eyes_left 1`] = `
+"from dwenguino import *
+
+servo3 = Servo(SERVO_3)
+servo4 = Servo(SERVO_4)
+
+servo3.angle(0)
+servo4.angle(0)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #21 output_eyes_right 1`] = `
+"from dwenguino import *
+
+servo3 = Servo(SERVO_3)
+servo4 = Servo(SERVO_4)
+
+servo3.angle(120)
+servo4.angle(120)
+"
+`;
+
+exports[`every block of the Dwenguino V3's toolboxes socialrobot.xml Output #22 output_set_pin 1`] = `
+"from dwenguino import *
+
+digital_write(D0, HIGH)
+"
+`;
+
+exports[`example programs gripper_arm_commands.xml: blocks without MicroPython 1`] = `
+[
+  "gripper_connect",
+  "gripper_close_asked",
+]
+`;
+
+exports[`example programs gripper_button.xml 1`] = `
+"from dwenguino import *
+import time
+
+while True:
+    while not digital_read(D4, True) == LOW:
+        pass
+    servo1.angle(180)
+    servo2.angle(180)
+    time.sleep(1)
+    while not digital_read(D4, True) == LOW:
+        pass
+    servo1.angle(0)
+    servo2.angle(0)
+    time.sleep(1)
+"
+`;
+
+exports[`example programs gripper_sensors.xml: blocks without MicroPython 1`] = `
+[
+  "gripper_distance",
+  "gripper_pressure",
+]
+`;
+
+exports[`example programs string_type_conversion_in_concat.xml 1`] = `
+"from dwenguino import *
+
+lcd.print("test" + str(100), 0, 0)
+"
+`;
+
+exports[`example programs time_parameter_in_function.xml 1`] = `
+"from dwenguino import *
+import time
+
+
+# Deze functie beschrijven...
+def achteruitrijden(duur):
+    motor1.speed(-100)
+    motor2.speed(-100)
+    time.sleep_ms(duur)
+    motor1.speed(0)
+    motor1.speed(0)
+
+
+# Deze functie beschrijven...
+def vooruitrijden(duur):
+    motor1.speed(100)
+    motor2.speed(100)
+    time.sleep_ms(duur)
+    motor1.speed(0)
+    motor1.speed(0)
+
+
+vooruitrijden(2000)
+vooruitrijden(1000)
+"
+`;

@@ -623,7 +623,7 @@ test("the Dwenguino V3 with Python is a hidden board; chosen, it explains itself
     assert.deepEqual(problems, []);
 });
 
-test("a Python program typed in the code view goes to the board and runs there", async () => {
+test("a program of blocks and one typed in the code view go to the board with MicroPython and run there (A18.4, A18.5)", async () => {
     // No real board here: navigator.serial is a made-up one with a made-up board with MicroPython
     // behind it (tests/fixtures/micropython/). The page's own code does the rest (A18.4).
     await page.evaluateOnNewDocument(`(${installFakeSerial})(${makeFakeBoard}, {})`);
@@ -655,28 +655,52 @@ test("a Python program typed in the code view goes to the board and runs there",
     };
     assert.equal(await page.$eval(CONSOLE, (element) => getComputedStyle(element).display), "none");
 
-    // Blocks give no Python yet (A18.5), and the code view opens them as C++: neither is sent.
+    // The blocks' program goes to the board as MicroPython (A18.5); the browser is asked for a
+    // port with the board's USB ids only.
+    await page.evaluate(() => {
+        const workspace = Blockly.getMainWorkspace();
+        workspace.clear();
+        Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(`<xml><block type="setup_loop_structure"><statement name="SETUP">
+            <block type="dwenguino_set_led"><value name="LED"><block type="dwenguino_led_pins"><field name="LED_NUMBER">13</field></block></value>
+            <value name="LED_STATE"><block type="dwenguino_on_off"><field name="LED_ON_OFF">ON</field></block></value></block></statement>
+            <statement name="LOOP"><block type="dwenguino_delay"><value name="DELAY_TIME"><block type="char_type"><field name="BITMASK">100</field></block></value></block></statement>
+            </block></xml>`), workspace);
+    });
+    const blocksProgram = "from dwenguino import *\nimport time\n\nled13.on()\n\nwhile True:\n    time.sleep(0.1)\n";
     await page.click("#db_menu_item_run");
-    await notice(/blocks cannot be sent/i);
+    await consoleState("running");
+    assert.equal(await page.evaluate(() => window.__fakeSerial.board.files["main.py"]), blocksProgram);
+    assert.deepEqual(await page.evaluate(() => window.__fakeSerial.requested), [[{ usbVendorId: 0x303a, usbProductId: 0x844a }]]);
+    await page.$eval(`${CONSOLE} >>> #python_console_stop`, (button) => button.click());
+    await consoleState("stopped");
+
+    // A block this board has no Python for is named, and nothing is sent.
+    await page.evaluate(() => {
+        const block = Blockly.getMainWorkspace().newBlock("conveyor_belt");
+        Blockly.getMainWorkspace().getBlocksByType("dwenguino_delay", false)[0].nextConnection.connect(block.previousConnection);
+    });
+    await page.click("#db_menu_item_run");
+    await notice(/cannot run these blocks/);
+    await page.evaluate(() => Blockly.getMainWorkspace().getBlocksByType("conveyor_belt", false)[0].dispose());
+
+    // The code view shows the same program, as a file of its own.
     await page.click("#code_checkbox");
     const editor = await page.waitForSelector("#editor_pane_editor .monaco-editor .view-lines", { visible: true, timeout: 30000 });
-    await page.waitForFunction((el) => el.innerText.includes("setup"), {}, editor);
-    await page.click("#db_menu_item_run");
-    await notice(/C\+\+ program/);
-    assert.deepEqual(await page.evaluate(() => window.__fakeSerial.requested), [], "the page asked for a port without a Python program");
+    await page.waitForFunction((el) => el.innerText.includes("led13.on()"), {}, editor);
+    assert.deepEqual(await page.evaluate(() => [...document.getElementById("db_code_pane").shadowRoot.querySelectorAll(".files vaadin-tab[selected] .file-title")].map((title) => title.textContent)), ["blocks.py"]);
 
-    // A program that ends. The browser is asked for a port with the board's USB ids only.
+    // A program typed in a new file, that ends.
     await page.evaluate(() => document.getElementById("db_code_pane").shadowRoot.querySelector("#new-file").click());
     await page.waitForFunction(() => {
         const selected = document.getElementById("db_code_pane").shadowRoot.querySelector(".files vaadin-tab[selected] .file-title");
-        return selected && selected.textContent !== "blocks.cpp";
+        return selected && selected.textContent !== "blocks.py";
     });
     await write("print('one')\nprint('two')\n");
     await page.click("#db_menu_item_run");
     await consoleState("ended");
     assert.equal(await printed(), "one\ntwo\n");
     assert.equal(await page.evaluate(() => window.__fakeSerial.board.files["main.py"]), "print('one')\nprint('two')\n");
-    assert.deepEqual(await page.evaluate(() => window.__fakeSerial.requested), [[{ usbVendorId: 0x303a, usbProductId: 0x844a }]]);
+    assert.equal((await page.evaluate(() => window.__fakeSerial.requested)).length, 1, "the page asked for a port again");
     assert.match(await status(), /has ended/);
 
     // An error names its line, and a button shows that line.
