@@ -4721,6 +4721,9 @@ Intentas dibujar fuera de la página</target>
 <trans-unit id="uploadBlocksMissing">
   <source>This board cannot run these blocks with Python:</source>
 </trans-unit>
+<trans-unit id="s8fc1231952986aeb">
+  <source>Board</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

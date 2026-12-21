@@ -5938,6 +5938,9 @@ Je probeert buiten het papier te tekenen</source>
   <source>This board cannot run these blocks with Python:</source>
   <target>Dit bord kan deze blokken niet uitvoeren met Python:</target>
 </trans-unit>
+<trans-unit id="s8fc1231952986aeb">
+  <source>Board</source>
+</trans-unit>
 </body>
 </file>
 </xliff>
