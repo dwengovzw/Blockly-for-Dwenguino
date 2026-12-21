@@ -2,7 +2,7 @@
  * The board that is selected in the IDE. The pin block keeps it
  * (blockly/blocks/dwenguino_pins.js); the simulator simulates that board.
  */
-import { BOARD_PINS, type BoardPins } from "../../../../../shared/types/board_pins.ts";
+import { pinsOf, type BoardPins } from "../../../../../shared/types/board_pins.ts";
 import { DEFAULT_BOARD, isBoardKey, type BoardKey } from "../../../../../shared/types/boards";
 
 export function selectedBoard(): BoardKey {
@@ -13,5 +13,5 @@ export function selectedBoard(): BoardKey {
 
 /** The pin table of the selected board. */
 export function selectedBoardPins(): BoardPins {
-    return BOARD_PINS[selectedBoard()];
+    return pinsOf(selectedBoard());
 }

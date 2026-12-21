@@ -50,6 +50,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
 | A17 Grip->IT: pick and place | A17.1 to A17.8 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task, the sensors and the blocks, the soft objects, the pane for pupils, offered with a check); what is left are your checks on a real kit, the filmed objects and a real laptop | | |
+| A18 MicroPython on the Dwenguino V3 | A18.1 ✅ done (the firmware trial, on a real board); A18.2 (the `dwenguino` package) built and tested, your checks on the board and the kit are open; A18.3 ✅ done (the board in the editor, behind `EXTRA_BOARDS`); A18.4 ✅ done (upload and console over USB; tried on a real board from Node, in the browser with a made-up board: your try in Chrome is open); next A18.5 (blocks to Python) | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -87,6 +88,10 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A12.5 | A look at the controls bar and the board picture on your own phone and with your own keyboard. The choices made while building are listed under A12.5. |
 | A12.6 | A look at the riding robot: the field (150 × 100 cm), its speed (50 cm/s), and the robot's size. The size is not the 20 × 15 cm of the question: the picture is wider than long, so the robot is 15 cm long and 19 cm wide, with its wheels 15 cm apart (about one turn per second on the spot). Three numbers in `robot_world.ts`. |
 | A12.7, A12.9 | A look at the breadboard, which every site now offers (staging after the push). And a check of what the photo of the shield does not say: that an Arduino socket carries the board's pin of the same name (13 is D13, SDA is D15, SCL is D14); that the top socket of the power row is connected to nothing; that the V3 takes the same shield. All in `expansion_board.ts`. |
+| A18.1 | A place for the firmware repository (local, `dwengo_esp32_micropython`, nothing committed), and real USB IDs for the board. |
+| A18.2 | On a V3: `python3 scripts/board_link.py run tests/on_board/check_parts.py` in the firmware repository, and look at each step it names (display, LEDs, buzzer, servos, **the DC motors**, a button). With a social robot kit: the sonar, the sensors (does 1 mean sound, motion, touch, light?), the RGB LED, and the LED matrix (which segment is 0, which way round a picture shows). The buttons are on the test boards' pins; the next revision moves them. |
+| A18.3 | A look at the Python board on your own machine: `EXTRA_BOARDS=dwenguino_v3_python` in `backend/.env`, choose "Dwenguino V3 (Python)", read the instructions (the words pupils get), and follow them once with a board. |
+| A18.4 | A try in Chrome or Edge with a real board: in the code view, a new file with a Python program, "Upload", choose the board in the browser's list, and look at the console (output, an error, "Stop", a line for `input()`). Here it was tried on a real board without a browser, and in the browser without a real board. |
 | A17 | The competition's numbers when they exist: the FR3's speeds and heights, the objects with mass and size, a filmed grasp per object with a kit gripper, the slowest laptop to count on. Each is asked at the step that needs it (listed in A17). |
 | A10.7 | Logging in with GitHub, LeerID and ACM on a staging site: it needs the real client ids and secrets, which only the servers have. Also: does ACM have a user info URL of its own? It uses LeerID's unless `ACM_OAUTH_USERINFO_URL` is set. |
 | A10.8 | With the research team: do activity logs carry the user? Today they are anonymous, as they always were. The `userId` field stays in the model until this is decided. |
@@ -117,6 +122,7 @@ Collected from the steps; each was checked again on 15 December unless it says o
 | Toolchain | On a developer machine, arduino-cli prefers a dwengo platform in its own data folder over the one in the repo. The image has none. | not planned |
 | IDE | `dwengo-code-view` has `@localized()` above `@customElement()`, so it would stay English if nothing redrew it (see the note in `project_bar.ts`). | not planned |
 | IDE | A program saved in the code view logged an error when it opened (A9.2). Not checked again since A11. | not planned |
+| IDE | A board chosen in a new, untouched project is not kept over a reload: the list is back on the Dwenguino (seen in A18.3, also with the plain V3). | to look into |
 | IDE | The page opened in Dutch in a browser set to English. | A13 looks at it |
 | IDE | At 360 px the header is 387 px wide, so the page is shown a little smaller. On a phone the board picture's buttons are 26 to 30 px. | A13 |
 | Code view | The serial monitor is a prebuilt, English element whose source is not in this repo. Monaco's own texts stay English in Greek, Arabic and Malay. | not planned |
@@ -1405,6 +1411,174 @@ simulated seconds each).
 - **As good as its measurements.** Without masses, friction and filmed grasps the objects are guesses.
 - **The arm is a motion, not a robot:** no joints, no reach, no collisions of the arm itself.
 - **It is the largest single part of this plan,** larger than the breadboard (A12.7 to A12.9c).
+
+## A18. MicroPython on the Dwenguino V3 *(XL in all; not started; asked for on 20 December)*
+
+**Why.** Pupils program the V3 in Python as well as in C++, with blocks and with text, from the same editor.
+
+**What is different from C++.** The server compiles nothing. The board gets a fixed MicroPython firmware
+once, as a `.uf2` through the TinyUF2 bootloader it already has. A program is a `main.py` that the editor
+sends to the board over USB with Web Serial.
+
+### Decided (20 December)
+
+- **MicroPython, not CircuitPython.**
+- **Web Serial carries the program.** Uploading works in Chromium browsers only (Chrome, Edge); the rest of
+  the editor works everywhere.
+- **A board of its own in the board list: "Dwenguino V3 (Python)".** No separate choice of language.
+- **Blocks and text both work.**
+- **The firmware is in a new repository.**
+- **The editor makes flashing the firmware easy**, as a `.uf2`.
+- **Choosing the board shows instructions** in the editor.
+
+### The design
+
+- **The board entry.** `dwenguino_v3_python` in `shared/types/boards.ts` (and its `.js` copy), with two new
+  fields on every board: `language` (`cpp` or `micropython`) and `hardware` (the board whose pins, picture and
+  simulation it has: `dwenguino_v3`). It has no `compilationRoute`. Everything that asks about the hardware
+  (`board_pins.ts`, `board_state.ts`, the pin block, the scenarios, the breadboard) asks for `hardware`;
+  everything that asks about code (generator, code view, catalog, upload) asks for `language`. The saved
+  state needs no new field: `board` says it. The text of a Python project is kept in the existing `cppCode`
+  field (a rename would touch 14 files and the database for a name).
+- **The firmware repository** holds the MicroPython board definition (ESP32-S3, 8 MB flash, PSRAM, the
+  partition table of TinyUF2), the frozen module `dwenguino` (LCD, LEDs, buttons, buzzer, motors, servos,
+  sonar, the pin names) and the drivers the blocks need. A release is one `.uf2`, a version number and a
+  description of the module's API. A script in this repo copies a release in, as
+  `vendor_esp32_core.sh` does for the C++ core; the server serves the `.uf2` itself (no download from another
+  site in a classroom). The pin names come from `board_pins.ts`, so there stays one pin table.
+- **Installing the firmware.** A dialog with the steps (cable, RESET then S, the drive `DWENGUINO3`), and a
+  button that writes the `.uf2` onto the drive the pupil points at; where the browser cannot, a plain
+  download with the copy step. On connecting, the editor asks the board for its firmware version: no answer
+  means "this board has no MicroPython yet" and opens the dialog; an older version offers the update.
+- **The instructions on choosing the board** say: Python runs from a firmware that is installed once; a C++
+  program replaces it, and it is then installed again; uploading needs Chrome or Edge. With "don't show
+  again", as the UF2 help.
+- **Upload and console.** Connect, upload (writes `main.py`, restarts the program), stop, and a console with
+  what the program prints and its errors. The talking to the board (MicroPython's raw REPL) is a module
+  without the DOM, tested against a recorded board; the bar and console are Lit components. An error's line
+  number marks the line in the code view, or the block it came from.
+- **Blocks.** The present `generators/python/` is not usable: it prints pseudo-code for the activity logs
+  (`DwenguinoSimulation.setLeds(...)`) and has known faults. It is rewritten as real MicroPython against the
+  `dwenguino` module, with snapshots as the C++ generators have, and each snapshot is compiled by MicroPython
+  in the tests. A block without a Python form is not in this board's toolbox. The simulator, the checks and
+  the hand-ins run the blocks as before, through the JavaScript generator.
+- **Text.** Monaco in Python mode, `.py` files, the catalog (completion, help) generated from the firmware's
+  API description, Python code samples, tracebacks as markers. Text is not simulated, as C++ text is not.
+- **Hidden until it is whole.** The board is offered with a server setting (as `EXTRA_SCENARIOS` does for
+  scenarios) until A18.7.
+
+### Steps
+
+| Step | What | Done when | Size |
+|------|------|-----------|------|
+| A18.1 | ✅ **Firmware trial** (new repo). Done, see below. MicroPython for the V3 as a `.uf2`: boots from TinyUF2, a prompt over USB, files on the board's FAT partition, and a C++ `.uf2` after it still works. | A program sent by hand runs after a reset, on a real board. This decides whether the rest goes on as planned. | M |
+| A18.2 | **The `dwenguino` module** and the drivers, with its API description, tests that run without a board, and a checklist for a real one. | Every block of the V3 toolbox has a call; the checklist passes on a board (yours). | L |
+| A18.3 | ✅ **The board in the editor.** Done, see below. Was: the entry, `hardware` and `language` everywhere a board key is read, the instructions, the firmware dialog, the vendored release. | The board can be chosen (with the setting), simulates as the V3, and a board gets its firmware from the editor. | M |
+| A18.4 | ✅ **Upload and console** over Web Serial. Done, see below. | A text typed by hand as `main.py` runs on the board from the editor; stop and errors work; a browser without Web Serial says so. | M |
+| A18.5 | **Blocks to MicroPython.** | Every block of the toolbox has a snapshot that MicroPython compiles; a block program runs on the board. | L |
+| A18.6 | **Text Python** in the code view. | A text project is written, saved, opened and uploaded; completion knows the module. | M |
+| A18.7 | **Offered:** the setting goes, texts in 7 languages, smoke test, AGENTS.md. | The board is in the list on every site. | S |
+
+A18.1 comes first. A18.3 and A18.5 need only the API of A18.2, not a finished firmware, so they can run
+beside it.
+
+**Asked at the start of a step.**
+- *A18.1:* the repository's name and where it is hosted; which board revision it is for (the buttons move in
+  the next one, as in the C++ core's TODO).
+- *A18.2:* the names in the `dwenguino` module (pupils read and type them); which sensors and actuators the
+  first version has.
+- *A18.6:* one file or several per project.
+
+### Done: A18.1, the firmware trial (21 December)
+
+The repository is `dwengo_esp32_micropython`, next to `dwengo_esp32_core`: local, not committed, no remote.
+`scripts/build.sh` builds MicroPython 1.29.0 in Docker (ESP-IDF 5.5.2; this machine's 6.1 is not supported)
+into a `.uf2`; `scripts/trial_check.py` checks a board. On a real V3:
+
+- The `.uf2` installs through the `DWENGUINO3` drive, MicroPython's prompt comes over USB, a `main.py` runs
+  after a restart, and the files are in TinyUF2's `ffat` partition (3.7 MB). A C++ `.uf2` after it runs, and
+  the Python files are still there when MicroPython comes back.
+- **The image is 1.71 MB, 81% of the 2 MB slot:** what A18.2 adds must fit in the remaining 390 KB.
+- **The board has no PSRAM** (ESP32-S3-MINI-1-N8): a Python program has about 220 KB of memory. Enough for
+  school programs; A18.2 builds its modules into the firmware, where they take no memory.
+- The board's own parts (I/O expander 0x20, LCD 0x3E) answer on `I2C(1)`; `I2C(0)` is the expansion connector.
+- **Added beyond the plan:** `machine.bootloader()` and opening the serial port at 1200 baud restart the
+  board in UF2 mode (the drive is there after 4 s). So the editor can update the firmware without the buttons.
+- **Found:** a board with a C++ program answers 1200 baud by going to the chip's download mode, not to the
+  UF2 drive, and stays there until RESET. The editor must not do that to a C++ board (A18.3); from C++ to
+  Python stays "RESET, then S", unless the C++ core changes.
+- The USB IDs are placeholders: MicroPython shows as `303a:844a`, the C++ program and TinyUF2 as `303a:7002`.
+
+**Still unknown:** that the DC motors work (they did not in C++ on 10 December).
+
+### A18.2, the `dwenguino` package: built, your checks are open (21 December)
+
+**Decided (21 December).** The repository is `dwengo_esp32_micropython`. The first version has the parts on the
+board and the sensors and actuators of the social robot kit. A program names **an object per part**
+(`lcd.print("Hello")`, `leds[0].on()`, `button.north.is_pressed()`, `motor1.speed(100)`,
+`Sonar(trigger, echo).distance()`), in **English**.
+
+- The package is built into the firmware (version 0.2.0, 11 KB of the slot, 11 KB of memory, imported in
+  76 ms). The README of the repository lists the API; `api/dwenguino_api.json` describes it for the editor
+  (A18.3, A18.6) and is written from the source.
+- **Beside the objects, six functions for a pin by its name** (`digital_write`, `digital_read`,
+  `analog_read`, `analog_write`, `tone`, `no_tone`): the pin blocks take any pin, also from a variable.
+- It does what the C++ core does: the same pin names (a test compares them with `pins_arduino.h`), the same
+  start state, motor drive, servo pulses and sonar limit (200 cm). `analog_read` gives 0 to 4095.
+- **Limits a program can meet:** 8 PWM signals in all and 4 different frequencies; the message says so.
+- **For A18.4:** what a program switched on stays on when it is stopped, until the next program starts or
+  the board is reset. "Stop" in the editor should restart MicroPython, not only interrupt.
+- Tested without a board (40 tests), and on the board for what can be read back (the expander, pins, PWM).
+  `tests/on_board/check_parts.py` ran without an error; what it shows and sounds is for you to look at.
+
+### Done: A18.3, the board in the editor (21 December)
+
+- **A board entry has a `language` and a `hardware`** (`shared/types/boards.ts` and its `.js`). The Python
+  board is `dwenguino_v3_python`, with the hardware of `dwenguino_v3`: pins, simulator and scenarios read
+  `hardwareOf(key)` / `pinsOf(key)`, so nothing is copied. A saved project keeps the key of the Python board.
+- **Hidden until A18.7:** `hidden: true` on the entry; a site offers it with `EXTRA_BOARDS=dwenguino_v3_python`
+  (as `EXTRA_SCENARIOS`). A project made with it still opens with it elsewhere.
+- **Choosing the board opens the instructions** (`python_board_dialog.ts`): download the firmware, press RESET
+  twice, copy the file to the drive `DWENGUINO3`; what changes on the board (the C++ program goes, files stay);
+  a warning in a browser without Web Serial; "don't show again", and a button beside the board list that
+  opens it again.
+- **The firmware is in the editor's own files** (`DwenguinoIDE/firmware/dwenguino_v3_micropython/`: the `.uf2`,
+  `firmware.json` with its version, the API description), put there by `tools/micropython_firmware/vendor.sh`
+  from the firmware repository, which refuses when that repository's tests fail. 3.4 MB in the repository per
+  release: when a host for the firmware repository exists, a release download can replace it.
+- **Left for later steps:** the run button on this board says "not in this version yet" (A18.4); the code
+  view and text mode still show C++ (A18.5, A18.6); the texts are in English and Dutch (A18.7). Saving the
+  file onto the drive from the browser is not built: it cannot be tested without a person at the board, and
+  the download with three steps works in every browser.
+- Tested: unit tests for the board list and the firmware description, the server setting and the served
+  files; a smoke test chooses the board, reads the dialog and downloads the firmware.
+
+### Done: A18.4, upload and console (21 December)
+
+**Decided (21 December).** One button, "Upload": the program is kept on the board as `main.py` and started,
+so it starts again at every power-on, as a C++ program does. And for A18.5: on the Python board the activity
+logs carry the real MicroPython in `pythonCode`.
+
+- **Upload** (`DwenguinoIDE/js/src/micropython/`): stop what runs, write the program beside the old `main.py`
+  and put it in its place (a cable pulled half-way leaves the old one), restart MicroPython. About half a
+  second for a school program; 3 s for 16 KB.
+- **Stop** restarts MicroPython without the program and loads the `dwenguino` package, so motors, sound and
+  LEDs go off and the display is empty. The program stays on the board.
+- **The console** lies over the bottom of the editor pane: how the upload goes, what the program prints, a
+  line to type for `input()`, "Stop". A Python error is named with its line, and a button shows that line.
+- **Only a port with the USB ids of MicroPython on the board is offered** (`usb` of the board entry), so a
+  board with a C++ program is never opened or reset. When the browser's list is empty, the console says the
+  board does not run Python yet and offers the instructions.
+- **The firmware is checked at the first upload of a connection:** an older one than the editor's gives a
+  note with the two versions; MicroPython without the `dwenguino` package too.
+- **Until A18.5 and A18.6:** only a program typed in the code view is sent. Blocks give a notice; so does a
+  file that holds C++ (the code view still opens the blocks as C++ and names a new file `.cpp`).
+- **Known:** the code view's own serial monitor can hold the port; the upload then says the board is in use.
+  The cookie question lies over the console's input line until it is answered.
+- Tested: the protocol, the error reader and the session against a made-up board that answers as the real
+  one (`tests/fixtures/micropython/`, 29 tests); the same code from Node on a real board (a program that
+  ends, an error, an endless one stopped, `input()`, 16 KB); a smoke test in the browser with a made-up
+  `navigator.serial`. Not tried: Chrome's own port list with a real board (in the open points).
 
 ## What we are deliberately **not** doing
 

@@ -13,7 +13,7 @@
  * gives the voltage of its supply, then with the output that this supply allows.
  */
 import type { BoardKey } from "../../../../../../shared/types/boards";
-import { BOARD_PINS } from "../../../../../../shared/types/board_pins";
+import { pinsOf } from "../../../../../../shared/types/board_pins";
 import type { Circuit } from "./circuit";
 import { partDescription } from "./parts/index";
 import type { PartInputs } from "./parts/part";
@@ -98,7 +98,7 @@ export class LiveSolver {
             this.cachedCircuit = circuit;
             this.cachedFor = key;
         }
-        const high = BOARD_PINS[conditions.board].voltage;
+        const high = pinsOf(conditions.board).voltage;
         const duties = Object.entries(conditions.duties).map(([pin, duty]) => [pin, Math.round(Math.max(0, Math.min(1, duty)) * DUTY_STEPS) / DUTY_STEPS] as const);
         const ends = [...new Set(duties.map(([, duty]) => duty).filter((duty) => duty > 0 && duty < 1)), 1].sort((a, b) => a - b);
         const phases: Phase[] = [];

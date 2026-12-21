@@ -2,7 +2,7 @@
  * What the board does to the circuit on its shield (REFACTORING_PLAN.md A12.8): the voltages it
  * supplies, and what each of its pins does. The solver reads only this of the board.
  */
-import { BOARD_PINS } from "../../../../../../../shared/types/board_pins";
+import { pinsOf } from "../../../../../../../shared/types/board_pins";
 import type { BoardKey } from "../../../../../../../shared/types/boards";
 
 /** What a pin of the board does: it gives a voltage, or it only measures. */
@@ -34,7 +34,7 @@ export const PIN_MAX_AMP = 0.02;
  * "3.3V" give what their print says on every board.
  */
 export function boardConditions(board: BoardKey, pins: Record<string, PinState> = {}): BoardConditions {
-    const volt = BOARD_PINS[board].voltage;
+    const volt = pinsOf(board).voltage;
     return {
         rails: { VCC: volt, IOREF: volt, "5V": 5, "3V3": 3.3 },
         pinVolt: volt,

@@ -149,6 +149,8 @@ describe('static file guard', () => {
         '/dashboards/js/dist/locale-nl.chunk.js',
         '//DwenguinoIDE/levels/board.xml',
         '/DwenguinoIDE/models/gripper_kit.glb',
+        '/DwenguinoIDE/firmware/dwenguino_v3_micropython/firmware.json',
+        '/DwenguinoIDE/firmware/dwenguino_v3_micropython/dwenguino_v3_micropython-0.2.0.uf2',
         '/',
     ])('serves %s', (path) => {
         expect(isBlockedStaticPath(path, true)).toBe(false);

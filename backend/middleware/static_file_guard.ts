@@ -16,6 +16,7 @@ const ALLOWED_FOLDERS = [
     "/DwenguinoIDE/webfonts/",
     "/DwenguinoIDE/levels/",        // toolbox per scenario
     "/DwenguinoIDE/models/",        // the 3D model of the gripper scenario
+    "/DwenguinoIDE/firmware/",      // firmware the editor offers for a board (MicroPython for the Dwenguino V3)
     "/DwenguinoIDE/exercise_templates/",
     "/dashboards/js/dist/",         // dashboards bundle (Lit, Vaadin, the IDE's texts) and its locale chunks
     // Dwengo's block and generator scripts; Blockly itself is in /DwenguinoIDE/js/dist/blockly/

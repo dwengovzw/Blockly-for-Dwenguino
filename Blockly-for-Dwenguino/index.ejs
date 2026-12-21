@@ -42,6 +42,7 @@
                 <vaadin-button id="db_menu_item_download" class="ide-action" theme="tertiary icon"><span class="material-symbols-outlined" aria-hidden="true">download</span><span class="ide-action-label"></span></vaadin-button>
                 <vaadin-button id="db_menu_item_upload" class="ide-action" theme="tertiary icon"><span class="material-symbols-outlined" aria-hidden="true">upload_file</span><span class="ide-action-label"></span></vaadin-button>
                 <vaadin-select id="db_menu_item_board_selection" class="ide-select" accessible-name="Board"></vaadin-select>
+                <vaadin-button id="db_menu_item_board_help" class="ide-action" theme="tertiary icon" hidden><span class="material-symbols-outlined" aria-hidden="true">help</span><span class="ide-action-label"></span></vaadin-button>
                 <vaadin-select id="db_menu_item_language_selection" class="ide-select" accessible-name="Language"></vaadin-select>
                 <vaadin-button id="db_menu_item_cookies" class="ide-action" theme="tertiary icon"><span class="material-symbols-outlined" aria-hidden="true">cookie</span><span class="ide-action-label"></span></vaadin-button>
             </div>
@@ -53,6 +54,8 @@
             <%# Blockly is injected here; the textual editor lies on top of it, hidden until used %>
             <div id="blocklyDiv"></div>
             <dwengo-code-view id="db_code_pane"></dwengo-code-view>
+            <%# What a program on a board with MicroPython prints (A18.4); hidden until a program is sent %>
+            <dwengo-python-console id="db_python_console"></dwengo-python-console>
         </div>
         <div id="db_infopane" slot="simulator">
             <div id="db_simulator_panes"></div>
@@ -99,6 +102,7 @@
             savedProgramUUID: "<%= (typeof savedProgramUUID !== 'undefined') ? savedProgramUUID : undefined %>",
             ownProgram: <%- (typeof ownProgram !== 'undefined' && ownProgram === false) ? 'false' : 'true' %>,
             extraScenarios: <%- (typeof extraScenarios !== 'undefined') ? extraScenarios : '[]' %>,
+            extraBoards: <%- (typeof extraBoards !== 'undefined') ? extraBoards : '[]' %>,
             editorState: <%- (typeof editorState !== 'undefined') ? editorState : undefined %>
         }
     </script>

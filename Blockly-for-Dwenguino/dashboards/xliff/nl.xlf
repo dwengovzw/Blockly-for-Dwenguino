@@ -5730,6 +5730,214 @@ Je probeert buiten het papier te tekenen</source>
   <source>It has to stay whole</source>
   <target>Het moet heel blijven</target>
 </trans-unit>
+<trans-unit id="sf3872ec85f59fabb">
+  <source>Looking for the firmware…</source>
+  <target>De firmware wordt gezocht…</target>
+</trans-unit>
+<trans-unit id="sade79665567ea46e">
+  <source>The firmware could not be found on this site.</source>
+  <target>De firmware is niet gevonden op deze site.</target>
+</trans-unit>
+<trans-unit id="s3947571c1ffd753b">
+  <source>Download the firmware</source>
+  <target>Download de firmware</target>
+</trans-unit>
+<trans-unit id="s1db3610970f8be28">
+  <source>Version <x id="0" equiv-text="${firmware.version}"/>, with MicroPython <x id="1" equiv-text="${firmware.micropython}"/>. The file is <x id="2" equiv-text="${firmware.file}"/>.</source>
+  <target>Versie <x id="0" equiv-text="${firmware.version}"/>, met MicroPython <x id="1" equiv-text="${firmware.micropython}"/>. Het bestand heet <x id="2" equiv-text="${firmware.file}"/>.</target>
+</trans-unit>
+<trans-unit id="s4a173de57b366004">
+  <source>Version <x id="0" equiv-text="${firmware.version}"/>. The file is <x id="1" equiv-text="${firmware.file}"/>.</source>
+  <target>Versie <x id="0" equiv-text="${firmware.version}"/>. Het bestand heet <x id="1" equiv-text="${firmware.file}"/>.</target>
+</trans-unit>
+<trans-unit id="s7ad7fa5725dd61be">
+  <source>With the board "<x id="0" equiv-text="${this.board}"/>" you write your program in Python, with blocks or as text. The simulator works as for the Dwenguino V3.</source>
+  <target>Met het bord "<x id="0" equiv-text="${this.board}"/>" schrijf je je programma in Python, met blokken of als tekst. De simulator werkt zoals voor de Dwenguino V3.</target>
+</trans-unit>
+<trans-unit id="s0177cbea0281ddc5">
+  <source>The board runs Python with MicroPython: a firmware that you put on the board once. Your programs then go to the board over the USB cable.</source>
+  <target>Het bord voert Python uit met MicroPython: firmware die je één keer op het bord zet. Je programma's gaan daarna via de USB-kabel naar het bord.</target>
+</trans-unit>
+<trans-unit id="s24b530bd32b776bc">
+  <source>Put the firmware on the board</source>
+  <target>Zet de firmware op het bord</target>
+</trans-unit>
+<trans-unit id="s8864b05f89c4f84b">
+  <source>Download the firmware with the button below.</source>
+  <target>Download de firmware met de knop hieronder.</target>
+</trans-unit>
+<trans-unit id="s0b80923475b5d86d">
+  <source>Connect the board to your computer with a USB cable.</source>
+  <target>Verbind het bord met je computer via een USB-kabel.</target>
+</trans-unit>
+<trans-unit id="s1ae48c578d4a8007">
+  <source>Press RESET, then press S within half a second.</source>
+  <target>Druk op RESET en druk daarna binnen een halve seconde op S.</target>
+</trans-unit>
+<trans-unit id="s5dc7720982701227">
+  <source>A USB drive called <x id="0" equiv-text="${this.drive}"/> appears. Copy the firmware file onto that drive.</source>
+  <target>Er verschijnt een USB-schijf met de naam <x id="0" equiv-text="${this.drive}"/>. Kopieer het firmwarebestand naar die schijf.</target>
+</trans-unit>
+<trans-unit id="sce8b60f4b05febfb">
+  <source>The drive disappears and the board restarts. It now runs Python.</source>
+  <target>De schijf verdwijnt en het bord start opnieuw op. Het voert nu Python uit.</target>
+</trans-unit>
+<trans-unit id="sd40d71a667349f70">
+  <source>Good to know</source>
+  <target>Goed om te weten</target>
+</trans-unit>
+<trans-unit id="s73e8c6df503f0e34">
+  <source>A C++ program replaces the firmware. To use Python again after one, put the firmware on the board again. Your Python files stay on the board.</source>
+  <target>Een C++-programma vervangt de firmware. Wil je daarna weer Python gebruiken, zet dan de firmware opnieuw op het bord. Je Python-bestanden blijven op het bord staan.</target>
+</trans-unit>
+<trans-unit id="s6be29473426b34a9">
+  <source>Sending a program to the board works in Chrome and Edge.</source>
+  <target>Een programma naar het bord sturen werkt in Chrome en Edge.</target>
+</trans-unit>
+<trans-unit id="s2ce7b5a5f003d4e2">
+  <source>This browser cannot send a program to the board. Writing a program and the simulator do work.</source>
+  <target>Deze browser kan geen programma naar het bord sturen. Een programma schrijven en de simulator werken wel.</target>
+</trans-unit>
+<trans-unit id="s7a8de22148a0158e">
+  <source>Don't show this again when I choose this board</source>
+  <target>Toon dit niet meer wanneer ik dit bord kies</target>
+</trans-unit>
+<trans-unit id="sa08783a9aed6ba8f">
+  <source>Python on the board</source>
+  <target>Python op het bord</target>
+</trans-unit>
+<trans-unit id="uploadButton">
+  <source>Upload</source>
+  <target>Uploaden</target>
+</trans-unit>
+<trans-unit id="uploadToBoard">
+  <source>Send the program to the board over USB.</source>
+  <target>Stuur het programma via USB naar het bord.</target>
+</trans-unit>
+<trans-unit id="boardHelp">
+  <source>About this board and its firmware</source>
+  <target>Over dit bord en zijn firmware</target>
+</trans-unit>
+<trans-unit id="s2463ac1a86ba618f">
+  <source>Connecting to the board…</source>
+  <target>Verbinden met het bord…</target>
+</trans-unit>
+<trans-unit id="s356e6111350c560f">
+  <source>Sending the program to the board… <x id="0" equiv-text="${Math.round(this.progress * 100)}"/>%</source>
+  <target>Het programma wordt naar het bord gestuurd… <x id="0" equiv-text="${Math.round(this.progress * 100)}"/>%</target>
+</trans-unit>
+<trans-unit id="s0aba62f03f1c8585">
+  <source>Your program is running on the board.</source>
+  <target>Je programma loopt op het bord.</target>
+</trans-unit>
+<trans-unit id="s7c861a103c381e54">
+  <source>Your program has ended.</source>
+  <target>Je programma is afgelopen.</target>
+</trans-unit>
+<trans-unit id="s0563917b20feb07d">
+  <source>Stopping…</source>
+  <target>Stoppen…</target>
+</trans-unit>
+<trans-unit id="s258ea7b37357b270">
+  <source>Stopped. Your program is still on the board: it starts again when the board is switched on.</source>
+  <target>Gestopt. Je programma staat nog op het bord: het start opnieuw wanneer het bord wordt ingeschakeld.</target>
+</trans-unit>
+<trans-unit id="see927f0175ab6a9d">
+  <source>This browser cannot send a program to the board. Use Chrome or Edge on a computer.</source>
+  <target>Deze browser kan geen programma naar het bord sturen. Gebruik Chrome of Edge op een computer.</target>
+</trans-unit>
+<trans-unit id="s19093c5ff9af5d98">
+  <source>Your program stopped with an error.</source>
+  <target>Je programma is gestopt met een fout.</target>
+</trans-unit>
+<trans-unit id="s51808b249abfe3a6">
+  <source>Your program stopped with an error: <x id="0" equiv-text="${what}"/></source>
+  <target>Je programma is gestopt met een fout: <x id="0" equiv-text="${what}"/></target>
+</trans-unit>
+<trans-unit id="s5684901b7635a233">
+  <source>Your program stopped with an error on line <x id="0" equiv-text="${error.line}"/>: <x id="1" equiv-text="${what}"/></source>
+  <target>Je programma is gestopt met een fout op regel <x id="0" equiv-text="${error.line}"/>: <x id="1" equiv-text="${what}"/></target>
+</trans-unit>
+<trans-unit id="sbb0a51e11ae0e41c">
+  <source>No board was chosen. Connect the board with a USB cable and send the program again. A board that is not in the browser's list does not run Python yet.</source>
+  <target>Er is geen bord gekozen. Sluit het bord aan met een USB-kabel en stuur het programma opnieuw. Een bord dat niet in de lijst van de browser staat, draait nog geen Python.</target>
+</trans-unit>
+<trans-unit id="s17aee2439b65deaf">
+  <source>The board is in use by another tab or program. Close it there and send the program again.</source>
+  <target>Het bord is in gebruik door een ander tabblad of programma. Sluit het daar en stuur het programma opnieuw.</target>
+</trans-unit>
+<trans-unit id="s1654b890182326a6">
+  <source>The connection with the board is gone. Check the USB cable and send the program again.</source>
+  <target>De verbinding met het bord is weg. Controleer de USB-kabel en stuur het programma opnieuw.</target>
+</trans-unit>
+<trans-unit id="s2e6a395fb6b7e137">
+  <source>The board could not keep the program. What the board said is below.</source>
+  <target>Het bord kon het programma niet bewaren. Wat het bord zei, staat hieronder.</target>
+</trans-unit>
+<trans-unit id="sd95ee722de3b5a9e">
+  <source>The board does not answer. Press RESET on the board and send the program again.</source>
+  <target>Het bord antwoordt niet. Druk op RESET op het bord en stuur het programma opnieuw.</target>
+</trans-unit>
+<trans-unit id="se6783cb910d6c938">
+  <source>Nothing has been sent to the board yet.</source>
+  <target>Er is nog niets naar het bord gestuurd.</target>
+</trans-unit>
+<trans-unit id="s2790e451aa07a212">
+  <source>The firmware on the board (<x id="0" equiv-text="${note.board}"/>) is older than the one of this editor (<x id="1" equiv-text="${note.editor}"/>). Some parts of your program may not work.</source>
+  <target>De firmware op het bord (<x id="0" equiv-text="${note.board}"/>) is ouder dan die van deze editor (<x id="1" equiv-text="${note.editor}"/>). Sommige delen van je programma werken misschien niet.</target>
+</trans-unit>
+<trans-unit id="sed8211d79f8b98b9">
+  <source>The MicroPython on this board is not Dwengo's firmware: programs that use the board's parts will not work.</source>
+  <target>De MicroPython op dit bord is niet de firmware van Dwengo: programma's die de onderdelen van het bord gebruiken, werken niet.</target>
+</trans-unit>
+<trans-unit id="s63d1940d5438c6db">
+  <source>The board's console</source>
+  <target>De console van het bord</target>
+</trans-unit>
+<trans-unit id="sf68e80163f3d7584">
+  <source>Show line <x id="0" equiv-text="${line}"/></source>
+  <target>Toon regel <x id="0" equiv-text="${line}"/></target>
+</trans-unit>
+<trans-unit id="sd9ad53251f2330a5">
+  <source>Stop</source>
+  <target>Stop</target>
+</trans-unit>
+<trans-unit id="sb4f1dffbb6be6302">
+  <source>Clear</source>
+  <target>Wissen</target>
+</trans-unit>
+<trans-unit id="sbd80894f21945d11">
+  <source>Close the console</source>
+  <target>De console sluiten</target>
+</trans-unit>
+<trans-unit id="s2389b2964fc73632">
+  <source>What your program prints</source>
+  <target>Wat je programma afdrukt</target>
+</trans-unit>
+<trans-unit id="sc9ec373267cdf45c">
+  <source>A line for your program</source>
+  <target>Een regel voor je programma</target>
+</trans-unit>
+<trans-unit id="sbbc63d5ab0569162">
+  <source>Type a line for your program and press Enter</source>
+  <target>Typ een regel voor je programma en druk op Enter</target>
+</trans-unit>
+<trans-unit id="uploadBlocksNotYetTitle">
+  <source>Blocks cannot be sent yet</source>
+  <target>Blokken kunnen nog niet verstuurd worden</target>
+</trans-unit>
+<trans-unit id="uploadBlocksNotYet">
+  <source>A program of blocks cannot be sent to this board yet. You can try it in the simulator. A Python program that you type in the code view can be sent.</source>
+  <target>Een programma van blokken kan nog niet naar dit bord gestuurd worden. Je kunt het wel proberen in de simulator. Een Python-programma dat je in de codeweergave typt, kan wel verstuurd worden.</target>
+</trans-unit>
+<trans-unit id="uploadNotPythonTitle">
+  <source>This is not Python</source>
+  <target>Dit is geen Python</target>
+</trans-unit>
+<trans-unit id="uploadNotPython">
+  <source>This file holds a C++ program. This board runs Python: open a new file in the code view and write your program in Python.</source>
+  <target>Dit bestand bevat een C++-programma. Dit bord draait Python: open een nieuw bestand in de codeweergave en schrijf je programma in Python.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

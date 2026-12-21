@@ -43,6 +43,15 @@ describe('defaults', () => {
         expect(s.extraScenarios).toEqual(['conveyor', 'plotter']);
     });
 
+    it('offers no hidden board unless EXTRA_BOARDS names it', () => {
+        expect(loadSettings({ ...base, NODE_ENV: 'production' }).extraBoards).toEqual([]);
+        expect(loadSettings({ ...base, NODE_ENV: 'development' }).extraBoards).toEqual([]);
+        const s = loadSettings({ ...base, NODE_ENV: 'production', EXTRA_BOARDS: 'dwenguino_v3_python' });
+        expect(s.problems).toEqual([]);
+        expect(s.extraBoards).toEqual(['dwenguino_v3_python']);
+        expect(loadSettings({ ...base, NODE_ENV: 'production', EXTRA_BOARDS: '<script>' }).problems.join(' ')).toMatch(/EXTRA_BOARDS must be a list/);
+    });
+
     it('refuses an EXTRA_SCENARIOS that is no list of names', () => {
         for (const value of ['conveyor;plotter', '<script>', 'Conveyor', 'a'.repeat(41), Array(21).fill('x').map((x, i) => x + i).join(',')]) {
             const s = loadSettings({ ...base, NODE_ENV: 'production', EXTRA_SCENARIOS: value });

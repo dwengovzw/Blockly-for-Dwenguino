@@ -15,11 +15,12 @@ import { ScenarioNames } from './simulation/dwenguino_simulation.js'
 import { findScenario } from './simulation/scenario_registry.ts'
 import { savePicture, projectPicture } from './project/picture/index.ts'
 import { PresentationMode } from './presentation/presentation_mode.ts'
-import { BOARDS, DEFAULT_BOARD, isBoardKey } from '../../../../shared/types/boards.js'
+import { BOARDS, DEFAULT_BOARD, hardwareOf, isBoardKey, isBoardOffered, languageOf } from '../../../../shared/types/boards.js'
 import { validFixedParts } from '../../../../shared/types/fixed_parts.ts'
 import { validChecks } from '../../../../shared/types/project_checks.ts'
-import { BOARD_PINS } from '../../../../shared/types/board_pins.ts'
+import { pinsOf } from '../../../../shared/types/board_pins.ts'
 import { runChecks } from './checks/check_run.ts'
+import { createPythonUpload } from './micropython/python_upload.ts'
 import { generateProgram } from './simulation/program_code.ts'
 import { lessonToolbox, toolboxCategories } from './project/lesson_toolbox.ts'
 
@@ -675,7 +676,7 @@ let DwenguinoBlockly = {
     const checks = DwenguinoBlockly.checks;
     const given = !!checks && checks.given === true;
     const choices = given ? { categories: [], parts: [] } : DwenguinoBlockly.lessonChoices();
-    const board = BOARD_PINS[DwenguinoBlockly.currentBoard] || BOARD_PINS[DEFAULT_BOARD];
+    const board = pinsOf(DwenguinoBlockly.currentBoard);
     const leds = [...board.parts.leds, board.parts.led13].filter(Boolean);
     DwengoUI.showChecks({
       checks: checks ? checks.items : [],
@@ -1150,16 +1151,62 @@ let DwenguinoBlockly = {
       return;
     }
 
-    boardSelect.items = Object.values(BOARDS).map((board) => ({
-      label: board.label,
-      value: board.key,
-    }));
+    DwenguinoBlockly.fillBoardSelector();
 
     boardSelect.addEventListener("change", () => {
-      DwenguinoBlockly.setCurrentBoard(boardSelect.value, true);
+      const chosen = boardSelect.value;
+      if (chosen === DwenguinoBlockly.currentBoard) {
+        return; // set by setCurrentBoard itself
+      }
+      DwenguinoBlockly.setCurrentBoard(chosen, true);
+      // A board with a firmware of its own explains itself when the user chooses it (A18.3).
+      if (BOARDS[chosen] && BOARDS[chosen].firmware) {
+        DwenguinoBlockly.showBoardHelp(true);
+      }
     });
+    $("#db_menu_item_board_help").on("click", () => DwenguinoBlockly.showBoardHelp(false));
 
     DwenguinoBlockly.restoreBoardSelectionFromLocalStorage();
+  },
+  /**
+   * The boards in the board list: the ones this site offers (a hidden one only with the server's
+   * EXTRA_BOARDS), and the project's own board when it is a hidden one, so that it stays what it is.
+   */
+  fillBoardSelector: function () {
+    const boardSelect = document.getElementById("db_menu_item_board_selection");
+    if (!boardSelect) {
+      return;
+    }
+    const extra = Array.isArray(globalSettings.extraBoards) ? globalSettings.extraBoards : [];
+    boardSelect.items = Object.values(BOARDS)
+      .filter((board) => isBoardOffered(board.key, extra) || board.key === DwenguinoBlockly.currentBoard)
+      .map((board) => ({ label: board.label, value: board.key }));
+  },
+  /**
+   * What the selected board needs the user to know (A18.3): for the board with MicroPython, what
+   * it is and the firmware to put on it. `chosen`: the user just chose the board; the dialog then
+   * offers "don't show this again" and stays away once that was ticked.
+   */
+  showBoardHelp: function (chosen) {
+    const board = BOARDS[DwenguinoBlockly.currentBoard];
+    if (!board || !board.firmware) {
+      return;
+    }
+    const storageKey = "dwenguino_hide_board_help_" + board.key;
+    if (chosen && window.localStorage && window.localStorage.getItem(storageKey)) {
+      return;
+    }
+    DwengoUI.showPythonBoard({
+      board: board.label,
+      drive: board.uf2Drive,
+      basepath: globalSettings.basepath,
+      folder: board.firmware,
+      onClosed: chosen ? (hide) => {
+        if (hide && window.localStorage) {
+          window.localStorage.setItem(storageKey, "1");
+        }
+      } : undefined,
+    });
   },
   restoreBoardSelectionFromLocalStorage: function () {
     const savedBoard = window.localStorage.getItem("dwenguino_board_selection");
@@ -1174,24 +1221,43 @@ let DwenguinoBlockly = {
       boardKey = DEFAULT_BOARD;
     }
     DwenguinoBlockly.currentBoard = boardKey;
-    DwenguinoBlockly.compilationPath = settings.hostname + BOARDS[boardKey].compilationRoute;
-    // Pin dropdowns and pin warnings follow the selected board.
+    const board = BOARDS[boardKey];
+    const python = languageOf(boardKey) === "micropython";
+    // A board with MicroPython has nothing to compile: its program goes to the board itself.
+    DwenguinoBlockly.compilationPath = board.compilationRoute ? settings.hostname + board.compilationRoute : "";
+    // Pins and simulation are those of the board itself: the Dwenguino V3 with Python is a
+    // Dwenguino V3 (hardwareOf). Pin dropdowns and pin warnings follow it.
     if (window.DwenguinoPins) {
-      window.DwenguinoPins.setBoard(boardKey);
+      window.DwenguinoPins.setBoard(hardwareOf(boardKey));
     }
     // The simulator simulates the selected board; a run on the other board stops.
     if (DwenguinoBlockly.simulationEnvironment) {
-      DwenguinoBlockly.simulationEnvironment.setBoard(boardKey);
+      DwenguinoBlockly.simulationEnvironment.setBoard(hardwareOf(boardKey));
+    }
+
+    // Another board: the console of a board with MicroPython goes, and its port is let go.
+    if (!python && DwenguinoBlockly._pythonUpload) {
+      DwenguinoBlockly._pythonUpload.leave();
     }
 
     const boardSelect = document.getElementById("db_menu_item_board_selection");
     if (boardSelect) {
+      DwenguinoBlockly.fillBoardSelector(); // a hidden board that is the project's is in the list
       boardSelect.value = boardKey;
     }
+    const help = document.getElementById("db_menu_item_board_help");
+    if (help) {
+      help.hidden = !board.firmware;
+      DwenguinoBlockly.setActionLabel("db_menu_item_board_help", DwengoUI.t("boardHelp"));
+    }
 
+    const runLabel = document.querySelector("#db_menu_item_run .ide-run-label");
+    if (runLabel) {
+      runLabel.textContent = DwengoUI.t(python ? "uploadButton" : "compileButton");
+    }
     DwenguinoBlockly.setActionLabel(
       "db_menu_item_run",
-      `${DwengoUI.t("compileAndDownload")} (${BOARDS[boardKey].label})`
+      `${DwengoUI.t(python ? "uploadToBoard" : "compileAndDownload")} (${board.label})`
     );
 
     if (persist && window.localStorage) {
@@ -1722,6 +1788,45 @@ let DwenguinoBlockly = {
     });
   },
 
+  /**
+   * The run button on a board with MicroPython (A18.4): the program goes to the board over USB as
+   * its main.py and starts there; the console at the bottom of the editor shows how that goes and
+   * what the program prints. Until the blocks give Python (A18.5), only a program typed in the
+   * code view can be sent.
+   */
+  uploadPythonProgram: function () {
+    if (DwenguinoBlockly.currentProgrammingContext !== "text") {
+      DwenguinoBlockly.showNotificationModal(DwengoUI.t("uploadBlocksNotYetTitle"), DwengoUI.t("uploadBlocksNotYet"));
+      return;
+    }
+    const pane = DwenguinoBlockly.textualEditor.getEditorPane();
+    const code = pane.getCurrentCode();
+    // The code view still opens the blocks as C++ on this board (until A18.5 and A18.6).
+    if (/^\s*#include\b|\bvoid\s+(setup|loop)\s*\(/m.test(code)) {
+      DwenguinoBlockly.showNotificationModal(DwengoUI.t("uploadNotPythonTitle"), DwengoUI.t("uploadNotPython"));
+      return;
+    }
+    DwenguinoBlockly.pythonUpload().upload(code, true);
+  },
+  /** The upload to a board with MicroPython and its console; made when first used. */
+  pythonUpload: function () {
+    if (!DwenguinoBlockly._pythonUpload) {
+      DwenguinoBlockly._pythonUpload = createPythonUpload({
+        console: document.getElementById("db_python_console"),
+        board: () => BOARDS[DwenguinoBlockly.currentBoard],
+        basepath: globalSettings.basepath,
+        firmware: DwengoUI.firmware,
+        showHelp: () => DwenguinoBlockly.showBoardHelp(false),
+        showLine: (line) => {
+          if (DwenguinoBlockly.currentProgrammingContext === "text") {
+            DwenguinoBlockly.textualEditor.goToLine(line);
+          }
+        },
+      });
+    }
+    return DwenguinoBlockly._pythonUpload;
+  },
+
   disableRunButton: function () {
     $("#db_menu_item_run").off("click");
     $("#db_menu_item_run").prop("disabled", true);
@@ -1731,6 +1836,10 @@ let DwenguinoBlockly = {
 
   resetRunButton: function () {
     $("#db_menu_item_run").click(function () {
+      if (languageOf(DwenguinoBlockly.currentBoard) === "micropython") {
+        DwenguinoBlockly.uploadPythonProgram();
+        return;
+      }
       Blockly.Arduino.emptySetup();
       var code = DwenguinoBlockly.getCodeForCurrentContext();
       let filename = DwenguinoBlockly.getFilenameForCurrentContext();
@@ -2090,8 +2199,7 @@ let DwenguinoBlockly = {
     DwenguinoBlockly.setActionLabel("db_menu_item_more", t("moreActions"));
     DwenguinoBlockly.setActionLabel("db_menu_item_cookies",
       DwengoUI.t("cookieConsent.whatAreCookiesTitle"));
-    // The run button keeps its visible label; its tooltip names the board (setCurrentBoard).
-    document.querySelector("#db_menu_item_run .ide-run-label").textContent = t("compileButton");
+    // The run button's label and tooltip follow the board (setCurrentBoard).
     DwenguinoBlockly.setCurrentBoard(DwenguinoBlockly.currentBoard, false);
     document.getElementById("db_menu_item_board_selection").accessibleName = t("boardSelection");
     document.getElementById("db_menu_item_language_selection").accessibleName = t("languageSelection");

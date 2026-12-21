@@ -63,6 +63,11 @@ export interface Settings {
      * name that is no hidden scenario.
      */
     extraScenarios: string[];
+    /**
+     * Boards that are hidden from users and that this site offers all the same (REFACTORING_PLAN.md
+     * A18): their keys, as in shared/types/boards.ts. The IDE ignores a name that is no hidden board.
+     */
+    extraBoards: string[];
 
     rateLimitCompilePerMinute: number;
     rateLimitLoggingPerMinute: number;
@@ -201,6 +206,7 @@ export function loadSettings(env: NodeJS.ProcessEnv = process.env): Settings {
         seedMockData,
         classroomFeatures: flag("CLASSROOM_FEATURES", development),
         extraScenarios: names("EXTRA_SCENARIOS"),
+        extraBoards: names("EXTRA_BOARDS"),
 
         rateLimitCompilePerMinute: integer("RATE_LIMIT_COMPILE_PER_MINUTE", 120, 1),
         rateLimitLoggingPerMinute: integer("RATE_LIMIT_LOGGING_PER_MINUTE", 3000, 1),
@@ -229,6 +235,7 @@ export function describeSettings(s: Settings): string {
         on("mock data", s.seedMockData),
         on("class groups and portfolios", s.classroomFeatures),
         `extra scenarios ${s.extraScenarios.length > 0 ? s.extraScenarios.join(" ") : "none"}`,
+        `extra boards ${s.extraBoards.length > 0 ? s.extraBoards.join(" ") : "none"}`,
     ].join(", ");
 }
 

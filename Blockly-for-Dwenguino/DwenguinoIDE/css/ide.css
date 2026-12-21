@@ -171,6 +171,10 @@ dwengo-project-bar {
     --vaadin-input-field-background: var(--dwengo-surface);
     --vaadin-input-field-border-color: var(--dwengo-border-strong);
 }
+/* The longest board name, "Dwenguino V3 (Python)", is read whole. */
+#db_menu_item_board_selection {
+    width: 13.5rem;
+}
 .ide-login {
     display: inline-flex;
     align-items: center;

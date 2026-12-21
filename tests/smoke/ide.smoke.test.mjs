@@ -18,6 +18,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer";
 import { MongoMemoryServer } from "mongodb-memory-server";
+import { makeFakeBoard } from "../fixtures/micropython/fake_board.js";
+import { installFakeSerial } from "../fixtures/micropython/fake_serial.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const PORT = 12097;
@@ -71,6 +73,7 @@ async function startServer() {
             NODE_ENV: "production", PORT: String(PORT), SERVER_URL: BASE, CORS_ORIGIN: BASE,
             MONGODB_URI: mongo.getUri("smoke"), JWT_SECRET: "smoke-jwt", COOKIE_SECRET: "smoke-cookie",
             COOKIE_NAME: "smoke", COOKIE_SECURE: "false", LOG_LEVEL: "warn", TRUST_PROXY_HOPS: "0",
+            EXTRA_BOARDS: "dwenguino_v3_python", // the hidden board of the last test
         },
         stdio: ["ignore", "pipe", "pipe"],
     });
@@ -577,5 +580,154 @@ test("presentation mode makes everything larger and stays after a reload (A15.4)
     const off = await sizes();
     assert.deepEqual([off.blocks, off.text, off.code, off.note], [before.blocks, before.text, before.code, false]);
     assert.equal(await page.evaluate(() => sessionStorage.getItem("dwengo.presenting")), null);
+    assert.deepEqual(problems, []);
+});
+
+test("the Dwenguino V3 with Python is a hidden board; chosen, it explains itself and offers its firmware (A18.3)", async () => {
+    await page.goto(BASE + "/?lang=en", { waitUntil: "networkidle0", timeout: 60000 });
+    const select = "#db_menu_item_board_selection";
+    const offered = await page.$eval(select, (list) => list.items.map((item) => item.value));
+    if (process.env.SMOKE_URL && !offered.includes("dwenguino_v3_python")) {
+        // A site without EXTRA_BOARDS (the image in CI): the board is not in the list.
+        assert.deepEqual(offered, ["dwenguino", "dwenguino_v3", "halberd"]);
+        return;
+    }
+    assert.deepEqual(offered, ["dwenguino", "dwenguino_v3", "dwenguino_v3_python", "halberd"]);
+    assert.equal(await page.$eval("#db_menu_item_board_help", (button) => button.hidden), true);
+
+    const choose = (board) => page.$eval(select, (list, value) => { list.value = value; list.dispatchEvent(new Event("change")); }, board);
+    await choose("dwenguino_v3_python");
+    const panel = await page.waitForSelector("dwengo-python-board-panel");
+    const download = await page.waitForSelector("dwengo-python-board-panel >>> #python_board_download");
+    const href = await download.evaluate((link) => link.href);
+    assert.match(href, /\/DwenguinoIDE\/firmware\/dwenguino_v3_micropython\/dwenguino_v3_micropython-\d+\.\d+\.\d+\.uf2$/);
+    const firmware = await fetch(href);
+    assert.equal(firmware.status, 200);
+    assert.equal((await firmware.arrayBuffer()).byteLength % 512, 0, "a .uf2 is blocks of 512 bytes");
+    assert.match(await panel.evaluate((element) => element.shadowRoot.textContent), /DWENGUINO3/);
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector("#python-board-dialog[opened]"));
+
+    // The pins and the simulator are the Dwenguino V3's; the run button sends, it does not compile.
+    assert.equal(await page.evaluate(() => DwenguinoPins.getBoardKey()), "dwenguino_v3");
+    assert.equal(await page.$eval("#db_menu_item_run .ide-run-label", (label) => label.textContent), "Upload");
+    assert.equal(await page.$eval("#db_menu_item_board_help", (button) => button.hidden), false);
+    await page.evaluate(() => document.getElementById("db_menu_item_board_help").click());
+    await page.waitForSelector("#python-board-dialog[opened]");
+    await page.evaluate(() => { document.querySelector("#python-board-dialog[opened]").opened = false; });
+    await page.waitForFunction(() => !document.querySelector("#python-board-dialog[opened]"));
+
+    await choose("dwenguino");
+    assert.equal(await page.$eval("#db_menu_item_run .ide-run-label", (label) => label.textContent), "Compile");
+    assert.equal(await page.$eval("#db_menu_item_board_help", (button) => button.hidden), true);
+    assert.deepEqual(problems, []);
+});
+
+test("a Python program typed in the code view goes to the board and runs there", async () => {
+    // No real board here: navigator.serial is a made-up one with a made-up board with MicroPython
+    // behind it (tests/fixtures/micropython/). The page's own code does the rest (A18.4).
+    await page.evaluateOnNewDocument(`(${installFakeSerial})(${makeFakeBoard}, {})`);
+    await page.goto(BASE + "/?lang=en", { waitUntil: "networkidle0", timeout: 60000 });
+    const select = "#db_menu_item_board_selection";
+    if (!(await page.$eval(select, (list) => list.items.some((item) => item.value === "dwenguino_v3_python")))) {
+        return; // a site without EXTRA_BOARDS (the image in CI)
+    }
+    await page.evaluate(() => localStorage.setItem("dwenguino_hide_board_help_dwenguino_v3_python", "1"));
+    await page.$eval(select, (list) => { list.value = "dwenguino_v3_python"; list.dispatchEvent(new Event("change")); });
+
+    const CONSOLE = "#db_python_console";
+    const consoleState = (...states) => page.waitForFunction((id, states) => states.includes(document.querySelector(id).state), { timeout: 10000 }, CONSOLE, states);
+    const status = () => page.$eval(`${CONSOLE} >>> #python_console_status`, (line) => line.textContent.trim());
+    const printed = () => page.$eval(`${CONSOLE} >>> #python_console_output`, (log) => log.textContent);
+    const notice = async (pattern) => {
+        const dialog = await page.waitForSelector("#notificationModal[opened]");
+        assert.match(await dialog.evaluate((element) => element.textContent), pattern);
+        await dialog.evaluate((element) => { element.opened = false; });
+        await page.waitForFunction(() => !document.querySelector("#notificationModal[opened]"));
+    };
+    const write = async (code) => {
+        await page.click("#editor_pane_editor .monaco-editor .view-lines");
+        await page.keyboard.down("Control");
+        await page.keyboard.press("a");
+        await page.keyboard.up("Control");
+        await page.keyboard.press("Backspace");
+        await page.keyboard.type(code);
+    };
+    assert.equal(await page.$eval(CONSOLE, (element) => getComputedStyle(element).display), "none");
+
+    // Blocks give no Python yet (A18.5), and the code view opens them as C++: neither is sent.
+    await page.click("#db_menu_item_run");
+    await notice(/blocks cannot be sent/i);
+    await page.click("#code_checkbox");
+    const editor = await page.waitForSelector("#editor_pane_editor .monaco-editor .view-lines", { visible: true, timeout: 30000 });
+    await page.waitForFunction((el) => el.innerText.includes("setup"), {}, editor);
+    await page.click("#db_menu_item_run");
+    await notice(/C\+\+ program/);
+    assert.deepEqual(await page.evaluate(() => window.__fakeSerial.requested), [], "the page asked for a port without a Python program");
+
+    // A program that ends. The browser is asked for a port with the board's USB ids only.
+    await page.evaluate(() => document.getElementById("db_code_pane").shadowRoot.querySelector("#new-file").click());
+    await page.waitForFunction(() => {
+        const selected = document.getElementById("db_code_pane").shadowRoot.querySelector(".files vaadin-tab[selected] .file-title");
+        return selected && selected.textContent !== "blocks.cpp";
+    });
+    await write("print('one')\nprint('two')\n");
+    await page.click("#db_menu_item_run");
+    await consoleState("ended");
+    assert.equal(await printed(), "one\ntwo\n");
+    assert.equal(await page.evaluate(() => window.__fakeSerial.board.files["main.py"]), "print('one')\nprint('two')\n");
+    assert.deepEqual(await page.evaluate(() => window.__fakeSerial.requested), [[{ usbVendorId: 0x303a, usbProductId: 0x844a }]]);
+    assert.match(await status(), /has ended/);
+
+    // An error names its line, and a button shows that line.
+    await write("print('one')\nprint(nothing)\n");
+    await page.click("#db_menu_item_run");
+    await consoleState("error");
+    assert.match(await status(), /error on line 2: NameError/);
+    assert.equal(await page.$eval(`${CONSOLE} >>> #python_console_line`, (button) => button.textContent.trim()), "Show line 2");
+
+    // A program that goes on is stopped: MicroPython restarts without it, the program stays on the board.
+    await write("print('start')\nwhile True:\n");
+    await page.click("#db_menu_item_run");
+    await consoleState("running");
+    await page.waitForFunction((id) => document.querySelector(id).shadowRoot.querySelector("#python_console_output").textContent.includes("tick"), {}, CONSOLE);
+    await page.$eval(`${CONSOLE} >>> #python_console_stop`, (button) => button.click());
+    await consoleState("stopped");
+    assert.deepEqual(await page.evaluate(() => [window.__fakeSerial.board.running, window.__fakeSerial.board.log.slice(-2), "main.py" in window.__fakeSerial.board.files]),
+        [false, ["restart", "import"], true]);
+
+    // A line typed for the program's input().
+    await write("name = input('Name? ')\nprint('Hello', name)\n");
+    await page.click("#db_menu_item_run");
+    await consoleState("running");
+    await page.$eval(`${CONSOLE} >>> #python_console_input`, (input) => input.focus());
+    await page.keyboard.type("Ann\n");
+    await consoleState("ended");
+    assert.equal(await printed(), "Name? Ann\nHello Ann\n");
+
+    // The cable comes out: the next upload finds no board and says what to do; with the board back it works.
+    await page.evaluate(() => window.__fakeSerial.unplug());
+    await page.click("#db_menu_item_run");
+    await consoleState("failed");
+    assert.match(await status(), /No board was chosen/);
+    assert.ok(await page.$(`${CONSOLE} >>> #python_console_help`));
+    await page.evaluate(() => window.__fakeSerial.plug());
+    await write("print('back')\n");
+    await page.click("#db_menu_item_run");
+    await consoleState("ended");
+    assert.equal(await printed(), "back\n");
+
+    // The console has names and roles (axe-core), and another board lets go of the port.
+    if (!(await page.evaluate(() => typeof window.axe !== "undefined"))) {
+        await page.evaluate(readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8"));
+    }
+    const violations = await page.evaluate(async (id) => {
+        const result = await window.axe.run(document.querySelector(id), { resultTypes: ["violations"], preload: false });
+        return result.violations.map((rule) => `${rule.id}: ${rule.nodes.map((node) => node.target.flat().join(" >>> ")).join(", ")}`);
+    }, CONSOLE);
+    assert.deepEqual(violations, []);
+    await page.$eval(select, (list) => { list.value = "dwenguino"; list.dispatchEvent(new Event("change")); });
+    await page.waitForFunction(() => !window.__fakeSerial.isOpen());
+    assert.equal(await page.$eval(CONSOLE, (element) => getComputedStyle(element).display), "none");
     assert.deepEqual(problems, []);
 });

@@ -10,7 +10,7 @@
  * take `hidden` out of its manifest.
  */
 import type { ScenarioManifest } from "../scenario/scenario.ts";
-import { BOARD_PINS, boardHas, type BoardPart } from "../../../../../shared/types/board_pins.ts";
+import { boardHas, pinsOf, type BoardPart } from "../../../../../shared/types/board_pins.ts";
 import type { BoardKey } from "../../../../../shared/types/boards";
 import board from "../scenario/board/manifest.ts";
 import spyrograph from "../scenario/spyrograph/manifest.ts";
@@ -51,7 +51,7 @@ export function findScenario(name: unknown, manifests: ScenarioManifest[] = SCEN
 
 /** The parts the scenario needs and this board does not have; none: the scenario fits the board. */
 export function missingParts(manifest: ScenarioManifest, boardKey: BoardKey): BoardPart[] {
-    return manifest.needs.filter((part) => !boardHas(BOARD_PINS[boardKey], part));
+    return manifest.needs.filter((part) => !boardHas(pinsOf(boardKey), part));
 }
 
 export interface ScenarioChoice {

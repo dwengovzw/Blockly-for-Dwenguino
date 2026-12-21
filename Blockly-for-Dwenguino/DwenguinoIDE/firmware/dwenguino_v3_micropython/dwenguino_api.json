@@ -1,0 +1,739 @@
+{
+ "module": "dwenguino",
+ "doc": "The Dwenguino V3 in Python.\n\n    from dwenguino import *\n\n    lcd.print(\"Hello\")\n    leds[0].on()\n    if button.north.is_pressed():\n        buzzer.tone(440, 200)\n\nImporting it brings the board to its start state: LEDs off, display empty and lit.",
+ "objects": [
+  {
+   "name": "lcd",
+   "type": "Lcd"
+  },
+  {
+   "name": "leds",
+   "type": "Leds"
+  },
+  {
+   "name": "led13",
+   "type": "Led"
+  },
+  {
+   "name": "button",
+   "type": "Buttons"
+  },
+  {
+   "name": "buzzer",
+   "type": "Buzzer"
+  },
+  {
+   "name": "motor1",
+   "type": "Motor"
+  },
+  {
+   "name": "motor2",
+   "type": "Motor"
+  },
+  {
+   "name": "servo1",
+   "type": "Servo"
+  },
+  {
+   "name": "servo2",
+   "type": "Servo"
+  }
+ ],
+ "functions": [
+  {
+   "name": "analog_read",
+   "parameters": [
+    {
+     "name": "pin"
+    }
+   ],
+   "doc": "Reads the voltage on a pin as a number from 0 (0 V) to 4095 (3.3 V). Pins A0 to A7."
+  },
+  {
+   "name": "analog_write",
+   "parameters": [
+    {
+     "name": "pin"
+    },
+    {
+     "name": "value"
+    }
+   ],
+   "doc": "Gives a pin a PWM signal: 0 is off, 255 is fully on."
+  },
+  {
+   "name": "digital_read",
+   "parameters": [
+    {
+     "name": "pin"
+    },
+    {
+     "name": "pull_up",
+     "default": "False"
+    }
+   ],
+   "doc": "Reads a pin: 1 when it is high, 0 when it is low.\n\nWith pull_up=True a pin that nothing is connected to reads 1 (for a button to ground)."
+  },
+  {
+   "name": "digital_write",
+   "parameters": [
+    {
+     "name": "pin"
+    },
+    {
+     "name": "value"
+    }
+   ],
+   "doc": "Switches a pin on (HIGH, 1, True) or off (LOW, 0, False)."
+  },
+  {
+   "name": "no_tone",
+   "parameters": [
+    {
+     "name": "pin"
+    }
+   ],
+   "doc": "Stops the tone on a pin."
+  },
+  {
+   "name": "tone",
+   "parameters": [
+    {
+     "name": "pin"
+    },
+    {
+     "name": "frequency"
+    },
+    {
+     "name": "duration",
+     "default": "None"
+    }
+   ],
+   "doc": "Plays a tone of frequency hertz on a pin. With duration (in ms) it waits and stops."
+  }
+ ],
+ "classes": [
+  {
+   "name": "Lcd",
+   "doc": "The display of the board: 2 rows of 16 characters.",
+   "parameters": [],
+   "methods": [
+    {
+     "name": "clear",
+     "parameters": [],
+     "doc": "Wipes the display."
+    },
+    {
+     "name": "move_to",
+     "parameters": [
+      {
+       "name": "row"
+      },
+      {
+       "name": "column",
+       "default": "0"
+      }
+     ],
+     "doc": "Puts the place where the next text comes at row (0 or 1) and column (0 to 15)."
+    },
+    {
+     "name": "print",
+     "parameters": [
+      {
+       "name": "text"
+      },
+      {
+       "name": "row",
+       "default": "None"
+      },
+      {
+       "name": "column",
+       "default": "None"
+      }
+     ],
+     "doc": "Shows text (or a number) on the display, at the given row and column or after the last text."
+    },
+    {
+     "name": "backlight",
+     "parameters": [
+      {
+       "name": "on",
+       "default": "True"
+      }
+     ],
+     "doc": "Switches the light behind the display on or off."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "Led",
+   "doc": "A LED on a pin: on the board (LED0 to LED7, LED13) or your own.",
+   "parameters": [
+    {
+     "name": "pin"
+    }
+   ],
+   "methods": [
+    {
+     "name": "on",
+     "parameters": [],
+     "doc": "Switches the LED on."
+    },
+    {
+     "name": "off",
+     "parameters": [],
+     "doc": "Switches the LED off."
+    },
+    {
+     "name": "set",
+     "parameters": [
+      {
+       "name": "on"
+      }
+     ],
+     "doc": "Switches the LED on (True, 1) or off (False, 0)."
+    },
+    {
+     "name": "toggle",
+     "parameters": [],
+     "doc": "Switches the LED on when it is off, and off when it is on."
+    },
+    {
+     "name": "is_on",
+     "parameters": [],
+     "doc": "True when the LED is on."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "Leds",
+   "doc": "The row of eight LEDs on the board. leds[0] is LED0.",
+   "parameters": [],
+   "methods": [
+    {
+     "name": "show",
+     "parameters": [
+      {
+       "name": "pattern"
+      }
+     ],
+     "doc": "Shows a number from 0 to 255 in binary: each 1 is a LED that is on. 0b00001111 lights LED0 to LED3."
+    },
+    {
+     "name": "value",
+     "parameters": [],
+     "doc": "The pattern the LEDs show now, as a number from 0 to 255."
+    },
+    {
+     "name": "all_on",
+     "parameters": [],
+     "doc": "Switches all eight LEDs on."
+    },
+    {
+     "name": "all_off",
+     "parameters": [],
+     "doc": "Switches all eight LEDs off."
+    }
+   ],
+   "attributes": [
+    {
+     "name": "[]",
+     "type": "Led"
+    }
+   ]
+  },
+  {
+   "name": "Button",
+   "doc": "A button between a pin and ground: one of the board's, or your own.",
+   "parameters": [
+    {
+     "name": "pin"
+    }
+   ],
+   "methods": [
+    {
+     "name": "is_pressed",
+     "parameters": [],
+     "doc": "True while the button is held down."
+    },
+    {
+     "name": "wait",
+     "parameters": [],
+     "doc": "Waits until the button is pressed."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "Buttons",
+   "doc": "The five buttons of the board: north, east, south, west and center.",
+   "parameters": [],
+   "methods": [],
+   "attributes": [
+    {
+     "name": "north",
+     "type": "Button"
+    },
+    {
+     "name": "east",
+     "type": "Button"
+    },
+    {
+     "name": "south",
+     "type": "Button"
+    },
+    {
+     "name": "west",
+     "type": "Button"
+    },
+    {
+     "name": "center",
+     "type": "Button"
+    }
+   ]
+  },
+  {
+   "name": "Buzzer",
+   "doc": "A buzzer on a pin; the board's own is `buzzer`.",
+   "parameters": [
+    {
+     "name": "pin",
+     "default": "pins.BUZZER"
+    }
+   ],
+   "methods": [
+    {
+     "name": "tone",
+     "parameters": [
+      {
+       "name": "frequency"
+      },
+      {
+       "name": "duration",
+       "default": "None"
+      }
+     ],
+     "doc": "Plays a tone of frequency hertz (440 is the note A). With duration (in ms) it waits and stops."
+    },
+    {
+     "name": "off",
+     "parameters": [],
+     "doc": "Stops the tone."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "Motor",
+   "doc": "A DC motor on one of the board's two motor connectors.",
+   "parameters": [
+    {
+     "name": "pwm_pin"
+    },
+    {
+     "name": "direction_pin"
+    }
+   ],
+   "methods": [
+    {
+     "name": "speed",
+     "parameters": [
+      {
+       "name": "speed"
+      }
+     ],
+     "doc": "Sets the speed: 255 is full speed forward, -255 full speed backward, 0 stops."
+    },
+    {
+     "name": "stop",
+     "parameters": [],
+     "doc": "Stops the motor."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "Servo",
+   "doc": "A servo motor on a pin; `servo1` and `servo2` are the board's two servo connectors.",
+   "parameters": [
+    {
+     "name": "pin"
+    }
+   ],
+   "methods": [
+    {
+     "name": "angle",
+     "parameters": [
+      {
+       "name": "degrees"
+      }
+     ],
+     "doc": "Turns the servo to an angle from 0 to 180 degrees."
+    },
+    {
+     "name": "off",
+     "parameters": [],
+     "doc": "Stops steering the servo: it can then be turned by hand."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "ContinuousServo",
+   "doc": "A servo that keeps turning, on a pin.",
+   "parameters": [
+    {
+     "name": "pin"
+    }
+   ],
+   "methods": [
+    {
+     "name": "angle",
+     "parameters": [
+      {
+       "name": "degrees"
+      }
+     ],
+     "doc": "Turns the servo to an angle from 0 to 180 degrees."
+    },
+    {
+     "name": "off",
+     "parameters": [],
+     "doc": "Stops steering the servo: it can then be turned by hand."
+    },
+    {
+     "name": "speed",
+     "parameters": [
+      {
+       "name": "speed"
+      }
+     ],
+     "doc": "Sets the speed: 255 is full speed one way, -255 full speed the other way, 0 stops."
+    },
+    {
+     "name": "stop",
+     "parameters": [],
+     "doc": "Stops the servo."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "Sonar",
+   "doc": "The ultrasonic distance sensor.",
+   "parameters": [
+    {
+     "name": "trigger",
+     "default": "pins.SONAR_1_TRIG"
+    },
+    {
+     "name": "echo",
+     "default": "pins.SONAR_1_ECHO"
+    }
+   ],
+   "methods": [
+    {
+     "name": "distance",
+     "parameters": [],
+     "doc": "The distance to what is in front of the sensor, in cm. 0 when nothing is within 200 cm."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "SoundSensor",
+   "doc": "The sound sensor.",
+   "parameters": [
+    {
+     "name": "pin",
+     "default": "pins.SOUND_1"
+    }
+   ],
+   "methods": [
+    {
+     "name": "read",
+     "parameters": [],
+     "doc": "What the sensor's pin reads: 1 (high) or 0 (low)."
+    },
+    {
+     "name": "hears_sound",
+     "parameters": [],
+     "doc": "True while the sensor hears a sound."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "PirSensor",
+   "doc": "The motion (PIR) sensor.",
+   "parameters": [
+    {
+     "name": "pin"
+    }
+   ],
+   "methods": [
+    {
+     "name": "read",
+     "parameters": [],
+     "doc": "What the sensor's pin reads: 1 (high) or 0 (low)."
+    },
+    {
+     "name": "sees_motion",
+     "parameters": [],
+     "doc": "True while the sensor sees something move."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "TouchSensor",
+   "doc": "The touch sensor.",
+   "parameters": [
+    {
+     "name": "pin"
+    }
+   ],
+   "methods": [
+    {
+     "name": "read",
+     "parameters": [],
+     "doc": "What the sensor's pin reads: 1 (high) or 0 (low)."
+    },
+    {
+     "name": "is_touched",
+     "parameters": [],
+     "doc": "True while the sensor is touched."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "LightSensor",
+   "doc": "The light sensor.",
+   "parameters": [
+    {
+     "name": "pin"
+    }
+   ],
+   "methods": [
+    {
+     "name": "read",
+     "parameters": [],
+     "doc": "What the sensor's pin reads: 1 (high) or 0 (low)."
+    },
+    {
+     "name": "sees_light",
+     "parameters": [],
+     "doc": "True while light falls on the sensor."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "RgbLed",
+   "doc": "A LED that mixes red, green and blue.",
+   "parameters": [
+    {
+     "name": "red",
+     "default": "pins.RGB_1_R"
+    },
+    {
+     "name": "green",
+     "default": "pins.RGB_1_G"
+    },
+    {
+     "name": "blue",
+     "default": "pins.RGB_1_B"
+    }
+   ],
+   "methods": [
+    {
+     "name": "color",
+     "parameters": [
+      {
+       "name": "red"
+      },
+      {
+       "name": "green"
+      },
+      {
+       "name": "blue"
+      }
+     ],
+     "doc": "Sets the colour: each of red, green and blue from 0 (off) to 255 (full)."
+    },
+    {
+     "name": "off",
+     "parameters": [],
+     "doc": "Switches the LED off."
+    }
+   ],
+   "attributes": []
+  },
+  {
+   "name": "LedMatrix",
+   "doc": "The LED matrix: segments of 8 by 8 LEDs in a row (MAX7219), segment 0 first.",
+   "parameters": [
+    {
+     "name": "segments",
+     "default": "4"
+    },
+    {
+     "name": "data",
+     "default": "pins.MOSI"
+    },
+    {
+     "name": "clock",
+     "default": "pins.SCK"
+    },
+    {
+     "name": "select",
+     "default": "pins.SS"
+    }
+   ],
+   "methods": [
+    {
+     "name": "show",
+     "parameters": [
+      {
+       "name": "segment"
+      },
+      {
+       "name": "rows"
+      }
+     ],
+     "doc": "Shows a picture on a segment: eight numbers, one per row, each bit a LED (0b00011000)."
+    },
+    {
+     "name": "clear",
+     "parameters": [
+      {
+       "name": "segment",
+       "default": "None"
+      }
+     ],
+     "doc": "Switches all LEDs of a segment off, or of every segment when none is named."
+    },
+    {
+     "name": "brightness",
+     "parameters": [
+      {
+       "name": "level"
+      }
+     ],
+     "doc": "Sets the brightness of all segments, from 0 to 15."
+    }
+   ],
+   "attributes": []
+  }
+ ],
+ "constants": [
+  "HIGH",
+  "LOW",
+  "SW_C",
+  "SW_N",
+  "SW_E",
+  "SW_S",
+  "SW_W",
+  "LED13",
+  "BUZZER",
+  "SERVO_1",
+  "SERVO_2",
+  "TX",
+  "RX",
+  "SDA",
+  "SCL",
+  "SDA1",
+  "SCL1",
+  "SS",
+  "MOSI",
+  "SCK",
+  "MISO",
+  "A0",
+  "A1",
+  "A2",
+  "A3",
+  "A4",
+  "A5",
+  "A6",
+  "A7",
+  "LED0",
+  "LED1",
+  "LED2",
+  "LED3",
+  "LED4",
+  "LED5",
+  "LED6",
+  "LED7",
+  "EXP_P10",
+  "EXP_P11",
+  "EXP_P12",
+  "LCD_BL",
+  "MOT_FAULT",
+  "MOTOR_1_0",
+  "MOTOR_1_1",
+  "MOTOR_2_0",
+  "MOTOR_2_1",
+  "D0",
+  "D1",
+  "D2",
+  "D3",
+  "D4",
+  "D5",
+  "D6",
+  "D7",
+  "D8",
+  "D9",
+  "D10",
+  "D11",
+  "D12",
+  "D13",
+  "D14",
+  "D15",
+  "D16",
+  "D17",
+  "D18",
+  "D19",
+  "D20",
+  "D21",
+  "D22",
+  "D23",
+  "RGB_1_R",
+  "RGB_1_G",
+  "RGB_1_B",
+  "RGB_2_R",
+  "RGB_2_G",
+  "RGB_2_B",
+  "RGB_3_R",
+  "RGB_3_G",
+  "RGB_3_B",
+  "SERVO_3",
+  "SERVO_4",
+  "SERVO_5",
+  "SERVO_6",
+  "SOUND_1",
+  "SONAR_1_TRIG",
+  "SONAR_1_ECHO",
+  "SONAR_2_TRIG",
+  "SONAR_2_ECHO"
+ ],
+ "constructible": [
+  "Button",
+  "Buttons",
+  "Buzzer",
+  "ContinuousServo",
+  "Led",
+  "Leds",
+  "Motor",
+  "Servo",
+  "LedMatrix",
+  "LightSensor",
+  "PirSensor",
+  "RgbLed",
+  "Sonar",
+  "SoundSensor",
+  "TouchSensor"
+ ]
+}
