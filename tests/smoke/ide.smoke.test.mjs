@@ -702,6 +702,17 @@ test("a program of blocks and one typed in the code view go to the board with Mi
     assert.equal((await page.evaluate(() => window.__fakeSerial.requested)).length, 1, "the page asked for a port again");
     assert.match(await status(), /has ended/);
 
+    // In the code view the console is the tab "Board" of the panel under the editor, next to the
+    // Output and the serial monitor; an upload brings it into view. It has no close button there.
+    assert.deepEqual(await page.evaluate(() => {
+        const pane = document.getElementById("db_code_pane");
+        const view = document.getElementById("db_python_console");
+        const tabs = [...pane.shadowRoot.querySelectorAll(".panel-tabs vaadin-tab")];
+        return [tabs.map((tab) => tab.id), tabs.find((tab) => tab.selected)?.textContent.trim(), view.parentElement.id, view.slot,
+            view.getBoundingClientRect().height > 60, !!view.shadowRoot.querySelector("#python_console_close"),
+            pane.shadowRoot.querySelector("#area-output").hidden];
+    }), [["tab-board", "tab-output", "tab-serial"], "Board", "db_code_pane", "board", true, false, true]);
+
     // An error names its line, and a button shows that line.
     await write("print('one')\nprint(nothing)\n");
     await page.click("#db_menu_item_run");
@@ -770,5 +781,10 @@ test("a program of blocks and one typed in the code view go to the board with Mi
     await page.$eval(select, (list) => { list.value = "dwenguino"; list.dispatchEvent(new Event("change")); });
     await page.waitForFunction(() => !window.__fakeSerial.isOpen());
     assert.equal(await page.$eval(CONSOLE, (element) => getComputedStyle(element).display), "none");
+    // A board with C++ has no tab "Board": the panel is the Output and the serial monitor again.
+    assert.deepEqual(await page.evaluate(() => [
+        [...document.getElementById("db_code_pane").shadowRoot.querySelectorAll(".panel-tabs vaadin-tab")].map((tab) => tab.id),
+        document.getElementById("db_python_console").parentElement.id,
+    ]), [["tab-output", "tab-serial"], "db_blockly"]);
     assert.deepEqual(problems, []);
 });

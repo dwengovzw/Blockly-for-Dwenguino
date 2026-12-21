@@ -1504,5 +1504,6 @@ Je probeert buiten het papier te tekenen`,
 'simulator.continuousservo': `360° servo`,
 'simulator.pin': `pin`,
 'inputButtonBlock': `Button %1 %2 %3 pin %4`,
+'s8fc1231952986aeb': `Board`,
     };
   

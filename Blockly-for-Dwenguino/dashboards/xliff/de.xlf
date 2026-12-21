@@ -683,6 +683,7 @@
 </trans-unit>
 <trans-unit id="boardSelection">
   <source>Board</source>
+  <target>Board</target>
 </trans-unit>
 <trans-unit id="languageSelection">
   <source>Language</source>
@@ -4946,6 +4947,9 @@ Du versuchst außerhalb des Papieres zu zeichnen</target>
 <trans-unit id="uploadBlocksMissing">
   <source>This board cannot run these blocks with Python:</source>
   <target>Dieses Board kann diese Blöcke nicht mit Python ausführen:</target>
+</trans-unit>
+<trans-unit id="s8fc1231952986aeb">
+  <source>Board</source>
 </trans-unit>
 </body>
 </file>

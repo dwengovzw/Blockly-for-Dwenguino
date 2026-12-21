@@ -683,6 +683,7 @@
 </trans-unit>
 <trans-unit id="boardSelection">
   <source>Board</source>
+  <target>Carte</target>
 </trans-unit>
 <trans-unit id="languageSelection">
   <source>Language</source>
@@ -4950,6 +4951,9 @@ Vous essayez de dessiner en dehors du papier</target>
 <trans-unit id="uploadBlocksMissing">
   <source>This board cannot run these blocks with Python:</source>
   <target>Cette carte ne peut pas exécuter ces blocs avec Python :</target>
+</trans-unit>
+<trans-unit id="s8fc1231952986aeb">
+  <source>Board</source>
 </trans-unit>
 </body>
 </file>

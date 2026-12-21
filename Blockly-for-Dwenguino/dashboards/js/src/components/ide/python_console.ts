@@ -1,7 +1,8 @@
 /**
  * The console of a board with MicroPython (REFACTORING_PLAN.md A18.4): how the upload goes, what
- * the program on the board prints, its error, a line to type for it, and "Stop". It lies over
- * the bottom of the editor pane (index.ejs). The IDE fills it from the upload session
+ * the program on the board prints, its error, a line to type for it, and "Stop". In the block view
+ * it lies over the bottom of the editor pane (index.ejs); in the code view it is `docked`: the tab
+ * "Board" of the code view's panel, next to the Output and the serial monitor. The IDE fills it from the upload session
  * (DwenguinoIDE/js/src/micropython/upload_session.ts) and acts on its events:
  * console-stop, console-input ({ text }), console-line ({ line }), console-help, console-close.
  */
@@ -33,6 +34,8 @@ declare global {
 @customElement("dwengo-python-console")
 export class PythonConsole extends LitElement {
     @property({ type: Boolean, reflect: true }) open = false;
+    /** In a panel that gives it its place and is closed there: always shown, without a close button. */
+    @property({ type: Boolean, reflect: true }) docked = false;
     @property() state: ConsoleState = "idle";
     @property() failure: ConsoleFailure | null = null;
     @property({ attribute: false }) error: ConsoleError | null = null;
@@ -137,10 +140,11 @@ export class PythonConsole extends LitElement {
                         <vaadin-button id="python_console_clear" theme="small tertiary" ?disabled=${this.text === ""} @click=${() => this.clear()}>
                             ${msg("Clear")}
                         </vaadin-button>
-                        <vaadin-button id="python_console_close" theme="small tertiary icon" aria-label=${msg("Close the console")}
-                            title=${msg("Close the console")} @click=${() => this.send("console-close")}>
-                            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-                        </vaadin-button>
+                        ${this.docked ? nothing : html`
+                            <vaadin-button id="python_console_close" theme="small tertiary icon" aria-label=${msg("Close the console")}
+                                title=${msg("Close the console")} @click=${() => this.send("console-close")}>
+                                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+                            </vaadin-button>`}
                     </div>
                 </header>
                 ${this.note ? html`
@@ -174,6 +178,20 @@ export class PythonConsole extends LitElement {
         }
         :host([open]) {
             display: block;
+        }
+        :host([docked]) {
+            position: static;
+            z-index: auto;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+            border-top: none;
+            box-shadow: none;
+        }
+        :host([docked]) section {
+            flex: 1 1 auto;
+            min-height: 0;
+            height: auto;
         }
         section {
             display: flex;

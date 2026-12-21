@@ -24,6 +24,8 @@ export interface CodeViewElement extends HTMLElement {
     readonly compact?: boolean;
     /** The code is fixed (A15.6): the view offers no new, renamed or closed file. */
     fixed?: boolean;
+    /** The panel has a tab for the board's console (slot "board"; A18). */
+    boardPanel?: boolean;
     showStatus?(text: string): void;
     revealPanel?(panel: CodePanel): void;
     revealEditor?(): void;

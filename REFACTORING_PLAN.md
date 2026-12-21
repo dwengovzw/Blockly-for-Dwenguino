@@ -1634,6 +1634,14 @@ files of the project are not sent. Python typed in the code view is not simulate
   is not `.py` is not sent. Not tried separately: saving and opening a project with `.py` files (the
   existing way files are kept, which keeps their names). Not tried with a real board.
 
+### Done: the console as a tab in the code view (21 December, asked after A18.7)
+
+In the code view the board's console is the tab "Board" of the panel under the editor, next to the Output
+and the serial monitor, and "Upload" brings it into view. On this board it is the first tab. The block view
+has no such panel: there the console still lies over the bottom of the blocks while it is open. On this
+board the Output tab stays, though nothing compiles; whether it and the serial monitor (which can hold the
+board's port) should go there is not decided. Tested in the smoke test.
+
 ### Done: A18.7, offered (21 December)
 
 - **Every site offers "Dwenguino V3 (Python)":** `hidden` is off the entry. The setting `EXTRA_BOARDS`

@@ -1247,6 +1247,7 @@ let DwenguinoBlockly = {
     if (!python && DwenguinoBlockly._pythonUpload) {
       DwenguinoBlockly._pythonUpload.leave();
     }
+    DwenguinoBlockly.placePythonConsole();
 
     const boardSelect = document.getElementById("db_menu_item_board_selection");
     if (boardSelect) {
@@ -1825,6 +1826,7 @@ let DwenguinoBlockly = {
       return;
     }
     DwenguinoBlockly.textualEditor.startCompile(code); // the file an error's line is marked in
+    document.getElementById("db_code_pane").revealPanel("board");
     DwenguinoBlockly.pythonUpload().upload(code, true);
   },
   /**
@@ -1861,6 +1863,30 @@ let DwenguinoBlockly = {
       return Blockly.MicroPython.workspaceToCode(DwenguinoBlockly.workspace);
     }
     return Blockly.Python.workspaceToCode(DwenguinoBlockly.workspace);
+  },
+  /**
+   * Where the console of a board with MicroPython is: in the code view it is the tab "Board" of the
+   * panel under the editor, next to the Output and the serial monitor; in the block view, which has
+   * no such panel, it lies over the bottom of the blocks while it is open.
+   */
+  placePythonConsole: function () {
+    const view = document.getElementById("db_python_console");
+    const pane = document.getElementById("db_code_pane");
+    if (!view || !pane) {
+      return;
+    }
+    const python = languageOf(DwenguinoBlockly.currentBoard) === "micropython";
+    const docked = python && DwenguinoBlockly.currentProgrammingContext === "text";
+    pane.boardPanel = python;
+    if (docked && view.parentElement !== pane) {
+      view.slot = "board";
+      view.docked = true;
+      pane.append(view);
+    } else if (!docked && view.parentElement === pane) {
+      view.removeAttribute("slot");
+      view.docked = false;
+      document.getElementById("db_blockly").append(view);
+    }
   },
   /** The upload to a board with MicroPython and its console; made when first used. */
   pythonUpload: function () {
@@ -2397,6 +2423,7 @@ let DwenguinoBlockly = {
     }
     $("#db_menu_item_simulator").prop("disabled", true);
     DwenguinoBlockly.currentProgrammingContext = "text";
+    DwenguinoBlockly.placePythonConsole();
     DwenguinoBlockly.renderProjectBar(); // the menu's export entry follows the view
     document.getElementById("blocklyDiv").style.visibility = "hidden";
     document.getElementById("db_code_pane").style.visibility = "visible";
@@ -2421,6 +2448,7 @@ let DwenguinoBlockly = {
   },
   switchToBlockly({saveState}) {
     DwenguinoBlockly.currentProgrammingContext = "blocks";
+    DwenguinoBlockly.placePythonConsole();
     DwenguinoBlockly.renderProjectBar();
     document.getElementById("blocklyDiv").style.visibility = "visible";
     document.getElementById("db_code_pane").style.visibility = "hidden";

@@ -31,7 +31,7 @@ export interface CodeFile {
     unsaved: boolean;
 }
 
-export type CodePanel = "output" | "serial";
+export type CodePanel = "output" | "serial" | "board";
 type CodeArea = "editor" | CodePanel;
 
 export interface EditorSettings {
@@ -119,6 +119,31 @@ export class CodeView extends LitElement {
     @property({ type: Number }) magnify = 1;
     /** The code is fixed (a starter project, A15.6): no file is made, renamed or closed. */
     @property({ type: Boolean }) fixed = false;
+    /**
+     * The panel has a tab "Board" (slot "board"): the console of a board that runs the program itself
+     * (MicroPython, A18). It is the first tab, and the one shown when it comes.
+     */
+    @property({ type: Boolean, attribute: "board-panel" }) boardPanel = false;
+
+    /** The panel's tabs. */
+    private get panels(): CodePanel[] {
+        return this.boardPanel ? ["board", "output", "serial"] : ["output", "serial"];
+    }
+
+    protected willUpdate(changed: Map<string, unknown>): void {
+        if (changed.has("boardPanel")) {
+            if (this.boardPanel) {
+                this.panel = "board";
+            } else {
+                if (this.panel === "board") {
+                    this.panel = "output";
+                }
+                if (this.area === "board") {
+                    this.area = "editor";
+                }
+            }
+        }
+    }
 
     /** The text size the user chose, or the usual one. */
     private get ownFontSize(): number {
@@ -424,7 +449,7 @@ export class CodeView extends LitElement {
     }
 
     private areaLabel(area: CodeArea): string {
-        return { editor: msg("Code"), output: msg("Output"), serial: msg("Serial monitor") }[area];
+        return { editor: msg("Code"), output: msg("Output"), serial: msg("Serial monitor"), board: msg("Board") }[area];
     }
 
     /** Tabs over the whole view (narrow) or over the panel (wide). */
@@ -452,7 +477,7 @@ export class CodeView extends LitElement {
         return html`
             <div class="top">${this.renderFileTabs()} ${this.renderToolbar()}</div>
             ${narrow
-                ? this.renderAreaTabs(["editor", "output", "serial"], this.area, (area) => (this.area = area), "areas")
+                ? this.renderAreaTabs(["editor", ...this.panels], this.area, (area) => (this.area = area), "areas")
                 : nothing}
             <div class="body" style="grid-template-rows: ${rows}">
                 <div id="area-editor" class="editor" role=${narrow ? "tabpanel" : "region"} aria-label=${this.areaLabel("editor")} ?hidden=${!shown("editor")}>
@@ -474,7 +499,12 @@ export class CodeView extends LitElement {
                 <div class="panel" ?hidden=${narrow && this.area === "editor"}>
                     ${narrow
                         ? nothing
-                        : this.renderAreaTabs(["output", "serial"], this.panel, (area) => (this.panel = area as CodePanel), "panel-tabs")}
+                        : this.renderAreaTabs(this.panels, this.panel, (area) => (this.panel = area as CodePanel), "panel-tabs")}
+                    ${this.boardPanel
+                        ? html`<div id="area-board" class="panel-content" role="tabpanel" aria-labelledby="tab-board" ?hidden=${!shown("board")}>
+                              <slot name="board"></slot>
+                          </div>`
+                        : nothing}
                     <div id="area-output" class="panel-content" role="tabpanel" aria-labelledby="tab-output" ?hidden=${!shown("output")}>
                         <slot name="output"></slot>
                     </div>

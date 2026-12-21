@@ -431,6 +431,7 @@
 </trans-unit>
 <trans-unit id="boardSelection">
   <source>Board</source>
+  <target>Scheda</target>
 </trans-unit>
 <trans-unit id="languageSelection">
   <source>Language</source>
@@ -4776,6 +4777,9 @@ Provi a disegnare fuori dal foglio</target>
 <trans-unit id="uploadBlocksMissing">
   <source>This board cannot run these blocks with Python:</source>
   <target>Questa scheda non può eseguire questi blocchi con Python:</target>
+</trans-unit>
+<trans-unit id="s8fc1231952986aeb">
+  <source>Board</source>
 </trans-unit>
 </body>
 </file>
