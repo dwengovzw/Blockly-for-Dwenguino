@@ -5922,14 +5922,6 @@ Je probeert buiten het papier te tekenen</source>
   <source>Type a line for your program and press Enter</source>
   <target>Typ een regel voor je programma en druk op Enter</target>
 </trans-unit>
-<trans-unit id="uploadBlocksNotYetTitle">
-  <source>Blocks cannot be sent yet</source>
-  <target>Blokken kunnen nog niet verstuurd worden</target>
-</trans-unit>
-<trans-unit id="uploadBlocksNotYet">
-  <source>A program of blocks cannot be sent to this board yet. You can try it in the simulator. A Python program that you type in the code view can be sent.</source>
-  <target>Een programma van blokken kan nog niet naar dit bord gestuurd worden. Je kunt het wel proberen in de simulator. Een Python-programma dat je in de codeweergave typt, kan wel verstuurd worden.</target>
-</trans-unit>
 <trans-unit id="uploadNotPythonTitle">
   <source>This is not Python</source>
   <target>Dit is geen Python</target>
@@ -5937,6 +5929,14 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="uploadNotPython">
   <source>This file holds a C++ program. This board runs Python: open a new file in the code view and write your program in Python.</source>
   <target>Dit bestand bevat een C++-programma. Dit bord draait Python: open een nieuw bestand in de codeweergave en schrijf je programma in Python.</target>
+</trans-unit>
+<trans-unit id="uploadBlocksMissingTitle">
+  <source>Not for this board</source>
+  <target>Niet voor dit bord</target>
+</trans-unit>
+<trans-unit id="uploadBlocksMissing">
+  <source>This board cannot run these blocks with Python:</source>
+  <target>Dit bord kan deze blokken niet uitvoeren met Python:</target>
 </trans-unit>
 </body>
 </file>

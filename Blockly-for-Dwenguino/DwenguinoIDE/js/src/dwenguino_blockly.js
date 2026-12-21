@@ -251,7 +251,7 @@ let DwenguinoBlockly = {
         javascriptCode = "invalid code";
       }
       try {
-        pythonCode = Blockly.Python.workspaceToCode(DwenguinoBlockly.workspace);
+        pythonCode = DwenguinoBlockly.pythonForLog();
       } catch (error) {
         pythonCode = "invalid code";
       }
@@ -827,7 +827,7 @@ let DwenguinoBlockly = {
       boardLabel: BOARDS[DwenguinoBlockly.currentBoard]?.label ?? "",
       code: () => DwenguinoBlockly.currentProgrammingContext === "text"
         ? DwenguinoBlockly.textualEditor.getEditorPane().getCurrentTabData().map((tab) => ({ name: tab.title, text: tab.code }))
-        : [{ name: "", text: Blockly.Arduino.workspaceToCode(DwenguinoBlockly.workspace), generated: true }],
+        : [{ name: "", text: DwenguinoBlockly.generatedCode(), generated: true }],
     };
   },
   /**
@@ -1293,7 +1293,7 @@ let DwenguinoBlockly = {
         javascriptCode = "invalid code";
       }
       try {
-        pythonCode = Blockly.Python.workspaceToCode(DwenguinoBlockly.workspace);
+        pythonCode = DwenguinoBlockly.pythonForLog();
       } catch (error) {
         pythonCode = "invalid code";
       }
@@ -1402,7 +1402,7 @@ let DwenguinoBlockly = {
     // A tab whose code is what the loaded blocks generate is reused when the student switches to code.
     DwenguinoBlockly.textualEditor
       .getEditorPane()
-      .markGeneratedCode(Blockly.Arduino.workspaceToCode(DwenguinoBlockly.workspace));
+      .markGeneratedCode(DwenguinoBlockly.generatedCode());
     DwenguinoBlockly.simulationEnvironment.applyScenarioSettings(state.scenarioSettings);
     DwenguinoBlockly.simulationEnvironment.applyScenarioDocuments(state.scenarioDocuments);
     // The social robot gets the project's design when it is shown: see syncSocialRobot. A name
@@ -1791,22 +1791,67 @@ let DwenguinoBlockly = {
   /**
    * The run button on a board with MicroPython (A18.4): the program goes to the board over USB as
    * its main.py and starts there; the console at the bottom of the editor shows how that goes and
-   * what the program prints. Until the blocks give Python (A18.5), only a program typed in the
-   * code view can be sent.
+   * what the program prints. In the block view it is the program the blocks give (A18.5), in the
+   * code view the file that is shown.
    */
   uploadPythonProgram: function () {
     if (DwenguinoBlockly.currentProgrammingContext !== "text") {
-      DwenguinoBlockly.showNotificationModal(DwengoUI.t("uploadBlocksNotYetTitle"), DwengoUI.t("uploadBlocksNotYet"));
+      const missing = DwenguinoBlockly.blocksWithoutPython();
+      if (missing.length) {
+        const list = document.createElement("div");
+        list.append(Object.assign(document.createElement("p"), { textContent: DwengoUI.t("uploadBlocksMissing") }));
+        const items = document.createElement("ul");
+        missing.forEach((name) => items.append(Object.assign(document.createElement("li"), { textContent: name })));
+        list.append(items);
+        DwenguinoBlockly.showNotificationModal(DwengoUI.t("uploadBlocksMissingTitle"), list);
+        return;
+      }
+      DwenguinoBlockly.pythonUpload().upload(Blockly.MicroPython.workspaceToCode(DwenguinoBlockly.workspace), false);
       return;
     }
     const pane = DwenguinoBlockly.textualEditor.getEditorPane();
     const code = pane.getCurrentCode();
-    // The code view still opens the blocks as C++ on this board (until A18.5 and A18.6).
+    // A file from the time the project had another board holds C++.
     if (/^\s*#include\b|\bvoid\s+(setup|loop)\s*\(/m.test(code)) {
       DwenguinoBlockly.showNotificationModal(DwengoUI.t("uploadNotPythonTitle"), DwengoUI.t("uploadNotPython"));
       return;
     }
     DwenguinoBlockly.pythonUpload().upload(code, true);
+  },
+  /**
+   * The blocks of the program that have no MicroPython (A18.5), each kind once, as the text on the
+   * block: such a program cannot go to a board with MicroPython.
+   */
+  blocksWithoutPython: function () {
+    const workspace = DwenguinoBlockly.workspace;
+    return Blockly.MicroPython.unsupportedBlocks(workspace).map((type) => {
+      const block = workspace.getBlocksByType(type, false)[0];
+      return block ? block.toString(60) : type;
+    });
+  },
+  /**
+   * The program the blocks give for the selected board, as the code view shows it: C++, or
+   * MicroPython for a board that runs it. With a block that has no MicroPython, the text says so.
+   */
+  generatedCode: function () {
+    if (languageOf(DwenguinoBlockly.currentBoard) !== "micropython") {
+      return Blockly.Arduino.workspaceToCode(DwenguinoBlockly.workspace);
+    }
+    const missing = DwenguinoBlockly.blocksWithoutPython();
+    if (missing.length) {
+      return ["# " + DwengoUI.t("uploadBlocksMissing")].concat(missing.map((name) => "#   " + name)).join("\n") + "\n";
+    }
+    return Blockly.MicroPython.workspaceToCode(DwenguinoBlockly.workspace);
+  },
+  /**
+   * The program as text for the activity logs' pythonCode: on a board with MicroPython the real
+   * program (decided 21 December, A18.5), on the other boards the logs' own text, as before.
+   */
+  pythonForLog: function () {
+    if (languageOf(DwenguinoBlockly.currentBoard) === "micropython") {
+      return Blockly.MicroPython.workspaceToCode(DwenguinoBlockly.workspace);
+    }
+    return Blockly.Python.workspaceToCode(DwenguinoBlockly.workspace);
   },
   /** The upload to a board with MicroPython and its console; made when first used. */
   pythonUpload: function () {
@@ -1875,7 +1920,7 @@ let DwenguinoBlockly = {
         javascriptCode = "invalid code";
       }
       try {
-        pythonCode = Blockly.Python.workspaceToCode(DwenguinoBlockly.workspace);
+        pythonCode = DwenguinoBlockly.pythonForLog();
       } catch (error) {
         pythonCode = "invalid code";
       }
@@ -2350,7 +2395,8 @@ let DwenguinoBlockly = {
     }
     DwenguinoBlockly.setOpenTextualEditorTabs(openTabsCode);
     if (generatedCode !== null) {
-      DwenguinoBlockly.textualEditor.getEditorPane().openGeneratedCode(generatedCode);
+      const python = languageOf(DwenguinoBlockly.currentBoard) === "micropython";
+      DwenguinoBlockly.textualEditor.getEditorPane().openGeneratedCode(generatedCode, python ? "blocks.py" : "blocks.cpp");
     }
     // Monaco is loaded the first time the code view is shown (A9.2).
     DwenguinoBlockly.textualEditor.show().catch((err) => console.error("Could not load the code editor", err));
@@ -2423,7 +2469,7 @@ let DwenguinoBlockly = {
         // Removed notification for now
         //if (confirm("Opgepast! Wanneer je naar tekstuele code overstapt dan kan je je programma niet meer simuleren in de browser. Je kan de code dan enkel nog uitvoeren op het Dwenguino bord.")){
         DwenguinoBlockly.switchToTextualEditor({
-          generatedCode: Blockly.Arduino.workspaceToCode(DwenguinoBlockly.workspace),
+          generatedCode: DwenguinoBlockly.generatedCode(),
         });
       } else {
         DwenguinoBlockly.switchToBlockly({saveState: true});

@@ -50,7 +50,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
 | A17 Grip->IT: pick and place | A17.1 to A17.8 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task, the sensors and the blocks, the soft objects, the pane for pupils, offered with a check); what is left are your checks on a real kit, the filmed objects and a real laptop | | |
-| A18 MicroPython on the Dwenguino V3 | A18.1 ✅ done (the firmware trial, on a real board); A18.2 (the `dwenguino` package) built and tested, your checks on the board and the kit are open; A18.3 ✅ done (the board in the editor, behind `EXTRA_BOARDS`); A18.4 ✅ done (upload and console over USB; tried on a real board from Node, in the browser with a made-up board: your try in Chrome is open); next A18.5 (blocks to Python) | | |
+| A18 MicroPython on the Dwenguino V3 | A18.1 ✅ done (the firmware trial, on a real board); A18.2 (the `dwenguino` package) built and tested, your checks on the board and the kit are open; A18.3 ✅ done (the board in the editor, behind `EXTRA_BOARDS`); A18.4 ✅ done (upload and console over USB; tried on a real board from Node, in the browser with a made-up board: your try in Chrome is open); A18.5 ✅ done (blocks to MicroPython; Python accepts every block's program, a run on a real board is open); next A18.6 (text Python) | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -92,6 +92,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A18.2 | On a V3: `python3 scripts/board_link.py run tests/on_board/check_parts.py` in the firmware repository, and look at each step it names (display, LEDs, buzzer, servos, **the DC motors**, a button). With a social robot kit: the sonar, the sensors (does 1 mean sound, motion, touch, light?), the RGB LED, and the LED matrix (which segment is 0, which way round a picture shows). The buttons are on the test boards' pins; the next revision moves them. |
 | A18.3 | A look at the Python board on your own machine: `EXTRA_BOARDS=dwenguino_v3_python` in `backend/.env`, choose "Dwenguino V3 (Python)", read the instructions (the words pupils get), and follow them once with a board. |
 | A18.4 | A try in Chrome or Edge with a real board: in the code view, a new file with a Python program, "Upload", choose the board in the browser's list, and look at the console (output, an error, "Stop", a line for `input()`). Here it was tried on a real board without a browser, and in the browser without a real board. |
+| A18.5 | With a board: a block program sent with "Upload" (LEDs, display, a button, a motor), and a look at the Python it gives in the code view: is this what pupils should read? The choices are listed under A18.5. |
 | A17 | The competition's numbers when they exist: the FR3's speeds and heights, the objects with mass and size, a filmed grasp per object with a kit gripper, the slowest laptop to count on. Each is asked at the step that needs it (listed in A17). |
 | A10.7 | Logging in with GitHub, LeerID and ACM on a staging site: it needs the real client ids and secrets, which only the servers have. Also: does ACM have a user info URL of its own? It uses LeerID's unless `ACM_OAUTH_USERINFO_URL` is set. |
 | A10.8 | With the research team: do activity logs carry the user? Today they are anonymous, as they always were. The `userId` field stays in the model until this is decided. |
@@ -1475,7 +1476,7 @@ sends to the board over USB with Web Serial.
 | A18.2 | **The `dwenguino` module** and the drivers, with its API description, tests that run without a board, and a checklist for a real one. | Every block of the V3 toolbox has a call; the checklist passes on a board (yours). | L |
 | A18.3 | ✅ **The board in the editor.** Done, see below. Was: the entry, `hardware` and `language` everywhere a board key is read, the instructions, the firmware dialog, the vendored release. | The board can be chosen (with the setting), simulates as the V3, and a board gets its firmware from the editor. | M |
 | A18.4 | ✅ **Upload and console** over Web Serial. Done, see below. | A text typed by hand as `main.py` runs on the board from the editor; stop and errors work; a browser without Web Serial says so. | M |
-| A18.5 | **Blocks to MicroPython.** | Every block of the toolbox has a snapshot that MicroPython compiles; a block program runs on the board. | L |
+| A18.5 | ✅ **Blocks to MicroPython.** Done, see below. | Every block of the toolbox has a snapshot that MicroPython compiles; a block program runs on the board. | L |
 | A18.6 | **Text Python** in the code view. | A text project is written, saved, opened and uploaded; completion knows the module. | M |
 | A18.7 | **Offered:** the setting goes, texts in 7 languages, smoke test, AGENTS.md. | The board is in the list on every site. | S |
 
@@ -1571,14 +1572,43 @@ logs carry the real MicroPython in `pythonCode`.
   board does not run Python yet and offers the instructions.
 - **The firmware is checked at the first upload of a connection:** an older one than the editor's gives a
   note with the two versions; MicroPython without the `dwenguino` package too.
-- **Until A18.5 and A18.6:** only a program typed in the code view is sent. Blocks give a notice; so does a
-  file that holds C++ (the code view still opens the blocks as C++ and names a new file `.cpp`).
+- **Until A18.6:** a new file in the code view is named `.cpp`, and a file that holds C++ gives a notice.
 - **Known:** the code view's own serial monitor can hold the port; the upload then says the board is in use.
   The cookie question lies over the console's input line until it is answered.
 - Tested: the protocol, the error reader and the session against a made-up board that answers as the real
   one (`tests/fixtures/micropython/`, 29 tests); the same code from Node on a real board (a program that
   ends, an error, an endless one stopped, `input()`, 16 KB); a smoke test in the browser with a made-up
   `navigator.serial`. Not tried: Chrome's own port list with a real board (in the open points).
+
+### Done: A18.5, blocks to MicroPython (21 December)
+
+- **A generator of its own,** `Blockly.MicroPython` (`blockly/generators/micropython.js` and
+  `micropython/`), for every block of the plain board's and the social robot's toolbox, and the blocks old
+  programs hold for variables, functions and loops. `Blockly.Python` stays what it was: the logs' text.
+- **A program reads as Python:** the imports, the parts on pins (`sonar = Sonar(D11, D12)`, once, at the
+  top), the functions, then "setup" and `while True:` with "loop". A block that names a part of the board
+  gives that part's object (`leds[3].on()`, `motor1.speed(100)`, `buzzer.tone(440)`); a block that takes any
+  pin gives the function for a pin (`digital_write(D5, HIGH)`). "Button north = pressed" is
+  `button.north.is_pressed()`.
+- **Choices, to look at:**
+  - "÷" is `//`: block programs count in whole numbers, as on the boards with C++, and a wait or a LED
+    pattern takes no 2.5.
+  - A wait with a number is in seconds (`time.sleep(0.5)`), a calculated one in milliseconds
+    (`time.sleep_ms(duur)`).
+  - A sensor of the kit gives what its pin reads (`sound_sensor.read()`), as the C++ does, not the
+    package's question (`hears_sound()`), whose direction is not yet tried on a kit.
+  - "Count from a to b" with numbers counts down when b is lower; with a variable it counts up.
+  - "Random from a to b" includes b (in C++ it does not).
+  - Blocks that lie loose are left out: in Python they would run before the program.
+- **A block without MicroPython** (the gripper's, the conveyor's, the plotter's) is named in a notice at
+  "Upload" and in the code view; nothing is sent.
+- **In the editor:** "Upload" in the block view sends the blocks' program; the code view shows it as
+  `blocks.py` (coloured as C++ until A18.6); the picture and the printed page of a project show it; the
+  activity logs carry it in `pythonCode` on this board (decided 21 December).
+- Tested: a snapshot for each of the 71 blocks the two toolboxes offer and the example programs, which Python itself
+  (`python3`) must accept; the smoke test sends a block program to the made-up board. By hand: 66 of the
+  programs ran against the firmware's package on its stand-in chip (every call exists, with these
+  arguments). **Not run on a real board:** it was no longer connected. In the open points.
 
 ## What we are deliberately **not** doing
 
