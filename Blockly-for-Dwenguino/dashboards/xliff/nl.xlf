@@ -5927,8 +5927,8 @@ Je probeert buiten het papier te tekenen</source>
   <target>Dit is geen Python</target>
 </trans-unit>
 <trans-unit id="uploadNotPython">
-  <source>This file holds a C++ program. This board runs Python: open a new file in the code view and write your program in Python.</source>
-  <target>Dit bestand bevat een C++-programma. Dit bord draait Python: open een nieuw bestand in de codeweergave en schrijf je programma in Python.</target>
+  <source>This file is not a Python file. This board runs Python: give the file a name that ends in .py, or open a new file and write your program in Python.</source>
+  <target>Dit bestand is geen Python-bestand. Dit bord draait Python: geef het bestand een naam die eindigt op .py, of open een nieuw bestand en schrijf je programma in Python.</target>
 </trans-unit>
 <trans-unit id="uploadBlocksMissingTitle">
   <source>Not for this board</source>

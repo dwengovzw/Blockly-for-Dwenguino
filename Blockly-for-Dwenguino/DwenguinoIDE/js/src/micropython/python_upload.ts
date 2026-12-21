@@ -38,6 +38,8 @@ export interface PythonUploadOptions {
     showHelp: () => void;
     /** Shows this line of the program in the code view. */
     showLine: (line: number) => void;
+    /** The program that was sent from the code view stopped with an error on this line. */
+    showError: (line: number, message: string) => void;
 }
 
 export interface PythonUpload {
@@ -73,6 +75,10 @@ export function createPythonUpload(options: PythonUploadOptions): PythonUpload {
         view.progress = session.progress;
         if (session.state === "failed") {
             view.note = null; // the next upload connects again and looks at the firmware again
+        }
+        const error = session.error;
+        if (session.state === "error" && view.lines && error && error.line !== null) {
+            options.showError(error.line, error.message ? `${error.type}: ${error.message}` : error.type);
         }
     };
     session.onChange = show;

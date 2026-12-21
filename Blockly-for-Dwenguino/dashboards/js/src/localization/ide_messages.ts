@@ -38,7 +38,7 @@ export const IDE_MESSAGES: Record<string, () => string> = {
     "uploadBlocksMissingTitle": () => msg("Not for this board", { id: "uploadBlocksMissingTitle" }),
     "uploadBlocksMissing": () => msg("This board cannot run these blocks with Python:", { id: "uploadBlocksMissing" }),
     "uploadNotPythonTitle": () => msg("This is not Python", { id: "uploadNotPythonTitle" }),
-    "uploadNotPython": () => msg("This file holds a C++ program. This board runs Python: open a new file in the code view and write your program in Python.", { id: "uploadNotPython" }),
+    "uploadNotPython": () => msg("This file is not a Python file. This board runs Python: give the file a name that ends in .py, or open a new file and write your program in Python.", { id: "uploadNotPython" }),
     "boardHelp": () => msg("About this board and its firmware", { id: "boardHelp" }),
     "moreActions": () => msg("More actions", { id: "moreActions" }),
     "boardSelection": () => msg("Board", { id: "boardSelection" }),

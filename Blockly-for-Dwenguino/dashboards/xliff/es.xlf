@@ -4713,7 +4713,7 @@ Intentas dibujar fuera de la página</target>
   <source>This is not Python</source>
 </trans-unit>
 <trans-unit id="uploadNotPython">
-  <source>This file holds a C++ program. This board runs Python: open a new file in the code view and write your program in Python.</source>
+  <source>This file is not a Python file. This board runs Python: give the file a name that ends in .py, or open a new file and write your program in Python.</source>
 </trans-unit>
 <trans-unit id="uploadBlocksMissingTitle">
   <source>Not for this board</source>

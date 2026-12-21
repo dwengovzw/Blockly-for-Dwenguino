@@ -1,6 +1,7 @@
 import type * as Monaco from "monaco-editor/editor";
 import type { MonacoApi } from "./monaco_loader";
 import { safeFileName } from "../../../../../shared/constants/file_names.js";
+import { languageOfFile } from "./file_language";
 
 export { TabInfo }
 
@@ -18,6 +19,7 @@ class TabInfo{
     _tabTitle:string;
     _code:string;
     _model:Monaco.editor.ITextModel|null = null;
+    _monaco:MonacoApi|null = null;
     _modelListener:Monaco.IDisposable|null = null;
     _viewState:Monaco.editor.ICodeEditorViewState|null = null;
     _saved:boolean = false;
@@ -38,7 +40,8 @@ class TabInfo{
     /** The tab's text model, created the first time the tab is shown. */
     getModel(monaco:MonacoApi):Monaco.editor.ITextModel{
         if (!this._model){
-            this._model = monaco.editor.createModel(this._code, "cpp");
+            this._monaco = monaco;
+            this._model = monaco.editor.createModel(this._code, languageOfFile(this._tabTitle));
             this._modelListener = this._model.onDidChangeContent(() => this.setSaved(false));
         }
         return this._model;
@@ -72,8 +75,12 @@ class TabInfo{
         return this._tabTitle;
     }
 
+    /** A file's language follows its name: "program.py" is Python, anything else C++ (A18.6). */
     setTitle(title:string){
         this._tabTitle = safeFileName(title);
+        if (this._model && this._monaco){
+            this._monaco.editor.setModelLanguage(this._model, languageOfFile(this._tabTitle));
+        }
     }
 
     getCode():string{

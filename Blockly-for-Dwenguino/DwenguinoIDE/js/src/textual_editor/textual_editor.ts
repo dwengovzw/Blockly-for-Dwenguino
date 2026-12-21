@@ -2,6 +2,8 @@ import BindMethods from "../utils/bindmethods.js";
 import ErrorLog from "./error_log";
 import EditorPane from "./editor_pane";
 import DwenguinoCodeSamples from "./dwenguino_code_samples";
+import PythonCodeSamples from "./python_code_samples";
+import type { FileLanguage } from "./file_language";
 import type { CodeViewElement } from "./code_view_element";
 import { renderCompileErrors } from "../compile_errors/render_compile_errors";
 
@@ -13,6 +15,7 @@ class TextualEditor {
     _view:CodeViewElement;
     _errorLog:ErrorLog;
     _editorPane:EditorPane;
+    _language:FileLanguage = "cpp";
 
     /**
      * containerId: id of the <dwengo-code-view> element (index.ejs).
@@ -39,15 +42,31 @@ class TextualEditor {
         this._errorLog = new ErrorLog(logContainer);
         this._editorPane = new EditorPane(this._view, editorContainer);
 
-        const samples:Record<string, string> = DwenguinoCodeSamples;
-        this._view.examples = Object.keys(samples);
+        this.setProgramLanguage("cpp");
         this._view.addEventListener("example-open", (event) => {
             const name = (event as CustomEvent<{ name: string }>).detail.name;
+            const samples = this.samples();
             if (Object.hasOwn(samples, name)){
-                this._editorPane.openTab(samples[name], `${name}.cpp`);
+                this._editorPane.openTab(samples[name], `${name}.${this._language === "python" ? "py" : "cpp"}`);
             }
         });
         this._view.addEventListener("copy-code", () => this.copyCodeToClipboard());
+    }
+
+    samples():Record<string, string>{
+        return this._language === "python" ? PythonCodeSamples : DwenguinoCodeSamples;
+    }
+
+    /** The selected board's programs are in this language (A18.6): its examples, and what a new file is named. */
+    setProgramLanguage(language:FileLanguage){
+        this._language = language;
+        this._view.examples = Object.keys(this.samples());
+        this._editorPane?.setProgramLanguage(language);
+    }
+
+    /** A program that stopped on the board with an error on a line of the file that was sent (see startCompile). */
+    showProgramError(line:number, message:string){
+        this._editorPane.showProgramError(line, message);
     }
 
     /** Called when the code view becomes visible: loads Monaco the first time. */

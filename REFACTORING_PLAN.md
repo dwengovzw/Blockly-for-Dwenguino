@@ -50,7 +50,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
 | A17 Grip->IT: pick and place | A17.1 to A17.8 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task, the sensors and the blocks, the soft objects, the pane for pupils, offered with a check); what is left are your checks on a real kit, the filmed objects and a real laptop | | |
-| A18 MicroPython on the Dwenguino V3 | A18.1 ✅ done (the firmware trial, on a real board); A18.2 (the `dwenguino` package) built and tested, your checks on the board and the kit are open; A18.3 ✅ done (the board in the editor, behind `EXTRA_BOARDS`); A18.4 ✅ done (upload and console over USB; tried on a real board from Node, in the browser with a made-up board: your try in Chrome is open); A18.5 ✅ done (blocks to MicroPython; Python accepts every block's program, a run on a real board is open); next A18.6 (text Python) | | |
+| A18 MicroPython on the Dwenguino V3 | A18.1 ✅ done (the firmware trial, on a real board); A18.2 (the `dwenguino` package) built and tested, your checks on the board and the kit are open; A18.3 ✅ done (the board in the editor, behind `EXTRA_BOARDS`); A18.4 ✅ done (upload and console over USB; tried on a real board from Node, in the browser with a made-up board: your try in Chrome is open); A18.5 ✅ done (blocks to MicroPython; Python accepts every block's program, a run on a real board is open); A18.6 ✅ done (text Python in the code view; your look is open); next A18.7 (offered: no longer hidden, the texts in all languages) | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -93,6 +93,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A18.3 | A look at the Python board on your own machine: `EXTRA_BOARDS=dwenguino_v3_python` in `backend/.env`, choose "Dwenguino V3 (Python)", read the instructions (the words pupils get), and follow them once with a board. |
 | A18.4 | A try in Chrome or Edge with a real board: in the code view, a new file with a Python program, "Upload", choose the board in the browser's list, and look at the console (output, an error, "Stop", a line for `input()`). Here it was tried on a real board without a browser, and in the browser without a real board. |
 | A18.5 | With a board: a block program sent with "Upload" (LEDs, display, a button, a motor), and a look at the Python it gives in the code view: is this what pupils should read? The choices are listed under A18.5. |
+| A18.6 | A look at the code view on the Python board: a new file, what it offers after `lcd.` and inside `lcd.print(`, an example from the list, and an error's line after "Upload" (with a board). The explanations are the firmware's own, in English. |
 | A17 | The competition's numbers when they exist: the FR3's speeds and heights, the objects with mass and size, a filmed grasp per object with a kit gripper, the slowest laptop to count on. Each is asked at the step that needs it (listed in A17). |
 | A10.7 | Logging in with GitHub, LeerID and ACM on a staging site: it needs the real client ids and secrets, which only the servers have. Also: does ACM have a user info URL of its own? It uses LeerID's unless `ACM_OAUTH_USERINFO_URL` is set. |
 | A10.8 | With the research team: do activity logs carry the user? Today they are anonymous, as they always were. The `userId` field stays in the model until this is decided. |
@@ -1477,7 +1478,7 @@ sends to the board over USB with Web Serial.
 | A18.3 | ✅ **The board in the editor.** Done, see below. Was: the entry, `hardware` and `language` everywhere a board key is read, the instructions, the firmware dialog, the vendored release. | The board can be chosen (with the setting), simulates as the V3, and a board gets its firmware from the editor. | M |
 | A18.4 | ✅ **Upload and console** over Web Serial. Done, see below. | A text typed by hand as `main.py` runs on the board from the editor; stop and errors work; a browser without Web Serial says so. | M |
 | A18.5 | ✅ **Blocks to MicroPython.** Done, see below. | Every block of the toolbox has a snapshot that MicroPython compiles; a block program runs on the board. | L |
-| A18.6 | **Text Python** in the code view. | A text project is written, saved, opened and uploaded; completion knows the module. | M |
+| A18.6 | ✅ **Text Python** in the code view. Done, see below. | A text project is written, saved, opened and uploaded; completion knows the module. | M |
 | A18.7 | **Offered:** the setting goes, texts in 7 languages, smoke test, AGENTS.md. | The board is in the list on every site. | S |
 
 A18.1 comes first. A18.3 and A18.5 need only the API of A18.2, not a finished firmware, so they can run
@@ -1488,7 +1489,6 @@ beside it.
   the next one, as in the C++ core's TODO).
 - *A18.2:* the names in the `dwenguino` module (pupils read and type them); which sensors and actuators the
   first version has.
-- *A18.6:* one file or several per project.
 
 ### Done: A18.1, the firmware trial (21 December)
 
@@ -1572,7 +1572,6 @@ logs carry the real MicroPython in `pythonCode`.
   board does not run Python yet and offers the instructions.
 - **The firmware is checked at the first upload of a connection:** an older one than the editor's gives a
   note with the two versions; MicroPython without the `dwenguino` package too.
-- **Until A18.6:** a new file in the code view is named `.cpp`, and a file that holds C++ gives a notice.
 - **Known:** the code view's own serial monitor can hold the port; the upload then says the board is in use.
   The cookie question lies over the console's input line until it is answered.
 - Tested: the protocol, the error reader and the session against a made-up board that answers as the real
@@ -1603,12 +1602,37 @@ logs carry the real MicroPython in `pythonCode`.
 - **A block without MicroPython** (the gripper's, the conveyor's, the plotter's) is named in a notice at
   "Upload" and in the code view; nothing is sent.
 - **In the editor:** "Upload" in the block view sends the blocks' program; the code view shows it as
-  `blocks.py` (coloured as C++ until A18.6); the picture and the printed page of a project show it; the
+  `blocks.py`; the picture and the printed page of a project show it; the
   activity logs carry it in `pythonCode` on this board (decided 21 December).
 - Tested: a snapshot for each of the 71 blocks the two toolboxes offer and the example programs, which Python itself
   (`python3`) must accept; the smoke test sends a block program to the made-up board. By hand: 66 of the
   programs ran against the firmware's package on its stand-in chip (every call exists, with these
   arguments). **Not run on a real board:** it was no longer connected. In the open points.
+
+### Done: A18.6, text Python in the code view (21 December)
+
+**Decided (21 December).** One program file: the file that is shown goes to the board as `main.py`; other
+files of the project are not sent. Python typed in the code view is not simulated, as typed C++ is not.
+
+- **A file is Python by its name** (`.py`; `textual_editor/file_language.ts`). On the Python board a new
+  file is `program.py`, and the blocks' program `blocks.py`. A file with another name is not sent: a notice
+  says to give it a name that ends in `.py`.
+- **The code view knows Python and the board's package:** colours, and from the firmware's own description
+  (`dwenguino_api.json`, the one the editor serves) suggestions after a dot (`lcd.`, `leds[2].`,
+  `button.north.`, a variable made with `Sonar(...)`), the explanation of a call with the parameter being
+  typed, and a hover. Also `time` and `random`, Python's words and a few whole lines. Without the DOM, in
+  `textual_editor/python/`; `monaco_python.ts` gives it to Monaco.
+- **An error on the board marks its line** in the file that was sent, with the error on hover, next to the
+  console's "Show line".
+- **Examples in Python** in the code view's list on this board (`python_code_samples.ts`: LEDs, buttons,
+  display, motors, a tune, a pin, the sonar, a servo).
+- **Known:** the explanations come from the firmware and are in English. Import of a second file of the
+  project does not work on the board (one file is sent).
+- Tested: the suggestions, calls and hovers against the served description, the file's language, and the
+  examples (Python accepts them; every call exists in the package): 14 tests. The smoke test, with the
+  made-up board: a new file is `program.py`, `lcd.` offers `print`, an error's line is marked, a file that
+  is not `.py` is not sent. Not tried separately: saving and opening a project with `.py` files (the
+  existing way files are kept, which keeps their names). Not tried with a real board.
 
 ## What we are deliberately **not** doing
 

@@ -592,7 +592,7 @@ Sprawdź czy jest jakiś błąd w twoim programie, czy brakuje gdzieś jakiegoś
 'uploadBlocksMissingTitle': `Not for this board`,
 'uploadBlocksMissing': `This board cannot run these blocks with Python:`,
 'uploadNotPythonTitle': `This is not Python`,
-'uploadNotPython': `This file holds a C++ program. This board runs Python: open a new file in the code view and write your program in Python.`,
+'uploadNotPython': `This file is not a Python file. This board runs Python: give the file a name that ends in .py, or open a new file and write your program in Python.`,
 'boardHelp': `About this board and its firmware`,
 'moreActions': `More actions`,
 'boardSelection': `Board`,

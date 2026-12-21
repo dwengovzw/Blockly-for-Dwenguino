@@ -21,6 +21,8 @@ import { validChecks } from '../../../../shared/types/project_checks.ts'
 import { pinsOf } from '../../../../shared/types/board_pins.ts'
 import { runChecks } from './checks/check_run.ts'
 import { createPythonUpload } from './micropython/python_upload.ts'
+import { setPythonApiAddress } from './textual_editor/python/api_source.ts'
+import { languageOfFile } from './textual_editor/file_language.ts'
 import { generateProgram } from './simulation/program_code.ts'
 import { lessonToolbox, toolboxCategories } from './project/lesson_toolbox.ts'
 
@@ -1235,6 +1237,12 @@ let DwenguinoBlockly = {
       DwenguinoBlockly.simulationEnvironment.setBoard(hardwareOf(boardKey));
     }
 
+    // The code view follows the board's language: its examples, the name of a new file, and the
+    // description of the firmware's package for its help (A18.6).
+    DwenguinoBlockly.textualEditor.setProgramLanguage(python ? "python" : "cpp");
+    if (board.firmware) {
+      setPythonApiAddress(DwengoUI.firmware.firmwareUrl(globalSettings.basepath, board.firmware, "dwenguino_api.json"));
+    }
     // Another board: the console of a board with MicroPython goes, and its port is let go.
     if (!python && DwenguinoBlockly._pythonUpload) {
       DwenguinoBlockly._pythonUpload.leave();
@@ -1811,11 +1819,12 @@ let DwenguinoBlockly = {
     }
     const pane = DwenguinoBlockly.textualEditor.getEditorPane();
     const code = pane.getCurrentCode();
-    // A file from the time the project had another board holds C++.
-    if (/^\s*#include\b|\bvoid\s+(setup|loop)\s*\(/m.test(code)) {
+    // A file is Python by its name (A18.6); one from the time the project had another board holds C++.
+    if (languageOfFile(pane.getCurrentTabName()) !== "python") {
       DwenguinoBlockly.showNotificationModal(DwengoUI.t("uploadNotPythonTitle"), DwengoUI.t("uploadNotPython"));
       return;
     }
+    DwenguinoBlockly.textualEditor.startCompile(code); // the file an error's line is marked in
     DwenguinoBlockly.pythonUpload().upload(code, true);
   },
   /**
@@ -1867,6 +1876,7 @@ let DwenguinoBlockly = {
             DwenguinoBlockly.textualEditor.goToLine(line);
           }
         },
+        showError: (line, message) => DwenguinoBlockly.textualEditor.showProgramError(line, message),
       });
     }
     return DwenguinoBlockly._pythonUpload;
