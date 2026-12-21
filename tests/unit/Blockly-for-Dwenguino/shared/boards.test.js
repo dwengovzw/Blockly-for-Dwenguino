@@ -70,12 +70,18 @@ describe("the board list", () => {
         }
     });
 
-    test("a hidden board is offered only on a site that names it", () => {
-        expect(isBoardOffered("dwenguino_v3_python")).toBe(false);
-        expect(isBoardOffered("dwenguino_v3_python", ["conveyor"])).toBe(false);
-        expect(isBoardOffered("dwenguino_v3_python", ["dwenguino_v3_python"])).toBe(true);
-        for (const key of ["dwenguino", "dwenguino_v3", "halberd"]) {
+    test("every board is offered (A18.7); a hidden one would be only on a site that names it", () => {
+        for (const key of ["dwenguino", "dwenguino_v3", "dwenguino_v3_python", "halberd"]) {
+            expect(BOARDS[key].hidden).toBeUndefined();
             expect(isBoardOffered(key)).toBe(true);
+        }
+        BOARDS.halberd.hidden = true;
+        try {
+            expect(isBoardOffered("halberd")).toBe(false);
+            expect(isBoardOffered("halberd", ["conveyor"])).toBe(false);
+            expect(isBoardOffered("halberd", ["halberd"])).toBe(true);
+        } finally {
+            delete BOARDS.halberd.hidden;
         }
         expect(isBoardOffered("toaster", ["toaster"])).toBe(false);
     });

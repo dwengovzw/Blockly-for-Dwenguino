@@ -50,7 +50,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A15 For teachers | A15.1 to A15.7 and A15.9 to A15.16 ✅ done; A15.8 on hold | ✓ | |
 | A16 Tutorials | explored and decided on 16 December; not started | | |
 | A17 Grip->IT: pick and place | A17.1 to A17.8 ✅ done (physics trial, the kit's grippers, grasping a cube, the arm and the task, the sensors and the blocks, the soft objects, the pane for pupils, offered with a check); what is left are your checks on a real kit, the filmed objects and a real laptop | | |
-| A18 MicroPython on the Dwenguino V3 | A18.1 ✅ done (the firmware trial, on a real board); A18.2 (the `dwenguino` package) built and tested, your checks on the board and the kit are open; A18.3 ✅ done (the board in the editor, behind `EXTRA_BOARDS`); A18.4 ✅ done (upload and console over USB; tried on a real board from Node, in the browser with a made-up board: your try in Chrome is open); A18.5 ✅ done (blocks to MicroPython; Python accepts every block's program, a run on a real board is open); A18.6 ✅ done (text Python in the code view; your look is open); next A18.7 (offered: no longer hidden, the texts in all languages) | | |
+| A18 MicroPython on the Dwenguino V3 | A18.1 ✅ done (the firmware trial, on a real board); A18.2 (the `dwenguino` package) built and tested, your checks on the board and the kit are open; A18.3 ✅ done (the board in the editor, behind `EXTRA_BOARDS`); A18.4 ✅ done (upload and console over USB; tried on a real board from Node, in the browser with a made-up board: your try in Chrome is open); A18.5 ✅ done (blocks to MicroPython; Python accepts every block's program, a run on a real board is open); A18.6 ✅ done (text Python in the code view; your look is open); A18.7 ✅ done (every site offers the board; the texts in 7 languages). What is open are your checks with a board and a kit (below) | | |
 | B1 to B4 CI, image, updates, staging | ✅ running | ✓ | B3's settings only |
 | B5 Retire Jenkins | waits for your word | | |
 | C1, C2 Server windows | not started; wait for a window | | |
@@ -94,6 +94,7 @@ Effort: **S** ≤ ½ day, **M** 1–3 days, **L** 1–4 weeks part-time, with an
 | A18.4 | A try in Chrome or Edge with a real board: in the code view, a new file with a Python program, "Upload", choose the board in the browser's list, and look at the console (output, an error, "Stop", a line for `input()`). Here it was tried on a real board without a browser, and in the browser without a real board. |
 | A18.5 | With a board: a block program sent with "Upload" (LEDs, display, a button, a motor), and a look at the Python it gives in the code view: is this what pupils should read? The choices are listed under A18.5. |
 | A18.6 | A look at the code view on the Python board: a new file, what it offers after `lcd.` and inside `lcd.print(`, an example from the list, and an error's line after "Upload" (with a board). The explanations are the firmware's own, in English. |
+| A18.7 | A reading of the board's texts in French, German, Greek, Italian and Malay by someone who speaks the language (52 texts each, in `dashboards/xliff/`): they were translated here and not read by a speaker. Spanish, Polish and Arabic show them in English, as most of the editor. |
 | A17 | The competition's numbers when they exist: the FR3's speeds and heights, the objects with mass and size, a filmed grasp per object with a kit gripper, the slowest laptop to count on. Each is asked at the step that needs it (listed in A17). |
 | A10.7 | Logging in with GitHub, LeerID and ACM on a staging site: it needs the real client ids and secrets, which only the servers have. Also: does ACM have a user info URL of its own? It uses LeerID's unless `ACM_OAUTH_USERINFO_URL` is set. |
 | A10.8 | With the research team: do activity logs carry the user? Today they are anonymous, as they always were. The `userId` field stays in the model until this is decided. |
@@ -1414,7 +1415,7 @@ simulated seconds each).
 - **The arm is a motion, not a robot:** no joints, no reach, no collisions of the arm itself.
 - **It is the largest single part of this plan,** larger than the breadboard (A12.7 to A12.9c).
 
-## A18. MicroPython on the Dwenguino V3 *(XL in all; not started; asked for on 20 December)*
+## A18. MicroPython on the Dwenguino V3 *(XL in all; A18.1 to A18.7 done, checks with a board open; asked for on 20 December)*
 
 **Why.** Pupils program the V3 in Python as well as in C++, with blocks and with text, from the same editor.
 
@@ -1479,7 +1480,7 @@ sends to the board over USB with Web Serial.
 | A18.4 | ✅ **Upload and console** over Web Serial. Done, see below. | A text typed by hand as `main.py` runs on the board from the editor; stop and errors work; a browser without Web Serial says so. | M |
 | A18.5 | ✅ **Blocks to MicroPython.** Done, see below. | Every block of the toolbox has a snapshot that MicroPython compiles; a block program runs on the board. | L |
 | A18.6 | ✅ **Text Python** in the code view. Done, see below. | A text project is written, saved, opened and uploaded; completion knows the module. | M |
-| A18.7 | **Offered:** the setting goes, texts in 7 languages, smoke test, AGENTS.md. | The board is in the list on every site. | S |
+| A18.7 | ✅ **Offered.** Done, see below. The setting goes, texts in 7 languages, smoke test, AGENTS.md. | The board is in the list on every site. | S |
 
 A18.1 comes first. A18.3 and A18.5 need only the API of A18.2, not a finished firmware, so they can run
 beside it.
@@ -1537,8 +1538,7 @@ board and the sensors and actuators of the social robot kit. A program names **a
 - **A board entry has a `language` and a `hardware`** (`shared/types/boards.ts` and its `.js`). The Python
   board is `dwenguino_v3_python`, with the hardware of `dwenguino_v3`: pins, simulator and scenarios read
   `hardwareOf(key)` / `pinsOf(key)`, so nothing is copied. A saved project keeps the key of the Python board.
-- **Hidden until A18.7:** `hidden: true` on the entry; a site offers it with `EXTRA_BOARDS=dwenguino_v3_python`
-  (as `EXTRA_SCENARIOS`). A project made with it still opens with it elsewhere.
+- **Hidden until A18.7** (`hidden: true` on the entry, `EXTRA_BOARDS` on a site that wanted it).
 - **Choosing the board opens the instructions** (`python_board_dialog.ts`): download the firmware, press RESET
   twice, copy the file to the drive `DWENGUINO3`; what changes on the board (the C++ program goes, files stay);
   a warning in a browser without Web Serial; "don't show again", and a button beside the board list that
@@ -1548,7 +1548,7 @@ board and the sensors and actuators of the social robot kit. A program names **a
   from the firmware repository, which refuses when that repository's tests fail. 3.4 MB in the repository per
   release: when a host for the firmware repository exists, a release download can replace it.
 - **Left for later steps:** the run button on this board says "not in this version yet" (A18.4); the code
-  view and text mode still show C++ (A18.5, A18.6); the texts are in English and Dutch (A18.7). Saving the
+  view and text mode still show C++ (A18.5, A18.6). Saving the
   file onto the drive from the browser is not built: it cannot be tested without a person at the board, and
   the download with three steps works in every browser.
 - Tested: unit tests for the board list and the firmware description, the server setting and the served
@@ -1633,6 +1633,18 @@ files of the project are not sent. Python typed in the code view is not simulate
   made-up board: a new file is `program.py`, `lcd.` offers `print`, an error's line is marked, a file that
   is not `.py` is not sent. Not tried separately: saving and opening a project with `.py` files (the
   existing way files are kept, which keeps their names). Not tried with a real board.
+
+### Done: A18.7, offered (21 December)
+
+- **Every site offers "Dwenguino V3 (Python)":** `hidden` is off the entry. The setting `EXTRA_BOARDS`
+  stays for a next hidden board; no board is hidden now, and a site that still sets it loses nothing.
+- **The texts** of the instructions, the upload, the console and the notices (52) are in English, Dutch,
+  French, German, Greek, Italian and Malay.
+- **The smoke test** no longer skips on a site without the setting: the image in CI now runs the two tests
+  of this board too (the firmware is in the image, with the rest of `DwenguinoIDE/`).
+- **Not done before offering:** the checks with a real board and a kit (A18.2, A18.4, A18.5, A18.6 under
+  "Needed from you"), the firmware repository's host, and the board's real USB ids. With the placeholder ids
+  the browser's list shows only a board with this firmware.
 
 ## What we are deliberately **not** doing
 

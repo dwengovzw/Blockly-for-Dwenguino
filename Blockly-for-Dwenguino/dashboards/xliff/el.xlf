@@ -4506,159 +4506,211 @@ Je probeert buiten het papier te tekenen</source>
 </trans-unit>
 <trans-unit id="sf3872ec85f59fabb">
   <source>Looking for the firmware…</source>
+  <target>Αναζήτηση του firmware…</target>
 </trans-unit>
 <trans-unit id="sade79665567ea46e">
   <source>The firmware could not be found on this site.</source>
+  <target>Το firmware δεν βρέθηκε σε αυτόν τον ιστότοπο.</target>
 </trans-unit>
 <trans-unit id="s3947571c1ffd753b">
   <source>Download the firmware</source>
+  <target>Λήψη του firmware</target>
 </trans-unit>
 <trans-unit id="s1db3610970f8be28">
   <source>Version <x id="0" equiv-text="${firmware.version}"/>, with MicroPython <x id="1" equiv-text="${firmware.micropython}"/>. The file is <x id="2" equiv-text="${firmware.file}"/>.</source>
+  <target>Έκδοση <x id="0" equiv-text="${firmware.version}"/>, με MicroPython <x id="1" equiv-text="${firmware.micropython}"/>. Το αρχείο λέγεται <x id="2" equiv-text="${firmware.file}"/>.</target>
 </trans-unit>
 <trans-unit id="s4a173de57b366004">
   <source>Version <x id="0" equiv-text="${firmware.version}"/>. The file is <x id="1" equiv-text="${firmware.file}"/>.</source>
+  <target>Έκδοση <x id="0" equiv-text="${firmware.version}"/>. Το αρχείο λέγεται <x id="1" equiv-text="${firmware.file}"/>.</target>
 </trans-unit>
 <trans-unit id="s7ad7fa5725dd61be">
   <source>With the board "<x id="0" equiv-text="${this.board}"/>" you write your program in Python, with blocks or as text. The simulator works as for the Dwenguino V3.</source>
+  <target>Με την πλακέτα «<x id="0" equiv-text="${this.board}"/>» γράφεις το πρόγραμμά σου σε Python, με μπλοκ ή ως κείμενο. Ο προσομοιωτής λειτουργεί όπως για το Dwenguino V3.</target>
 </trans-unit>
 <trans-unit id="s0177cbea0281ddc5">
   <source>The board runs Python with MicroPython: a firmware that you put on the board once. Your programs then go to the board over the USB cable.</source>
+  <target>Η πλακέτα εκτελεί Python με το MicroPython: ένα firmware που βάζεις μία φορά στην πλακέτα. Μετά, τα προγράμματά σου πηγαίνουν στην πλακέτα μέσω του καλωδίου USB.</target>
 </trans-unit>
 <trans-unit id="s24b530bd32b776bc">
   <source>Put the firmware on the board</source>
+  <target>Βάλε το firmware στην πλακέτα</target>
 </trans-unit>
 <trans-unit id="s8864b05f89c4f84b">
   <source>Download the firmware with the button below.</source>
+  <target>Κατέβασε το firmware με το κουμπί παρακάτω.</target>
 </trans-unit>
 <trans-unit id="s0b80923475b5d86d">
   <source>Connect the board to your computer with a USB cable.</source>
+  <target>Σύνδεσε την πλακέτα στον υπολογιστή σου με ένα καλώδιο USB.</target>
 </trans-unit>
 <trans-unit id="s1ae48c578d4a8007">
   <source>Press RESET, then press S within half a second.</source>
+  <target>Πάτησε RESET και μετά, μέσα σε μισό δευτερόλεπτο, πάτησε S.</target>
 </trans-unit>
 <trans-unit id="s5dc7720982701227">
   <source>A USB drive called <x id="0" equiv-text="${this.drive}"/> appears. Copy the firmware file onto that drive.</source>
+  <target>Εμφανίζεται ένας δίσκος USB με το όνομα <x id="0" equiv-text="${this.drive}"/>. Αντίγραψε το αρχείο του firmware σε αυτόν τον δίσκο.</target>
 </trans-unit>
 <trans-unit id="sce8b60f4b05febfb">
   <source>The drive disappears and the board restarts. It now runs Python.</source>
+  <target>Ο δίσκος εξαφανίζεται και η πλακέτα επανεκκινείται. Τώρα εκτελεί Python.</target>
 </trans-unit>
 <trans-unit id="sd40d71a667349f70">
   <source>Good to know</source>
+  <target>Καλό είναι να ξέρεις</target>
 </trans-unit>
 <trans-unit id="s73e8c6df503f0e34">
   <source>A C++ program replaces the firmware. To use Python again after one, put the firmware on the board again. Your Python files stay on the board.</source>
+  <target>Ένα πρόγραμμα C++ αντικαθιστά το firmware. Για να χρησιμοποιήσεις ξανά Python μετά, βάλε πάλι το firmware στην πλακέτα. Τα αρχεία Python σου μένουν στην πλακέτα.</target>
 </trans-unit>
 <trans-unit id="s6be29473426b34a9">
   <source>Sending a program to the board works in Chrome and Edge.</source>
+  <target>Η αποστολή προγράμματος στην πλακέτα λειτουργεί στο Chrome και στο Edge.</target>
 </trans-unit>
 <trans-unit id="s2ce7b5a5f003d4e2">
   <source>This browser cannot send a program to the board. Writing a program and the simulator do work.</source>
+  <target>Αυτός ο περιηγητής δεν μπορεί να στείλει πρόγραμμα στην πλακέτα. Η συγγραφή προγράμματος και ο προσομοιωτής λειτουργούν κανονικά.</target>
 </trans-unit>
 <trans-unit id="s7a8de22148a0158e">
   <source>Don't show this again when I choose this board</source>
+  <target>Να μην εμφανίζεται ξανά όταν επιλέγω αυτή την πλακέτα</target>
 </trans-unit>
 <trans-unit id="sa08783a9aed6ba8f">
   <source>Python on the board</source>
+  <target>Python στην πλακέτα</target>
 </trans-unit>
 <trans-unit id="uploadButton">
   <source>Upload</source>
+  <target>Αποστολή</target>
 </trans-unit>
 <trans-unit id="uploadToBoard">
   <source>Send the program to the board over USB.</source>
+  <target>Στείλε το πρόγραμμα στην πλακέτα μέσω USB.</target>
 </trans-unit>
 <trans-unit id="boardHelp">
   <source>About this board and its firmware</source>
+  <target>Σχετικά με αυτή την πλακέτα και το firmware της</target>
 </trans-unit>
 <trans-unit id="s2463ac1a86ba618f">
   <source>Connecting to the board…</source>
+  <target>Σύνδεση με την πλακέτα…</target>
 </trans-unit>
 <trans-unit id="s356e6111350c560f">
   <source>Sending the program to the board… <x id="0" equiv-text="${Math.round(this.progress * 100)}"/>%</source>
+  <target>Αποστολή του προγράμματος στην πλακέτα… <x id="0" equiv-text="${Math.round(this.progress * 100)}"/>%</target>
 </trans-unit>
 <trans-unit id="s0aba62f03f1c8585">
   <source>Your program is running on the board.</source>
+  <target>Το πρόγραμμά σου τρέχει στην πλακέτα.</target>
 </trans-unit>
 <trans-unit id="s7c861a103c381e54">
   <source>Your program has ended.</source>
+  <target>Το πρόγραμμά σου τελείωσε.</target>
 </trans-unit>
 <trans-unit id="s0563917b20feb07d">
   <source>Stopping…</source>
+  <target>Διακοπή…</target>
 </trans-unit>
 <trans-unit id="s258ea7b37357b270">
   <source>Stopped. Your program is still on the board: it starts again when the board is switched on.</source>
+  <target>Σταμάτησε. Το πρόγραμμά σου είναι ακόμα στην πλακέτα: ξεκινά ξανά όταν η πλακέτα τεθεί σε λειτουργία.</target>
 </trans-unit>
 <trans-unit id="see927f0175ab6a9d">
   <source>This browser cannot send a program to the board. Use Chrome or Edge on a computer.</source>
+  <target>Αυτός ο περιηγητής δεν μπορεί να στείλει πρόγραμμα στην πλακέτα. Χρησιμοποίησε Chrome ή Edge σε υπολογιστή.</target>
 </trans-unit>
 <trans-unit id="s19093c5ff9af5d98">
   <source>Your program stopped with an error.</source>
+  <target>Το πρόγραμμά σου σταμάτησε με σφάλμα.</target>
 </trans-unit>
 <trans-unit id="s51808b249abfe3a6">
   <source>Your program stopped with an error: <x id="0" equiv-text="${what}"/></source>
+  <target>Το πρόγραμμά σου σταμάτησε με σφάλμα: <x id="0" equiv-text="${what}"/></target>
 </trans-unit>
 <trans-unit id="s5684901b7635a233">
   <source>Your program stopped with an error on line <x id="0" equiv-text="${error.line}"/>: <x id="1" equiv-text="${what}"/></source>
+  <target>Το πρόγραμμά σου σταμάτησε με σφάλμα στη γραμμή <x id="0" equiv-text="${error.line}"/>: <x id="1" equiv-text="${what}"/></target>
 </trans-unit>
 <trans-unit id="sbb0a51e11ae0e41c">
   <source>No board was chosen. Connect the board with a USB cable and send the program again. A board that is not in the browser's list does not run Python yet.</source>
+  <target>Δεν επιλέχθηκε πλακέτα. Σύνδεσε την πλακέτα με καλώδιο USB και στείλε ξανά το πρόγραμμα. Μια πλακέτα που δεν είναι στη λίστα του περιηγητή δεν εκτελεί ακόμα Python.</target>
 </trans-unit>
 <trans-unit id="s17aee2439b65deaf">
   <source>The board is in use by another tab or program. Close it there and send the program again.</source>
+  <target>Η πλακέτα χρησιμοποιείται από άλλη καρτέλα ή άλλο πρόγραμμα. Κλείσε την εκεί και στείλε ξανά το πρόγραμμα.</target>
 </trans-unit>
 <trans-unit id="s1654b890182326a6">
   <source>The connection with the board is gone. Check the USB cable and send the program again.</source>
+  <target>Η σύνδεση με την πλακέτα χάθηκε. Έλεγξε το καλώδιο USB και στείλε ξανά το πρόγραμμα.</target>
 </trans-unit>
 <trans-unit id="s2e6a395fb6b7e137">
   <source>The board could not keep the program. What the board said is below.</source>
+  <target>Η πλακέτα δεν μπόρεσε να αποθηκεύσει το πρόγραμμα. Αυτό που απάντησε η πλακέτα φαίνεται παρακάτω.</target>
 </trans-unit>
 <trans-unit id="sd95ee722de3b5a9e">
   <source>The board does not answer. Press RESET on the board and send the program again.</source>
+  <target>Η πλακέτα δεν απαντά. Πάτησε RESET στην πλακέτα και στείλε ξανά το πρόγραμμα.</target>
 </trans-unit>
 <trans-unit id="se6783cb910d6c938">
   <source>Nothing has been sent to the board yet.</source>
+  <target>Δεν έχει σταλεί ακόμα τίποτα στην πλακέτα.</target>
 </trans-unit>
 <trans-unit id="s2790e451aa07a212">
   <source>The firmware on the board (<x id="0" equiv-text="${note.board}"/>) is older than the one of this editor (<x id="1" equiv-text="${note.editor}"/>). Some parts of your program may not work.</source>
+  <target>Το firmware της πλακέτας (<x id="0" equiv-text="${note.board}"/>) είναι παλαιότερο από αυτό του επεξεργαστή (<x id="1" equiv-text="${note.editor}"/>). Κάποια μέρη του προγράμματός σου ίσως δεν λειτουργούν.</target>
 </trans-unit>
 <trans-unit id="sed8211d79f8b98b9">
   <source>The MicroPython on this board is not Dwengo's firmware: programs that use the board's parts will not work.</source>
+  <target>Το MicroPython σε αυτή την πλακέτα δεν είναι το firmware της Dwengo: τα προγράμματα που χρησιμοποιούν τα εξαρτήματα της πλακέτας δεν θα λειτουργήσουν.</target>
 </trans-unit>
 <trans-unit id="s63d1940d5438c6db">
   <source>The board's console</source>
+  <target>Η κονσόλα της πλακέτας</target>
 </trans-unit>
 <trans-unit id="sf68e80163f3d7584">
   <source>Show line <x id="0" equiv-text="${line}"/></source>
+  <target>Εμφάνιση γραμμής <x id="0" equiv-text="${line}"/></target>
 </trans-unit>
 <trans-unit id="sd9ad53251f2330a5">
   <source>Stop</source>
+  <target>Διακοπή</target>
 </trans-unit>
 <trans-unit id="sb4f1dffbb6be6302">
   <source>Clear</source>
+  <target>Καθαρισμός</target>
 </trans-unit>
 <trans-unit id="sbd80894f21945d11">
   <source>Close the console</source>
+  <target>Κλείσιμο της κονσόλας</target>
 </trans-unit>
 <trans-unit id="s2389b2964fc73632">
   <source>What your program prints</source>
+  <target>Αυτά που τυπώνει το πρόγραμμά σου</target>
 </trans-unit>
 <trans-unit id="sc9ec373267cdf45c">
   <source>A line for your program</source>
+  <target>Μια γραμμή για το πρόγραμμά σου</target>
 </trans-unit>
 <trans-unit id="sbbc63d5ab0569162">
   <source>Type a line for your program and press Enter</source>
+  <target>Γράψε μια γραμμή για το πρόγραμμά σου και πάτησε Enter</target>
 </trans-unit>
 <trans-unit id="uploadNotPythonTitle">
   <source>This is not Python</source>
+  <target>Αυτό δεν είναι Python</target>
 </trans-unit>
 <trans-unit id="uploadNotPython">
   <source>This file is not a Python file. This board runs Python: give the file a name that ends in .py, or open a new file and write your program in Python.</source>
+  <target>Αυτό το αρχείο δεν είναι αρχείο Python. Αυτή η πλακέτα εκτελεί Python: δώσε στο αρχείο ένα όνομα που τελειώνει σε .py ή άνοιξε ένα νέο αρχείο και γράψε το πρόγραμμά σου σε Python.</target>
 </trans-unit>
 <trans-unit id="uploadBlocksMissingTitle">
   <source>Not for this board</source>
+  <target>Όχι για αυτή την πλακέτα</target>
 </trans-unit>
 <trans-unit id="uploadBlocksMissing">
   <source>This board cannot run these blocks with Python:</source>
+  <target>Αυτή η πλακέτα δεν μπορεί να εκτελέσει αυτά τα μπλοκ με Python:</target>
 </trans-unit>
 </body>
 </file>
