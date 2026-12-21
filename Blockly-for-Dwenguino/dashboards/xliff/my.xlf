@@ -4424,159 +4424,211 @@ Je probeert buiten het papier te tekenen</source>
 </trans-unit>
 <trans-unit id="sf3872ec85f59fabb">
   <source>Looking for the firmware…</source>
+  <target>Mencari firmware…</target>
 </trans-unit>
 <trans-unit id="sade79665567ea46e">
   <source>The firmware could not be found on this site.</source>
+  <target>Firmware tidak ditemui di laman ini.</target>
 </trans-unit>
 <trans-unit id="s3947571c1ffd753b">
   <source>Download the firmware</source>
+  <target>Muat turun firmware</target>
 </trans-unit>
 <trans-unit id="s1db3610970f8be28">
   <source>Version <x id="0" equiv-text="${firmware.version}"/>, with MicroPython <x id="1" equiv-text="${firmware.micropython}"/>. The file is <x id="2" equiv-text="${firmware.file}"/>.</source>
+  <target>Versi <x id="0" equiv-text="${firmware.version}"/>, dengan MicroPython <x id="1" equiv-text="${firmware.micropython}"/>. Nama fail ialah <x id="2" equiv-text="${firmware.file}"/>.</target>
 </trans-unit>
 <trans-unit id="s4a173de57b366004">
   <source>Version <x id="0" equiv-text="${firmware.version}"/>. The file is <x id="1" equiv-text="${firmware.file}"/>.</source>
+  <target>Versi <x id="0" equiv-text="${firmware.version}"/>. Nama fail ialah <x id="1" equiv-text="${firmware.file}"/>.</target>
 </trans-unit>
 <trans-unit id="s7ad7fa5725dd61be">
   <source>With the board "<x id="0" equiv-text="${this.board}"/>" you write your program in Python, with blocks or as text. The simulator works as for the Dwenguino V3.</source>
+  <target>Dengan papan "<x id="0" equiv-text="${this.board}"/>" anda menulis atur cara dalam Python, dengan blok atau sebagai teks. Simulator berfungsi seperti untuk Dwenguino V3.</target>
 </trans-unit>
 <trans-unit id="s0177cbea0281ddc5">
   <source>The board runs Python with MicroPython: a firmware that you put on the board once. Your programs then go to the board over the USB cable.</source>
+  <target>Papan ini menjalankan Python dengan MicroPython: firmware yang anda masukkan ke dalam papan sekali sahaja. Selepas itu atur cara anda dihantar ke papan melalui kabel USB.</target>
 </trans-unit>
 <trans-unit id="s24b530bd32b776bc">
   <source>Put the firmware on the board</source>
+  <target>Masukkan firmware ke dalam papan</target>
 </trans-unit>
 <trans-unit id="s8864b05f89c4f84b">
   <source>Download the firmware with the button below.</source>
+  <target>Muat turun firmware dengan butang di bawah.</target>
 </trans-unit>
 <trans-unit id="s0b80923475b5d86d">
   <source>Connect the board to your computer with a USB cable.</source>
+  <target>Sambungkan papan ke komputer anda dengan kabel USB.</target>
 </trans-unit>
 <trans-unit id="s1ae48c578d4a8007">
   <source>Press RESET, then press S within half a second.</source>
+  <target>Tekan RESET, kemudian tekan S dalam masa setengah saat.</target>
 </trans-unit>
 <trans-unit id="s5dc7720982701227">
   <source>A USB drive called <x id="0" equiv-text="${this.drive}"/> appears. Copy the firmware file onto that drive.</source>
+  <target>Pemacu USB bernama <x id="0" equiv-text="${this.drive}"/> akan muncul. Salin fail firmware ke pemacu itu.</target>
 </trans-unit>
 <trans-unit id="sce8b60f4b05febfb">
   <source>The drive disappears and the board restarts. It now runs Python.</source>
+  <target>Pemacu itu hilang dan papan dimulakan semula. Kini papan menjalankan Python.</target>
 </trans-unit>
 <trans-unit id="sd40d71a667349f70">
   <source>Good to know</source>
+  <target>Perlu diketahui</target>
 </trans-unit>
 <trans-unit id="s73e8c6df503f0e34">
   <source>A C++ program replaces the firmware. To use Python again after one, put the firmware on the board again. Your Python files stay on the board.</source>
+  <target>Atur cara C++ menggantikan firmware. Untuk menggunakan Python semula selepas itu, masukkan firmware ke dalam papan sekali lagi. Fail Python anda kekal di dalam papan.</target>
 </trans-unit>
 <trans-unit id="s6be29473426b34a9">
   <source>Sending a program to the board works in Chrome and Edge.</source>
+  <target>Penghantaran atur cara ke papan berfungsi dalam Chrome dan Edge.</target>
 </trans-unit>
 <trans-unit id="s2ce7b5a5f003d4e2">
   <source>This browser cannot send a program to the board. Writing a program and the simulator do work.</source>
+  <target>Pelayar ini tidak dapat menghantar atur cara ke papan. Menulis atur cara dan simulator tetap berfungsi.</target>
 </trans-unit>
 <trans-unit id="s7a8de22148a0158e">
   <source>Don't show this again when I choose this board</source>
+  <target>Jangan tunjukkan lagi apabila saya memilih papan ini</target>
 </trans-unit>
 <trans-unit id="sa08783a9aed6ba8f">
   <source>Python on the board</source>
+  <target>Python pada papan</target>
 </trans-unit>
 <trans-unit id="uploadButton">
   <source>Upload</source>
+  <target>Muat naik</target>
 </trans-unit>
 <trans-unit id="uploadToBoard">
   <source>Send the program to the board over USB.</source>
+  <target>Hantar atur cara ke papan melalui USB.</target>
 </trans-unit>
 <trans-unit id="boardHelp">
   <source>About this board and its firmware</source>
+  <target>Tentang papan ini dan firmwarenya</target>
 </trans-unit>
 <trans-unit id="s2463ac1a86ba618f">
   <source>Connecting to the board…</source>
+  <target>Menyambung ke papan…</target>
 </trans-unit>
 <trans-unit id="s356e6111350c560f">
   <source>Sending the program to the board… <x id="0" equiv-text="${Math.round(this.progress * 100)}"/>%</source>
+  <target>Menghantar atur cara ke papan… <x id="0" equiv-text="${Math.round(this.progress * 100)}"/>%</target>
 </trans-unit>
 <trans-unit id="s0aba62f03f1c8585">
   <source>Your program is running on the board.</source>
+  <target>Atur cara anda sedang berjalan pada papan.</target>
 </trans-unit>
 <trans-unit id="s7c861a103c381e54">
   <source>Your program has ended.</source>
+  <target>Atur cara anda telah tamat.</target>
 </trans-unit>
 <trans-unit id="s0563917b20feb07d">
   <source>Stopping…</source>
+  <target>Menghentikan…</target>
 </trans-unit>
 <trans-unit id="s258ea7b37357b270">
   <source>Stopped. Your program is still on the board: it starts again when the board is switched on.</source>
+  <target>Dihentikan. Atur cara anda masih ada pada papan: ia bermula semula apabila papan dihidupkan.</target>
 </trans-unit>
 <trans-unit id="see927f0175ab6a9d">
   <source>This browser cannot send a program to the board. Use Chrome or Edge on a computer.</source>
+  <target>Pelayar ini tidak dapat menghantar atur cara ke papan. Gunakan Chrome atau Edge pada komputer.</target>
 </trans-unit>
 <trans-unit id="s19093c5ff9af5d98">
   <source>Your program stopped with an error.</source>
+  <target>Atur cara anda berhenti kerana ralat.</target>
 </trans-unit>
 <trans-unit id="s51808b249abfe3a6">
   <source>Your program stopped with an error: <x id="0" equiv-text="${what}"/></source>
+  <target>Atur cara anda berhenti kerana ralat: <x id="0" equiv-text="${what}"/></target>
 </trans-unit>
 <trans-unit id="s5684901b7635a233">
   <source>Your program stopped with an error on line <x id="0" equiv-text="${error.line}"/>: <x id="1" equiv-text="${what}"/></source>
+  <target>Atur cara anda berhenti kerana ralat pada baris <x id="0" equiv-text="${error.line}"/>: <x id="1" equiv-text="${what}"/></target>
 </trans-unit>
 <trans-unit id="sbb0a51e11ae0e41c">
   <source>No board was chosen. Connect the board with a USB cable and send the program again. A board that is not in the browser's list does not run Python yet.</source>
+  <target>Tiada papan dipilih. Sambungkan papan dengan kabel USB dan hantar atur cara sekali lagi. Papan yang tiada dalam senarai pelayar belum menjalankan Python.</target>
 </trans-unit>
 <trans-unit id="s17aee2439b65deaf">
   <source>The board is in use by another tab or program. Close it there and send the program again.</source>
+  <target>Papan sedang digunakan oleh tab atau program lain. Tutupnya di sana dan hantar atur cara sekali lagi.</target>
 </trans-unit>
 <trans-unit id="s1654b890182326a6">
   <source>The connection with the board is gone. Check the USB cable and send the program again.</source>
+  <target>Sambungan dengan papan telah terputus. Periksa kabel USB dan hantar atur cara sekali lagi.</target>
 </trans-unit>
 <trans-unit id="s2e6a395fb6b7e137">
   <source>The board could not keep the program. What the board said is below.</source>
+  <target>Papan tidak dapat menyimpan atur cara. Jawapan papan ada di bawah.</target>
 </trans-unit>
 <trans-unit id="sd95ee722de3b5a9e">
   <source>The board does not answer. Press RESET on the board and send the program again.</source>
+  <target>Papan tidak menjawab. Tekan RESET pada papan dan hantar atur cara sekali lagi.</target>
 </trans-unit>
 <trans-unit id="se6783cb910d6c938">
   <source>Nothing has been sent to the board yet.</source>
+  <target>Belum ada apa-apa yang dihantar ke papan.</target>
 </trans-unit>
 <trans-unit id="s2790e451aa07a212">
   <source>The firmware on the board (<x id="0" equiv-text="${note.board}"/>) is older than the one of this editor (<x id="1" equiv-text="${note.editor}"/>). Some parts of your program may not work.</source>
+  <target>Firmware pada papan (<x id="0" equiv-text="${note.board}"/>) lebih lama daripada firmware editor ini (<x id="1" equiv-text="${note.editor}"/>). Sesetengah bahagian atur cara anda mungkin tidak berfungsi.</target>
 </trans-unit>
 <trans-unit id="sed8211d79f8b98b9">
   <source>The MicroPython on this board is not Dwengo's firmware: programs that use the board's parts will not work.</source>
+  <target>MicroPython pada papan ini bukan firmware Dwengo: atur cara yang menggunakan komponen papan tidak akan berfungsi.</target>
 </trans-unit>
 <trans-unit id="s63d1940d5438c6db">
   <source>The board's console</source>
+  <target>Konsol papan</target>
 </trans-unit>
 <trans-unit id="sf68e80163f3d7584">
   <source>Show line <x id="0" equiv-text="${line}"/></source>
+  <target>Tunjukkan baris <x id="0" equiv-text="${line}"/></target>
 </trans-unit>
 <trans-unit id="sd9ad53251f2330a5">
   <source>Stop</source>
+  <target>Henti</target>
 </trans-unit>
 <trans-unit id="sb4f1dffbb6be6302">
   <source>Clear</source>
+  <target>Kosongkan</target>
 </trans-unit>
 <trans-unit id="sbd80894f21945d11">
   <source>Close the console</source>
+  <target>Tutup konsol</target>
 </trans-unit>
 <trans-unit id="s2389b2964fc73632">
   <source>What your program prints</source>
+  <target>Apa yang dicetak oleh atur cara anda</target>
 </trans-unit>
 <trans-unit id="sc9ec373267cdf45c">
   <source>A line for your program</source>
+  <target>Satu baris untuk atur cara anda</target>
 </trans-unit>
 <trans-unit id="sbbc63d5ab0569162">
   <source>Type a line for your program and press Enter</source>
+  <target>Taip satu baris untuk atur cara anda dan tekan Enter</target>
 </trans-unit>
 <trans-unit id="uploadNotPythonTitle">
   <source>This is not Python</source>
+  <target>Ini bukan Python</target>
 </trans-unit>
 <trans-unit id="uploadNotPython">
   <source>This file is not a Python file. This board runs Python: give the file a name that ends in .py, or open a new file and write your program in Python.</source>
+  <target>Fail ini bukan fail Python. Papan ini menjalankan Python: beri fail itu nama yang berakhir dengan .py, atau buka fail baharu dan tulis atur cara anda dalam Python.</target>
 </trans-unit>
 <trans-unit id="uploadBlocksMissingTitle">
   <source>Not for this board</source>
+  <target>Bukan untuk papan ini</target>
 </trans-unit>
 <trans-unit id="uploadBlocksMissing">
   <source>This board cannot run these blocks with Python:</source>
+  <target>Papan ini tidak dapat menjalankan blok ini dengan Python:</target>
 </trans-unit>
 </body>
 </file>

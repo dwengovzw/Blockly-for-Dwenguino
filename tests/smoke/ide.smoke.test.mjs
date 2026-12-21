@@ -73,7 +73,6 @@ async function startServer() {
             NODE_ENV: "production", PORT: String(PORT), SERVER_URL: BASE, CORS_ORIGIN: BASE,
             MONGODB_URI: mongo.getUri("smoke"), JWT_SECRET: "smoke-jwt", COOKIE_SECRET: "smoke-cookie",
             COOKIE_NAME: "smoke", COOKIE_SECURE: "false", LOG_LEVEL: "warn", TRUST_PROXY_HOPS: "0",
-            EXTRA_BOARDS: "dwenguino_v3_python", // the hidden board of the last test
         },
         stdio: ["ignore", "pipe", "pipe"],
     });
@@ -583,15 +582,10 @@ test("presentation mode makes everything larger and stays after a reload (A15.4)
     assert.deepEqual(problems, []);
 });
 
-test("the Dwenguino V3 with Python is a hidden board; chosen, it explains itself and offers its firmware (A18.3)", async () => {
+test("the Dwenguino V3 with Python is in the list of boards; chosen, it explains itself and offers its firmware (A18.3, A18.7)", async () => {
     await page.goto(BASE + "/?lang=en", { waitUntil: "networkidle0", timeout: 60000 });
     const select = "#db_menu_item_board_selection";
     const offered = await page.$eval(select, (list) => list.items.map((item) => item.value));
-    if (process.env.SMOKE_URL && !offered.includes("dwenguino_v3_python")) {
-        // A site without EXTRA_BOARDS (the image in CI): the board is not in the list.
-        assert.deepEqual(offered, ["dwenguino", "dwenguino_v3", "halberd"]);
-        return;
-    }
     assert.deepEqual(offered, ["dwenguino", "dwenguino_v3", "dwenguino_v3_python", "halberd"]);
     assert.equal(await page.$eval("#db_menu_item_board_help", (button) => button.hidden), true);
 
@@ -629,9 +623,6 @@ test("a program of blocks and one typed in the code view go to the board with Mi
     await page.evaluateOnNewDocument(`(${installFakeSerial})(${makeFakeBoard}, {})`);
     await page.goto(BASE + "/?lang=en", { waitUntil: "networkidle0", timeout: 60000 });
     const select = "#db_menu_item_board_selection";
-    if (!(await page.$eval(select, (list) => list.items.some((item) => item.value === "dwenguino_v3_python")))) {
-        return; // a site without EXTRA_BOARDS (the image in CI)
-    }
     await page.evaluate(() => localStorage.setItem("dwenguino_hide_board_help_dwenguino_v3_python", "1"));
     await page.$eval(select, (list) => { list.value = "dwenguino_v3_python"; list.dispatchEvent(new Event("change")); });
 

@@ -118,7 +118,7 @@ webpack.config.cjs / .dev.cjs 3 bundles: blockly, simulator, dashboards
 - A board is one entry in `shared/types/boards.ts` (and its `.js`), with its `language` (`cpp` or `micropython`)
   and, when it is another board's hardware with another language, that board as `hardware`. Code that needs
   pins, the simulator or the scenarios reads `hardwareOf(key)` / `pinsOf(key)`, never the key itself. A board
-  with `hidden: true` (the Dwenguino V3 with Python, until plan part A18 is finished) is offered with the server
+  with `hidden: true` (none at the moment) is offered with the server
   setting `EXTRA_BOARDS=<key>`.
 - `/dwenguinoblockly` serves only an allow-list (`backend/middleware/static_file_guard.ts`). A page
   that loads a file from a new folder needs an entry there, or the file returns 404.

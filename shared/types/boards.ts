@@ -65,7 +65,6 @@ export const BOARDS = {
     uf2Drive: "DWENGUINO3",
     firmware: "firmware/dwenguino_v3_micropython",
     usb: [{ vendorId: 0x303a, productId: 0x844a }], // as in the firmware's mpconfigboard.h
-    hidden: true,
   },
   halberd: {
     key: "halberd",

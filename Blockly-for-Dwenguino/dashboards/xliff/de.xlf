@@ -4741,159 +4741,211 @@ Du versuchst außerhalb des Papieres zu zeichnen</target>
 </trans-unit>
 <trans-unit id="sf3872ec85f59fabb">
   <source>Looking for the firmware…</source>
+  <target>Die Firmware wird gesucht…</target>
 </trans-unit>
 <trans-unit id="sade79665567ea46e">
   <source>The firmware could not be found on this site.</source>
+  <target>Die Firmware wurde auf dieser Website nicht gefunden.</target>
 </trans-unit>
 <trans-unit id="s3947571c1ffd753b">
   <source>Download the firmware</source>
+  <target>Firmware herunterladen</target>
 </trans-unit>
 <trans-unit id="s1db3610970f8be28">
   <source>Version <x id="0" equiv-text="${firmware.version}"/>, with MicroPython <x id="1" equiv-text="${firmware.micropython}"/>. The file is <x id="2" equiv-text="${firmware.file}"/>.</source>
+  <target>Version <x id="0" equiv-text="${firmware.version}"/>, mit MicroPython <x id="1" equiv-text="${firmware.micropython}"/>. Die Datei heißt <x id="2" equiv-text="${firmware.file}"/>.</target>
 </trans-unit>
 <trans-unit id="s4a173de57b366004">
   <source>Version <x id="0" equiv-text="${firmware.version}"/>. The file is <x id="1" equiv-text="${firmware.file}"/>.</source>
+  <target>Version <x id="0" equiv-text="${firmware.version}"/>. Die Datei heißt <x id="1" equiv-text="${firmware.file}"/>.</target>
 </trans-unit>
 <trans-unit id="s7ad7fa5725dd61be">
   <source>With the board "<x id="0" equiv-text="${this.board}"/>" you write your program in Python, with blocks or as text. The simulator works as for the Dwenguino V3.</source>
+  <target>Mit dem Board „<x id="0" equiv-text="${this.board}"/>“ schreibst du dein Programm in Python, mit Blöcken oder als Text. Der Simulator funktioniert wie beim Dwenguino V3.</target>
 </trans-unit>
 <trans-unit id="s0177cbea0281ddc5">
   <source>The board runs Python with MicroPython: a firmware that you put on the board once. Your programs then go to the board over the USB cable.</source>
+  <target>Das Board führt Python mit MicroPython aus: eine Firmware, die du einmal auf das Board spielst. Deine Programme gelangen danach über das USB-Kabel auf das Board.</target>
 </trans-unit>
 <trans-unit id="s24b530bd32b776bc">
   <source>Put the firmware on the board</source>
+  <target>Die Firmware auf das Board spielen</target>
 </trans-unit>
 <trans-unit id="s8864b05f89c4f84b">
   <source>Download the firmware with the button below.</source>
+  <target>Lade die Firmware mit der Schaltfläche unten herunter.</target>
 </trans-unit>
 <trans-unit id="s0b80923475b5d86d">
   <source>Connect the board to your computer with a USB cable.</source>
+  <target>Verbinde das Board über ein USB-Kabel mit deinem Computer.</target>
 </trans-unit>
 <trans-unit id="s1ae48c578d4a8007">
   <source>Press RESET, then press S within half a second.</source>
+  <target>Drücke RESET und dann innerhalb einer halben Sekunde S.</target>
 </trans-unit>
 <trans-unit id="s5dc7720982701227">
   <source>A USB drive called <x id="0" equiv-text="${this.drive}"/> appears. Copy the firmware file onto that drive.</source>
+  <target>Ein USB-Laufwerk mit dem Namen <x id="0" equiv-text="${this.drive}"/> erscheint. Kopiere die Firmware-Datei auf dieses Laufwerk.</target>
 </trans-unit>
 <trans-unit id="sce8b60f4b05febfb">
   <source>The drive disappears and the board restarts. It now runs Python.</source>
+  <target>Das Laufwerk verschwindet und das Board startet neu. Es führt jetzt Python aus.</target>
 </trans-unit>
 <trans-unit id="sd40d71a667349f70">
   <source>Good to know</source>
+  <target>Gut zu wissen</target>
 </trans-unit>
 <trans-unit id="s73e8c6df503f0e34">
   <source>A C++ program replaces the firmware. To use Python again after one, put the firmware on the board again. Your Python files stay on the board.</source>
+  <target>Ein C++-Programm ersetzt die Firmware. Um danach wieder Python zu verwenden, spiele die Firmware erneut auf das Board. Deine Python-Dateien bleiben auf dem Board.</target>
 </trans-unit>
 <trans-unit id="s6be29473426b34a9">
   <source>Sending a program to the board works in Chrome and Edge.</source>
+  <target>Ein Programm an das Board zu senden funktioniert in Chrome und Edge.</target>
 </trans-unit>
 <trans-unit id="s2ce7b5a5f003d4e2">
   <source>This browser cannot send a program to the board. Writing a program and the simulator do work.</source>
+  <target>Dieser Browser kann kein Programm an das Board senden. Ein Programm schreiben und der Simulator funktionieren aber.</target>
 </trans-unit>
 <trans-unit id="s7a8de22148a0158e">
   <source>Don't show this again when I choose this board</source>
+  <target>Nicht mehr anzeigen, wenn ich dieses Board wähle</target>
 </trans-unit>
 <trans-unit id="sa08783a9aed6ba8f">
   <source>Python on the board</source>
+  <target>Python auf dem Board</target>
 </trans-unit>
 <trans-unit id="uploadButton">
   <source>Upload</source>
+  <target>Hochladen</target>
 </trans-unit>
 <trans-unit id="uploadToBoard">
   <source>Send the program to the board over USB.</source>
+  <target>Das Programm über USB an das Board senden.</target>
 </trans-unit>
 <trans-unit id="boardHelp">
   <source>About this board and its firmware</source>
+  <target>Über dieses Board und seine Firmware</target>
 </trans-unit>
 <trans-unit id="s2463ac1a86ba618f">
   <source>Connecting to the board…</source>
+  <target>Verbindung zum Board wird hergestellt…</target>
 </trans-unit>
 <trans-unit id="s356e6111350c560f">
   <source>Sending the program to the board… <x id="0" equiv-text="${Math.round(this.progress * 100)}"/>%</source>
+  <target>Das Programm wird an das Board gesendet… <x id="0" equiv-text="${Math.round(this.progress * 100)}"/> %</target>
 </trans-unit>
 <trans-unit id="s0aba62f03f1c8585">
   <source>Your program is running on the board.</source>
+  <target>Dein Programm läuft auf dem Board.</target>
 </trans-unit>
 <trans-unit id="s7c861a103c381e54">
   <source>Your program has ended.</source>
+  <target>Dein Programm ist beendet.</target>
 </trans-unit>
 <trans-unit id="s0563917b20feb07d">
   <source>Stopping…</source>
+  <target>Wird gestoppt…</target>
 </trans-unit>
 <trans-unit id="s258ea7b37357b270">
   <source>Stopped. Your program is still on the board: it starts again when the board is switched on.</source>
+  <target>Gestoppt. Dein Programm ist noch auf dem Board: Es startet wieder, wenn das Board eingeschaltet wird.</target>
 </trans-unit>
 <trans-unit id="see927f0175ab6a9d">
   <source>This browser cannot send a program to the board. Use Chrome or Edge on a computer.</source>
+  <target>Dieser Browser kann kein Programm an das Board senden. Verwende Chrome oder Edge auf einem Computer.</target>
 </trans-unit>
 <trans-unit id="s19093c5ff9af5d98">
   <source>Your program stopped with an error.</source>
+  <target>Dein Programm wurde mit einem Fehler beendet.</target>
 </trans-unit>
 <trans-unit id="s51808b249abfe3a6">
   <source>Your program stopped with an error: <x id="0" equiv-text="${what}"/></source>
+  <target>Dein Programm wurde mit einem Fehler beendet: <x id="0" equiv-text="${what}"/></target>
 </trans-unit>
 <trans-unit id="s5684901b7635a233">
   <source>Your program stopped with an error on line <x id="0" equiv-text="${error.line}"/>: <x id="1" equiv-text="${what}"/></source>
+  <target>Dein Programm wurde mit einem Fehler in Zeile <x id="0" equiv-text="${error.line}"/> beendet: <x id="1" equiv-text="${what}"/></target>
 </trans-unit>
 <trans-unit id="sbb0a51e11ae0e41c">
   <source>No board was chosen. Connect the board with a USB cable and send the program again. A board that is not in the browser's list does not run Python yet.</source>
+  <target>Es wurde kein Board gewählt. Schließe das Board mit einem USB-Kabel an und sende das Programm erneut. Ein Board, das nicht in der Liste des Browsers steht, führt noch kein Python aus.</target>
 </trans-unit>
 <trans-unit id="s17aee2439b65deaf">
   <source>The board is in use by another tab or program. Close it there and send the program again.</source>
+  <target>Das Board wird von einem anderen Tab oder Programm verwendet. Schließe es dort und sende das Programm erneut.</target>
 </trans-unit>
 <trans-unit id="s1654b890182326a6">
   <source>The connection with the board is gone. Check the USB cable and send the program again.</source>
+  <target>Die Verbindung zum Board ist weg. Prüfe das USB-Kabel und sende das Programm erneut.</target>
 </trans-unit>
 <trans-unit id="s2e6a395fb6b7e137">
   <source>The board could not keep the program. What the board said is below.</source>
+  <target>Das Board konnte das Programm nicht speichern. Was das Board gemeldet hat, steht unten.</target>
 </trans-unit>
 <trans-unit id="sd95ee722de3b5a9e">
   <source>The board does not answer. Press RESET on the board and send the program again.</source>
+  <target>Das Board antwortet nicht. Drücke RESET auf dem Board und sende das Programm erneut.</target>
 </trans-unit>
 <trans-unit id="se6783cb910d6c938">
   <source>Nothing has been sent to the board yet.</source>
+  <target>Es wurde noch nichts an das Board gesendet.</target>
 </trans-unit>
 <trans-unit id="s2790e451aa07a212">
   <source>The firmware on the board (<x id="0" equiv-text="${note.board}"/>) is older than the one of this editor (<x id="1" equiv-text="${note.editor}"/>). Some parts of your program may not work.</source>
+  <target>Die Firmware auf dem Board (<x id="0" equiv-text="${note.board}"/>) ist älter als die dieses Editors (<x id="1" equiv-text="${note.editor}"/>). Manche Teile deines Programms funktionieren vielleicht nicht.</target>
 </trans-unit>
 <trans-unit id="sed8211d79f8b98b9">
   <source>The MicroPython on this board is not Dwengo's firmware: programs that use the board's parts will not work.</source>
+  <target>Das MicroPython auf diesem Board ist nicht die Firmware von Dwengo: Programme, die die Bauteile des Boards verwenden, funktionieren nicht.</target>
 </trans-unit>
 <trans-unit id="s63d1940d5438c6db">
   <source>The board's console</source>
+  <target>Die Konsole des Boards</target>
 </trans-unit>
 <trans-unit id="sf68e80163f3d7584">
   <source>Show line <x id="0" equiv-text="${line}"/></source>
+  <target>Zeile <x id="0" equiv-text="${line}"/> anzeigen</target>
 </trans-unit>
 <trans-unit id="sd9ad53251f2330a5">
   <source>Stop</source>
+  <target>Stopp</target>
 </trans-unit>
 <trans-unit id="sb4f1dffbb6be6302">
   <source>Clear</source>
+  <target>Leeren</target>
 </trans-unit>
 <trans-unit id="sbd80894f21945d11">
   <source>Close the console</source>
+  <target>Konsole schließen</target>
 </trans-unit>
 <trans-unit id="s2389b2964fc73632">
   <source>What your program prints</source>
+  <target>Was dein Programm ausgibt</target>
 </trans-unit>
 <trans-unit id="sc9ec373267cdf45c">
   <source>A line for your program</source>
+  <target>Eine Zeile für dein Programm</target>
 </trans-unit>
 <trans-unit id="sbbc63d5ab0569162">
   <source>Type a line for your program and press Enter</source>
+  <target>Tippe eine Zeile für dein Programm und drücke die Eingabetaste</target>
 </trans-unit>
 <trans-unit id="uploadNotPythonTitle">
   <source>This is not Python</source>
+  <target>Das ist kein Python</target>
 </trans-unit>
 <trans-unit id="uploadNotPython">
   <source>This file is not a Python file. This board runs Python: give the file a name that ends in .py, or open a new file and write your program in Python.</source>
+  <target>Diese Datei ist keine Python-Datei. Dieses Board führt Python aus: Gib der Datei einen Namen, der auf .py endet, oder öffne eine neue Datei und schreibe dein Programm in Python.</target>
 </trans-unit>
 <trans-unit id="uploadBlocksMissingTitle">
   <source>Not for this board</source>
+  <target>Nicht für dieses Board</target>
 </trans-unit>
 <trans-unit id="uploadBlocksMissing">
   <source>This board cannot run these blocks with Python:</source>
+  <target>Dieses Board kann diese Blöcke nicht mit Python ausführen:</target>
 </trans-unit>
 </body>
 </file>
