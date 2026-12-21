@@ -4422,6 +4422,162 @@ Je probeert buiten het papier te tekenen</source>
 <trans-unit id="s0df9ea545f3bbd9d">
   <source>It has to stay whole</source>
 </trans-unit>
+<trans-unit id="sf3872ec85f59fabb">
+  <source>Looking for the firmware…</source>
+</trans-unit>
+<trans-unit id="sade79665567ea46e">
+  <source>The firmware could not be found on this site.</source>
+</trans-unit>
+<trans-unit id="s3947571c1ffd753b">
+  <source>Download the firmware</source>
+</trans-unit>
+<trans-unit id="s1db3610970f8be28">
+  <source>Version <x id="0" equiv-text="${firmware.version}"/>, with MicroPython <x id="1" equiv-text="${firmware.micropython}"/>. The file is <x id="2" equiv-text="${firmware.file}"/>.</source>
+</trans-unit>
+<trans-unit id="s4a173de57b366004">
+  <source>Version <x id="0" equiv-text="${firmware.version}"/>. The file is <x id="1" equiv-text="${firmware.file}"/>.</source>
+</trans-unit>
+<trans-unit id="s7ad7fa5725dd61be">
+  <source>With the board "<x id="0" equiv-text="${this.board}"/>" you write your program in Python, with blocks or as text. The simulator works as for the Dwenguino V3.</source>
+</trans-unit>
+<trans-unit id="s0177cbea0281ddc5">
+  <source>The board runs Python with MicroPython: a firmware that you put on the board once. Your programs then go to the board over the USB cable.</source>
+</trans-unit>
+<trans-unit id="s24b530bd32b776bc">
+  <source>Put the firmware on the board</source>
+</trans-unit>
+<trans-unit id="s8864b05f89c4f84b">
+  <source>Download the firmware with the button below.</source>
+</trans-unit>
+<trans-unit id="s0b80923475b5d86d">
+  <source>Connect the board to your computer with a USB cable.</source>
+</trans-unit>
+<trans-unit id="s1ae48c578d4a8007">
+  <source>Press RESET, then press S within half a second.</source>
+</trans-unit>
+<trans-unit id="s5dc7720982701227">
+  <source>A USB drive called <x id="0" equiv-text="${this.drive}"/> appears. Copy the firmware file onto that drive.</source>
+</trans-unit>
+<trans-unit id="sce8b60f4b05febfb">
+  <source>The drive disappears and the board restarts. It now runs Python.</source>
+</trans-unit>
+<trans-unit id="sd40d71a667349f70">
+  <source>Good to know</source>
+</trans-unit>
+<trans-unit id="s73e8c6df503f0e34">
+  <source>A C++ program replaces the firmware. To use Python again after one, put the firmware on the board again. Your Python files stay on the board.</source>
+</trans-unit>
+<trans-unit id="s6be29473426b34a9">
+  <source>Sending a program to the board works in Chrome and Edge.</source>
+</trans-unit>
+<trans-unit id="s2ce7b5a5f003d4e2">
+  <source>This browser cannot send a program to the board. Writing a program and the simulator do work.</source>
+</trans-unit>
+<trans-unit id="s7a8de22148a0158e">
+  <source>Don't show this again when I choose this board</source>
+</trans-unit>
+<trans-unit id="sa08783a9aed6ba8f">
+  <source>Python on the board</source>
+</trans-unit>
+<trans-unit id="uploadButton">
+  <source>Upload</source>
+</trans-unit>
+<trans-unit id="uploadToBoard">
+  <source>Send the program to the board over USB.</source>
+</trans-unit>
+<trans-unit id="boardHelp">
+  <source>About this board and its firmware</source>
+</trans-unit>
+<trans-unit id="s2463ac1a86ba618f">
+  <source>Connecting to the board…</source>
+</trans-unit>
+<trans-unit id="s356e6111350c560f">
+  <source>Sending the program to the board… <x id="0" equiv-text="${Math.round(this.progress * 100)}"/>%</source>
+</trans-unit>
+<trans-unit id="s0aba62f03f1c8585">
+  <source>Your program is running on the board.</source>
+</trans-unit>
+<trans-unit id="s7c861a103c381e54">
+  <source>Your program has ended.</source>
+</trans-unit>
+<trans-unit id="s0563917b20feb07d">
+  <source>Stopping…</source>
+</trans-unit>
+<trans-unit id="s258ea7b37357b270">
+  <source>Stopped. Your program is still on the board: it starts again when the board is switched on.</source>
+</trans-unit>
+<trans-unit id="see927f0175ab6a9d">
+  <source>This browser cannot send a program to the board. Use Chrome or Edge on a computer.</source>
+</trans-unit>
+<trans-unit id="s19093c5ff9af5d98">
+  <source>Your program stopped with an error.</source>
+</trans-unit>
+<trans-unit id="s51808b249abfe3a6">
+  <source>Your program stopped with an error: <x id="0" equiv-text="${what}"/></source>
+</trans-unit>
+<trans-unit id="s5684901b7635a233">
+  <source>Your program stopped with an error on line <x id="0" equiv-text="${error.line}"/>: <x id="1" equiv-text="${what}"/></source>
+</trans-unit>
+<trans-unit id="sbb0a51e11ae0e41c">
+  <source>No board was chosen. Connect the board with a USB cable and send the program again. A board that is not in the browser's list does not run Python yet.</source>
+</trans-unit>
+<trans-unit id="s17aee2439b65deaf">
+  <source>The board is in use by another tab or program. Close it there and send the program again.</source>
+</trans-unit>
+<trans-unit id="s1654b890182326a6">
+  <source>The connection with the board is gone. Check the USB cable and send the program again.</source>
+</trans-unit>
+<trans-unit id="s2e6a395fb6b7e137">
+  <source>The board could not keep the program. What the board said is below.</source>
+</trans-unit>
+<trans-unit id="sd95ee722de3b5a9e">
+  <source>The board does not answer. Press RESET on the board and send the program again.</source>
+</trans-unit>
+<trans-unit id="se6783cb910d6c938">
+  <source>Nothing has been sent to the board yet.</source>
+</trans-unit>
+<trans-unit id="s2790e451aa07a212">
+  <source>The firmware on the board (<x id="0" equiv-text="${note.board}"/>) is older than the one of this editor (<x id="1" equiv-text="${note.editor}"/>). Some parts of your program may not work.</source>
+</trans-unit>
+<trans-unit id="sed8211d79f8b98b9">
+  <source>The MicroPython on this board is not Dwengo's firmware: programs that use the board's parts will not work.</source>
+</trans-unit>
+<trans-unit id="s63d1940d5438c6db">
+  <source>The board's console</source>
+</trans-unit>
+<trans-unit id="sf68e80163f3d7584">
+  <source>Show line <x id="0" equiv-text="${line}"/></source>
+</trans-unit>
+<trans-unit id="sd9ad53251f2330a5">
+  <source>Stop</source>
+</trans-unit>
+<trans-unit id="sb4f1dffbb6be6302">
+  <source>Clear</source>
+</trans-unit>
+<trans-unit id="sbd80894f21945d11">
+  <source>Close the console</source>
+</trans-unit>
+<trans-unit id="s2389b2964fc73632">
+  <source>What your program prints</source>
+</trans-unit>
+<trans-unit id="sc9ec373267cdf45c">
+  <source>A line for your program</source>
+</trans-unit>
+<trans-unit id="sbbc63d5ab0569162">
+  <source>Type a line for your program and press Enter</source>
+</trans-unit>
+<trans-unit id="uploadBlocksNotYetTitle">
+  <source>Blocks cannot be sent yet</source>
+</trans-unit>
+<trans-unit id="uploadBlocksNotYet">
+  <source>A program of blocks cannot be sent to this board yet. You can try it in the simulator. A Python program that you type in the code view can be sent.</source>
+</trans-unit>
+<trans-unit id="uploadNotPythonTitle">
+  <source>This is not Python</source>
+</trans-unit>
+<trans-unit id="uploadNotPython">
+  <source>This file holds a C++ program. This board runs Python: open a new file in the code view and write your program in Python.</source>
+</trans-unit>
 </body>
 </file>
 </xliff>

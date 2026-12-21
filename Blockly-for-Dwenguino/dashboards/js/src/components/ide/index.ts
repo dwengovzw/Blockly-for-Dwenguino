@@ -13,6 +13,7 @@ import "./code_view";
 import "./project_bar";
 import "./sim_controls";
 import "./breadboard_editor";
+import "./python_console";
 import { showDialog } from "../util/dialog";
 import { askProjectName, chooseProject, resolveSaveConflict, warnOpenElsewhere } from "./project_dialogs";
 import { savePicture } from "./picture_dialog";
@@ -21,6 +22,8 @@ import { showAssignment } from "./assignment_dialog";
 import { giveFeedback } from "./feedback_dialog";
 import { showVersions } from "./versions_dialog";
 import { showChecks } from "./checks_dialog";
+import { showPythonBoard } from "./python_board_dialog";
+import { canUseSerial, compareVersions, firmwareUrl, readFirmware } from "./firmware_model";
 import { ideLanguage, DwengoLanguage } from "../../localization/ide_page";
 
 /** window.DwengoUI: dialogs, and the page's language and texts (DwengoUI.t(id)). */
@@ -36,6 +39,9 @@ export interface DwengoUI extends DwengoLanguage {
     giveFeedback: typeof giveFeedback;
     showVersions: typeof showVersions;
     showChecks: typeof showChecks;
+    showPythonBoard: typeof showPythonBoard;
+    /** The firmware the editor offers for a board, and whether this browser can send a program (firmware_model.ts). */
+    firmware: { canUseSerial: typeof canUseSerial; compareVersions: typeof compareVersions; firmwareUrl: typeof firmwareUrl; readFirmware: typeof readFirmware };
 }
 
 declare global {
@@ -44,4 +50,4 @@ declare global {
     }
 }
 
-window.DwengoUI = { showDialog, askProjectName, chooseProject, resolveSaveConflict, warnOpenElsewhere, savePicture, shareProject, showAssignment, giveFeedback, showVersions, showChecks, ...ideLanguage() };
+window.DwengoUI = { showDialog, askProjectName, chooseProject, resolveSaveConflict, warnOpenElsewhere, savePicture, shareProject, showAssignment, giveFeedback, showVersions, showChecks, showPythonBoard, firmware: { canUseSerial, compareVersions, firmwareUrl, readFirmware }, ...ideLanguage() };

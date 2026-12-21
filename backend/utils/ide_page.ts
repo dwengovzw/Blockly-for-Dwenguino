@@ -48,6 +48,7 @@ export function renderIdePage({startblock_xml, res, view = "index.ejs", savedPro
         userKey: /^[0-9a-f]*$/.test(userKey) ? userKey : "", // printed in a script: hex only
         editorState: editorState ? jsonForInlineScript(editorState) : "''",
         extraScenarios: jsonForInlineScript(settings.extraScenarios), // EXTRA_SCENARIOS
+        extraBoards: jsonForInlineScript(settings.extraBoards), // EXTRA_BOARDS
         nonce: crypto.randomBytes(32).toString('hex'),
         lang: lang,
     });

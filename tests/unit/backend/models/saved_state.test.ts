@@ -16,7 +16,7 @@ describe("SavedState board", () => {
         expect(state.board).toBe("dwenguino")
     })
     it("accepts every known board", () => {
-        for (const board of ["dwenguino", "dwenguino_v3", "halberd"]) {
+        for (const board of ["dwenguino", "dwenguino_v3", "dwenguino_v3_python", "halberd"]) {
             expect(savedState({ board }).validateSync()).toBeUndefined()
         }
     })

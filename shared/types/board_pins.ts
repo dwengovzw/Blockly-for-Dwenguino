@@ -13,7 +13,7 @@
 // named with each board below, and a test compares this table with those files
 // (tests/unit/Blockly-for-Dwenguino/blockly/dwenguino_pins.test.js).
 
-import type { BoardKey } from "./boards.js";
+import { hardwareOf, type BoardKey, type HardwareKey } from "./boards.js";
 
 export type PinAbility = "digital" | "pwm" | "analog" | "servo" | "tone";
 export type PinAbilities = Record<PinAbility, boolean>;
@@ -42,7 +42,7 @@ export type BoardPart = "lcd" | "motors" | "buttons" | "buzzer" | "leds" | "rgbL
 export type ButtonName = "N" | "E" | "S" | "W" | "C";
 
 export interface BoardPins {
-    key: BoardKey;
+    key: HardwareKey;
     label: string;
     /** What each pin name can do. */
     pins: Record<string, PinAbilities>;
@@ -80,7 +80,7 @@ interface BoardFacts {
  * Builds a board from groups of [pin names, ability letters]. The order of the groups is the
  * order of the pin block's list.
  */
-function makeBoard(key: BoardKey, label: string, groups: [string[], string][], facts: BoardFacts): BoardPins {
+function makeBoard(key: HardwareKey, label: string, groups: [string[], string][], facts: BoardFacts): BoardPins {
     const pins: Record<string, PinAbilities> = {};
     const order: string[] = [];
     for (const [groupNames, letters] of groups) {
@@ -212,7 +212,15 @@ const halberd = makeBoard("halberd", "Halberd", [
     },
 });
 
-export const BOARD_PINS: Record<BoardKey, BoardPins> = { dwenguino, dwenguino_v3: dwenguinoV3, halberd };
+export const BOARD_PINS: Record<HardwareKey, BoardPins> = { dwenguino, dwenguino_v3: dwenguinoV3, halberd };
+
+/**
+ * The pin table of a board. An entry of the board list that is another board with another language
+ * (the Dwenguino V3 with Python) has that board's table: ask here, not BOARD_PINS[key].
+ */
+export function pinsOf(board: BoardKey): BoardPins {
+    return BOARD_PINS[hardwareOf(board)];
+}
 
 /** Every pin name of every board. */
 export const ALL_PINS: Record<string, true> = {};

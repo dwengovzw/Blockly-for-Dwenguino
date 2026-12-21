@@ -13,8 +13,8 @@
  * The board also writes down what the program used each pin for, and gives a note when one pin
  * is used for two things at once. Notes never stop the run (the errors below do).
  */
-import { ALL_PINS, BOARD_PINS, boardHas, legacyNumberToPin, pinOnBoard, pinToLegacyNumber, type BoardPart, type BoardPins, type ButtonName } from "../../../../../shared/types/board_pins.ts";
-import type { BoardKey } from "../../../../../shared/types/boards";
+import { ALL_PINS, boardHas, pinsOf, legacyNumberToPin, pinOnBoard, pinToLegacyNumber, type BoardPart, type BoardPins, type ButtonName } from "../../../../../shared/types/board_pins.ts";
+import type { BoardKey, HardwareKey } from "../../../../../shared/types/boards";
 import ButtonMap from "./button_map.js";
 
 /** What the program can put on a pin. */
@@ -114,7 +114,7 @@ class BoardState {
     private lastTick = 0;
 
     constructor(board: BoardKey = DEFAULT_BOARD) {
-        this.definition = BOARD_PINS[board] || BOARD_PINS[DEFAULT_BOARD];
+        this.definition = pinsOf(board);
         this.resetBoard();
     }
 
@@ -122,13 +122,13 @@ class BoardState {
     // The board
     // ------------------------------------------------------------------------------------------
 
-    get boardKey(): BoardKey {
+    get boardKey(): HardwareKey {
         return this.definition.key;
     }
 
     /** Makes this the simulated board; it starts in its first state. */
     setBoard(board: BoardKey): void {
-        this.definition = BOARD_PINS[board] || BOARD_PINS[DEFAULT_BOARD];
+        this.definition = pinsOf(board);
         this.resetBoard();
     }
 
