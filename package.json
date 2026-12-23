@@ -121,7 +121,7 @@
         "monaco-editor-webpack-plugin": "^7.1.1",
         "mongoose": "^9.13.4",
         "moveable": "^0.53.0",
-        "npm-check-updates": "^19.3.2",
+        "npm-check-updates": "^23.1.0",
         "octokit": "^5.0.5",
         "open": "^11.0.0",
         "opener": "^1.5.2",
